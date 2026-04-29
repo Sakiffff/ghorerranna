@@ -785,7 +785,9 @@ function ChefSignupDialog({ children, onChefSubmit }: { children: React.ReactNod
                 className="hidden"
                 onChange={async (e) => {
                   const f = e.target.files?.[0];
-                  if (f) setForm((p) => ({ ...p, photo: await fileToDataUrl(f) }));
+                  if (!f) return;
+                  const url = await fileToDataUrl(f);
+                  setForm((p) => ({ ...p, photo: url }));
                 }}
               />
             </label>
