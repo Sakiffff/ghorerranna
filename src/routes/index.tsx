@@ -274,7 +274,7 @@ function Nav({
         </Dialog>
 
         <div className="flex items-center gap-3">
-          <ChefSignupDialog>
+          <ChefSignupDialog onChefSubmit={onChefSubmit}>
             <button className="hidden sm:inline text-sm font-semibold text-cocoa hover:text-leaf transition">Become a Home Chef</button>
           </ChefSignupDialog>
           <button
