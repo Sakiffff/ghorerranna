@@ -596,6 +596,7 @@ function CartSheet({
   updateQty,
   removeItem,
   location,
+  onCheckout,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -604,6 +605,7 @@ function CartSheet({
   updateQty: (id: string, delta: number) => void;
   removeItem: (id: string) => void;
   location: string;
+  onCheckout: () => void;
 }) {
   const delivery = cart.length > 0 ? 60 : 0;
   return (
