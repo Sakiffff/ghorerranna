@@ -1062,7 +1062,6 @@ function BkashCheckoutDialog({
     </Dialog>
   );
 }
-}
 
 function HowItWorks() {
   const steps = [
