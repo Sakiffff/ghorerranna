@@ -671,13 +671,10 @@ function CartSheet({
                 <span>৳{total + delivery}</span>
               </div>
               <Button
-                onClick={() => {
-                  toast.success("Order placed! 🎉", { description: `Your food will arrive at ${location} soon.` });
-                  onOpenChange(false);
-                }}
-                className="w-full bg-cocoa hover:bg-leaf text-cream font-bold py-6 rounded-full text-base mt-2"
+                onClick={onCheckout}
+                className="w-full bg-[#E2136E] hover:bg-[#c5105f] text-white font-bold py-6 rounded-full text-base mt-2 flex items-center gap-2 justify-center"
               >
-                Place order · ৳{total + delivery}
+                <Smartphone className="w-5 h-5" /> Pay with bKash · ৳{total + delivery}
               </Button>
             </div>
           </SheetFooter>
