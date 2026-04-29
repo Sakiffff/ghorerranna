@@ -294,7 +294,7 @@ function Nav({
   );
 }
 
-function Hero({ onOrder }: { onOrder: () => void }) {
+function Hero({ onOrder, onChefSubmit }: { onOrder: () => void; onChefSubmit: (dishes: Dish[]) => void }) {
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0 -z-10 bg-gradient-to-br from-mango/40 via-cream to-background" />
