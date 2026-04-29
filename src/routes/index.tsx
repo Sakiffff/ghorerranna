@@ -1091,7 +1091,7 @@ function HowItWorks() {
   );
 }
 
-function ChefCTA() {
+function ChefCTA({ onChefSubmit }: { onChefSubmit: (dishes: Dish[]) => void }) {
   return (
     <section id="become-chef" className="py-16 md:py-24">
       <div className="max-w-6xl mx-auto px-5">
