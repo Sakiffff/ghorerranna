@@ -320,7 +320,7 @@ function Hero({ onOrder, onChefSubmit }: { onOrder: () => void; onChefSubmit: (d
             <button onClick={onOrder} className="bg-cocoa text-cream font-bold px-7 py-4 rounded-full text-base shadow-lg shadow-cocoa/20 hover:scale-105 transition">
               Order now →
             </button>
-            <ChefSignupDialog>
+            <ChefSignupDialog onChefSubmit={onChefSubmit}>
               <button className="bg-cream border-2 border-cocoa text-cocoa font-bold px-7 py-4 rounded-full text-base hover:bg-mango transition">
                 I cook at home 👩‍🍳
               </button>
