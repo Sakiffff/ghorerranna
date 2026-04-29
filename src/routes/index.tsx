@@ -1,4 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Minus, Plus, Search, MapPin, ShoppingBag, Heart, X } from "lucide-react";
 import heroThali from "@/assets/hero-thali.jpg";
 import biriyani from "@/assets/dish-biriyani.jpg";
 import rui from "@/assets/dish-rui.jpg";
@@ -19,7 +28,10 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const cuisines = [
+type Cuisine = "All" | "Biriyani" | "Maach-Bhaat" | "Bhorta" | "Pitha" | "Tehari" | "Khichuri" | "Iftar" | "Mishti";
+type Filter = "All" | "Lunch" | "Dinner" | "Under 30 min" | "৳ Below 200";
+
+const cuisines: { name: Cuisine; emoji: string }[] = [
   { name: "Biriyani", emoji: "🍚" },
   { name: "Maach-Bhaat", emoji: "🐟" },
   { name: "Bhorta", emoji: "🌶️" },
@@ -30,55 +42,230 @@ const cuisines = [
   { name: "Mishti", emoji: "🍡" },
 ];
 
-const chefs = [
-  { dish: "Kacchi Biriyani", chef: "Munni's Kitchen", area: "Dhanmondi", price: 280, rating: 4.9, time: "35 min", img: biriyani, badge: "🔥 Hot" },
-  { dish: "Rui Maach & Bhaat", chef: "Tahmina's Rannaghor", area: "Mirpur", price: 220, rating: 4.8, time: "40 min", img: rui, badge: "🐟 Fresh" },
-  { dish: "Luchi & Aloor Dom", chef: "Shapla's Breakfast", area: "Mohakhali", price: 150, rating: 4.7, time: "25 min", img: luchi, badge: "🌅 Morning" },
-  { dish: "Beef Tehari", chef: "Roksana Apa", area: "Uttara", price: 260, rating: 4.9, time: "45 min", img: tehari, badge: "💯 Popular" },
-  { dish: "Chicken Khichuri", chef: "Salma's Comfort", area: "Banani", price: 180, rating: 4.8, time: "30 min", img: khichuri, badge: "☔ Rainy fav" },
-  { dish: "Morog Polao", chef: "Nasrin's Dawat", area: "Gulshan", price: 320, rating: 5.0, time: "50 min", img: polao, badge: "✨ New" },
+type Dish = {
+  id: string;
+  dish: string;
+  chef: string;
+  area: string;
+  price: number;
+  rating: number;
+  time: string;
+  timeMin: number;
+  meal: "Lunch" | "Dinner" | "Breakfast";
+  img: string;
+  badge: string;
+  cuisine: Cuisine;
+  desc: string;
+};
+
+const chefs: Dish[] = [
+  { id: "biriyani", dish: "Kacchi Biriyani", chef: "Munni's Kitchen", area: "Dhanmondi", price: 280, rating: 4.9, time: "35 min", timeMin: 35, meal: "Lunch", img: biriyani, badge: "🔥 Hot", cuisine: "Biriyani", desc: "Slow-cooked mutton kacchi with aromatic basmati, kewra and ghee. Served with borhani & salad." },
+  { id: "rui", dish: "Rui Maach & Bhaat", chef: "Tahmina's Rannaghor", area: "Mirpur", price: 220, rating: 4.8, time: "40 min", timeMin: 40, meal: "Lunch", img: rui, badge: "🐟 Fresh", cuisine: "Maach-Bhaat", desc: "Fresh river rui in light mustard-onion gravel with steamed rice and dal." },
+  { id: "luchi", dish: "Luchi & Aloor Dom", chef: "Shapla's Breakfast", area: "Mohakhali", price: 150, rating: 4.7, time: "25 min", timeMin: 25, meal: "Breakfast", img: luchi, badge: "🌅 Morning", cuisine: "Bhorta", desc: "Hand-rolled luchi with spicy aloor dom — a classic Bangla breakfast." },
+  { id: "tehari", dish: "Beef Tehari", chef: "Roksana Apa", area: "Uttara", price: 260, rating: 4.9, time: "45 min", timeMin: 45, meal: "Dinner", img: tehari, badge: "💯 Popular", cuisine: "Tehari", desc: "Old-Dhaka style beef tehari, slow cooked with mustard oil and whole spices." },
+  { id: "khichuri", dish: "Chicken Khichuri", chef: "Salma's Comfort", area: "Banani", price: 180, rating: 4.8, time: "30 min", timeMin: 30, meal: "Dinner", img: khichuri, badge: "☔ Rainy fav", cuisine: "Khichuri", desc: "Bhuna khichuri with tender chicken, served with beguni and dim bhaja." },
+  { id: "polao", dish: "Morog Polao", chef: "Nasrin's Dawat", area: "Gulshan", price: 320, rating: 5.0, time: "50 min", timeMin: 50, meal: "Dinner", img: polao, badge: "✨ New", cuisine: "Biriyani", desc: "Festive morog polao with whole chicken pieces, fried onions and raisins." },
 ];
 
+type CartItem = Dish & { qty: number };
+
 function Index() {
+  const [location, setLocation] = useState("Dhanmondi, Dhaka");
+  const [search, setSearch] = useState("");
+  const [cuisine, setCuisine] = useState<Cuisine>("All");
+  const [filter, setFilter] = useState<Filter>("All");
+  const [favorites, setFavorites] = useState<Set<string>>(new Set());
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [selected, setSelected] = useState<Dish | null>(null);
+
+  const filtered = useMemo(() => {
+    return chefs.filter((c) => {
+      if (search && !`${c.dish} ${c.chef} ${c.area} ${c.cuisine}`.toLowerCase().includes(search.toLowerCase())) return false;
+      if (cuisine !== "All" && c.cuisine !== cuisine) return false;
+      if (filter === "Lunch" && c.meal !== "Lunch") return false;
+      if (filter === "Dinner" && c.meal !== "Dinner") return false;
+      if (filter === "Under 30 min" && c.timeMin > 30) return false;
+      if (filter === "৳ Below 200" && c.price >= 200) return false;
+      return true;
+    });
+  }, [search, cuisine, filter]);
+
+  const addToCart = (d: Dish, qty = 1) => {
+    setCart((prev) => {
+      const existing = prev.find((p) => p.id === d.id);
+      if (existing) return prev.map((p) => (p.id === d.id ? { ...p, qty: p.qty + qty } : p));
+      return [...prev, { ...d, qty }];
+    });
+    toast.success(`${d.dish} added to cart`, { description: `by ${d.chef}` });
+  };
+
+  const updateQty = (id: string, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((p) => (p.id === id ? { ...p, qty: p.qty + delta } : p))
+        .filter((p) => p.qty > 0),
+    );
+  };
+
+  const removeItem = (id: string) => setCart((prev) => prev.filter((p) => p.id !== id));
+
+  const toggleFav = (id: string, dish: string) => {
+    setFavorites((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+        toast(`Removed ${dish} from favorites`);
+      } else {
+        next.add(id);
+        toast.success(`Saved ${dish} to favorites`);
+      }
+      return next;
+    });
+  };
+
+  const cartCount = cart.reduce((s, c) => s + c.qty, 0);
+  const cartTotal = cart.reduce((s, c) => s + c.qty * c.price, 0);
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Nav />
-      <Hero />
-      <CuisineStrip />
-      <ChefsGrid />
+      <Nav
+        location={location}
+        setLocation={setLocation}
+        cartCount={cartCount}
+        onOpenCart={() => setCartOpen(true)}
+      />
+      <Hero onOrder={() => document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" })} />
+      <CuisineStrip selected={cuisine} onSelect={setCuisine} />
+      <ChefsGrid
+        items={filtered}
+        search={search}
+        setSearch={setSearch}
+        filter={filter}
+        setFilter={setFilter}
+        favorites={favorites}
+        toggleFav={toggleFav}
+        onSelect={setSelected}
+        onAdd={addToCart}
+        onClearFilters={() => {
+          setSearch("");
+          setCuisine("All");
+          setFilter("All");
+        }}
+      />
       <HowItWorks />
       <ChefCTA />
       <Footer />
+
+      <CartSheet
+        open={cartOpen}
+        onOpenChange={setCartOpen}
+        cart={cart}
+        total={cartTotal}
+        updateQty={updateQty}
+        removeItem={removeItem}
+        location={location}
+      />
+
+      <DishDialog
+        dish={selected}
+        onClose={() => setSelected(null)}
+        onAdd={(d, q) => {
+          addToCart(d, q);
+          setSelected(null);
+        }}
+        isFav={selected ? favorites.has(selected.id) : false}
+        toggleFav={toggleFav}
+      />
     </div>
   );
 }
 
-function Nav() {
+function Nav({
+  location,
+  setLocation,
+  cartCount,
+  onOpenCart,
+}: {
+  location: string;
+  setLocation: (v: string) => void;
+  cartCount: number;
+  onOpenCart: () => void;
+}) {
+  const [draft, setDraft] = useState(location);
+  const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-50 backdrop-blur-md bg-background/80 border-b border-border/60">
-      <div className="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
-        <a href="/" className="flex items-center gap-2">
+      <div className="max-w-7xl mx-auto flex items-center justify-between px-5 py-3 gap-3">
+        <a href="/" className="flex items-center gap-2 shrink-0">
           <div className="w-10 h-10 rounded-2xl bg-primary grid place-items-center text-2xl shadow-md rotate-[-6deg]">🍲</div>
-          <div className="leading-tight">
+          <div className="leading-tight hidden sm:block">
             <div className="font-display font-black text-xl text-cocoa">Ghorer Ranna</div>
             <div className="text-[10px] tracking-widest text-muted-foreground uppercase">ঘরের রান্না</div>
           </div>
         </a>
-        <div className="hidden md:flex items-center gap-2 bg-cream rounded-full px-4 py-2 border border-border w-[420px]">
-          <span>📍</span>
-          <input className="bg-transparent text-sm flex-1 outline-none" placeholder="Dhanmondi, Dhaka" defaultValue="Dhanmondi, Dhaka" />
-          <button className="text-xs bg-primary text-primary-foreground rounded-full px-3 py-1 font-semibold">Change</button>
-        </div>
+
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <button className="hidden md:flex items-center gap-2 bg-cream rounded-full px-4 py-2 border border-border w-[420px] text-left hover:border-primary transition">
+              <MapPin className="w-4 h-4 text-leaf" />
+              <span className="text-sm flex-1 truncate">{location}</span>
+              <span className="text-xs bg-primary text-primary-foreground rounded-full px-3 py-1 font-semibold">Change</span>
+            </button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Delivery location</DialogTitle>
+              <DialogDescription>We deliver across Dhaka. Pick the area where you want your food.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-3">
+              <Label htmlFor="loc">Your address</Label>
+              <Input id="loc" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="e.g. House 12, Road 5, Dhanmondi" />
+              <div className="flex flex-wrap gap-2">
+                {["Dhanmondi", "Gulshan", "Banani", "Uttara", "Mirpur", "Mohakhali", "Bashundhara"].map((a) => (
+                  <button key={a} onClick={() => setDraft(`${a}, Dhaka`)} className="text-xs px-3 py-1.5 rounded-full border border-border hover:bg-cream">
+                    {a}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                onClick={() => {
+                  setLocation(draft || "Dhaka");
+                  toast.success(`Delivering to ${draft || "Dhaka"}`);
+                  setOpen(false);
+                }}
+                className="bg-cocoa hover:bg-leaf text-cream"
+              >
+                Save location
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
         <div className="flex items-center gap-3">
-          <a href="#become-chef" className="hidden sm:inline text-sm font-semibold text-cocoa hover:text-leaf transition">Become a Home Chef</a>
-          <button className="bg-cocoa text-cream rounded-full px-4 py-2 text-sm font-semibold hover:bg-leaf transition">🛒 Cart</button>
+          <ChefSignupDialog>
+            <button className="hidden sm:inline text-sm font-semibold text-cocoa hover:text-leaf transition">Become a Home Chef</button>
+          </ChefSignupDialog>
+          <button
+            onClick={onOpenCart}
+            className="relative bg-cocoa text-cream rounded-full px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2"
+          >
+            <ShoppingBag className="w-4 h-4" /> Cart
+            {cartCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
+                {cartCount}
+              </span>
+            )}
+          </button>
         </div>
       </div>
     </header>
   );
 }
 
-function Hero() {
+function Hero({ onOrder }: { onOrder: () => void }) {
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0 -z-10 bg-gradient-to-br from-mango/40 via-cream to-background" />
@@ -101,12 +288,14 @@ function Hero() {
             Real home-cooked Bangladeshi food from talented housewives & home chefs across the city. No restaurants. No shortcuts. Just <em>ghorer khabar</em>.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#chefs" className="bg-cocoa text-cream font-bold px-7 py-4 rounded-full text-base shadow-lg shadow-cocoa/20 hover:scale-105 transition">
+            <button onClick={onOrder} className="bg-cocoa text-cream font-bold px-7 py-4 rounded-full text-base shadow-lg shadow-cocoa/20 hover:scale-105 transition">
               Order now →
-            </a>
-            <a href="#become-chef" className="bg-cream border-2 border-cocoa text-cocoa font-bold px-7 py-4 rounded-full text-base hover:bg-mango transition">
-              I cook at home 👩‍🍳
-            </a>
+            </button>
+            <ChefSignupDialog>
+              <button className="bg-cream border-2 border-cocoa text-cocoa font-bold px-7 py-4 rounded-full text-base hover:bg-mango transition">
+                I cook at home 👩‍🍳
+              </button>
+            </ChefSignupDialog>
           </div>
           <div className="mt-8 flex items-center gap-6 text-sm text-cocoa">
             <div><b className="text-xl font-display">240+</b> home chefs</div>
@@ -137,71 +326,383 @@ function Hero() {
   );
 }
 
-function CuisineStrip() {
+function CuisineStrip({ selected, onSelect }: { selected: Cuisine; onSelect: (c: Cuisine) => void }) {
   return (
     <section className="py-10 border-y border-border bg-cream">
       <div className="max-w-7xl mx-auto px-5">
         <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {cuisines.map((c) => (
-            <button key={c.name} className="shrink-0 group flex flex-col items-center gap-2 bg-background rounded-2xl px-6 py-4 border border-border hover:border-primary hover:shadow-md transition min-w-[110px]">
-              <span className="text-3xl group-hover:scale-110 transition">{c.emoji}</span>
-              <span className="text-sm font-semibold text-cocoa">{c.name}</span>
-            </button>
-          ))}
+          <button
+            onClick={() => onSelect("All")}
+            className={`shrink-0 group flex flex-col items-center gap-2 rounded-2xl px-6 py-4 border transition min-w-[110px] ${
+              selected === "All" ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border hover:border-primary text-cocoa"
+            }`}
+          >
+            <span className="text-3xl">✨</span>
+            <span className="text-sm font-semibold">All</span>
+          </button>
+          {cuisines.map((c) => {
+            const active = selected === c.name;
+            return (
+              <button
+                key={c.name}
+                onClick={() => onSelect(c.name)}
+                className={`shrink-0 group flex flex-col items-center gap-2 rounded-2xl px-6 py-4 border transition min-w-[110px] ${
+                  active ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border hover:border-primary text-cocoa"
+                }`}
+              >
+                <span className="text-3xl group-hover:scale-110 transition">{c.emoji}</span>
+                <span className="text-sm font-semibold">{c.name}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>
   );
 }
 
-function ChefsGrid() {
+function ChefsGrid({
+  items,
+  search,
+  setSearch,
+  filter,
+  setFilter,
+  favorites,
+  toggleFav,
+  onSelect,
+  onAdd,
+  onClearFilters,
+}: {
+  items: Dish[];
+  search: string;
+  setSearch: (v: string) => void;
+  filter: Filter;
+  setFilter: (f: Filter) => void;
+  favorites: Set<string>;
+  toggleFav: (id: string, dish: string) => void;
+  onSelect: (d: Dish) => void;
+  onAdd: (d: Dish) => void;
+  onClearFilters: () => void;
+}) {
+  const filters: Filter[] = ["All", "Lunch", "Dinner", "Under 30 min", "৳ Below 200"];
   return (
     <section id="chefs" className="py-16 md:py-24">
       <div className="max-w-7xl mx-auto px-5">
-        <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
+        <div className="flex items-end justify-between mb-6 flex-wrap gap-4">
           <div>
             <div className="text-leaf font-semibold text-sm uppercase tracking-widest mb-2">Cooking near you</div>
             <h2 className="font-display font-black text-4xl md:text-5xl text-cocoa">Today's home kitchens</h2>
           </div>
-          <div className="flex gap-2 flex-wrap">
-            {["All", "Lunch", "Dinner", "Under 30 min", "৳ Below 200"].map((f, i) => (
-              <button key={f} className={`text-sm font-semibold px-4 py-2 rounded-full border transition ${i === 0 ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border text-cocoa hover:border-primary"}`}>{f}</button>
-            ))}
+          <div className="relative w-full sm:w-80">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search dish, chef, area..."
+              className="w-full bg-cream rounded-full pl-10 pr-4 py-3 text-sm border border-border outline-none focus:border-primary"
+            />
           </div>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {chefs.map((c) => (
-            <article key={c.chef} className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition cursor-pointer">
-              <div className="relative aspect-[5/4] overflow-hidden">
-                <img src={c.img} alt={c.dish} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                <span className="absolute top-3 left-3 bg-background/95 backdrop-blur text-xs font-bold px-3 py-1.5 rounded-full text-cocoa">{c.badge}</span>
-                <button className="absolute top-3 right-3 w-9 h-9 rounded-full bg-background/95 grid place-items-center hover:bg-primary transition">♡</button>
-              </div>
-              <div className="p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="font-display font-bold text-xl text-cocoa leading-tight">{c.dish}</h3>
-                    <p className="text-sm text-muted-foreground mt-0.5">by <span className="font-semibold text-leaf">{c.chef}</span></p>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-display font-black text-2xl text-cocoa">৳{c.price}</div>
-                  </div>
-                </div>
-                <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1"><span className="text-turmeric">★</span> <b className="text-cocoa">{c.rating}</b></span>
-                  <span>📍 {c.area}</span>
-                  <span>⏱ {c.time}</span>
-                </div>
-                <button className="mt-4 w-full bg-primary text-primary-foreground font-bold py-3 rounded-full hover:bg-cocoa hover:text-cream transition">
-                  Add to cart
-                </button>
-              </div>
-            </article>
+        <div className="flex gap-2 flex-wrap mb-10">
+          {filters.map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              className={`text-sm font-semibold px-4 py-2 rounded-full border transition ${
+                filter === f ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border text-cocoa hover:border-primary"
+              }`}
+            >
+              {f}
+            </button>
           ))}
         </div>
+
+        {items.length === 0 ? (
+          <div className="text-center py-16 bg-cream rounded-3xl">
+            <div className="text-5xl mb-3">🍽️</div>
+            <h3 className="font-display font-bold text-2xl text-cocoa">No kitchens match that</h3>
+            <p className="text-muted-foreground mt-2">Try a different filter or search term.</p>
+            <button onClick={onClearFilters} className="mt-4 bg-cocoa text-cream font-semibold px-5 py-2.5 rounded-full">
+              Clear filters
+            </button>
+          </div>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {items.map((c) => {
+              const isFav = favorites.has(c.id);
+              return (
+                <article
+                  key={c.id}
+                  onClick={() => onSelect(c)}
+                  className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition cursor-pointer"
+                >
+                  <div className="relative aspect-[5/4] overflow-hidden">
+                    <img src={c.img} alt={c.dish} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                    <span className="absolute top-3 left-3 bg-background/95 backdrop-blur text-xs font-bold px-3 py-1.5 rounded-full text-cocoa">{c.badge}</span>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleFav(c.id, c.dish);
+                      }}
+                      className="absolute top-3 right-3 w-9 h-9 rounded-full bg-background/95 grid place-items-center hover:bg-primary transition"
+                      aria-label="Save to favorites"
+                    >
+                      <Heart className={`w-4 h-4 ${isFav ? "fill-red-500 text-red-500" : "text-cocoa"}`} />
+                    </button>
+                  </div>
+                  <div className="p-5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="font-display font-bold text-xl text-cocoa leading-tight">{c.dish}</h3>
+                        <p className="text-sm text-muted-foreground mt-0.5">by <span className="font-semibold text-leaf">{c.chef}</span></p>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-display font-black text-2xl text-cocoa">৳{c.price}</div>
+                      </div>
+                    </div>
+                    <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
+                      <span className="flex items-center gap-1"><span className="text-turmeric">★</span> <b className="text-cocoa">{c.rating}</b></span>
+                      <span>📍 {c.area}</span>
+                      <span>⏱ {c.time}</span>
+                    </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onAdd(c);
+                      }}
+                      className="mt-4 w-full bg-primary text-primary-foreground font-bold py-3 rounded-full hover:bg-cocoa hover:text-cream transition"
+                    >
+                      Add to cart
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
+  );
+}
+
+function DishDialog({
+  dish,
+  onClose,
+  onAdd,
+  isFav,
+  toggleFav,
+}: {
+  dish: Dish | null;
+  onClose: () => void;
+  onAdd: (d: Dish, qty: number) => void;
+  isFav: boolean;
+  toggleFav: (id: string, dish: string) => void;
+}) {
+  const [qty, setQty] = useState(1);
+  return (
+    <Dialog
+      open={!!dish}
+      onOpenChange={(o) => {
+        if (!o) {
+          onClose();
+          setQty(1);
+        }
+      }}
+    >
+      <DialogContent className="max-w-2xl p-0 overflow-hidden">
+        {dish && (
+          <>
+            <div className="relative aspect-[16/9]">
+              <img src={dish.img} alt={dish.dish} className="w-full h-full object-cover" />
+              <button
+                onClick={() => toggleFav(dish.id, dish.dish)}
+                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-background/95 grid place-items-center"
+                aria-label="Save to favorites"
+              >
+                <Heart className={`w-5 h-5 ${isFav ? "fill-red-500 text-red-500" : "text-cocoa"}`} />
+              </button>
+              <span className="absolute top-3 left-3 bg-background/95 text-xs font-bold px-3 py-1.5 rounded-full text-cocoa">{dish.badge}</span>
+            </div>
+            <div className="p-6">
+              <DialogHeader>
+                <DialogTitle className="font-display text-3xl text-cocoa">{dish.dish}</DialogTitle>
+                <DialogDescription>
+                  by <span className="font-semibold text-leaf">{dish.chef}</span> · 📍 {dish.area} · ⏱ {dish.time} · ★ {dish.rating}
+                </DialogDescription>
+              </DialogHeader>
+              <p className="text-muted-foreground mt-4">{dish.desc}</p>
+
+              <div className="mt-6 flex items-center justify-between">
+                <div className="flex items-center gap-3 bg-cream rounded-full px-2 py-1 border border-border">
+                  <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="w-9 h-9 grid place-items-center rounded-full hover:bg-background">
+                    <Minus className="w-4 h-4" />
+                  </button>
+                  <span className="font-bold w-6 text-center">{qty}</span>
+                  <button onClick={() => setQty((q) => q + 1)} className="w-9 h-9 grid place-items-center rounded-full hover:bg-background">
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="font-display font-black text-3xl text-cocoa">৳{dish.price * qty}</div>
+              </div>
+
+              <DialogFooter className="mt-6">
+                <Button onClick={() => onAdd(dish, qty)} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold py-6 rounded-full text-base">
+                  Add {qty} to cart · ৳{dish.price * qty}
+                </Button>
+              </DialogFooter>
+            </div>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function CartSheet({
+  open,
+  onOpenChange,
+  cart,
+  total,
+  updateQty,
+  removeItem,
+  location,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  cart: CartItem[];
+  total: number;
+  updateQty: (id: string, delta: number) => void;
+  removeItem: (id: string) => void;
+  location: string;
+}) {
+  const delivery = cart.length > 0 ? 60 : 0;
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="w-full sm:max-w-md flex flex-col">
+        <SheetHeader>
+          <SheetTitle className="font-display text-2xl text-cocoa">Your cart</SheetTitle>
+          <p className="text-xs text-muted-foreground flex items-center gap-1"><MapPin className="w-3 h-3" /> {location}</p>
+        </SheetHeader>
+
+        <div className="flex-1 overflow-y-auto -mx-6 px-6 py-4 space-y-3">
+          {cart.length === 0 ? (
+            <div className="text-center py-16">
+              <div className="text-5xl mb-3">🛒</div>
+              <p className="font-display font-bold text-xl text-cocoa">Your cart is empty</p>
+              <p className="text-sm text-muted-foreground mt-1">Browse home kitchens to add a meal.</p>
+            </div>
+          ) : (
+            cart.map((c) => (
+              <div key={c.id} className="flex gap-3 bg-cream rounded-2xl p-3 border border-border">
+                <img src={c.img} alt={c.dish} className="w-16 h-16 rounded-xl object-cover" />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-bold text-cocoa truncate">{c.dish}</div>
+                      <div className="text-xs text-muted-foreground truncate">by {c.chef}</div>
+                    </div>
+                    <button onClick={() => removeItem(c.id)} className="text-muted-foreground hover:text-destructive shrink-0" aria-label="Remove">
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between mt-2">
+                    <div className="flex items-center gap-2 bg-background rounded-full px-1 py-0.5 border border-border">
+                      <button onClick={() => updateQty(c.id, -1)} className="w-7 h-7 grid place-items-center rounded-full hover:bg-cream">
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="font-bold text-sm w-5 text-center">{c.qty}</span>
+                      <button onClick={() => updateQty(c.id, 1)} className="w-7 h-7 grid place-items-center rounded-full hover:bg-cream">
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+                    <div className="font-display font-black text-cocoa">৳{c.price * c.qty}</div>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {cart.length > 0 && (
+          <SheetFooter className="border-t border-border pt-4">
+            <div className="w-full space-y-2">
+              <div className="flex justify-between text-sm text-muted-foreground">
+                <span>Subtotal</span>
+                <span>৳{total}</span>
+              </div>
+              <div className="flex justify-between text-sm text-muted-foreground">
+                <span>Delivery</span>
+                <span>৳{delivery}</span>
+              </div>
+              <div className="flex justify-between font-display font-black text-xl text-cocoa pt-2 border-t border-border">
+                <span>Total</span>
+                <span>৳{total + delivery}</span>
+              </div>
+              <Button
+                onClick={() => {
+                  toast.success("Order placed! 🎉", { description: `Your food will arrive at ${location} soon.` });
+                  onOpenChange(false);
+                }}
+                className="w-full bg-cocoa hover:bg-leaf text-cream font-bold py-6 rounded-full text-base mt-2"
+              >
+                Place order · ৳{total + delivery}
+              </Button>
+            </div>
+          </SheetFooter>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function ChefSignupDialog({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ name: "", phone: "", area: "", specialty: "" });
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="font-display text-2xl text-cocoa">Become a Home Chef 👩‍🍳</DialogTitle>
+          <DialogDescription>Tell us about your cooking. We'll reach out within 24 hours.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3">
+          <div>
+            <Label htmlFor="name">Your name</Label>
+            <Input id="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Tahmina Akter" />
+          </div>
+          <div>
+            <Label htmlFor="phone">Phone number</Label>
+            <Input id="phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="01XXXXXXXXX" />
+          </div>
+          <div>
+            <Label htmlFor="area">Your area in Dhaka</Label>
+            <Input id="area" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} placeholder="e.g. Mirpur 10" />
+          </div>
+          <div>
+            <Label htmlFor="spec">What do you cook best?</Label>
+            <Textarea id="spec" value={form.specialty} onChange={(e) => setForm({ ...form, specialty: e.target.value })} placeholder="e.g. Kacchi biriyani, beef tehari, pitha..." />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button
+            onClick={() => {
+              if (!form.name || !form.phone) {
+                toast.error("Please add your name and phone");
+                return;
+              }
+              toast.success(`Welcome, ${form.name}! 🎉`, { description: "Our team will call you within 24 hours." });
+              setOpen(false);
+              setForm({ name: "", phone: "", area: "", specialty: "" });
+            }}
+            className="bg-cocoa hover:bg-leaf text-cream font-bold rounded-full"
+          >
+            Submit application
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -255,9 +756,11 @@ function ChefCTA() {
                 </div>
               ))}
             </div>
-            <button className="mt-8 bg-primary text-cocoa font-bold px-8 py-4 rounded-full hover:bg-mango transition shadow-xl">
-              Start cooking with us →
-            </button>
+            <ChefSignupDialog>
+              <button className="mt-8 bg-primary text-cocoa font-bold px-8 py-4 rounded-full hover:bg-mango transition shadow-xl">
+                Start cooking with us →
+              </button>
+            </ChefSignupDialog>
           </div>
         </div>
       </div>
