@@ -56,15 +56,16 @@ type Dish = {
   badge: string;
   cuisine: Cuisine;
   desc: string;
+  bkash: string; // chef's personal bKash number
 };
 
-const chefs: Dish[] = [
-  { id: "biriyani", dish: "Kacchi Biriyani", chef: "Munni's Kitchen", area: "Dhanmondi", price: 280, rating: 4.9, time: "35 min", timeMin: 35, meal: "Lunch", img: biriyani, badge: "🔥 Hot", cuisine: "Biriyani", desc: "Slow-cooked mutton kacchi with aromatic basmati, kewra and ghee. Served with borhani & salad." },
-  { id: "rui", dish: "Rui Maach & Bhaat", chef: "Tahmina's Rannaghor", area: "Mirpur", price: 220, rating: 4.8, time: "40 min", timeMin: 40, meal: "Lunch", img: rui, badge: "🐟 Fresh", cuisine: "Maach-Bhaat", desc: "Fresh river rui in light mustard-onion gravel with steamed rice and dal." },
-  { id: "luchi", dish: "Luchi & Aloor Dom", chef: "Shapla's Breakfast", area: "Mohakhali", price: 150, rating: 4.7, time: "25 min", timeMin: 25, meal: "Breakfast", img: luchi, badge: "🌅 Morning", cuisine: "Bhorta", desc: "Hand-rolled luchi with spicy aloor dom — a classic Bangla breakfast." },
-  { id: "tehari", dish: "Beef Tehari", chef: "Roksana Apa", area: "Uttara", price: 260, rating: 4.9, time: "45 min", timeMin: 45, meal: "Dinner", img: tehari, badge: "💯 Popular", cuisine: "Tehari", desc: "Old-Dhaka style beef tehari, slow cooked with mustard oil and whole spices." },
-  { id: "khichuri", dish: "Chicken Khichuri", chef: "Salma's Comfort", area: "Banani", price: 180, rating: 4.8, time: "30 min", timeMin: 30, meal: "Dinner", img: khichuri, badge: "☔ Rainy fav", cuisine: "Khichuri", desc: "Bhuna khichuri with tender chicken, served with beguni and dim bhaja." },
-  { id: "polao", dish: "Morog Polao", chef: "Nasrin's Dawat", area: "Gulshan", price: 320, rating: 5.0, time: "50 min", timeMin: 50, meal: "Dinner", img: polao, badge: "✨ New", cuisine: "Biriyani", desc: "Festive morog polao with whole chicken pieces, fried onions and raisins." },
+const initialChefs: Dish[] = [
+  { id: "biriyani", dish: "Kacchi Biriyani", chef: "Munni's Kitchen", area: "Dhanmondi", price: 280, rating: 4.9, time: "35 min", timeMin: 35, meal: "Lunch", img: biriyani, badge: "🔥 Hot", cuisine: "Biriyani", desc: "Slow-cooked mutton kacchi with aromatic basmati, kewra and ghee. Served with borhani & salad.", bkash: "01711-234567" },
+  { id: "rui", dish: "Rui Maach & Bhaat", chef: "Tahmina's Rannaghor", area: "Mirpur", price: 220, rating: 4.8, time: "40 min", timeMin: 40, meal: "Lunch", img: rui, badge: "🐟 Fresh", cuisine: "Maach-Bhaat", desc: "Fresh river rui in light mustard-onion gravel with steamed rice and dal.", bkash: "01812-345678" },
+  { id: "luchi", dish: "Luchi & Aloor Dom", chef: "Shapla's Breakfast", area: "Mohakhali", price: 150, rating: 4.7, time: "25 min", timeMin: 25, meal: "Breakfast", img: luchi, badge: "🌅 Morning", cuisine: "Bhorta", desc: "Hand-rolled luchi with spicy aloor dom — a classic Bangla breakfast.", bkash: "01913-456789" },
+  { id: "tehari", dish: "Beef Tehari", chef: "Roksana Apa", area: "Uttara", price: 260, rating: 4.9, time: "45 min", timeMin: 45, meal: "Dinner", img: tehari, badge: "💯 Popular", cuisine: "Tehari", desc: "Old-Dhaka style beef tehari, slow cooked with mustard oil and whole spices.", bkash: "01611-567890" },
+  { id: "khichuri", dish: "Chicken Khichuri", chef: "Salma's Comfort", area: "Banani", price: 180, rating: 4.8, time: "30 min", timeMin: 30, meal: "Dinner", img: khichuri, badge: "☔ Rainy fav", cuisine: "Khichuri", desc: "Bhuna khichuri with tender chicken, served with beguni and dim bhaja.", bkash: "01515-678901" },
+  { id: "polao", dish: "Morog Polao", chef: "Nasrin's Dawat", area: "Gulshan", price: 320, rating: 5.0, time: "50 min", timeMin: 50, meal: "Dinner", img: polao, badge: "✨ New", cuisine: "Biriyani", desc: "Festive morog polao with whole chicken pieces, fried onions and raisins.", bkash: "01717-789012" },
 ];
 
 type CartItem = Dish & { qty: number };
