@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, Search, MapPin, ShoppingBag, Heart, X } from "lucide-react";
+import { Minus, Plus, Search, MapPin, ShoppingBag, Heart, X, Upload, Smartphone, Copy, Check } from "lucide-react";
 import heroThali from "@/assets/hero-thali.jpg";
 import biriyani from "@/assets/dish-biriyani.jpg";
 import rui from "@/assets/dish-rui.jpg";
