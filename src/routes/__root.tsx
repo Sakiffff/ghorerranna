@@ -32,11 +32,15 @@ export const Route = createRootRoute({
       { title: "Ghorer Ranna — Home-cooked food in Dhaka" },
       { name: "description", content: "Order real home-cooked Bangladeshi food from talented home chefs across Dhaka." },
       { name: "author", content: "Ghorer Ranna" },
-      { property: "og:title", content: "Ghorer Ranna — ঘরের রান্না" },
-      { property: "og:description", content: "Real home cooks. Real Bangladeshi flavors. Delivered across Dhaka." },
+      { property: "og:title", content: "Ghorer Ranna — Home-cooked food in Dhaka" },
+      { property: "og:description", content: "Order real home-cooked Bangladeshi food from talented home chefs across Dhaka." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Ghorer Ranna — Home-cooked food in Dhaka" },
+      { name: "twitter:description", content: "Order real home-cooked Bangladeshi food from talented home chefs across Dhaka." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/b4cbcfa4-6fb9-46ec-bf27-68b542bb49f8" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/b4cbcfa4-6fb9-46ec-bf27-68b542bb49f8" },
     ],
     links: [
       {
