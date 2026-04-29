@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, Search, MapPin, ShoppingBag, Heart, X } from "lucide-react";
+import { Minus, Plus, Search, MapPin, ShoppingBag, Heart, X, Upload, Smartphone, Copy, Check } from "lucide-react";
 import heroThali from "@/assets/hero-thali.jpg";
 import biriyani from "@/assets/dish-biriyani.jpg";
 import rui from "@/assets/dish-rui.jpg";
@@ -56,15 +56,16 @@ type Dish = {
   badge: string;
   cuisine: Cuisine;
   desc: string;
+  bkash: string; // chef's personal bKash number
 };
 
-const chefs: Dish[] = [
-  { id: "biriyani", dish: "Kacchi Biriyani", chef: "Munni's Kitchen", area: "Dhanmondi", price: 280, rating: 4.9, time: "35 min", timeMin: 35, meal: "Lunch", img: biriyani, badge: "🔥 Hot", cuisine: "Biriyani", desc: "Slow-cooked mutton kacchi with aromatic basmati, kewra and ghee. Served with borhani & salad." },
-  { id: "rui", dish: "Rui Maach & Bhaat", chef: "Tahmina's Rannaghor", area: "Mirpur", price: 220, rating: 4.8, time: "40 min", timeMin: 40, meal: "Lunch", img: rui, badge: "🐟 Fresh", cuisine: "Maach-Bhaat", desc: "Fresh river rui in light mustard-onion gravel with steamed rice and dal." },
-  { id: "luchi", dish: "Luchi & Aloor Dom", chef: "Shapla's Breakfast", area: "Mohakhali", price: 150, rating: 4.7, time: "25 min", timeMin: 25, meal: "Breakfast", img: luchi, badge: "🌅 Morning", cuisine: "Bhorta", desc: "Hand-rolled luchi with spicy aloor dom — a classic Bangla breakfast." },
-  { id: "tehari", dish: "Beef Tehari", chef: "Roksana Apa", area: "Uttara", price: 260, rating: 4.9, time: "45 min", timeMin: 45, meal: "Dinner", img: tehari, badge: "💯 Popular", cuisine: "Tehari", desc: "Old-Dhaka style beef tehari, slow cooked with mustard oil and whole spices." },
-  { id: "khichuri", dish: "Chicken Khichuri", chef: "Salma's Comfort", area: "Banani", price: 180, rating: 4.8, time: "30 min", timeMin: 30, meal: "Dinner", img: khichuri, badge: "☔ Rainy fav", cuisine: "Khichuri", desc: "Bhuna khichuri with tender chicken, served with beguni and dim bhaja." },
-  { id: "polao", dish: "Morog Polao", chef: "Nasrin's Dawat", area: "Gulshan", price: 320, rating: 5.0, time: "50 min", timeMin: 50, meal: "Dinner", img: polao, badge: "✨ New", cuisine: "Biriyani", desc: "Festive morog polao with whole chicken pieces, fried onions and raisins." },
+const initialChefs: Dish[] = [
+  { id: "biriyani", dish: "Kacchi Biriyani", chef: "Munni's Kitchen", area: "Dhanmondi", price: 280, rating: 4.9, time: "35 min", timeMin: 35, meal: "Lunch", img: biriyani, badge: "🔥 Hot", cuisine: "Biriyani", desc: "Slow-cooked mutton kacchi with aromatic basmati, kewra and ghee. Served with borhani & salad.", bkash: "01711-234567" },
+  { id: "rui", dish: "Rui Maach & Bhaat", chef: "Tahmina's Rannaghor", area: "Mirpur", price: 220, rating: 4.8, time: "40 min", timeMin: 40, meal: "Lunch", img: rui, badge: "🐟 Fresh", cuisine: "Maach-Bhaat", desc: "Fresh river rui in light mustard-onion gravel with steamed rice and dal.", bkash: "01812-345678" },
+  { id: "luchi", dish: "Luchi & Aloor Dom", chef: "Shapla's Breakfast", area: "Mohakhali", price: 150, rating: 4.7, time: "25 min", timeMin: 25, meal: "Breakfast", img: luchi, badge: "🌅 Morning", cuisine: "Bhorta", desc: "Hand-rolled luchi with spicy aloor dom — a classic Bangla breakfast.", bkash: "01913-456789" },
+  { id: "tehari", dish: "Beef Tehari", chef: "Roksana Apa", area: "Uttara", price: 260, rating: 4.9, time: "45 min", timeMin: 45, meal: "Dinner", img: tehari, badge: "💯 Popular", cuisine: "Tehari", desc: "Old-Dhaka style beef tehari, slow cooked with mustard oil and whole spices.", bkash: "01611-567890" },
+  { id: "khichuri", dish: "Chicken Khichuri", chef: "Salma's Comfort", area: "Banani", price: 180, rating: 4.8, time: "30 min", timeMin: 30, meal: "Dinner", img: khichuri, badge: "☔ Rainy fav", cuisine: "Khichuri", desc: "Bhuna khichuri with tender chicken, served with beguni and dim bhaja.", bkash: "01515-678901" },
+  { id: "polao", dish: "Morog Polao", chef: "Nasrin's Dawat", area: "Gulshan", price: 320, rating: 5.0, time: "50 min", timeMin: 50, meal: "Dinner", img: polao, badge: "✨ New", cuisine: "Biriyani", desc: "Festive morog polao with whole chicken pieces, fried onions and raisins.", bkash: "01717-789012" },
 ];
 
 type CartItem = Dish & { qty: number };
@@ -78,6 +79,8 @@ function Index() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [selected, setSelected] = useState<Dish | null>(null);
+  const [chefs, setChefs] = useState<Dish[]>(initialChefs);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const filtered = useMemo(() => {
     return chefs.filter((c) => {
@@ -89,7 +92,7 @@ function Index() {
       if (filter === "৳ Below 200" && c.price >= 200) return false;
       return true;
     });
-  }, [search, cuisine, filter]);
+  }, [search, cuisine, filter, chefs]);
 
   const addToCart = (d: Dish, qty = 1) => {
     setCart((prev) => {
@@ -124,6 +127,10 @@ function Index() {
     });
   };
 
+  const addChefDishes = (newDishes: Dish[]) => {
+    setChefs((prev) => [...newDishes, ...prev]);
+  };
+
   const cartCount = cart.reduce((s, c) => s + c.qty, 0);
   const cartTotal = cart.reduce((s, c) => s + c.qty * c.price, 0);
 
@@ -134,8 +141,12 @@ function Index() {
         setLocation={setLocation}
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
+        onChefSubmit={addChefDishes}
       />
-      <Hero onOrder={() => document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" })} />
+      <Hero
+        onOrder={() => document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" })}
+        onChefSubmit={addChefDishes}
+      />
       <CuisineStrip selected={cuisine} onSelect={setCuisine} />
       <ChefsGrid
         items={filtered}
@@ -154,7 +165,7 @@ function Index() {
         }}
       />
       <HowItWorks />
-      <ChefCTA />
+      <ChefCTA onChefSubmit={addChefDishes} />
       <Footer />
 
       <CartSheet
@@ -165,6 +176,22 @@ function Index() {
         updateQty={updateQty}
         removeItem={removeItem}
         location={location}
+        onCheckout={() => {
+          setCartOpen(false);
+          setCheckoutOpen(true);
+        }}
+      />
+
+      <BkashCheckoutDialog
+        open={checkoutOpen}
+        onOpenChange={setCheckoutOpen}
+        cart={cart}
+        total={cartTotal}
+        location={location}
+        onPaid={() => {
+          setCart([]);
+          setCheckoutOpen(false);
+        }}
       />
 
       <DishDialog
@@ -186,11 +213,13 @@ function Nav({
   setLocation,
   cartCount,
   onOpenCart,
+  onChefSubmit,
 }: {
   location: string;
   setLocation: (v: string) => void;
   cartCount: number;
   onOpenCart: () => void;
+  onChefSubmit: (dishes: Dish[]) => void;
 }) {
   const [draft, setDraft] = useState(location);
   const [open, setOpen] = useState(false);
@@ -245,7 +274,7 @@ function Nav({
         </Dialog>
 
         <div className="flex items-center gap-3">
-          <ChefSignupDialog>
+          <ChefSignupDialog onChefSubmit={onChefSubmit}>
             <button className="hidden sm:inline text-sm font-semibold text-cocoa hover:text-leaf transition">Become a Home Chef</button>
           </ChefSignupDialog>
           <button
@@ -265,7 +294,7 @@ function Nav({
   );
 }
 
-function Hero({ onOrder }: { onOrder: () => void }) {
+function Hero({ onOrder, onChefSubmit }: { onOrder: () => void; onChefSubmit: (dishes: Dish[]) => void }) {
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0 -z-10 bg-gradient-to-br from-mango/40 via-cream to-background" />
@@ -291,7 +320,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
             <button onClick={onOrder} className="bg-cocoa text-cream font-bold px-7 py-4 rounded-full text-base shadow-lg shadow-cocoa/20 hover:scale-105 transition">
               Order now →
             </button>
-            <ChefSignupDialog>
+            <ChefSignupDialog onChefSubmit={onChefSubmit}>
               <button className="bg-cream border-2 border-cocoa text-cocoa font-bold px-7 py-4 rounded-full text-base hover:bg-mango transition">
                 I cook at home 👩‍🍳
               </button>
@@ -567,6 +596,7 @@ function CartSheet({
   updateQty,
   removeItem,
   location,
+  onCheckout,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -575,6 +605,7 @@ function CartSheet({
   updateQty: (id: string, delta: number) => void;
   removeItem: (id: string) => void;
   location: string;
+  onCheckout: () => void;
 }) {
   const delivery = cart.length > 0 ? 60 : 0;
   return (
@@ -640,13 +671,10 @@ function CartSheet({
                 <span>৳{total + delivery}</span>
               </div>
               <Button
-                onClick={() => {
-                  toast.success("Order placed! 🎉", { description: `Your food will arrive at ${location} soon.` });
-                  onOpenChange(false);
-                }}
-                className="w-full bg-cocoa hover:bg-leaf text-cream font-bold py-6 rounded-full text-base mt-2"
+                onClick={onCheckout}
+                className="w-full bg-[#E2136E] hover:bg-[#c5105f] text-white font-bold py-6 rounded-full text-base mt-2 flex items-center gap-2 justify-center"
               >
-                Place order · ৳{total + delivery}
+                <Smartphone className="w-5 h-5" /> Pay with bKash · ৳{total + delivery}
               </Button>
             </div>
           </SheetFooter>
@@ -656,49 +684,380 @@ function CartSheet({
   );
 }
 
-function ChefSignupDialog({ children }: { children: React.ReactNode }) {
+type MenuDraft = { dish: string; price: string; cuisine: Cuisine; meal: "Lunch" | "Dinner" | "Breakfast"; img: string; desc: string };
+
+const FALLBACK_DISH_IMG =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 320'><defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='1'><stop offset='0' stop-color='%23F5C45E'/><stop offset='1' stop-color='%23E27D3F'/></linearGradient></defs><rect width='400' height='320' fill='url(%23g)'/><text x='50%25' y='55%25' font-size='110' text-anchor='middle' dominant-baseline='middle'>🍲</text></svg>`,
+  );
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result as string);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+function ChefSignupDialog({ children, onChefSubmit }: { children: React.ReactNode; onChefSubmit: (dishes: Dish[]) => void }) {
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", phone: "", area: "", specialty: "" });
+  const [form, setForm] = useState({ name: "", phone: "", bkash: "", area: "", photo: "" });
+  const [menu, setMenu] = useState<MenuDraft[]>([
+    { dish: "", price: "", cuisine: "Biriyani", meal: "Lunch", img: "", desc: "" },
+  ]);
+
+  const reset = () => {
+    setForm({ name: "", phone: "", bkash: "", area: "", photo: "" });
+    setMenu([{ dish: "", price: "", cuisine: "Biriyani", meal: "Lunch", img: "", desc: "" }]);
+  };
+
+  const updateMenu = (i: number, patch: Partial<MenuDraft>) => {
+    setMenu((prev) => prev.map((m, idx) => (idx === i ? { ...m, ...patch } : m)));
+  };
+
+  const addMenuItem = () =>
+    setMenu((prev) => [...prev, { dish: "", price: "", cuisine: "Biriyani", meal: "Lunch", img: "", desc: "" }]);
+
+  const removeMenuItem = (i: number) => setMenu((prev) => prev.filter((_, idx) => idx !== i));
+
+  const handleSubmit = () => {
+    if (!form.name.trim() || !form.phone.trim() || !form.bkash.trim() || !form.area.trim()) {
+      toast.error("Please fill name, phone, bKash number and area");
+      return;
+    }
+    const validDishes = menu.filter((m) => m.dish.trim() && Number(m.price) > 0);
+    if (validDishes.length === 0) {
+      toast.error("Add at least one dish with a price");
+      return;
+    }
+    const chefName = `${form.name.split(" ")[0]}'s Kitchen`;
+    const stamp = Date.now();
+    const newDishes: Dish[] = validDishes.map((m, i) => ({
+      id: `chef-${stamp}-${i}`,
+      dish: m.dish.trim(),
+      chef: chefName,
+      area: form.area.trim(),
+      price: Number(m.price),
+      rating: 5.0,
+      time: "40 min",
+      timeMin: 40,
+      meal: m.meal,
+      img: m.img || form.photo || FALLBACK_DISH_IMG,
+      badge: "✨ New chef",
+      cuisine: m.cuisine,
+      desc: m.desc.trim() || `Home-cooked ${m.dish} by ${chefName}.`,
+      bkash: form.bkash.trim(),
+    }));
+    onChefSubmit(newDishes);
+    toast.success(`Welcome, ${form.name}! 🎉`, { description: `${newDishes.length} dish(es) live on Ghorer Ranna.` });
+    setOpen(false);
+    reset();
+  };
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) reset(); }}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl text-cocoa">Become a Home Chef 👩‍🍳</DialogTitle>
-          <DialogDescription>Tell us about your cooking. We'll reach out within 24 hours.</DialogDescription>
+          <DialogDescription>
+            Set your kitchen, add your menu and your bKash number. Customers pay you directly to bKash.
+          </DialogDescription>
         </DialogHeader>
-        <div className="space-y-3">
-          <div>
-            <Label htmlFor="name">Your name</Label>
-            <Input id="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Tahmina Akter" />
+
+        <div className="space-y-4">
+          {/* Photo */}
+          <div className="flex items-center gap-4">
+            <div className="w-20 h-20 rounded-full bg-cream border border-border overflow-hidden grid place-items-center shrink-0">
+              {form.photo ? (
+                <img src={form.photo} alt="Your kitchen" className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-3xl">👩‍🍳</span>
+              )}
+            </div>
+            <label className="cursor-pointer inline-flex items-center gap-2 text-sm font-semibold text-cocoa border border-border rounded-full px-4 py-2 hover:bg-cream">
+              <Upload className="w-4 h-4" /> Upload your kitchen photo
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  const url = await fileToDataUrl(f);
+                  setForm((p) => ({ ...p, photo: url }));
+                }}
+              />
+            </label>
           </div>
-          <div>
-            <Label htmlFor="phone">Phone number</Label>
-            <Input id="phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="01XXXXXXXXX" />
+
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <Label htmlFor="name">Your name</Label>
+              <Input id="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Tahmina Akter" />
+            </div>
+            <div>
+              <Label htmlFor="phone">Phone number</Label>
+              <Input id="phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="01XXXXXXXXX" />
+            </div>
+            <div>
+              <Label htmlFor="bkash" className="flex items-center gap-1">
+                <span className="inline-block w-3 h-3 rounded-full bg-[#E2136E]" /> bKash number (for payments)
+              </Label>
+              <Input
+                id="bkash"
+                value={form.bkash}
+                onChange={(e) => setForm({ ...form, bkash: e.target.value })}
+                placeholder="01XXXXXXXXX"
+              />
+              <p className="text-[11px] text-muted-foreground mt-1">Customers will send payment directly to this number.</p>
+            </div>
+            <div>
+              <Label htmlFor="area">Your area in Dhaka</Label>
+              <Input id="area" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} placeholder="e.g. Mirpur 10" />
+            </div>
           </div>
-          <div>
-            <Label htmlFor="area">Your area in Dhaka</Label>
-            <Input id="area" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} placeholder="e.g. Mirpur 10" />
-          </div>
-          <div>
-            <Label htmlFor="spec">What do you cook best?</Label>
-            <Textarea id="spec" value={form.specialty} onChange={(e) => setForm({ ...form, specialty: e.target.value })} placeholder="e.g. Kacchi biriyani, beef tehari, pitha..." />
+
+          {/* Menu builder */}
+          <div className="border-t border-border pt-4">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h4 className="font-display font-bold text-lg text-cocoa">Your menu</h4>
+                <p className="text-xs text-muted-foreground">Add the dishes you cook. Photo is optional.</p>
+              </div>
+              <Button type="button" onClick={addMenuItem} variant="outline" size="sm" className="rounded-full">
+                <Plus className="w-4 h-4 mr-1" /> Add dish
+              </Button>
+            </div>
+
+            <div className="space-y-3">
+              {menu.map((m, i) => (
+                <div key={i} className="bg-cream rounded-2xl p-3 border border-border space-y-3">
+                  <div className="flex gap-3">
+                    <label className="cursor-pointer w-20 h-20 rounded-xl overflow-hidden bg-background border border-border grid place-items-center shrink-0">
+                      {m.img ? (
+                        <img src={m.img} alt={m.dish} className="w-full h-full object-cover" />
+                      ) : (
+                        <Upload className="w-5 h-5 text-muted-foreground" />
+                      )}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (f) updateMenu(i, { img: await fileToDataUrl(f) });
+                        }}
+                      />
+                    </label>
+                    <div className="flex-1 grid grid-cols-2 gap-2">
+                      <Input
+                        value={m.dish}
+                        onChange={(e) => updateMenu(i, { dish: e.target.value })}
+                        placeholder="Dish name (e.g. Kacchi)"
+                      />
+                      <Input
+                        type="number"
+                        value={m.price}
+                        onChange={(e) => updateMenu(i, { price: e.target.value })}
+                        placeholder="Price ৳"
+                      />
+                      <select
+                        value={m.cuisine}
+                        onChange={(e) => updateMenu(i, { cuisine: e.target.value as Cuisine })}
+                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                      >
+                        {cuisines.map((c) => (
+                          <option key={c.name} value={c.name}>{c.emoji} {c.name}</option>
+                        ))}
+                      </select>
+                      <select
+                        value={m.meal}
+                        onChange={(e) => updateMenu(i, { meal: e.target.value as MenuDraft["meal"] })}
+                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                      >
+                        <option value="Breakfast">Breakfast</option>
+                        <option value="Lunch">Lunch</option>
+                        <option value="Dinner">Dinner</option>
+                      </select>
+                    </div>
+                    {menu.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeMenuItem(i)}
+                        className="text-muted-foreground hover:text-destructive shrink-0"
+                        aria-label="Remove dish"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                  <Textarea
+                    value={m.desc}
+                    onChange={(e) => updateMenu(i, { desc: e.target.value })}
+                    placeholder="Short description (optional)"
+                    rows={2}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
+
+        <DialogFooter>
+          <Button onClick={handleSubmit} className="bg-cocoa hover:bg-leaf text-cream font-bold rounded-full">
+            Publish my kitchen 🚀
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function BkashCheckoutDialog({
+  open,
+  onOpenChange,
+  cart,
+  total,
+  location,
+  onPaid,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  cart: CartItem[];
+  total: number;
+  location: string;
+  onPaid: () => void;
+}) {
+  const [trxId, setTrxId] = useState("");
+  const [copied, setCopied] = useState<string | null>(null);
+  const delivery = cart.length > 0 ? 60 : 0;
+  const grand = total + delivery;
+
+  // Group cart items by chef + bkash so each chef gets their own payment
+  const groups = useMemo(() => {
+    const map = new Map<string, { chef: string; bkash: string; items: CartItem[]; subtotal: number }>();
+    for (const item of cart) {
+      const key = `${item.chef}|${item.bkash}`;
+      const g = map.get(key) ?? { chef: item.chef, bkash: item.bkash, items: [], subtotal: 0 };
+      g.items.push(item);
+      g.subtotal += item.price * item.qty;
+      map.set(key, g);
+    }
+    return Array.from(map.values());
+  }, [cart]);
+
+  const copy = async (n: string) => {
+    try {
+      await navigator.clipboard.writeText(n.replace(/[^0-9]/g, ""));
+      setCopied(n);
+      toast.success("bKash number copied");
+      setTimeout(() => setCopied(null), 1500);
+    } catch {
+      toast.error("Could not copy");
+    }
+  };
+
+  const confirm = () => {
+    if (trxId.trim().length < 6) {
+      toast.error("Please enter your bKash Transaction ID");
+      return;
+    }
+    toast.success("Payment confirmed! 🎉", {
+      description: `Order placed for ${location}. Trx: ${trxId.trim()}`,
+    });
+    setTrxId("");
+    onPaid();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="font-display text-2xl text-cocoa flex items-center gap-2">
+            <span className="inline-grid place-items-center w-9 h-9 rounded-xl bg-[#E2136E] text-white font-black text-sm">bK</span>
+            Pay with bKash
+          </DialogTitle>
+          <DialogDescription>
+            Send payment directly to your home chef's personal bKash number, then enter the Transaction ID below to confirm.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-3">
+          {groups.map((g) => (
+            <div key={g.bkash} className="rounded-2xl border border-border bg-cream p-4">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <div>
+                  <div className="text-xs text-muted-foreground">Pay to</div>
+                  <div className="font-display font-bold text-cocoa">{g.chef}</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-xs text-muted-foreground">Subtotal</div>
+                  <div className="font-display font-black text-cocoa">৳{g.subtotal}</div>
+                </div>
+              </div>
+              <button
+                onClick={() => copy(g.bkash)}
+                className="w-full flex items-center justify-between gap-2 bg-background border border-dashed border-[#E2136E] rounded-xl px-3 py-2 hover:bg-[#E2136E]/5"
+              >
+                <div className="flex items-center gap-2">
+                  <Smartphone className="w-4 h-4 text-[#E2136E]" />
+                  <span className="font-mono font-bold text-cocoa tracking-wide">{g.bkash}</span>
+                </div>
+                {copied === g.bkash ? (
+                  <Check className="w-4 h-4 text-leaf" />
+                ) : (
+                  <Copy className="w-4 h-4 text-muted-foreground" />
+                )}
+              </button>
+              <ul className="mt-2 text-xs text-muted-foreground space-y-0.5">
+                {g.items.map((i) => (
+                  <li key={i.id} className="flex justify-between">
+                    <span>{i.qty}× {i.dish}</span>
+                    <span>৳{i.qty * i.price}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          <div className="rounded-2xl bg-background border border-border p-3 text-xs text-muted-foreground space-y-1">
+            <div className="font-semibold text-cocoa text-sm mb-1">How to pay:</div>
+            <div>1. Open bKash app → <b>Send Money</b></div>
+            <div>2. Enter the chef's number above & the exact amount</div>
+            <div>3. Copy the <b>Transaction ID</b> from your confirmation SMS</div>
+            <div>4. Paste it below and confirm your order</div>
+          </div>
+
+          <div className="flex justify-between text-sm pt-1">
+            <span className="text-muted-foreground">Delivery fee (paid on delivery)</span>
+            <span className="font-semibold text-cocoa">৳{delivery}</span>
+          </div>
+          <div className="flex justify-between font-display font-black text-lg text-cocoa">
+            <span>Grand total</span>
+            <span>৳{grand}</span>
+          </div>
+
+          <div>
+            <Label htmlFor="trx">bKash Transaction ID</Label>
+            <Input
+              id="trx"
+              value={trxId}
+              onChange={(e) => setTrxId(e.target.value)}
+              placeholder="e.g. 9F7HX2K3LM"
+              className="font-mono tracking-wider"
+            />
+          </div>
+        </div>
+
         <DialogFooter>
           <Button
-            onClick={() => {
-              if (!form.name || !form.phone) {
-                toast.error("Please add your name and phone");
-                return;
-              }
-              toast.success(`Welcome, ${form.name}! 🎉`, { description: "Our team will call you within 24 hours." });
-              setOpen(false);
-              setForm({ name: "", phone: "", area: "", specialty: "" });
-            }}
-            className="bg-cocoa hover:bg-leaf text-cream font-bold rounded-full"
+            onClick={confirm}
+            className="w-full bg-[#E2136E] hover:bg-[#c5105f] text-white font-bold rounded-full py-6"
           >
-            Submit application
+            Confirm payment & place order
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -732,7 +1091,7 @@ function HowItWorks() {
   );
 }
 
-function ChefCTA() {
+function ChefCTA({ onChefSubmit }: { onChefSubmit: (dishes: Dish[]) => void }) {
   return (
     <section id="become-chef" className="py-16 md:py-24">
       <div className="max-w-6xl mx-auto px-5">
@@ -756,7 +1115,7 @@ function ChefCTA() {
                 </div>
               ))}
             </div>
-            <ChefSignupDialog>
+            <ChefSignupDialog onChefSubmit={onChefSubmit}>
               <button className="mt-8 bg-primary text-cocoa font-bold px-8 py-4 rounded-full hover:bg-mango transition shadow-xl">
                 Start cooking with us →
               </button>
