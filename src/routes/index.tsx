@@ -213,11 +213,13 @@ function Nav({
   setLocation,
   cartCount,
   onOpenCart,
+  onChefSubmit,
 }: {
   location: string;
   setLocation: (v: string) => void;
   cartCount: number;
   onOpenCart: () => void;
+  onChefSubmit: (dishes: Dish[]) => void;
 }) {
   const [draft, setDraft] = useState(location);
   const [open, setOpen] = useState(false);
