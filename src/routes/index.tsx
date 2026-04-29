@@ -1115,7 +1115,7 @@ function ChefCTA({ onChefSubmit }: { onChefSubmit: (dishes: Dish[]) => void }) {
                 </div>
               ))}
             </div>
-            <ChefSignupDialog>
+            <ChefSignupDialog onChefSubmit={onChefSubmit}>
               <button className="mt-8 bg-primary text-cocoa font-bold px-8 py-4 rounded-full hover:bg-mango transition shadow-xl">
                 Start cooking with us →
               </button>
