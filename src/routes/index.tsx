@@ -79,6 +79,8 @@ function Index() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [selected, setSelected] = useState<Dish | null>(null);
+  const [chefs, setChefs] = useState<Dish[]>(initialChefs);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const filtered = useMemo(() => {
     return chefs.filter((c) => {
@@ -90,7 +92,7 @@ function Index() {
       if (filter === "৳ Below 200" && c.price >= 200) return false;
       return true;
     });
-  }, [search, cuisine, filter]);
+  }, [search, cuisine, filter, chefs]);
 
   const addToCart = (d: Dish, qty = 1) => {
     setCart((prev) => {
@@ -125,6 +127,10 @@ function Index() {
     });
   };
 
+  const addChefDishes = (newDishes: Dish[]) => {
+    setChefs((prev) => [...newDishes, ...prev]);
+  };
+
   const cartCount = cart.reduce((s, c) => s + c.qty, 0);
   const cartTotal = cart.reduce((s, c) => s + c.qty * c.price, 0);
 
@@ -135,8 +141,12 @@ function Index() {
         setLocation={setLocation}
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
+        onChefSubmit={addChefDishes}
       />
-      <Hero onOrder={() => document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" })} />
+      <Hero
+        onOrder={() => document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" })}
+        onChefSubmit={addChefDishes}
+      />
       <CuisineStrip selected={cuisine} onSelect={setCuisine} />
       <ChefsGrid
         items={filtered}
@@ -155,7 +165,7 @@ function Index() {
         }}
       />
       <HowItWorks />
-      <ChefCTA />
+      <ChefCTA onChefSubmit={addChefDishes} />
       <Footer />
 
       <CartSheet
@@ -166,6 +176,22 @@ function Index() {
         updateQty={updateQty}
         removeItem={removeItem}
         location={location}
+        onCheckout={() => {
+          setCartOpen(false);
+          setCheckoutOpen(true);
+        }}
+      />
+
+      <BkashCheckoutDialog
+        open={checkoutOpen}
+        onOpenChange={setCheckoutOpen}
+        cart={cart}
+        total={cartTotal}
+        location={location}
+        onPaid={() => {
+          setCart([]);
+          setCheckoutOpen(false);
+        }}
       />
 
       <DishDialog
