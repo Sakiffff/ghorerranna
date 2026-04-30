@@ -1079,9 +1079,10 @@ function BkashCheckoutDialog({
   cart: CartItem[];
   total: number;
   location: string;
-  onPaid: () => void;
+  onPaid: (customer: string, trxId: string) => void;
 }) {
   const [trxId, setTrxId] = useState("");
+  const [customer, setCustomer] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const delivery = cart.length > 0 ? 60 : 0;
   const grand = total + delivery;
@@ -1111,6 +1112,10 @@ function BkashCheckoutDialog({
   };
 
   const confirm = () => {
+    if (!customer.trim()) {
+      toast.error("Please enter your name");
+      return;
+    }
     if (trxId.trim().length < 6) {
       toast.error("Please enter your bKash Transaction ID");
       return;
@@ -1118,8 +1123,11 @@ function BkashCheckoutDialog({
     toast.success("Payment confirmed! 🎉", {
       description: `Order placed for ${location}. Trx: ${trxId.trim()}`,
     });
+    const c = customer.trim();
+    const t = trxId.trim();
     setTrxId("");
-    onPaid();
+    setCustomer("");
+    onPaid(c, t);
   };
 
   return (
