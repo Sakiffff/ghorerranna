@@ -138,7 +138,7 @@ export function useMyOrders() {
     const { data, error } = await supabase
       .from("orders")
       .select(
-        "*, order_groups(*, chef:chefs(name, bkash_number), order_items(*))",
+        "*, order_groups(*, chef:chefs(name, bkash_number, area, user_id), rider:riders(*), order_items(*))",
       )
       .eq("customer_id", user.id)
       .order("created_at", { ascending: false });
