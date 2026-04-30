@@ -431,6 +431,7 @@ function Nav({
   onOpenChefDash,
   ordersCount,
   user,
+  isChef,
   onSignOut,
   authLoading,
 }: {
@@ -444,7 +445,8 @@ function Nav({
   onOpenOrders: () => void;
   onOpenChefDash: () => void;
   ordersCount: number;
-  user: { email?: string } | null;
+  user: { email?: string; id?: string } | null;
+  isChef: boolean;
   onSignOut: () => void;
   authLoading: boolean;
 }) {
