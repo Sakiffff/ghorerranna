@@ -134,14 +134,18 @@ function AdminPage() {
       </header>
 
       <main className="max-w-7xl mx-auto p-4">
-        <Tabs defaultValue="chefs">
-          <TabsList className="grid grid-cols-4 w-full max-w-2xl">
+        <Tabs defaultValue="payouts">
+          <TabsList className="grid grid-cols-5 w-full max-w-3xl">
+            <TabsTrigger value="payouts">Payouts</TabsTrigger>
             <TabsTrigger value="chefs">Chefs</TabsTrigger>
             <TabsTrigger value="dishes">Dishes</TabsTrigger>
             <TabsTrigger value="users">Users</TabsTrigger>
             <TabsTrigger value="disputes">Disputes</TabsTrigger>
           </TabsList>
 
+          <TabsContent value="payouts" className="mt-4">
+            <PayoutsTab adminId={user.id} />
+          </TabsContent>
           <TabsContent value="chefs" className="mt-4">
             <ChefsTab />
           </TabsContent>
