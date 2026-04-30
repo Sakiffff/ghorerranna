@@ -50,6 +50,10 @@ import { getAvailability, availabilityLabel } from "@/lib/availability";
 import { FoundingChefBadge } from "@/components/founding-badge";
 import { supabase } from "@/integrations/supabase/client";
 import heroThali from "@/assets/hero-thali.jpg";
+import demoBiriyani from "@/assets/demo-biriyani.jpg";
+import demoIlish from "@/assets/demo-ilish.jpg";
+import demoBhorta from "@/assets/demo-bhorta.jpg";
+import demoKhichuri from "@/assets/demo-khichuri.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -76,7 +80,7 @@ const DEMO_CHEF: ChefRow = {
   bio: "Demo kitchen preview: this is how food lovers can see your home kitchen, menu, hours, and chef story on Ghorer Ranna. Sign up to list your own home kitchen like this.",
   area: "Dhanmondi 27",
   bkash_number: "",
-  photo_url: null,
+  photo_url: demoBiriyani,
   verified: true,
   rating: 4.9,
   rating_count: 28,
@@ -98,7 +102,7 @@ const DEMO_DISHES: DishWithChef[] = [
     dietary_tags: ["Halal", "Spicy"],
     allergens: ["Dairy"],
     serving_size: "1 person · ~650g",
-    photo_url: null,
+    photo_url: demoBiriyani,
     daily_stock: 12,
     is_available: true,
     chef: DEMO_CHEF,
@@ -113,7 +117,7 @@ const DEMO_DISHES: DishWithChef[] = [
     dietary_tags: ["Halal"],
     allergens: ["Fish", "Mustard"],
     serving_size: "1 person · 2 pieces fish + rice",
-    photo_url: null,
+    photo_url: demoIlish,
     daily_stock: 8,
     is_available: true,
     chef: DEMO_CHEF,
@@ -128,7 +132,7 @@ const DEMO_DISHES: DishWithChef[] = [
     dietary_tags: ["Halal", "Vegetarian"],
     allergens: [],
     serving_size: "1 person · 5 bhortas + rice",
-    photo_url: null,
+    photo_url: demoBhorta,
     daily_stock: 15,
     is_available: true,
     chef: DEMO_CHEF,
@@ -143,7 +147,7 @@ const DEMO_DISHES: DishWithChef[] = [
     dietary_tags: ["Halal"],
     allergens: ["Dairy"],
     serving_size: "Shareable · serves 4",
-    photo_url: null,
+    photo_url: demoKhichuri,
     daily_stock: 4,
     is_available: true,
     chef: DEMO_CHEF,
