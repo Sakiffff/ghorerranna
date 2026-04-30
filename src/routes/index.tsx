@@ -266,6 +266,8 @@ function Index() {
       <Nav
         location={location}
         setLocation={setLocation}
+        search={search}
+        setSearch={setSearch}
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
         onOpenOrders={() => (requireAuth() ? setOrdersOpen(true) : null)}
@@ -406,6 +408,8 @@ function Index() {
 function Nav({
   location,
   setLocation,
+  search,
+  setSearch,
   cartCount,
   onOpenCart,
   onOpenOrders,
@@ -417,6 +421,8 @@ function Nav({
 }: {
   location: string;
   setLocation: (v: string) => void;
+  search: string;
+  setSearch: (v: string) => void;
   cartCount: number;
   onOpenCart: () => void;
   onOpenOrders: () => void;
@@ -428,9 +434,12 @@ function Nav({
 }) {
   const [draft, setDraft] = useState(location);
   const [open, setOpen] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
+  // Extract just the area (first segment) for the compact pill
+  const shortLocation = location.split(",")[0]?.trim() || location;
   return (
     <header className="sticky top-0 z-50 backdrop-blur-md bg-background/80 border-b border-border/60">
-      <div className="max-w-7xl mx-auto flex items-center justify-between px-5 py-3 gap-3">
+      <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-5 py-3 gap-2 sm:gap-3">
         <Link to="/" className="flex items-center gap-2 shrink-0">
           <div className="w-10 h-10 rounded-2xl bg-primary grid place-items-center text-2xl shadow-md rotate-[-6deg]">
             🍲
@@ -441,44 +450,90 @@ function Nav({
           </div>
         </Link>
 
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <button className="hidden md:flex items-center gap-2 bg-cream rounded-full px-4 py-2 border border-border w-[360px] text-left hover:border-primary transition">
-              <MapPin className="w-4 h-4 text-leaf" />
-              <span className="text-sm flex-1 truncate">{location}</span>
-              <span className="text-xs bg-primary text-primary-foreground rounded-full px-3 py-1 font-semibold">Change</span>
-            </button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Delivery location</DialogTitle>
-              <DialogDescription>We deliver across Dhaka.</DialogDescription>
-            </DialogHeader>
-            <div className="space-y-3">
-              <Label htmlFor="loc">Your address</Label>
-              <Input id="loc" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="House 12, Road 5, Dhanmondi" />
-              <div className="flex flex-wrap gap-2">
-                {["Dhanmondi", "Gulshan", "Banani", "Uttara", "Mirpur", "Mohakhali", "Bashundhara"].map((a) => (
-                  <button key={a} onClick={() => setDraft(`${a}, Dhaka`)} className="text-xs px-3 py-1.5 rounded-full border border-border hover:bg-cream">
-                    {a}
-                  </button>
-                ))}
-              </div>
+        {/* Search + compact location group */}
+        <div className="flex-1 max-w-2xl flex items-center gap-2 animate-fade-in">
+          <div
+            className={`group relative flex-1 transition-all duration-300 ease-out ${
+              searchFocused ? "scale-[1.02]" : "scale-100"
+            }`}
+          >
+            {/* Glow ring */}
+            <div
+              className={`absolute -inset-0.5 rounded-full bg-gradient-to-r from-turmeric via-mango to-leaf opacity-0 blur transition-opacity duration-300 ${
+                searchFocused ? "opacity-60" : "group-hover:opacity-30"
+              }`}
+              aria-hidden
+            />
+            <div className="relative flex items-center bg-cream rounded-full border border-border focus-within:border-primary transition-colors shadow-sm">
+              <Search
+                className={`absolute left-3.5 w-4 h-4 transition-colors ${
+                  searchFocused ? "text-leaf" : "text-muted-foreground"
+                }`}
+              />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setSearchFocused(false)}
+                placeholder="Search biriyani, bhorta, chefs…"
+                aria-label="Search dishes and chefs"
+                className="w-full bg-transparent rounded-full pl-10 pr-10 py-2.5 text-sm outline-none placeholder:text-muted-foreground"
+              />
+              {search && (
+                <button
+                  onClick={() => setSearch("")}
+                  className="absolute right-2 w-7 h-7 grid place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-cocoa transition animate-scale-in"
+                  aria-label="Clear search"
+                >
+                  ×
+                </button>
+              )}
             </div>
-            <DialogFooter>
-              <Button
-                onClick={() => {
-                  setLocation(draft || "Dhaka");
-                  toast.success(`Delivering to ${draft || "Dhaka"}`);
-                  setOpen(false);
-                }}
-                className="bg-cocoa hover:bg-leaf text-cream"
+          </div>
+
+          {/* Compact location pill */}
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <button
+                className="hidden sm:flex items-center gap-1.5 bg-background hover:bg-cream rounded-full px-3 py-2 border border-border hover:border-leaf/60 transition-all text-left shrink-0 group"
+                title={`Delivering to ${location}`}
               >
-                Save
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+                <MapPin className="w-3.5 h-3.5 text-leaf shrink-0" />
+                <span className="text-xs font-semibold text-cocoa max-w-[100px] truncate">{shortLocation}</span>
+                <span className="text-[10px] text-muted-foreground group-hover:text-leaf transition-colors">▾</span>
+              </button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Delivery location</DialogTitle>
+                <DialogDescription>We deliver across Dhaka.</DialogDescription>
+              </DialogHeader>
+              <div className="space-y-3">
+                <Label htmlFor="loc">Your address</Label>
+                <Input id="loc" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="House 12, Road 5, Dhanmondi" />
+                <div className="flex flex-wrap gap-2">
+                  {["Dhanmondi", "Gulshan", "Banani", "Uttara", "Mirpur", "Mohakhali", "Bashundhara"].map((a) => (
+                    <button key={a} onClick={() => setDraft(`${a}, Dhaka`)} className="text-xs px-3 py-1.5 rounded-full border border-border hover:bg-cream">
+                      {a}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <DialogFooter>
+                <Button
+                  onClick={() => {
+                    setLocation(draft || "Dhaka");
+                    toast.success(`Delivering to ${draft || "Dhaka"}`);
+                    setOpen(false);
+                  }}
+                  className="bg-cocoa hover:bg-leaf text-cream"
+                >
+                  Save
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
           {user ? (
@@ -657,15 +712,12 @@ function ChefsGrid({
               {showingDemoFallback ? "Preview kitchen" : "Today's home kitchens"}
             </h2>
           </div>
-          <div className="relative w-full lg:w-80 shrink-0">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search dish, chef, area..."
-              className="w-full bg-cream rounded-full pl-10 pr-4 py-3 text-sm border border-border outline-none focus:border-primary"
-            />
-          </div>
+          {search && (
+            <div className="text-sm text-muted-foreground animate-fade-in">
+              Showing results for <span className="font-semibold text-cocoa">"{search}"</span>
+              <button onClick={() => setSearch("")} className="ml-2 underline hover:text-leaf">clear</button>
+            </div>
+          )}
         </div>
 
         {/* Founding chef perks banner */}
