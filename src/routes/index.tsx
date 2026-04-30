@@ -585,6 +585,8 @@ function ChefsGrid({
   onClearFilters: () => void;
 }) {
   const filters: Filter[] = ["All", "Lunch", "Dinner", "Under ৳200", "Top rated"];
+  const displayItems = items.length === 0 ? [DEMO_DISH] : items;
+  const showingDemoFallback = items.length === 0;
   const toggleDietary = (t: string) => {
     const n = new Set(dietary);
     if (n.has(t)) n.delete(t);
@@ -671,18 +673,31 @@ function ChefsGrid({
 
         {loading ? (
           <div className="text-center py-16 text-muted-foreground">Loading kitchens…</div>
-        ) : items.length === 0 ? (
-          <div className="text-center py-16 bg-cream rounded-3xl">
-            <div className="text-5xl mb-3">🍽️</div>
-            <h3 className="font-display font-bold text-2xl text-cocoa">No kitchens match that</h3>
-            <p className="text-muted-foreground mt-2">Try a different filter, or be the first chef to sign up!</p>
-            <button onClick={onClearFilters} className="mt-4 bg-cocoa text-cream font-semibold px-5 py-2.5 rounded-full">
-              Clear filters
-            </button>
-          </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {items.map((c) => {
+          <>
+            {showingDemoFallback && (
+              <div className="mb-6 bg-cream rounded-3xl border border-border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+                <div className="text-4xl">🍽️</div>
+                <div className="flex-1">
+                  <h3 className="font-display font-bold text-2xl text-cocoa">No kitchens match that yet</h3>
+                  <p className="text-muted-foreground mt-1">
+                    Here’s a demo kitchen so chefs can see how their home kitchen could look. First 20 chefs get special perks and a #1–#20 badge.
+                  </p>
+                </div>
+                <div className="flex gap-2 flex-wrap">
+                  <button onClick={onClearFilters} className="bg-background text-cocoa border border-border font-semibold px-5 py-2.5 rounded-full">
+                    Clear filters
+                  </button>
+                  <ChefSignupDialog>
+                    <button className="bg-cocoa text-cream font-bold px-5 py-2.5 rounded-full hover:bg-leaf transition">
+                      Sign up as chef
+                    </button>
+                  </ChefSignupDialog>
+                </div>
+              </div>
+            )}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {displayItems.map((c) => {
               const isFav = favorites.has(c.id);
               return (
                 <article
@@ -773,7 +788,7 @@ function ChefsGrid({
                           disabled={closed}
                           className="mt-4 w-full bg-primary text-primary-foreground font-bold py-3 rounded-full hover:bg-cocoa hover:text-cream transition disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          {closed ? "Not accepting orders now" : "Add to cart"}
+                          {isDemoDish(c.id) ? "Sign up to list yours" : closed ? "Not accepting orders now" : "Add to cart"}
                         </button>
                       );
                     })()}
@@ -781,7 +796,8 @@ function ChefsGrid({
                 </article>
               );
             })}
-          </div>
+            </div>
+          </>
         )}
       </div>
     </section>
