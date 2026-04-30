@@ -59,6 +59,80 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_addresses: {
+        Row: {
+          area: string
+          created_at: string
+          house: string | null
+          id: string
+          is_default: boolean
+          label: string
+          landmark: string | null
+          phone: string | null
+          road: string | null
+          user_id: string
+        }
+        Insert: {
+          area: string
+          created_at?: string
+          house?: string | null
+          id?: string
+          is_default?: boolean
+          label?: string
+          landmark?: string | null
+          phone?: string | null
+          road?: string | null
+          user_id: string
+        }
+        Update: {
+          area?: string
+          created_at?: string
+          house?: string | null
+          id?: string
+          is_default?: boolean
+          label?: string
+          landmark?: string | null
+          phone?: string | null
+          road?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      customer_promos: {
+        Row: {
+          code: string
+          id: string
+          issued_at: string
+          used_at: string | null
+          used_order_id: string | null
+          user_id: string
+        }
+        Insert: {
+          code: string
+          id?: string
+          issued_at?: string
+          used_at?: string | null
+          used_order_id?: string | null
+          user_id: string
+        }
+        Update: {
+          code?: string
+          id?: string
+          issued_at?: string
+          used_at?: string | null
+          used_order_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_promos_code_fkey"
+            columns: ["code"]
+            isOneToOne: false
+            referencedRelation: "promo_codes"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       dishes: {
         Row: {
           allergens: string[]
@@ -180,24 +254,36 @@ export type Database = {
       order_groups: {
         Row: {
           chef_id: string
+          delivered_at: string | null
+          delivery_otp: string
           id: string
           order_id: string
+          picked_up_at: string | null
+          rider_id: string | null
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
           updated_at: string
         }
         Insert: {
           chef_id: string
+          delivered_at?: string | null
+          delivery_otp?: string
           id?: string
           order_id: string
+          picked_up_at?: string | null
+          rider_id?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           subtotal: number
           updated_at?: string
         }
         Update: {
           chef_id?: string
+          delivered_at?: string | null
+          delivery_otp?: string
           id?: string
           order_id?: string
+          picked_up_at?: string | null
+          rider_id?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
           updated_at?: string
@@ -263,32 +349,56 @@ export type Database = {
       }
       orders: {
         Row: {
+          address_area: string | null
+          address_house: string | null
+          address_landmark: string | null
+          address_road: string | null
           created_at: string
           customer_id: string
           customer_name: string
           delivery_fee: number
+          delivery_method: string
+          discount: number
           id: string
           location: string
+          phone: string | null
+          promo_code: string | null
           total: number
           trx_id: string
         }
         Insert: {
+          address_area?: string | null
+          address_house?: string | null
+          address_landmark?: string | null
+          address_road?: string | null
           created_at?: string
           customer_id: string
           customer_name: string
           delivery_fee?: number
+          delivery_method?: string
+          discount?: number
           id?: string
           location: string
+          phone?: string | null
+          promo_code?: string | null
           total: number
           trx_id: string
         }
         Update: {
+          address_area?: string | null
+          address_house?: string | null
+          address_landmark?: string | null
+          address_road?: string | null
           created_at?: string
           customer_id?: string
           customer_name?: string
           delivery_fee?: number
+          delivery_method?: string
+          discount?: number
           id?: string
           location?: string
+          phone?: string | null
+          promo_code?: string | null
           total?: number
           trx_id?: string
         }
@@ -301,6 +411,8 @@ export type Database = {
           display_name: string | null
           id: string
           phone: string | null
+          referral_code: string | null
+          referred_by: string | null
         }
         Insert: {
           avatar_url?: string | null
@@ -308,6 +420,8 @@ export type Database = {
           display_name?: string | null
           id: string
           phone?: string | null
+          referral_code?: string | null
+          referred_by?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -315,6 +429,38 @@ export type Database = {
           display_name?: string | null
           id?: string
           phone?: string | null
+          referral_code?: string | null
+          referred_by?: string | null
+        }
+        Relationships: []
+      }
+      promo_codes: {
+        Row: {
+          active: boolean
+          amount: number
+          code: string
+          created_at: string
+          description: string | null
+          expires_at: string | null
+          min_order: number
+        }
+        Insert: {
+          active?: boolean
+          amount: number
+          code: string
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          min_order?: number
+        }
+        Update: {
+          active?: boolean
+          amount?: number
+          code?: string
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          min_order?: number
         }
         Relationships: []
       }
@@ -363,6 +509,54 @@ export type Database = {
           },
         ]
       }
+      riders: {
+        Row: {
+          created_at: string
+          current_area: string | null
+          current_lat: number | null
+          current_lng: number | null
+          id: string
+          is_online: boolean
+          name: string
+          phone: string
+          photo_url: string | null
+          rating: number
+          updated_at: string
+          user_id: string
+          vehicle: string
+        }
+        Insert: {
+          created_at?: string
+          current_area?: string | null
+          current_lat?: number | null
+          current_lng?: number | null
+          id?: string
+          is_online?: boolean
+          name: string
+          phone: string
+          photo_url?: string | null
+          rating?: number
+          updated_at?: string
+          user_id: string
+          vehicle?: string
+        }
+        Update: {
+          created_at?: string
+          current_area?: string | null
+          current_lat?: number | null
+          current_lng?: number | null
+          id?: string
+          is_online?: boolean
+          name?: string
+          phone?: string
+          photo_url?: string | null
+          rating?: number
+          updated_at?: string
+          user_id?: string
+          vehicle?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -395,7 +589,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "customer" | "chef" | "admin"
+      app_role: "customer" | "chef" | "admin" | "rider"
       order_status: "Placed" | "Cooking" | "On the way" | "Delivered"
     }
     CompositeTypes: {
@@ -524,7 +718,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["customer", "chef", "admin"],
+      app_role: ["customer", "chef", "admin", "rider"],
       order_status: ["Placed", "Cooking", "On the way", "Delivered"],
     },
   },
