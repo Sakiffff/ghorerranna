@@ -119,6 +119,11 @@ function Index() {
 
   const addToCart = (d: DishWithChef, qty = 1) => {
     if (!requireAuth()) return;
+    const av = getAvailability(d.chef);
+    if (av.state === "closed" || av.state === "cutoff_passed") {
+      toast.error(`${d.chef.name} is not accepting orders right now`, { description: availabilityLabel(av) });
+      return;
+    }
     setCart((prev) => {
       const ex = prev.find((p) => p.dish.id === d.id);
       if (ex) return prev.map((p) => (p.dish.id === d.id ? { ...p, qty: p.qty + qty } : p));
