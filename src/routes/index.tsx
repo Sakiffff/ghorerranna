@@ -1125,6 +1125,16 @@ function CheckoutDialog({
   );
 }
 
+const SERVING_PRESETS = [
+  "Suitable for 1 person",
+  "Suitable for 2 people",
+  "Family pack (3–4 people)",
+  "Party pack (5+ people)",
+  "1 piece",
+  "Half kg",
+  "1 kg",
+];
+
 type MenuDraft = {
   name: string;
   price: string;
@@ -1134,7 +1144,22 @@ type MenuDraft = {
   photoPreview: string;
   dietary: Set<string>;
   allergens: string;
+  servingPreset: string; // one of SERVING_PRESETS or "Other"
+  servingCustom: string; // free-text when servingPreset === "Other"
 };
+
+const emptyMenuItem = (): MenuDraft => ({
+  name: "",
+  price: "",
+  cuisine: "Biriyani",
+  description: "",
+  photoFile: null,
+  photoPreview: "",
+  dietary: new Set(),
+  allergens: "",
+  servingPreset: "Suitable for 1 person",
+  servingCustom: "",
+});
 
 function ChefSignupDialog({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
@@ -1144,24 +1169,18 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
   const [form, setForm] = useState({ name: "", bio: "", area: "", bkash: "" });
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState("");
-  const [menu, setMenu] = useState<MenuDraft[]>([
-    { name: "", price: "", cuisine: "Biriyani", description: "", photoFile: null, photoPreview: "", dietary: new Set(), allergens: "" },
-  ]);
+  const [menu, setMenu] = useState<MenuDraft[]>([emptyMenuItem()]);
 
   const reset = () => {
     setForm({ name: "", bio: "", area: "", bkash: "" });
     setPhotoFile(null);
     setPhotoPreview("");
-    setMenu([{ name: "", price: "", cuisine: "Biriyani", description: "", photoFile: null, photoPreview: "", dietary: new Set(), allergens: "" }]);
+    setMenu([emptyMenuItem()]);
   };
 
   const updateMenu = (i: number, patch: Partial<MenuDraft>) =>
     setMenu((prev) => prev.map((m, idx) => (idx === i ? { ...m, ...patch } : m)));
-  const addMenuItem = () =>
-    setMenu((prev) => [
-      ...prev,
-      { name: "", price: "", cuisine: "Biriyani", description: "", photoFile: null, photoPreview: "", dietary: new Set(), allergens: "" },
-    ]);
+  const addMenuItem = () => setMenu((prev) => [...prev, emptyMenuItem()]);
   const removeMenuItem = (i: number) => setMenu((prev) => prev.filter((_, idx) => idx !== i));
 
   const onTrigger = (e: React.MouseEvent) => {
