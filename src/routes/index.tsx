@@ -32,7 +32,11 @@ import {
   LogOut,
   Star,
   BadgeCheck,
+  User as UserIcon,
+  Pencil,
+  ChevronRight,
 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
 import { ChefProfileSheet, FALLBACK_DISH_IMG } from "@/components/chef-profile";
 import { useAuth } from "@/lib/auth";
