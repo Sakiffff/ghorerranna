@@ -634,7 +634,7 @@ function ChefsGrid({
   onClearFilters: () => void;
 }) {
   const filters: Filter[] = ["All", "Lunch", "Dinner", "Under ৳200", "Top rated"];
-  const displayItems = items.length === 0 ? [DEMO_DISH] : items;
+  const displayItems = items.length === 0 ? DEMO_DISHES : items;
   const showingDemoFallback = items.length === 0;
   const toggleDietary = (t: string) => {
     const n = new Set(dietary);
@@ -646,12 +646,14 @@ function ChefsGrid({
   return (
     <section id="chefs" className="py-16 md:py-24">
       <div className="max-w-7xl mx-auto px-5">
-        <div className="flex items-end justify-between mb-6 flex-wrap gap-4">
-          <div>
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-6">
+          <div className="min-w-0">
             <div className="text-leaf font-semibold text-sm uppercase tracking-widest mb-2">Cooking near you</div>
-            <h2 className="font-display font-black text-4xl md:text-5xl text-cocoa">Today's home kitchens</h2>
+            <h2 className="font-display font-black text-4xl md:text-5xl text-cocoa leading-tight">
+              {showingDemoFallback ? "Preview kitchen" : "Today's home kitchens"}
+            </h2>
           </div>
-          <div className="relative w-full sm:w-80">
+          <div className="relative w-full lg:w-80 shrink-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
               value={search}
