@@ -276,6 +276,7 @@ function Index() {
         setLocation={setLocation}
         search={search}
         setSearch={setSearch}
+        searchPool={[...dishes, ...DEMO_DISHES]}
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
         onOpenOrders={() => (requireAuth() ? setOrdersOpen(true) : null)}
