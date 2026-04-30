@@ -162,9 +162,6 @@ export function OrdersSheet({
                               📞 Call {g.chef.name} ({g.chef.bkash_number})
                             </a>
                           )}
-                          <p className="text-[10px] text-muted-foreground text-center mt-1.5 italic">
-                            It is suggested to call the chef after confirming your order.
-                          </p>
                           <div className="flex gap-2 mt-2">
                             {canReview && (
                               <Button

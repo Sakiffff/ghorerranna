@@ -797,9 +797,6 @@ function DishDialog({
                     📞 Call {dish.chef.name}
                   </a>
                 )}
-                <p className="text-xs text-muted-foreground text-center italic w-full">
-                  It is suggested to call the chef after confirming your order.
-                </p>
               </DialogFooter>
             </div>
           </>
