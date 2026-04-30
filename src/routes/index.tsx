@@ -785,7 +785,7 @@ function ChefsGrid({
                       return (
                         <button
                           onClick={() => onAdd(c)}
-                          disabled={closed}
+                          disabled={closed && !isDemoDish(c.id)}
                           className="mt-4 w-full bg-primary text-primary-foreground font-bold py-3 rounded-full hover:bg-cocoa hover:text-cream transition disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {isDemoDish(c.id) ? "Sign up to list yours" : closed ? "Not accepting orders now" : "Add to cart"}
