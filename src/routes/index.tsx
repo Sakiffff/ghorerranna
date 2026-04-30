@@ -403,10 +403,30 @@ function Nav({
           </DialogContent>
         </Dialog>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <ChefSignupDialog onChefSubmit={onChefSubmit}>
-            <button className="hidden sm:inline text-sm font-semibold text-cocoa hover:text-leaf transition">Become a Home Chef</button>
+            <button className="hidden lg:inline text-sm font-semibold text-cocoa hover:text-leaf transition">Become a Home Chef</button>
           </ChefSignupDialog>
+          <button
+            onClick={onOpenChefDash}
+            className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-cocoa hover:text-leaf transition px-2 py-1 rounded-full"
+            title="Chef dashboard"
+          >
+            <ChefHat className="w-4 h-4" /> Chef
+          </button>
+          <button
+            onClick={onOpenOrders}
+            className="relative flex items-center gap-1.5 bg-cream border border-border text-cocoa rounded-full px-3 py-2 text-sm font-semibold hover:border-primary transition"
+            title="My orders"
+          >
+            <ClipboardList className="w-4 h-4" />
+            <span className="hidden sm:inline">Orders</span>
+            {ordersCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-leaf text-cream text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
+                {ordersCount}
+              </span>
+            )}
+          </button>
           <button
             onClick={onOpenCart}
             className="relative bg-cocoa text-cream rounded-full px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2"
