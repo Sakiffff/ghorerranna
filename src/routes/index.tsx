@@ -776,10 +776,21 @@ function DishDialog({
                 <div className="font-display font-black text-3xl text-cocoa">৳{dish.price * qty}</div>
               </div>
 
-              <DialogFooter className="mt-6">
+              <DialogFooter className="mt-6 flex-col gap-2">
                 <Button onClick={() => onAdd(dish, qty)} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold py-6 rounded-full text-base">
                   Add {qty} to cart · ৳{dish.price * qty}
                 </Button>
+                {dish.chef.bkash_number && (
+                  <a
+                    href={`tel:${dish.chef.bkash_number}`}
+                    className="w-full flex items-center justify-center gap-2 bg-leaf hover:bg-cocoa text-cream font-bold py-4 rounded-full text-base transition-colors shadow-lg"
+                  >
+                    📞 Call {dish.chef.name}
+                  </a>
+                )}
+                <p className="text-xs text-muted-foreground text-center italic w-full">
+                  It is suggested to call the chef after confirming your order.
+                </p>
               </DialogFooter>
             </div>
           </>
@@ -1254,16 +1265,25 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl text-cocoa">Become a Home Chef 👩‍🍳</DialogTitle>
-          <DialogDescription>Set your kitchen + menu. Customers pay you directly to bKash.</DialogDescription>
+          <DialogDescription>Just 3 things: your kitchen, your food photos, your prices. Takes 5 minutes.</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
-          <div className="flex items-center gap-4">
-            <div className="w-20 h-20 rounded-full bg-cream border border-border overflow-hidden grid place-items-center shrink-0">
-              {photoPreview ? <img src={photoPreview} alt="Kitchen" className="w-full h-full object-cover" /> : <span className="text-3xl">👩‍🍳</span>}
+        <div className="space-y-6">
+          {/* Step 1: Kitchen */}
+          <section className="space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="w-7 h-7 rounded-full bg-cocoa text-cream grid place-items-center font-bold text-sm">1</span>
+              <h4 className="font-display font-bold text-lg text-cocoa">About your kitchen</h4>
             </div>
-            <label className="cursor-pointer inline-flex items-center gap-2 text-sm font-semibold text-cocoa border border-border rounded-full px-4 py-2 hover:bg-cream">
-              <Upload className="w-4 h-4" /> Kitchen photo
+
+            <label className="flex items-center gap-4 cursor-pointer rounded-2xl border-2 border-dashed border-border bg-cream p-4 hover:border-leaf transition">
+              <div className="w-20 h-20 rounded-2xl bg-background border border-border overflow-hidden grid place-items-center shrink-0">
+                {photoPreview ? <img src={photoPreview} alt="Kitchen" className="w-full h-full object-cover" /> : <span className="text-3xl">📸</span>}
+              </div>
+              <div className="flex-1">
+                <div className="font-bold text-cocoa">{photoPreview ? "Change kitchen photo" : "Add a photo of you or your kitchen"}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Customers love seeing the chef behind the food.</div>
+              </div>
               <input
                 type="file"
                 accept="image/*"
@@ -1276,118 +1296,159 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
                 }}
               />
             </label>
-          </div>
 
-          <div className="grid sm:grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="kn">Kitchen name</Label>
-              <Input id="kn" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Tahmina's Rannaghor" />
-            </div>
-            <div>
-              <Label htmlFor="ar">Area in Dhaka</Label>
-              <Input id="ar" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} placeholder="e.g. Mirpur 10" />
-            </div>
-            <div className="sm:col-span-2">
-              <Label htmlFor="bk" className="flex items-center gap-1">
-                <span className="inline-block w-3 h-3 rounded-full bg-[#E2136E]" /> bKash number (for payments)
-              </Label>
-              <Input id="bk" value={form.bkash} onChange={(e) => setForm({ ...form, bkash: e.target.value })} placeholder="01XXXXXXXXX" />
-            </div>
-            <div className="sm:col-span-2">
-              <Label htmlFor="bio">Short bio (optional)</Label>
-              <Textarea id="bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} rows={2} placeholder="Tell customers about your cooking style…" />
-            </div>
-          </div>
-
-          <div className="border-t border-border pt-4">
-            <div className="flex items-center justify-between mb-3">
+            <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <h4 className="font-display font-bold text-lg text-cocoa">Your menu</h4>
-                <p className="text-xs text-muted-foreground">Add dishes you cook.</p>
+                <Label htmlFor="kn">Your kitchen name</Label>
+                <Input id="kn" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Tahmina's Rannaghor" />
+              </div>
+              <div>
+                <Label htmlFor="ar">Area in Dhaka</Label>
+                <Input id="ar" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} placeholder="e.g. Mirpur 10" />
+              </div>
+              <div className="sm:col-span-2">
+                <Label htmlFor="bk" className="flex items-center gap-1">
+                  <span className="inline-block w-3 h-3 rounded-full bg-[#E2136E]" /> Your bKash / mobile number
+                </Label>
+                <Input id="bk" value={form.bkash} onChange={(e) => setForm({ ...form, bkash: e.target.value })} placeholder="01XXXXXXXXX" inputMode="numeric" maxLength={11} />
+                <p className="text-[11px] text-muted-foreground mt-1">Customers will call this number & pay you on bKash.</p>
+              </div>
+              <div className="sm:col-span-2">
+                <Label htmlFor="bio">A short note about your cooking (optional)</Label>
+                <Textarea id="bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} rows={2} placeholder="e.g. 20 years cooking biriyani for my family — now sharing it with you ❤️" />
+              </div>
+            </div>
+          </section>
+
+          {/* Step 2: Menu */}
+          <section className="space-y-3 border-t border-border pt-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-7 h-7 rounded-full bg-cocoa text-cream grid place-items-center font-bold text-sm">2</span>
+                <h4 className="font-display font-bold text-lg text-cocoa">Your dishes & prices</h4>
               </div>
               <Button type="button" onClick={addMenuItem} variant="outline" size="sm" className="rounded-full">
                 <Plus className="w-4 h-4 mr-1" /> Add dish
               </Button>
             </div>
+            <p className="text-xs text-muted-foreground -mt-1">Add a clear photo, the dish name, and the price. That's it.</p>
 
-            <div className="space-y-3">
+            <div className="space-y-4">
               {menu.map((m, i) => (
-                <div key={i} className="bg-cream rounded-2xl p-3 border border-border space-y-3">
-                  <div className="flex gap-3">
-                    <label className="cursor-pointer w-20 h-20 rounded-xl overflow-hidden bg-background border border-border grid place-items-center shrink-0">
-                      {m.photoPreview ? (
+                <div key={i} className="bg-cream rounded-2xl p-4 border-2 border-border space-y-3 relative">
+                  {menu.length > 1 && (
+                    <button type="button" onClick={() => removeMenuItem(i)} className="absolute top-2 right-2 w-7 h-7 grid place-items-center rounded-full bg-background border border-border text-muted-foreground hover:text-destructive hover:border-destructive z-10">
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+
+                  <div className="flex items-center gap-2 text-xs font-bold text-leaf">
+                    <span className="bg-leaf text-cream w-5 h-5 rounded-full grid place-items-center">{i + 1}</span>
+                    Dish #{i + 1}
+                  </div>
+
+                  {/* Big food photo upload */}
+                  <label className="cursor-pointer block">
+                    {m.photoPreview ? (
+                      <div className="relative aspect-[16/10] rounded-xl overflow-hidden border-2 border-leaf">
                         <img src={m.photoPreview} alt={m.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <Upload className="w-5 h-5 text-muted-foreground" />
-                      )}
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          const f = e.target.files?.[0];
-                          if (f) updateMenu(i, { photoFile: f, photoPreview: URL.createObjectURL(f) });
-                        }}
-                      />
-                    </label>
-                    <div className="flex-1 grid grid-cols-2 gap-2">
-                      <Input value={m.name} onChange={(e) => updateMenu(i, { name: e.target.value })} placeholder="Dish name" />
+                        <div className="absolute inset-0 bg-cocoa/0 hover:bg-cocoa/40 transition grid place-items-center opacity-0 hover:opacity-100">
+                          <span className="bg-background text-cocoa text-xs font-bold px-3 py-1.5 rounded-full">Change photo</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="aspect-[16/10] rounded-xl border-2 border-dashed border-leaf bg-background grid place-items-center hover:bg-leaf/5 transition">
+                        <div className="text-center px-4">
+                          <div className="text-4xl mb-2">🍲📸</div>
+                          <div className="font-bold text-cocoa">Add a photo of this dish</div>
+                          <div className="text-xs text-muted-foreground mt-1">Tap to upload from your phone</div>
+                        </div>
+                      </div>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) updateMenu(i, { photoFile: f, photoPreview: URL.createObjectURL(f) });
+                      }}
+                    />
+                  </label>
+
+                  {/* Name + price side-by-side, big and clear */}
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="col-span-2">
+                      <Label className="text-xs">Dish name</Label>
+                      <Input value={m.name} onChange={(e) => updateMenu(i, { name: e.target.value })} placeholder="e.g. Kachi Biriyani" className="font-semibold" />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Price ৳</Label>
                       <Input
                         type="number"
                         value={m.price}
                         onChange={(e) => updateMenu(i, { price: e.target.value })}
-                        placeholder="Price ৳"
+                        placeholder="350"
+                        inputMode="numeric"
+                        className="font-display font-black text-lg"
                       />
-                      <select
-                        value={m.cuisine}
-                        onChange={(e) => updateMenu(i, { cuisine: e.target.value as Cuisine })}
-                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm col-span-2"
-                      >
-                        {CUISINES.map((c) => (
-                          <option key={c.name} value={c.name}>
-                            {c.emoji} {c.name}
-                          </option>
-                        ))}
-                      </select>
                     </div>
-                    {menu.length > 1 && (
-                      <button type="button" onClick={() => removeMenuItem(i)} className="text-muted-foreground hover:text-destructive shrink-0">
-                        <X className="w-4 h-4" />
-                      </button>
-                    )}
                   </div>
-                  <Textarea value={m.description} onChange={(e) => updateMenu(i, { description: e.target.value })} placeholder="Description (optional)" rows={2} />
-                  <div className="flex flex-wrap gap-1.5">
-                    {DIETARY_TAGS.map((t) => {
-                      const on = m.dietary.has(t);
-                      return (
-                        <button
-                          key={t}
-                          type="button"
-                          onClick={() => {
-                            const n = new Set(m.dietary);
-                            if (n.has(t)) n.delete(t);
-                            else n.add(t);
-                            updateMenu(i, { dietary: n });
-                          }}
-                          className={`text-[10px] font-bold px-2 py-1 rounded-full border ${on ? "bg-leaf text-cream border-leaf" : "bg-background border-border text-muted-foreground"}`}
-                        >
-                          {on ? "✓ " : ""}
-                          {t}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <Input value={m.allergens} onChange={(e) => updateMenu(i, { allergens: e.target.value })} placeholder="Allergens (comma-separated, e.g. Peanuts, Dairy)" />
+
+                  <select
+                    value={m.cuisine}
+                    onChange={(e) => updateMenu(i, { cuisine: e.target.value as Cuisine })}
+                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    {CUISINES.map((c) => (
+                      <option key={c.name} value={c.name}>
+                        {c.emoji} {c.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  <Textarea value={m.description} onChange={(e) => updateMenu(i, { description: e.target.value })} placeholder="Describe it (optional) — e.g. Slow-cooked mutton, basmati rice, secret spices" rows={2} />
+
+                  <details className="text-xs">
+                    <summary className="cursor-pointer text-muted-foreground hover:text-cocoa font-semibold">+ Add diet tags & allergens (optional)</summary>
+                    <div className="mt-2 space-y-2">
+                      <div className="flex flex-wrap gap-1.5">
+                        {DIETARY_TAGS.map((t) => {
+                          const on = m.dietary.has(t);
+                          return (
+                            <button
+                              key={t}
+                              type="button"
+                              onClick={() => {
+                                const n = new Set(m.dietary);
+                                if (n.has(t)) n.delete(t);
+                                else n.add(t);
+                                updateMenu(i, { dietary: n });
+                              }}
+                              className={`text-[10px] font-bold px-2 py-1 rounded-full border ${on ? "bg-leaf text-cream border-leaf" : "bg-background border-border text-muted-foreground"}`}
+                            >
+                              {on ? "✓ " : ""}
+                              {t}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <Input value={m.allergens} onChange={(e) => updateMenu(i, { allergens: e.target.value })} placeholder="Allergens, comma-separated (e.g. Peanuts, Dairy)" />
+                    </div>
+                  </details>
                 </div>
               ))}
             </div>
-          </div>
+
+            <Button type="button" onClick={addMenuItem} variant="outline" className="w-full rounded-full border-dashed border-2 hover:bg-cream">
+              <Plus className="w-4 h-4 mr-1" /> Add another dish to your menu
+            </Button>
+          </section>
         </div>
 
-        <DialogFooter>
-          <Button onClick={handleSubmit} disabled={busy} className="bg-cocoa hover:bg-leaf text-cream font-bold rounded-full">
-            {busy ? "Publishing…" : "Publish my kitchen 🚀"}
+        <DialogFooter className="mt-2">
+          <Button onClick={handleSubmit} disabled={busy} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-6 text-base">
+            {busy ? "Publishing your kitchen…" : "🚀 Publish my kitchen & start earning"}
           </Button>
         </DialogFooter>
       </DialogContent>

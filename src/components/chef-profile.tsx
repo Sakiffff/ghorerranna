@@ -77,6 +77,20 @@ export function ChefProfileSheet({
             </div>
           </div>
           {chef.bio && <p className="mt-3 text-sm text-muted-foreground">{chef.bio}</p>}
+
+          {chef.bkash_number && (
+            <div className="mt-4">
+              <a
+                href={`tel:${chef.bkash_number}`}
+                className="w-full flex items-center justify-center gap-2 bg-leaf hover:bg-cocoa text-cream font-bold py-4 rounded-full text-base transition-colors shadow-lg"
+              >
+                📞 Call {chef.name} ({chef.bkash_number})
+              </a>
+              <p className="text-[11px] text-muted-foreground text-center italic mt-2">
+                It is suggested to call the chef after confirming your order to discuss timing & preferences.
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="mt-6">

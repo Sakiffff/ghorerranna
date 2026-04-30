@@ -154,6 +154,17 @@ export function OrdersSheet({
                             ))}
                           </ul>
                           <StatusTimeline status={g.status} />
+                          {g.chef.bkash_number && (
+                            <a
+                              href={`tel:${g.chef.bkash_number}`}
+                              className="mt-3 flex items-center justify-center gap-2 w-full bg-leaf hover:bg-cocoa text-cream font-bold rounded-full text-sm h-11 transition-colors shadow-md"
+                            >
+                              📞 Call {g.chef.name} ({g.chef.bkash_number})
+                            </a>
+                          )}
+                          <p className="text-[10px] text-muted-foreground text-center mt-1.5 italic">
+                            It is suggested to call the chef after confirming your order.
+                          </p>
                           <div className="flex gap-2 mt-2">
                             {canReview && (
                               <Button
