@@ -266,6 +266,8 @@ function Index() {
       <Nav
         location={location}
         setLocation={setLocation}
+        search={search}
+        setSearch={setSearch}
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
         onOpenOrders={() => (requireAuth() ? setOrdersOpen(true) : null)}
