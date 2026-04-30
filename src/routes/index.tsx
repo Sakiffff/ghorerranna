@@ -337,7 +337,7 @@ function Index() {
         chef={profileChef}
         open={!!profileChef}
         onOpenChange={(o) => !o && setProfileChef(null)}
-        dishes={dishes}
+        dishes={isDemoChef(profileChef?.id ?? "") ? [DEMO_DISH] : dishes}
         favorites={favorites}
         onToggleFav={handleToggleFav}
         onAdd={addToCart}
