@@ -617,3 +617,313 @@ function Loading() {
     </div>
   );
 }
+
+/* ---------------- Payouts ---------------- */
+const PLATFORM_FEE_PCT = 15; // % platform fee on chef subtotal
+
+type DeliveredGroup = {
+  id: string;
+  chef_id: string;
+  subtotal: number;
+  delivered_at: string | null;
+  updated_at: string;
+  order_id: string;
+  chef: { name: string; bkash_number: string } | null;
+  order: { id: string; customer_name: string; phone: string | null } | null;
+};
+
+type PayoutRow = {
+  id: string;
+  chef_id: string;
+  group_id: string;
+  gross_amount: number;
+  platform_fee: number;
+  net_amount: number;
+  paid_at: string;
+  bkash_trx_id: string | null;
+  notes: string | null;
+};
+
+function PayoutsTab({ adminId }: { adminId: string }) {
+  const [delivered, setDelivered] = useState<DeliveredGroup[]>([]);
+  const [payouts, setPayouts] = useState<PayoutRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [trxInput, setTrxInput] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    const [g, p] = await Promise.all([
+      supabase
+        .from("order_groups")
+        .select(
+          "id, chef_id, subtotal, delivered_at, updated_at, order_id, chef:chefs(name, bkash_number), order:orders(id, customer_name, phone)",
+        )
+        .eq("status", "Delivered")
+        .order("delivered_at", { ascending: false }),
+      supabase.from("chef_payouts").select("*").order("paid_at", { ascending: false }),
+    ]);
+    if (g.error) toast.error(g.error.message);
+    else setDelivered((g.data ?? []) as unknown as DeliveredGroup[]);
+    if (p.error) toast.error(p.error.message);
+    else setPayouts((p.data ?? []) as PayoutRow[]);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const paidGroupIds = new Set(payouts.map((p) => p.group_id));
+  const unpaid = delivered.filter((d) => !paidGroupIds.has(d.id));
+
+  // Aggregate owed per chef
+  const owedByChef = new Map<
+    string,
+    { chefName: string; bkash: string; gross: number; fee: number; net: number; count: number }
+  >();
+  for (const g of unpaid) {
+    const fee = Math.round((g.subtotal * PLATFORM_FEE_PCT) / 100);
+    const net = g.subtotal - fee;
+    const cur = owedByChef.get(g.chef_id) ?? {
+      chefName: g.chef?.name ?? "—",
+      bkash: g.chef?.bkash_number ?? "—",
+      gross: 0,
+      fee: 0,
+      net: 0,
+      count: 0,
+    };
+    cur.gross += g.subtotal;
+    cur.fee += fee;
+    cur.net += net;
+    cur.count += 1;
+    owedByChef.set(g.chef_id, cur);
+  }
+
+  const markPaid = async (g: DeliveredGroup) => {
+    const fee = Math.round((g.subtotal * PLATFORM_FEE_PCT) / 100);
+    const net = g.subtotal - fee;
+    setBusy(g.id);
+    const { error } = await supabase.from("chef_payouts").insert({
+      chef_id: g.chef_id,
+      group_id: g.id,
+      gross_amount: g.subtotal,
+      platform_fee: fee,
+      net_amount: net,
+      paid_by: adminId,
+      bkash_trx_id: trxInput[g.id]?.trim() || null,
+    });
+    setBusy(null);
+    if (error) toast.error(error.message);
+    else {
+      toast.success(`Marked paid: ৳${net} → ${g.chef?.name}`);
+      load();
+    }
+  };
+
+  const markAllForChef = async (chefId: string) => {
+    const groups = unpaid.filter((g) => g.chef_id === chefId);
+    if (groups.length === 0) return;
+    if (!confirm(`Mark all ${groups.length} delivered orders for this chef as paid?`)) return;
+    setBusy(`chef-${chefId}`);
+    const rows = groups.map((g) => {
+      const fee = Math.round((g.subtotal * PLATFORM_FEE_PCT) / 100);
+      return {
+        chef_id: g.chef_id,
+        group_id: g.id,
+        gross_amount: g.subtotal,
+        platform_fee: fee,
+        net_amount: g.subtotal - fee,
+        paid_by: adminId,
+      };
+    });
+    const { error } = await supabase.from("chef_payouts").insert(rows);
+    setBusy(null);
+    if (error) toast.error(error.message);
+    else {
+      toast.success(`Paid ${groups.length} orders`);
+      load();
+    }
+  };
+
+  if (loading) return <Loading />;
+
+  const totalOwed = Array.from(owedByChef.values()).reduce((s, v) => s + v.net, 0);
+  const totalFees = Array.from(owedByChef.values()).reduce((s, v) => s + v.fee, 0);
+  const totalPaidLifetime = payouts.reduce((s, p) => s + p.net_amount, 0);
+  const totalFeesLifetime = payouts.reduce((s, p) => s + p.platform_fee, 0);
+
+  return (
+    <div className="space-y-4">
+      {/* Summary */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card className="p-4">
+          <div className="text-xs text-muted-foreground">Owed to chefs</div>
+          <div className="text-2xl font-bold">৳{totalOwed}</div>
+          <div className="text-xs text-muted-foreground mt-1">{unpaid.length} unpaid orders</div>
+        </Card>
+        <Card className="p-4">
+          <div className="text-xs text-muted-foreground">Platform fees pending</div>
+          <div className="text-2xl font-bold text-primary">৳{totalFees}</div>
+          <div className="text-xs text-muted-foreground mt-1">{PLATFORM_FEE_PCT}% per order</div>
+        </Card>
+        <Card className="p-4">
+          <div className="text-xs text-muted-foreground">Paid out (all time)</div>
+          <div className="text-2xl font-bold">৳{totalPaidLifetime}</div>
+        </Card>
+        <Card className="p-4">
+          <div className="text-xs text-muted-foreground">Platform earned (all time)</div>
+          <div className="text-2xl font-bold text-primary">৳{totalFeesLifetime}</div>
+        </Card>
+      </div>
+
+      {/* Owed per chef */}
+      <Card className="p-0 overflow-hidden">
+        <div className="p-4 border-b">
+          <h3 className="font-semibold">Owed to each chef</h3>
+          <p className="text-xs text-muted-foreground">
+            Send bKash from <span className="font-mono">01819103212</span> to the chef's number, then
+            mark as paid below.
+          </p>
+        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Chef</TableHead>
+              <TableHead>bKash</TableHead>
+              <TableHead>Orders</TableHead>
+              <TableHead>Gross</TableHead>
+              <TableHead>Fee ({PLATFORM_FEE_PCT}%)</TableHead>
+              <TableHead>Net to send</TableHead>
+              <TableHead className="text-right">Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {owedByChef.size === 0 && (
+              <TableRow>
+                <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                  Nothing owed right now. 🎉
+                </TableCell>
+              </TableRow>
+            )}
+            {Array.from(owedByChef.entries()).map(([chefId, v]) => (
+              <TableRow key={chefId}>
+                <TableCell className="font-medium">{v.chefName}</TableCell>
+                <TableCell className="font-mono text-xs">{v.bkash}</TableCell>
+                <TableCell>{v.count}</TableCell>
+                <TableCell>৳{v.gross}</TableCell>
+                <TableCell className="text-primary">৳{v.fee}</TableCell>
+                <TableCell className="font-bold">৳{v.net}</TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    size="sm"
+                    onClick={() => markAllForChef(chefId)}
+                    disabled={busy === `chef-${chefId}`}
+                  >
+                    Mark all paid
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+
+      {/* Unpaid order detail */}
+      <Card className="p-0 overflow-hidden">
+        <div className="p-4 border-b">
+          <h3 className="font-semibold">Unpaid delivered orders ({unpaid.length})</h3>
+        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Delivered</TableHead>
+              <TableHead>Chef</TableHead>
+              <TableHead>Customer</TableHead>
+              <TableHead>Net to chef</TableHead>
+              <TableHead>bKash TrxID (optional)</TableHead>
+              <TableHead className="text-right">Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {unpaid.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                  All caught up.
+                </TableCell>
+              </TableRow>
+            )}
+            {unpaid.map((g) => {
+              const fee = Math.round((g.subtotal * PLATFORM_FEE_PCT) / 100);
+              const net = g.subtotal - fee;
+              return (
+                <TableRow key={g.id}>
+                  <TableCell className="text-xs">
+                    {g.delivered_at ? new Date(g.delivered_at).toLocaleString() : "—"}
+                  </TableCell>
+                  <TableCell>{g.chef?.name ?? "—"}</TableCell>
+                  <TableCell className="text-xs">
+                    {g.order?.customer_name ?? "—"}
+                    {g.order?.phone && (
+                      <div className="text-muted-foreground font-mono">{g.order.phone}</div>
+                    )}
+                  </TableCell>
+                  <TableCell className="font-bold">৳{net}</TableCell>
+                  <TableCell>
+                    <Input
+                      placeholder="TXN12ABC…"
+                      value={trxInput[g.id] ?? ""}
+                      onChange={(e) =>
+                        setTrxInput((p) => ({ ...p, [g.id]: e.target.value }))
+                      }
+                      className="h-8 text-xs"
+                    />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button size="sm" onClick={() => markPaid(g)} disabled={busy === g.id}>
+                      Mark paid
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </Card>
+
+      {/* Payout history */}
+      <Card className="p-0 overflow-hidden">
+        <div className="p-4 border-b">
+          <h3 className="font-semibold">Recent payouts</h3>
+        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Paid at</TableHead>
+              <TableHead>Net</TableHead>
+              <TableHead>Fee</TableHead>
+              <TableHead>TrxID</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {payouts.slice(0, 20).map((p) => (
+              <TableRow key={p.id}>
+                <TableCell className="text-xs">{new Date(p.paid_at).toLocaleString()}</TableCell>
+                <TableCell className="font-bold">৳{p.net_amount}</TableCell>
+                <TableCell className="text-primary">৳{p.platform_fee}</TableCell>
+                <TableCell className="font-mono text-xs">{p.bkash_trx_id ?? "—"}</TableCell>
+              </TableRow>
+            ))}
+            {payouts.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center text-muted-foreground py-6">
+                  No payouts recorded yet.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </Card>
+    </div>
+  );
+}
