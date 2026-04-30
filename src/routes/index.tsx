@@ -659,6 +659,9 @@ function ChefsGrid({
                       </div>
                       <div className="text-right">
                         <div className="font-display font-black text-2xl text-cocoa">৳{c.price}</div>
+                        {c.serving_size && (
+                          <div className="text-[10px] text-muted-foreground mt-0.5 max-w-[120px]">{c.serving_size}</div>
+                        )}
                       </div>
                     </div>
                     <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
