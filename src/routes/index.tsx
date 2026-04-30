@@ -810,9 +810,32 @@ function DishDialog({
               </div>
 
               <DialogFooter className="mt-6 flex-col gap-2">
-                <Button onClick={() => onAdd(dish, qty)} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold py-6 rounded-full text-base">
-                  Add {qty} to cart · ৳{dish.price * qty}
-                </Button>
+                {(() => {
+                  const av = getAvailability(dish.chef);
+                  const closed = av.state === "closed" || av.state === "cutoff_passed";
+                  return (
+                    <>
+                      {av.state !== "unset" && (
+                        <div className={`w-full text-center text-xs font-bold px-2.5 py-1.5 rounded-full ${
+                          av.state === "open"
+                            ? "bg-leaf/10 text-leaf"
+                            : av.state === "cutoff_passed"
+                              ? "bg-mango/15 text-cocoa"
+                              : "bg-destructive/10 text-destructive"
+                        }`}>
+                          {availabilityLabel(av)}
+                        </div>
+                      )}
+                      <Button
+                        onClick={() => onAdd(dish, qty)}
+                        disabled={closed}
+                        className="w-full bg-cocoa hover:bg-leaf text-cream font-bold py-6 rounded-full text-base disabled:opacity-50"
+                      >
+                        {closed ? "Not accepting orders now" : `Add ${qty} to cart · ৳${dish.price * qty}`}
+                      </Button>
+                    </>
+                  );
+                })()}
                 {dish.chef.bkash_number && (
                   <a
                     href={`tel:${dish.chef.bkash_number}`}
