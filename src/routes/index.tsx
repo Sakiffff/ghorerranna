@@ -70,6 +70,36 @@ const initialChefs: Dish[] = [
 
 type CartItem = Dish & { qty: number };
 
+export type OrderStatus = "Placed" | "Cooking" | "On the way" | "Delivered";
+export const ORDER_FLOW: OrderStatus[] = ["Placed", "Cooking", "On the way", "Delivered"];
+
+export type OrderGroup = {
+  chef: string;
+  bkash: string;
+  items: CartItem[];
+  subtotal: number;
+  status: OrderStatus;
+  updatedAt: number;
+};
+
+export type Order = {
+  id: string;
+  customer: string;
+  location: string;
+  trxId: string;
+  total: number;
+  delivery: number;
+  createdAt: number;
+  groups: OrderGroup[];
+};
+
+const STATUS_META: Record<OrderStatus, { icon: typeof CircleDot; tone: string; label: string }> = {
+  "Placed": { icon: CircleDot, tone: "bg-mango text-cocoa", label: "Order placed" },
+  "Cooking": { icon: Flame, tone: "bg-primary text-primary-foreground", label: "Cooking now" },
+  "On the way": { icon: Bike, tone: "bg-leaf text-cream", label: "Out for delivery" },
+  "Delivered": { icon: PackageCheck, tone: "bg-cocoa text-cream", label: "Delivered" },
+};
+
 function Index() {
   const [location, setLocation] = useState("Dhanmondi, Dhaka");
   const [search, setSearch] = useState("");
@@ -81,6 +111,55 @@ function Index() {
   const [selected, setSelected] = useState<Dish | null>(null);
   const [chefs, setChefs] = useState<Dish[]>(initialChefs);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [ordersOpen, setOrdersOpen] = useState(false);
+  const [chefDashOpen, setChefDashOpen] = useState(false);
+
+  // Auto-progress order statuses every few seconds (Placed → Cooking → On the way → Delivered)
+  useEffect(() => {
+    if (orders.length === 0) return;
+    const t = setInterval(() => {
+      setOrders((prev) => {
+        const now = Date.now();
+        let changed = false;
+        const next = prev.map((o) => {
+          const groups = o.groups.map((g) => {
+            const idx = ORDER_FLOW.indexOf(g.status);
+            if (idx >= ORDER_FLOW.length - 1) return g;
+            // Advance after ~20s in each stage
+            if (now - g.updatedAt > 20000) {
+              changed = true;
+              const nextStatus = ORDER_FLOW[idx + 1];
+              return { ...g, status: nextStatus, updatedAt: now };
+            }
+            return g;
+          });
+          return { ...o, groups };
+        });
+        return changed ? next : prev;
+      });
+    }, 4000);
+    return () => clearInterval(t);
+  }, [orders.length]);
+
+  const advanceGroup = (orderId: string, chef: string) => {
+    setOrders((prev) =>
+      prev.map((o) => {
+        if (o.id !== orderId) return o;
+        return {
+          ...o,
+          groups: o.groups.map((g) => {
+            if (g.chef !== chef) return g;
+            const idx = ORDER_FLOW.indexOf(g.status);
+            if (idx >= ORDER_FLOW.length - 1) return g;
+            const nextStatus = ORDER_FLOW[idx + 1];
+            toast.success(`${chef}: ${nextStatus}`);
+            return { ...g, status: nextStatus, updatedAt: Date.now() };
+          }),
+        };
+      }),
+    );
+  };
 
   const filtered = useMemo(() => {
     return chefs.filter((c) => {
