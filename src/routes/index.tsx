@@ -293,7 +293,7 @@ function Index() {
         open={chefDashOpen}
         onOpenChange={setChefDashOpen}
         orders={orders}
-        chefs={chefs}
+        chefNames={Array.from(new Set(chefs.map((c) => c.chef)))}
         onAdvance={advanceGroup}
       />
 
