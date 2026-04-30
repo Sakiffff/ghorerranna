@@ -1199,6 +1199,15 @@ function BkashCheckoutDialog({
           </div>
 
           <div>
+            <Label htmlFor="cust">Your name</Label>
+            <Input
+              id="cust"
+              value={customer}
+              onChange={(e) => setCustomer(e.target.value)}
+              placeholder="e.g. Rafiq Ahmed"
+            />
+          </div>
+          <div>
             <Label htmlFor="trx">bKash Transaction ID</Label>
             <Input
               id="trx"
