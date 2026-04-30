@@ -193,7 +193,7 @@ export function useChefOrders() {
     const { data: groupData } = await supabase
       .from("order_groups")
       .select(
-        "*, chef:chefs(name, bkash_number), order_items(*), order:orders(id, customer_name, location, trx_id, total, delivery_fee, created_at, customer_id)",
+        "*, chef:chefs(name, bkash_number, area, user_id), rider:riders(*), order_items(*), order:orders(id, customer_name, location, trx_id, total, delivery_fee, discount, delivery_method, promo_code, phone, address_area, address_road, address_house, address_landmark, created_at, customer_id)",
       )
       .in("chef_id", chefIds)
       .order("updated_at", { ascending: false });
@@ -210,7 +210,12 @@ export function useChefOrders() {
         subtotal: g.subtotal,
         status: g.status,
         updated_at: g.updated_at,
+        rider_id: g.rider_id,
+        delivery_otp: g.delivery_otp,
+        picked_up_at: g.picked_up_at,
+        delivered_at: g.delivered_at,
         chef: g.chef,
+        rider: g.rider,
         order_items: g.order_items,
       };
       if (existing) {
