@@ -712,15 +712,12 @@ function ChefsGrid({
               {showingDemoFallback ? "Preview kitchen" : "Today's home kitchens"}
             </h2>
           </div>
-          <div className="relative w-full lg:w-80 shrink-0">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search dish, chef, area..."
-              className="w-full bg-cream rounded-full pl-10 pr-4 py-3 text-sm border border-border outline-none focus:border-primary"
-            />
-          </div>
+          {search && (
+            <div className="text-sm text-muted-foreground animate-fade-in">
+              Showing results for <span className="font-semibold text-cocoa">"{search}"</span>
+              <button onClick={() => setSearch("")} className="ml-2 underline hover:text-leaf">clear</button>
+            </div>
+          )}
         </div>
 
         {/* Founding chef perks banner */}
