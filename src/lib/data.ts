@@ -105,8 +105,29 @@ export function useCatalog() {
         .order("created_at", { ascending: false }),
       supabase.from("chefs").select("*").order("created_at", { ascending: false }),
     ]);
-    if (!dishRes.error && dishRes.data) setDishes(dishRes.data as unknown as DishWithChef[]);
-    if (!chefRes.error && chefRes.data) setChefs(chefRes.data as ChefRow[]);
+    if (!chefRes.error && chefRes.data) {
+      // Compute founding ranks: first 20 real chefs by created_at ASC.
+      // Demo/showcase chefs (name starts with "DEMO") are excluded.
+      const realChefsAsc = [...chefRes.data]
+        .filter((c) => !String(c.name).toUpperCase().startsWith("DEMO"))
+        .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+      const rankMap = new Map<string, number>();
+      realChefsAsc.slice(0, 20).forEach((c, i) => rankMap.set(c.id, i + 1));
+      const annotatedChefs = chefRes.data.map((c) => ({
+        ...c,
+        founding_rank: rankMap.get(c.id) ?? null,
+      })) as ChefRow[];
+      setChefs(annotatedChefs);
+      if (!dishRes.error && dishRes.data) {
+        const annotatedDishes = (dishRes.data as unknown as DishWithChef[]).map((d) => ({
+          ...d,
+          chef: { ...d.chef, founding_rank: rankMap.get(d.chef.id) ?? null },
+        }));
+        setDishes(annotatedDishes);
+      }
+    } else if (!dishRes.error && dishRes.data) {
+      setDishes(dishRes.data as unknown as DishWithChef[]);
+    }
     setLoading(false);
   }, []);
 

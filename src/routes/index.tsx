@@ -47,6 +47,7 @@ import {
 } from "@/lib/data";
 import { CUISINES, DIETARY_TAGS, type Cuisine, type CartItem, type DishWithChef, type ChefRow } from "@/lib/types";
 import { getAvailability, availabilityLabel } from "@/lib/availability";
+import { FoundingChefBadge } from "@/components/founding-badge";
 import { supabase } from "@/integrations/supabase/client";
 import heroThali from "@/assets/hero-thali.jpg";
 
@@ -565,6 +566,24 @@ function ChefsGrid({
           </div>
         </div>
 
+        {/* Founding chef perks banner */}
+        <div className="mb-6 rounded-3xl border-2 border-mango/40 bg-gradient-to-r from-mango/15 via-turmeric/10 to-leaf/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="text-3xl shrink-0">🏆</div>
+          <div className="flex-1 min-w-0">
+            <div className="font-display font-black text-cocoa text-base sm:text-lg leading-tight">
+              First 20 chefs get the <span className="bg-cocoa text-cream px-2 py-0.5 rounded-full text-sm align-middle">Founding Chef</span> badge
+            </div>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+              Permanent #1–#20 badge on your kitchen, top placement in search, lower platform fee for life. Cook from home, get paid weekly.
+            </p>
+          </div>
+          <ChefSignupDialog>
+            <button className="bg-cocoa text-cream font-bold px-5 py-3 rounded-full hover:bg-leaf transition shrink-0 text-sm">
+              Claim my spot →
+            </button>
+          </ChefSignupDialog>
+        </div>
+
         <div className="flex gap-2 flex-wrap mb-3">
           {filters.map((f) => (
             <button
@@ -632,7 +651,12 @@ function ChefsGrid({
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
-                    {c.dietary_tags.length > 0 && (
+                    {c.chef.name.toUpperCase().startsWith("DEMO") && (
+                      <span className="absolute top-3 left-3 bg-cocoa text-cream text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shadow-md">
+                        🎬 Demo kitchen
+                      </span>
+                    )}
+                    {!c.chef.name.toUpperCase().startsWith("DEMO") && c.dietary_tags.length > 0 && (
                       <span className="absolute top-3 left-3 bg-background/95 backdrop-blur text-[10px] font-bold px-2.5 py-1 rounded-full text-cocoa">
                         {c.dietary_tags[0]}
                       </span>
@@ -661,6 +685,7 @@ function ChefsGrid({
                         >
                           by <span className="font-semibold text-leaf">{c.chef.name}</span>
                           {c.chef.verified && <BadgeCheck className="w-3 h-3 text-leaf" />}
+                          <FoundingChefBadge chef={c.chef} />
                         </button>
                       </div>
                       <div className="text-right">
@@ -761,6 +786,7 @@ function DishDialog({
                   <button onClick={() => onOpenChefProfile(dish.chef)} className="font-semibold text-leaf hover:underline">
                     {dish.chef.name}
                   </button>{" "}
+                  <FoundingChefBadge chef={dish.chef} size="md" />{" "}
                   · 📍 {dish.chef.area} · ★ {Number(dish.chef.rating).toFixed(1)}
                 </DialogDescription>
               </DialogHeader>
