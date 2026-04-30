@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { fetchReviewsForChef, type ReviewRow } from "@/lib/data";
 import type { ChefRow, DishWithChef } from "@/lib/types";
 import { getAvailability, availabilityLabel, formatTime12 } from "@/lib/availability";
+import { FoundingChefBadge } from "@/components/founding-badge";
 
 export function ChefProfileSheet({
   chef,
