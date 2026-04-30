@@ -86,9 +86,6 @@ export function ChefProfileSheet({
               >
                 📞 Call {chef.name} ({chef.bkash_number})
               </a>
-              <p className="text-[11px] text-muted-foreground text-center italic mt-2">
-                It is suggested to call the chef after confirming your order to discuss timing & preferences.
-              </p>
             </div>
           )}
         </div>
