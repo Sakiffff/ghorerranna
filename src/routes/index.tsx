@@ -224,24 +224,27 @@ function Index() {
         }}
       />
 
-      <BkashCheckoutDialog
+      <CheckoutDialog
         open={checkoutOpen}
         onOpenChange={setCheckoutOpen}
         cart={cart}
         total={cartTotal}
         location={location}
-        onPaid={async (customerName, trxId) => {
+        onPlace={async (data) => {
           if (!user) return;
           try {
             await placeOrder({
               customerId: user.id,
-              customerName,
-              location,
-              trxId: trxId || "COD",
+              customerName: data.customerName,
+              location: `${data.addressHouse ? data.addressHouse + ", " : ""}${data.addressRoad ? "Road " + data.addressRoad + ", " : ""}${data.addressArea}`,
+              trxId: data.trxId || "COD",
               deliveryFee: 60,
-              deliveryMethod: trxId ? "bkash" : "cod",
-              phone: "",
-              addressArea: location,
+              deliveryMethod: data.method,
+              phone: data.phone,
+              addressArea: data.addressArea,
+              addressRoad: data.addressRoad,
+              addressHouse: data.addressHouse,
+              addressLandmark: data.addressLandmark,
               items: cart.map((c) => ({ dish: c.dish, chef: c.chef, qty: c.qty })),
             });
             setCart([]);
