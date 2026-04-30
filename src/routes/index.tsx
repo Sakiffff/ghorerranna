@@ -221,6 +221,9 @@ function Index() {
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
         onChefSubmit={addChefDishes}
+        onOpenOrders={() => setOrdersOpen(true)}
+        onOpenChefDash={() => setChefDashOpen(true)}
+        ordersCount={orders.length}
       />
       <Hero
         onOrder={() => document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" })}
@@ -267,10 +270,52 @@ function Index() {
         cart={cart}
         total={cartTotal}
         location={location}
-        onPaid={() => {
+        onPaid={(customer, trxId) => {
+          // Build order grouped by chef
+          const map = new Map<string, OrderGroup>();
+          for (const item of cart) {
+            const key = `${item.chef}|${item.bkash}`;
+            const g = map.get(key) ?? {
+              chef: item.chef,
+              bkash: item.bkash,
+              items: [],
+              subtotal: 0,
+              status: "Placed" as OrderStatus,
+              updatedAt: Date.now(),
+            };
+            g.items.push(item);
+            g.subtotal += item.price * item.qty;
+            map.set(key, g);
+          }
+          const newOrder: Order = {
+            id: `ORD-${Date.now().toString(36).toUpperCase()}`,
+            customer: customer || "Guest",
+            location,
+            trxId,
+            total: cartTotal,
+            delivery: cart.length > 0 ? 60 : 0,
+            createdAt: Date.now(),
+            groups: Array.from(map.values()),
+          };
+          setOrders((prev) => [newOrder, ...prev]);
           setCart([]);
           setCheckoutOpen(false);
+          setOrdersOpen(true);
         }}
+      />
+
+      <OrdersSheet
+        open={ordersOpen}
+        onOpenChange={setOrdersOpen}
+        orders={orders}
+      />
+
+      <ChefDashboardSheet
+        open={chefDashOpen}
+        onOpenChange={setChefDashOpen}
+        orders={orders}
+        chefs={chefs}
+        onAdvance={advanceGroup}
       />
 
       <DishDialog
