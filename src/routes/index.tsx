@@ -231,8 +231,11 @@ function Index() {
               customerId: user.id,
               customerName,
               location,
-              trxId,
+              trxId: trxId || "COD",
               deliveryFee: 60,
+              deliveryMethod: trxId ? "bkash" : "cod",
+              phone: "",
+              addressArea: location,
               items: cart.map((c) => ({ dish: c.dish, chef: c.chef, qty: c.qty })),
             });
             setCart([]);
