@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      chef_payouts: {
+        Row: {
+          bkash_trx_id: string | null
+          chef_id: string
+          gross_amount: number
+          group_id: string
+          id: string
+          net_amount: number
+          notes: string | null
+          paid_at: string
+          paid_by: string
+          platform_fee: number
+        }
+        Insert: {
+          bkash_trx_id?: string | null
+          chef_id: string
+          gross_amount: number
+          group_id: string
+          id?: string
+          net_amount: number
+          notes?: string | null
+          paid_at?: string
+          paid_by: string
+          platform_fee: number
+        }
+        Update: {
+          bkash_trx_id?: string | null
+          chef_id?: string
+          gross_amount?: number
+          group_id?: string
+          id?: string
+          net_amount?: number
+          notes?: string | null
+          paid_at?: string
+          paid_by?: string
+          platform_fee?: number
+        }
+        Relationships: []
+      }
       chefs: {
         Row: {
           area: string
