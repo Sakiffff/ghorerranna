@@ -186,6 +186,7 @@ export type Database = {
           name: string
           photo_url: string | null
           price: number
+          serving_size: string | null
         }
         Insert: {
           allergens?: string[]
@@ -200,6 +201,7 @@ export type Database = {
           name: string
           photo_url?: string | null
           price: number
+          serving_size?: string | null
         }
         Update: {
           allergens?: string[]
@@ -214,6 +216,7 @@ export type Database = {
           name?: string
           photo_url?: string | null
           price?: number
+          serving_size?: string | null
         }
         Relationships: [
           {

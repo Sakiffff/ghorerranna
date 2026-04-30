@@ -659,6 +659,9 @@ function ChefsGrid({
                       </div>
                       <div className="text-right">
                         <div className="font-display font-black text-2xl text-cocoa">৳{c.price}</div>
+                        {c.serving_size && (
+                          <div className="text-[10px] text-muted-foreground mt-0.5 max-w-[120px]">{c.serving_size}</div>
+                        )}
                       </div>
                     </div>
                     <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
@@ -733,6 +736,12 @@ function DishDialog({
                 </DialogDescription>
               </DialogHeader>
               {dish.description && <p className="text-muted-foreground mt-4">{dish.description}</p>}
+
+              {dish.serving_size && (
+                <div className="mt-3 inline-flex items-center gap-2 bg-mango/20 border border-mango/40 text-cocoa text-sm font-semibold px-3 py-1.5 rounded-full">
+                  🍽️ {dish.serving_size}
+                </div>
+              )}
 
               {(dish.dietary_tags.length > 0 || dish.allergens.length > 0) && (
                 <div className="mt-4 grid sm:grid-cols-2 gap-3">
@@ -1125,6 +1134,16 @@ function CheckoutDialog({
   );
 }
 
+const SERVING_PRESETS = [
+  "Suitable for 1 person",
+  "Suitable for 2 people",
+  "Family pack (3–4 people)",
+  "Party pack (5+ people)",
+  "1 piece",
+  "Half kg",
+  "1 kg",
+];
+
 type MenuDraft = {
   name: string;
   price: string;
@@ -1134,7 +1153,22 @@ type MenuDraft = {
   photoPreview: string;
   dietary: Set<string>;
   allergens: string;
+  servingPreset: string; // one of SERVING_PRESETS or "Other"
+  servingCustom: string; // free-text when servingPreset === "Other"
 };
+
+const emptyMenuItem = (): MenuDraft => ({
+  name: "",
+  price: "",
+  cuisine: "Biriyani",
+  description: "",
+  photoFile: null,
+  photoPreview: "",
+  dietary: new Set(),
+  allergens: "",
+  servingPreset: "Suitable for 1 person",
+  servingCustom: "",
+});
 
 function ChefSignupDialog({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
@@ -1144,24 +1178,18 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
   const [form, setForm] = useState({ name: "", bio: "", area: "", bkash: "" });
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState("");
-  const [menu, setMenu] = useState<MenuDraft[]>([
-    { name: "", price: "", cuisine: "Biriyani", description: "", photoFile: null, photoPreview: "", dietary: new Set(), allergens: "" },
-  ]);
+  const [menu, setMenu] = useState<MenuDraft[]>([emptyMenuItem()]);
 
   const reset = () => {
     setForm({ name: "", bio: "", area: "", bkash: "" });
     setPhotoFile(null);
     setPhotoPreview("");
-    setMenu([{ name: "", price: "", cuisine: "Biriyani", description: "", photoFile: null, photoPreview: "", dietary: new Set(), allergens: "" }]);
+    setMenu([emptyMenuItem()]);
   };
 
   const updateMenu = (i: number, patch: Partial<MenuDraft>) =>
     setMenu((prev) => prev.map((m, idx) => (idx === i ? { ...m, ...patch } : m)));
-  const addMenuItem = () =>
-    setMenu((prev) => [
-      ...prev,
-      { name: "", price: "", cuisine: "Biriyani", description: "", photoFile: null, photoPreview: "", dietary: new Set(), allergens: "" },
-    ]);
+  const addMenuItem = () => setMenu((prev) => [...prev, emptyMenuItem()]);
   const removeMenuItem = (i: number) => setMenu((prev) => prev.filter((_, idx) => idx !== i));
 
   const onTrigger = (e: React.MouseEvent) => {
@@ -1221,6 +1249,10 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
       for (const m of valid) {
         let dish_photo: string | null = null;
         if (m.photoFile) dish_photo = await uploadImage("dish-photos", user.id, m.photoFile);
+        const serving_size =
+          m.servingPreset === "Other"
+            ? (m.servingCustom.trim() || null)
+            : m.servingPreset || null;
         await supabase.from("dishes").insert({
           chef_id: chefId,
           name: m.name.trim(),
@@ -1228,6 +1260,7 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
           price: Number(m.price),
           cuisine: m.cuisine,
           photo_url: dish_photo,
+          serving_size,
           dietary_tags: Array.from(m.dietary),
           allergens: m.allergens
             .split(",")
@@ -1395,17 +1428,42 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
                     </div>
                   </div>
 
-                  <select
-                    value={m.cuisine}
-                    onChange={(e) => updateMenu(i, { cuisine: e.target.value as Cuisine })}
-                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-                  >
-                    {CUISINES.map((c) => (
-                      <option key={c.name} value={c.name}>
-                        {c.emoji} {c.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="grid sm:grid-cols-2 gap-2">
+                    <div>
+                      <Label className="text-xs">Cuisine</Label>
+                      <select
+                        value={m.cuisine}
+                        onChange={(e) => updateMenu(i, { cuisine: e.target.value as Cuisine })}
+                        className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                      >
+                        {CUISINES.map((c) => (
+                          <option key={c.name} value={c.name}>
+                            {c.emoji} {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <Label className="text-xs">Portion / serving size</Label>
+                      <select
+                        value={m.servingPreset}
+                        onChange={(e) => updateMenu(i, { servingPreset: e.target.value })}
+                        className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                      >
+                        {SERVING_PRESETS.map((p) => (
+                          <option key={p} value={p}>{p}</option>
+                        ))}
+                        <option value="Other">Other (type your own)</option>
+                      </select>
+                    </div>
+                  </div>
+                  {m.servingPreset === "Other" && (
+                    <Input
+                      value={m.servingCustom}
+                      onChange={(e) => updateMenu(i, { servingCustom: e.target.value })}
+                      placeholder='e.g. "1 full chicken, 4 rotis", "750g", "serves 2 hungry adults"'
+                    />
+                  )}
 
                   <Textarea value={m.description} onChange={(e) => updateMenu(i, { description: e.target.value })} placeholder="Describe it (optional) — e.g. Slow-cooked mutton, basmati rice, secret spices" rows={2} />
 

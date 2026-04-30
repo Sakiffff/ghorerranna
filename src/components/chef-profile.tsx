@@ -114,6 +114,9 @@ export function ChefProfileSheet({
                       <div className="flex items-start justify-between gap-2">
                         <button onClick={() => onSelectDish(d)} className="text-left min-w-0">
                           <div className="font-bold text-cocoa truncate">{d.name}</div>
+                          {d.serving_size && (
+                            <div className="text-[10px] font-semibold text-leaf truncate">🍽️ {d.serving_size}</div>
+                          )}
                           <div className="text-xs text-muted-foreground line-clamp-1">{d.description}</div>
                         </button>
                         <button onClick={() => onToggleFav(d.id)} aria-label="Save">
