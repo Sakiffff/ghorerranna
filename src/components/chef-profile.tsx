@@ -79,6 +79,31 @@ export function ChefProfileSheet({
           </div>
           {chef.bio && <p className="mt-3 text-sm text-muted-foreground">{chef.bio}</p>}
 
+          {(() => {
+            const av = getAvailability(chef);
+            if (av.state === "unset") return null;
+            const tone =
+              av.state === "open"
+                ? "bg-leaf/10 text-leaf border-leaf/30"
+                : av.state === "cutoff_passed"
+                  ? "bg-mango/15 text-cocoa border-mango/40"
+                  : "bg-destructive/10 text-destructive border-destructive/30";
+            return (
+              <div className="mt-3 space-y-1">
+                <div className={`text-xs font-bold px-2.5 py-1 rounded-full border inline-flex items-center gap-1.5 ${tone}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${av.state === "open" ? "bg-leaf animate-pulse" : "bg-current opacity-60"}`} />
+                  {availabilityLabel(av)}
+                </div>
+                {chef.open_time && chef.close_time && (
+                  <p className="text-[11px] text-muted-foreground">
+                    Hours: {formatTime12(chef.open_time)} – {formatTime12(chef.close_time)}
+                    {chef.order_cutoff_time && ` · Order by ${formatTime12(chef.order_cutoff_time)}`}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+
           {chef.bkash_number && (
             <div className="mt-4">
               <a
