@@ -1224,11 +1224,16 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
       // Create or update chef
       const { data: existingChef } = await supabase.from("chefs").select("id").eq("user_id", user.id).maybeSingle();
       let chefId: string;
+      const hoursPayload = {
+        open_time: form.open_time || null,
+        close_time: form.close_time || null,
+        order_cutoff_time: form.order_cutoff_time || null,
+      };
       if (existingChef) {
         chefId = existingChef.id;
         await supabase
           .from("chefs")
-          .update({ name: form.name.trim(), bio: form.bio.trim() || null, area: form.area.trim(), bkash_number: form.bkash.trim(), ...(photo_url ? { photo_url } : {}) })
+          .update({ name: form.name.trim(), bio: form.bio.trim() || null, area: form.area.trim(), bkash_number: form.bkash.trim(), ...hoursPayload, ...(photo_url ? { photo_url } : {}) })
           .eq("id", chefId);
       } else {
         const { data: newChef, error } = await supabase
@@ -1240,6 +1245,7 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
             area: form.area.trim(),
             bkash_number: form.bkash.trim(),
             photo_url,
+            ...hoursPayload,
           })
           .select("id")
           .single();
