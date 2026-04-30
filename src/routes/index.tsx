@@ -46,6 +46,7 @@ import {
   type DBOrderGroup,
 } from "@/lib/data";
 import { CUISINES, DIETARY_TAGS, type Cuisine, type CartItem, type DishWithChef, type ChefRow } from "@/lib/types";
+import { getAvailability, availabilityLabel } from "@/lib/availability";
 import { supabase } from "@/integrations/supabase/client";
 import heroThali from "@/assets/hero-thali.jpg";
 
