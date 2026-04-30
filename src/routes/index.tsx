@@ -1240,6 +1240,10 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
       for (const m of valid) {
         let dish_photo: string | null = null;
         if (m.photoFile) dish_photo = await uploadImage("dish-photos", user.id, m.photoFile);
+        const serving_size =
+          m.servingPreset === "Other"
+            ? (m.servingCustom.trim() || null)
+            : m.servingPreset || null;
         await supabase.from("dishes").insert({
           chef_id: chefId,
           name: m.name.trim(),
@@ -1247,6 +1251,7 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
           price: Number(m.price),
           cuisine: m.cuisine,
           photo_url: dish_photo,
+          serving_size,
           dietary_tags: Array.from(m.dietary),
           allergens: m.allergens
             .split(",")
