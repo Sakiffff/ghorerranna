@@ -4,6 +4,7 @@ import { Heart, Star, MapPin, BadgeCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fetchReviewsForChef, type ReviewRow } from "@/lib/data";
 import type { ChefRow, DishWithChef } from "@/lib/types";
+import { getAvailability, availabilityLabel, formatTime12 } from "@/lib/availability";
 
 export function ChefProfileSheet({
   chef,
