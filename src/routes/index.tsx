@@ -46,6 +46,7 @@ import {
   type DBOrderGroup,
 } from "@/lib/data";
 import { CUISINES, DIETARY_TAGS, type Cuisine, type CartItem, type DishWithChef, type ChefRow } from "@/lib/types";
+import { getAvailability, availabilityLabel } from "@/lib/availability";
 import { supabase } from "@/integrations/supabase/client";
 import heroThali from "@/assets/hero-thali.jpg";
 
@@ -118,6 +119,11 @@ function Index() {
 
   const addToCart = (d: DishWithChef, qty = 1) => {
     if (!requireAuth()) return;
+    const av = getAvailability(d.chef);
+    if (av.state === "closed" || av.state === "cutoff_passed") {
+      toast.error(`${d.chef.name} is not accepting orders right now`, { description: availabilityLabel(av) });
+      return;
+    }
     setCart((prev) => {
       const ex = prev.find((p) => p.dish.id === d.id);
       if (ex) return prev.map((p) => (p.dish.id === d.id ? { ...p, qty: p.qty + qty } : p));
@@ -672,12 +678,35 @@ function ChefsGrid({
                       </span>
                       <span>📍 {c.chef.area}</span>
                     </div>
-                    <button
-                      onClick={() => onAdd(c)}
-                      className="mt-4 w-full bg-primary text-primary-foreground font-bold py-3 rounded-full hover:bg-cocoa hover:text-cream transition"
-                    >
-                      Add to cart
-                    </button>
+                    {(() => {
+                      const av = getAvailability(c.chef);
+                      if (av.state === "unset") return null;
+                      const tone =
+                        av.state === "open"
+                          ? "bg-leaf/10 text-leaf border-leaf/30"
+                          : av.state === "cutoff_passed"
+                            ? "bg-mango/15 text-cocoa border-mango/40"
+                            : "bg-destructive/10 text-destructive border-destructive/30";
+                      return (
+                        <div className={`mt-3 text-[11px] font-bold px-2.5 py-1 rounded-full border inline-flex items-center gap-1.5 ${tone}`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${av.state === "open" ? "bg-leaf animate-pulse" : "bg-current opacity-60"}`} />
+                          {availabilityLabel(av)}
+                        </div>
+                      );
+                    })()}
+                    {(() => {
+                      const av = getAvailability(c.chef);
+                      const closed = av.state === "closed" || av.state === "cutoff_passed";
+                      return (
+                        <button
+                          onClick={() => onAdd(c)}
+                          disabled={closed}
+                          className="mt-4 w-full bg-primary text-primary-foreground font-bold py-3 rounded-full hover:bg-cocoa hover:text-cream transition disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {closed ? "Not accepting orders now" : "Add to cart"}
+                        </button>
+                      );
+                    })()}
                   </div>
                 </article>
               );
@@ -786,9 +815,32 @@ function DishDialog({
               </div>
 
               <DialogFooter className="mt-6 flex-col gap-2">
-                <Button onClick={() => onAdd(dish, qty)} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold py-6 rounded-full text-base">
-                  Add {qty} to cart · ৳{dish.price * qty}
-                </Button>
+                {(() => {
+                  const av = getAvailability(dish.chef);
+                  const closed = av.state === "closed" || av.state === "cutoff_passed";
+                  return (
+                    <>
+                      {av.state !== "unset" && (
+                        <div className={`w-full text-center text-xs font-bold px-2.5 py-1.5 rounded-full ${
+                          av.state === "open"
+                            ? "bg-leaf/10 text-leaf"
+                            : av.state === "cutoff_passed"
+                              ? "bg-mango/15 text-cocoa"
+                              : "bg-destructive/10 text-destructive"
+                        }`}>
+                          {availabilityLabel(av)}
+                        </div>
+                      )}
+                      <Button
+                        onClick={() => onAdd(dish, qty)}
+                        disabled={closed}
+                        className="w-full bg-cocoa hover:bg-leaf text-cream font-bold py-6 rounded-full text-base disabled:opacity-50"
+                      >
+                        {closed ? "Not accepting orders now" : `Add ${qty} to cart · ৳${dish.price * qty}`}
+                      </Button>
+                    </>
+                  );
+                })()}
                 {dish.chef.bkash_number && (
                   <a
                     href={`tel:${dish.chef.bkash_number}`}
@@ -1172,13 +1224,21 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({ name: "", bio: "", area: "", bkash: "" });
+  const [form, setForm] = useState({
+    name: "",
+    bio: "",
+    area: "",
+    bkash: "",
+    open_time: "10:00",
+    close_time: "22:00",
+    order_cutoff_time: "20:00",
+  });
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState("");
   const [menu, setMenu] = useState<MenuDraft[]>([emptyMenuItem()]);
 
   const reset = () => {
-    setForm({ name: "", bio: "", area: "", bkash: "" });
+    setForm({ name: "", bio: "", area: "", bkash: "", open_time: "10:00", close_time: "22:00", order_cutoff_time: "20:00" });
     setPhotoFile(null);
     setPhotoPreview("");
     setMenu([emptyMenuItem()]);
@@ -1216,11 +1276,16 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
       // Create or update chef
       const { data: existingChef } = await supabase.from("chefs").select("id").eq("user_id", user.id).maybeSingle();
       let chefId: string;
+      const hoursPayload = {
+        open_time: form.open_time || null,
+        close_time: form.close_time || null,
+        order_cutoff_time: form.order_cutoff_time || null,
+      };
       if (existingChef) {
         chefId = existingChef.id;
         await supabase
           .from("chefs")
-          .update({ name: form.name.trim(), bio: form.bio.trim() || null, area: form.area.trim(), bkash_number: form.bkash.trim(), ...(photo_url ? { photo_url } : {}) })
+          .update({ name: form.name.trim(), bio: form.bio.trim() || null, area: form.area.trim(), bkash_number: form.bkash.trim(), ...hoursPayload, ...(photo_url ? { photo_url } : {}) })
           .eq("id", chefId);
       } else {
         const { data: newChef, error } = await supabase
@@ -1232,6 +1297,7 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
             area: form.area.trim(),
             bkash_number: form.bkash.trim(),
             photo_url,
+            ...hoursPayload,
           })
           .select("id")
           .single();
@@ -1347,6 +1413,31 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
                 <Label htmlFor="bio">A short note about your cooking (optional)</Label>
                 <Textarea id="bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} rows={2} placeholder="e.g. 20 years cooking biriyani for my family — now sharing it with you ❤️" />
               </div>
+            </div>
+
+            <div className="rounded-2xl border border-border bg-cream/50 p-3 space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="text-lg">🕒</span>
+                <div>
+                  <div className="font-display font-bold text-cocoa text-sm">Kitchen hours (Asia/Dhaka time)</div>
+                  <div className="text-[11px] text-muted-foreground">Customers will see when you're open & by when to order today.</div>
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <Label htmlFor="ot" className="text-[11px]">Opens</Label>
+                  <Input id="ot" type="time" value={form.open_time} onChange={(e) => setForm({ ...form, open_time: e.target.value })} />
+                </div>
+                <div>
+                  <Label htmlFor="ct" className="text-[11px]">Closes</Label>
+                  <Input id="ct" type="time" value={form.close_time} onChange={(e) => setForm({ ...form, close_time: e.target.value })} />
+                </div>
+                <div>
+                  <Label htmlFor="cut" className="text-[11px]">Order by</Label>
+                  <Input id="cut" type="time" value={form.order_cutoff_time} onChange={(e) => setForm({ ...form, order_cutoff_time: e.target.value })} />
+                </div>
+              </div>
+              <p className="text-[11px] text-muted-foreground">"Order by" is the latest time today's orders are accepted (e.g. 8:00 PM if you cook for delivery by 10 PM).</p>
             </div>
           </section>
 
