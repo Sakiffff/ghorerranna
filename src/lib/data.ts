@@ -13,13 +13,29 @@ export type DBOrderItem = {
   price: number;
   qty: number;
 };
+export type RiderRow = {
+  id: string;
+  user_id: string;
+  name: string;
+  phone: string;
+  vehicle: string;
+  photo_url: string | null;
+  is_online: boolean;
+  current_area: string | null;
+  rating: number;
+};
 export type DBOrderGroup = {
   id: string;
   chef_id: string;
   subtotal: number;
   status: OrderStatus;
   updated_at: string;
-  chef: { name: string; bkash_number: string };
+  rider_id: string | null;
+  delivery_otp: string | null;
+  picked_up_at: string | null;
+  delivered_at: string | null;
+  chef: { name: string; bkash_number: string; area?: string; user_id?: string };
+  rider?: RiderRow | null;
   order_items: DBOrderItem[];
 };
 export type DBOrder = {
@@ -29,9 +45,37 @@ export type DBOrder = {
   trx_id: string;
   total: number;
   delivery_fee: number;
+  discount: number;
+  delivery_method: string;
+  promo_code: string | null;
+  phone: string | null;
+  address_area: string | null;
+  address_road: string | null;
+  address_house: string | null;
+  address_landmark: string | null;
   created_at: string;
   customer_id: string;
   order_groups: DBOrderGroup[];
+};
+
+export type CustomerAddress = {
+  id: string;
+  user_id: string;
+  label: string;
+  area: string;
+  road: string | null;
+  house: string | null;
+  landmark: string | null;
+  phone: string | null;
+  is_default: boolean;
+};
+
+export type CustomerPromo = {
+  id: string;
+  user_id: string;
+  code: string;
+  used_at: string | null;
+  promo_codes?: { description: string | null; amount: number; min_order: number } | null;
 };
 
 export type ReviewRow = {
