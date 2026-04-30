@@ -1172,13 +1172,21 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({ name: "", bio: "", area: "", bkash: "" });
+  const [form, setForm] = useState({
+    name: "",
+    bio: "",
+    area: "",
+    bkash: "",
+    open_time: "10:00",
+    close_time: "22:00",
+    order_cutoff_time: "20:00",
+  });
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState("");
   const [menu, setMenu] = useState<MenuDraft[]>([emptyMenuItem()]);
 
   const reset = () => {
-    setForm({ name: "", bio: "", area: "", bkash: "" });
+    setForm({ name: "", bio: "", area: "", bkash: "", open_time: "10:00", close_time: "22:00", order_cutoff_time: "20:00" });
     setPhotoFile(null);
     setPhotoPreview("");
     setMenu([emptyMenuItem()]);
