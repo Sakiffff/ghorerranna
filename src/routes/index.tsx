@@ -69,6 +69,42 @@ export const Route = createFileRoute("/")({
 
 type Filter = "All" | "Lunch" | "Dinner" | "Under ৳200" | "Top rated";
 
+const DEMO_CHEF: ChefRow = {
+  id: "00000000-0000-4000-8000-000000000101",
+  user_id: "00000000-0000-4000-8000-000000000102",
+  name: "DEMO — Amma's Rannaghor",
+  bio: "Demo kitchen preview: this is how food lovers can see your home kitchen, menu, hours, and chef story on Ghorer Ranna.",
+  area: "Dhanmondi 27",
+  bkash_number: "",
+  photo_url: null,
+  verified: true,
+  rating: 4.9,
+  rating_count: 28,
+  open_time: "10:00",
+  close_time: "22:00",
+  order_cutoff_time: "20:00",
+  founding_rank: 7,
+};
+
+const DEMO_DISH: DishWithChef = {
+  id: "00000000-0000-4000-8000-000000000201",
+  chef_id: DEMO_CHEF.id,
+  name: "Demo Kachi Biriyani Plate",
+  description: "A showcase listing with price, serving size, kitchen badge, chef profile, and availability—your home kitchen could look like this.",
+  price: 320,
+  cuisine: "Biriyani",
+  dietary_tags: ["Halal", "Spicy"],
+  allergens: [],
+  serving_size: "1:1 · suitable for one hungry person · roughly 650g",
+  photo_url: null,
+  daily_stock: 12,
+  is_available: true,
+  chef: DEMO_CHEF,
+};
+
+const isDemoDish = (dishId: string) => dishId === DEMO_DISH.id;
+const isDemoChef = (chefId: string) => chefId === DEMO_CHEF.id;
+
 function Index() {
   const { user, loading: authLoading, signOut } = useAuth();
   const navigate = useNavigate();
@@ -119,6 +155,11 @@ function Index() {
   }, [dishes, search, cuisine, filter, dietary, showFavsOnly, favorites]);
 
   const addToCart = (d: DishWithChef, qty = 1) => {
+    if (isDemoDish(d.id)) {
+      toast("This is a demo kitchen preview", { description: "Sign up to list your own home kitchen like this." });
+      navigate({ to: "/auth" });
+      return;
+    }
     if (!requireAuth()) return;
     const av = getAvailability(d.chef);
     if (av.state === "closed" || av.state === "cutoff_passed") {
@@ -138,6 +179,10 @@ function Index() {
   const removeItem = (id: string) => setCart((prev) => prev.filter((p) => p.dish.id !== id));
 
   const handleToggleFav = async (dishId: string) => {
+    if (isDemoDish(dishId)) {
+      toast("Demo preview only", { description: "Real kitchens can be saved after they go live." });
+      return;
+    }
     if (!requireAuth()) return;
     const added = await toggleFavDB(dishId);
     toast(added ? "Saved to favorites ❤️" : "Removed from favorites");
@@ -190,7 +235,7 @@ function Index() {
       <CuisineStrip selected={cuisine} onSelect={setCuisine} />
       <ChefsGrid
         items={filtered}
-        loading={catalogLoading}
+        loading={catalogLoading && dishes.length > 0}
         search={search}
         setSearch={setSearch}
         filter={filter}
@@ -292,7 +337,7 @@ function Index() {
         chef={profileChef}
         open={!!profileChef}
         onOpenChange={(o) => !o && setProfileChef(null)}
-        dishes={dishes}
+        dishes={isDemoChef(profileChef?.id ?? "") ? [DEMO_DISH] : dishes}
         favorites={favorites}
         onToggleFav={handleToggleFav}
         onAdd={addToCart}
@@ -540,6 +585,8 @@ function ChefsGrid({
   onClearFilters: () => void;
 }) {
   const filters: Filter[] = ["All", "Lunch", "Dinner", "Under ৳200", "Top rated"];
+  const displayItems = items.length === 0 ? [DEMO_DISH] : items;
+  const showingDemoFallback = items.length === 0;
   const toggleDietary = (t: string) => {
     const n = new Set(dietary);
     if (n.has(t)) n.delete(t);
@@ -626,18 +673,31 @@ function ChefsGrid({
 
         {loading ? (
           <div className="text-center py-16 text-muted-foreground">Loading kitchens…</div>
-        ) : items.length === 0 ? (
-          <div className="text-center py-16 bg-cream rounded-3xl">
-            <div className="text-5xl mb-3">🍽️</div>
-            <h3 className="font-display font-bold text-2xl text-cocoa">No kitchens match that</h3>
-            <p className="text-muted-foreground mt-2">Try a different filter, or be the first chef to sign up!</p>
-            <button onClick={onClearFilters} className="mt-4 bg-cocoa text-cream font-semibold px-5 py-2.5 rounded-full">
-              Clear filters
-            </button>
-          </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {items.map((c) => {
+          <>
+            {showingDemoFallback && (
+              <div className="mb-6 bg-cream rounded-3xl border border-border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+                <div className="text-4xl">🍽️</div>
+                <div className="flex-1">
+                  <h3 className="font-display font-bold text-2xl text-cocoa">No kitchens match that yet</h3>
+                  <p className="text-muted-foreground mt-1">
+                    Here’s a demo kitchen so chefs can see how their home kitchen could look. First 20 chefs get special perks and a #1–#20 badge.
+                  </p>
+                </div>
+                <div className="flex gap-2 flex-wrap">
+                  <button onClick={onClearFilters} className="bg-background text-cocoa border border-border font-semibold px-5 py-2.5 rounded-full">
+                    Clear filters
+                  </button>
+                  <ChefSignupDialog>
+                    <button className="bg-cocoa text-cream font-bold px-5 py-2.5 rounded-full hover:bg-leaf transition">
+                      Sign up as chef
+                    </button>
+                  </ChefSignupDialog>
+                </div>
+              </div>
+            )}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {displayItems.map((c) => {
               const isFav = favorites.has(c.id);
               return (
                 <article
@@ -725,10 +785,10 @@ function ChefsGrid({
                       return (
                         <button
                           onClick={() => onAdd(c)}
-                          disabled={closed}
+                          disabled={closed && !isDemoDish(c.id)}
                           className="mt-4 w-full bg-primary text-primary-foreground font-bold py-3 rounded-full hover:bg-cocoa hover:text-cream transition disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          {closed ? "Not accepting orders now" : "Add to cart"}
+                          {isDemoDish(c.id) ? "Sign up to list yours" : closed ? "Not accepting orders now" : "Add to cart"}
                         </button>
                       );
                     })()}
@@ -736,7 +796,8 @@ function ChefsGrid({
                 </article>
               );
             })}
-          </div>
+            </div>
+          </>
         )}
       </div>
     </section>
