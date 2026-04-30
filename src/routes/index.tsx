@@ -58,6 +58,7 @@ import demoBiriyani from "@/assets/demo-biriyani.jpg";
 import demoIlish from "@/assets/demo-ilish.jpg";
 import demoBhorta from "@/assets/demo-bhorta.jpg";
 import demoKhichuri from "@/assets/demo-khichuri.jpg";
+import logoUrl from "@/assets/logo.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -504,8 +505,8 @@ function Nav({
     <header className="sticky top-0 z-50 backdrop-blur-md bg-background/80 border-b border-border/60">
       <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-5 py-3 gap-2 sm:gap-3">
         <Link to="/" className="flex items-center gap-2 shrink-0">
-          <div className="w-10 h-10 rounded-2xl bg-primary grid place-items-center text-2xl shadow-md rotate-[-6deg]">
-            🍲
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-mango to-turmeric grid place-items-center shadow-md rotate-[-6deg] overflow-hidden p-1">
+            <img src={logoUrl} alt="Ghorer Ranna logo" width={40} height={40} className="w-full h-full object-contain" />
           </div>
           <div className="leading-tight hidden sm:block">
             <div className="font-display font-black text-xl text-cocoa">Ghorer Ranna</div>
@@ -2251,7 +2252,7 @@ function Footer() {
       <div className="max-w-7xl mx-auto px-5 py-12 grid md:grid-cols-4 gap-8">
         <div className="md:col-span-2">
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-2xl bg-primary grid place-items-center text-2xl rotate-[-6deg]">🍲</div>
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-mango to-turmeric grid place-items-center shadow-md rotate-[-6deg] overflow-hidden p-1"><img src={logoUrl} alt="Ghorer Ranna logo" width={40} height={40} className="w-full h-full object-contain" /></div>
             <div className="font-display font-black text-xl text-cocoa">Ghorer Ranna</div>
           </div>
           <p className="mt-4 text-muted-foreground max-w-sm text-sm">
