@@ -737,6 +737,12 @@ function DishDialog({
               </DialogHeader>
               {dish.description && <p className="text-muted-foreground mt-4">{dish.description}</p>}
 
+              {dish.serving_size && (
+                <div className="mt-3 inline-flex items-center gap-2 bg-mango/20 border border-mango/40 text-cocoa text-sm font-semibold px-3 py-1.5 rounded-full">
+                  🍽️ {dish.serving_size}
+                </div>
+              )}
+
               {(dish.dietary_tags.length > 0 || dish.allergens.length > 0) && (
                 <div className="mt-4 grid sm:grid-cols-2 gap-3">
                   {dish.dietary_tags.length > 0 && (
