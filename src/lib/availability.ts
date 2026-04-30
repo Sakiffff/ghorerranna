@@ -65,6 +65,17 @@ export function availabilityLabel(s: AvailabilityStatus): string {
       ? `Open · order by ${formatTime12(s.cutoffAt)}`
       : `Open until ${formatTime12(s.closesAt)}`;
   }
-  if (s.state === "cutoff_passed") return `Order cutoff passed (${formatTime12(s.cutoffAt)})`;
-  return s.opensAt ? `Closed · opens ${formatTime12(s.opensAt)}` : "Closed today";
+  if (s.state === "cutoff_passed")
+    return s.opensAt
+      ? `Order cutoff passed · reopens tomorrow ${formatTime12(s.opensAt)}`
+      : `Order cutoff passed (${formatTime12(s.cutoffAt)})`;
+  // Closed: figure out if "today" or "tomorrow"
+  if (s.opensAt) {
+    const opensMins = s.opensAt.split(":").map(Number);
+    const open = opensMins[0] * 60 + opensMins[1];
+    const now = nowMinutesInDhaka();
+    const label = now < open ? "today" : "tomorrow";
+    return `Closed · opens ${label} ${formatTime12(s.opensAt)}`;
+  }
+  return "Closed today";
 }
