@@ -32,7 +32,11 @@ import {
   LogOut,
   Star,
   BadgeCheck,
+  User as UserIcon,
+  Pencil,
+  ChevronRight,
 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
 import { ChefProfileSheet, FALLBACK_DISH_IMG } from "@/components/chef-profile";
 import { useAuth } from "@/lib/auth";
@@ -283,6 +287,7 @@ function Index() {
         onOpenChefDash={() => (requireAuth() ? setChefDashOpen(true) : null)}
         ordersCount={myOrders.length}
         user={user}
+        isChef={myChefs.length > 0}
         onSignOut={async () => {
           await signOut();
           toast("Signed out");
@@ -426,6 +431,7 @@ function Nav({
   onOpenChefDash,
   ordersCount,
   user,
+  isChef,
   onSignOut,
   authLoading,
 }: {
@@ -439,7 +445,8 @@ function Nav({
   onOpenOrders: () => void;
   onOpenChefDash: () => void;
   ordersCount: number;
-  user: { email?: string } | null;
+  user: { email?: string; id?: string } | null;
+  isChef: boolean;
   onSignOut: () => void;
   authLoading: boolean;
 }) {
@@ -669,25 +676,21 @@ function Nav({
           </Dialog>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {user ? (
-            <>
-              <ChefSignupDialog>
-                <button className="hidden lg:inline text-sm font-semibold text-cocoa hover:text-leaf transition">Become a Home Chef</button>
-              </ChefSignupDialog>
-              <button onClick={onOpenChefDash} className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-cocoa hover:text-leaf transition px-2 py-1 rounded-full" title="Chef dashboard">
-                <ChefHat className="w-4 h-4" /> Chef
-              </button>
-              <button onClick={onOpenOrders} className="relative flex items-center gap-1.5 bg-cream border border-border text-cocoa rounded-full px-3 py-2 text-sm font-semibold hover:border-primary transition">
-                <ClipboardList className="w-4 h-4" />
-                <span className="hidden sm:inline">Orders</span>
-                {ordersCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-leaf text-cream text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
-                    {ordersCount}
-                  </span>
-                )}
-              </button>
-            </>
+            <button
+              onClick={onOpenOrders}
+              className="relative w-10 h-10 grid place-items-center bg-cream border border-border text-cocoa rounded-full hover:border-primary transition"
+              title="My orders"
+              aria-label="My orders"
+            >
+              <ClipboardList className="w-4 h-4" />
+              {ordersCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-leaf text-cream text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
+                  {ordersCount}
+                </span>
+              )}
+            </button>
           ) : (
             !authLoading && (
               <Link to="/auth" className="text-sm font-semibold text-cocoa hover:text-leaf transition px-3 py-2">
@@ -695,8 +698,13 @@ function Nav({
               </Link>
             )
           )}
-          <button onClick={onOpenCart} className="relative bg-cocoa text-cream rounded-full px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2">
-            <ShoppingBag className="w-4 h-4" /> Cart
+          <button
+            onClick={onOpenCart}
+            className="relative bg-cocoa text-cream rounded-full px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2"
+            aria-label="Cart"
+          >
+            <ShoppingBag className="w-4 h-4" />
+            <span className="hidden sm:inline">Cart</span>
             {cartCount > 0 && (
               <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
                 {cartCount}
@@ -704,13 +712,260 @@ function Nav({
             )}
           </button>
           {user && (
-            <button onClick={onSignOut} title="Sign out" className="hidden sm:grid w-9 h-9 place-items-center rounded-full bg-cream border border-border hover:border-primary">
-              <LogOut className="w-4 h-4 text-cocoa" />
-            </button>
+            <ProfileMenu
+              user={user}
+              isChef={isChef}
+              onOpenChefDash={onOpenChefDash}
+              onSignOut={onSignOut}
+            />
           )}
         </div>
       </div>
     </header>
+  );
+}
+
+function ProfileMenu({
+  user,
+  isChef,
+  onOpenChefDash,
+  onSignOut,
+}: {
+  user: { email?: string; id?: string } | null;
+  isChef: boolean;
+  onOpenChefDash: () => void;
+  onSignOut: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [name, setName] = useState("");
+  const [savingName, setSavingName] = useState(false);
+  const [displayName, setDisplayName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase
+      .from("profiles")
+      .select("display_name")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        setDisplayName(data?.display_name ?? null);
+        setName(data?.display_name ?? "");
+      });
+  }, [user?.id, editOpen]);
+
+  const initial = (displayName || user?.email || "?").trim().charAt(0).toUpperCase();
+  const shownName = displayName || user?.email?.split("@")[0] || "Your profile";
+
+  const saveName = async () => {
+    if (!user?.id) return;
+    const trimmed = name.trim();
+    if (!trimmed) {
+      toast.error("Name can't be empty");
+      return;
+    }
+    setSavingName(true);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ display_name: trimmed })
+      .eq("id", user.id);
+    setSavingName(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setDisplayName(trimmed);
+    toast.success("Name updated");
+    setEditOpen(false);
+  };
+
+  return (
+    <>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button
+            className="w-10 h-10 rounded-full bg-gradient-to-br from-mango via-primary to-leaf text-cream font-display font-black grid place-items-center shadow-md hover:shadow-lg ring-2 ring-background hover:ring-leaf/40 transition-all"
+            aria-label="Profile menu"
+            title="Profile"
+          >
+            {initial}
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-72 p-0 rounded-2xl overflow-hidden border-border shadow-xl">
+          <div className="bg-gradient-to-br from-mango/30 via-cream to-background px-4 py-4 border-b border-border">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-mango via-primary to-leaf text-cream font-display font-black text-xl grid place-items-center shadow-md">
+                {initial}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="font-display font-bold text-cocoa truncate">{shownName}</div>
+                <div className="text-[11px] text-muted-foreground truncate">{user?.email}</div>
+                {isChef && (
+                  <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold bg-leaf/15 text-leaf border border-leaf/30 rounded-full px-2 py-0.5">
+                    <ChefHat className="w-3 h-3" /> Home Chef
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="py-1.5">
+            <MenuRow
+              icon={<Pencil className="w-4 h-4" />}
+              label="Edit name"
+              onClick={() => {
+                setOpen(false);
+                setEditOpen(true);
+              }}
+            />
+            {isChef ? (
+              <MenuRow
+                icon={<ChefHat className="w-4 h-4" />}
+                label="Chef dashboard"
+                sub="Manage your kitchen & orders"
+                onClick={() => {
+                  setOpen(false);
+                  onOpenChefDash();
+                }}
+              />
+            ) : (
+              <ChefSignupDialog>
+                <MenuRow
+                  icon={<ChefHat className="w-4 h-4" />}
+                  label="Become a Home Chef"
+                  sub="List your kitchen on Ghorer Ranna"
+                  onClick={() => setOpen(false)}
+                  highlight
+                />
+              </ChefSignupDialog>
+            )}
+          </div>
+
+          <div className="border-t border-border py-1.5">
+            <button
+              onClick={() => {
+                setOpen(false);
+                setConfirmSignOut(false);
+                setSignOutOpen(true);
+              }}
+              className="w-full flex items-center gap-2 px-4 py-2 text-xs text-muted-foreground hover:text-cocoa hover:bg-cream/60 transition"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Log out</span>
+            </button>
+          </div>
+        </PopoverContent>
+      </Popover>
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit your name</DialogTitle>
+            <DialogDescription>This is how chefs and riders will see you.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="edit-name">Display name</Label>
+            <Input
+              id="edit-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Rafiq Ahmed"
+              autoFocus
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setEditOpen(false)}>Cancel</Button>
+            <Button
+              onClick={saveName}
+              disabled={savingName}
+              className="bg-cocoa hover:bg-leaf text-cream"
+            >
+              {savingName ? "Saving…" : "Save"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={signOutOpen} onOpenChange={setSignOutOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Leaving so soon? 🥺</DialogTitle>
+            <DialogDescription>
+              You'll lose your cart and have to sign in again to order. Tick the box if you really want to log out.
+            </DialogDescription>
+          </DialogHeader>
+          <label className="flex items-start gap-3 bg-cream rounded-xl p-3 border border-border cursor-pointer">
+            <input
+              type="checkbox"
+              checked={confirmSignOut}
+              onChange={(e) => setConfirmSignOut(e.target.checked)}
+              className="mt-0.5 w-4 h-4 accent-cocoa"
+            />
+            <span className="text-sm text-cocoa">
+              Yes, I'm sure I want to log out of Ghorer Ranna.
+            </span>
+          </label>
+          <DialogFooter className="gap-2">
+            <Button
+              onClick={() => setSignOutOpen(false)}
+              className="bg-cocoa hover:bg-leaf text-cream font-bold flex-1"
+            >
+              Stay signed in
+            </Button>
+            <Button
+              variant="ghost"
+              disabled={!confirmSignOut}
+              onClick={() => {
+                setSignOutOpen(false);
+                onSignOut();
+              }}
+              className="text-muted-foreground hover:text-destructive"
+            >
+              Log out
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function MenuRow({
+  icon,
+  label,
+  sub,
+  onClick,
+  highlight,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  sub?: string;
+  onClick?: () => void;
+  highlight?: boolean;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-cream transition group ${
+        highlight ? "text-leaf" : "text-cocoa"
+      }`}
+    >
+      <span
+        className={`w-8 h-8 rounded-full grid place-items-center shrink-0 ${
+          highlight ? "bg-leaf/15 text-leaf" : "bg-cream text-cocoa border border-border"
+        }`}
+      >
+        {icon}
+      </span>
+      <span className="flex-1 min-w-0">
+        <span className="block text-sm font-semibold truncate">{label}</span>
+        {sub && <span className="block text-[11px] text-muted-foreground truncate">{sub}</span>}
+      </span>
+      <ChevronRight className="w-4 h-4 text-muted-foreground opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition" />
+    </button>
   );
 }
 
