@@ -46,6 +46,7 @@ export type DishRow = {
   cuisine: string | null;
   dietary_tags: string[];
   allergens: string[];
+  serving_size: string | null;
   photo_url: string | null;
   daily_stock: number | null;
   is_available: boolean;
