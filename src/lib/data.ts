@@ -127,6 +127,7 @@ export function useCatalog() {
     } else if (!dishRes.error && dishRes.data) {
       setDishes(dishRes.data as unknown as DishWithChef[]);
     }
+    setLoading(false);
   }, []);
 
   useEffect(() => {
