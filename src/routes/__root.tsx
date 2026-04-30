@@ -1,6 +1,7 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
+import logo from "@/assets/logo.png";
 
 import appCss from "../styles.css?url";
 
@@ -8,17 +9,21 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <div className="relative mx-auto mb-6 h-24 w-24">
+          <div className="absolute inset-0 -z-10 rounded-full bg-gradient-to-br from-mango/50 to-turmeric/30 blur-2xl" />
+          <img src={logo} alt="Ghorer Ranna" className="h-24 w-24 rounded-2xl object-contain shadow-lg animate-float" />
+        </div>
+        <h1 className="font-display text-7xl font-bold text-foreground">404</h1>
+        <h2 className="mt-4 font-display text-2xl font-semibold text-foreground">This dish isn't on the menu</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           The page you're looking for doesn't exist or has been moved.
         </p>
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-md transition-all hover:scale-105 hover:bg-primary/90"
           >
-            Go home
+            Back to the kitchen
           </Link>
         </div>
       </div>

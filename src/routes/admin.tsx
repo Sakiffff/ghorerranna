@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useIsAdmin } from "@/lib/data";
+import { BrandedLoader } from "@/components/branded-loader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -74,11 +75,7 @@ function AdminPage() {
   const { isAdmin, loading: adminLoading } = useIsAdmin();
 
   if (authLoading || adminLoading) {
-    return (
-      <div className="min-h-screen grid place-items-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <BrandedLoader label="Checking your access…" />;
   }
 
   if (!user) {
