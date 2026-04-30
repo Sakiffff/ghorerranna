@@ -38,6 +38,7 @@ export type ChefRow = {
   open_time: string | null;
   close_time: string | null;
   order_cutoff_time: string | null;
+  founding_rank?: number | null;
 };
 
 export type DishRow = {
