@@ -73,36 +73,85 @@ const DEMO_CHEF: ChefRow = {
   id: "00000000-0000-4000-8000-000000000101",
   user_id: "00000000-0000-4000-8000-000000000102",
   name: "DEMO — Amma's Rannaghor",
-  bio: "Demo kitchen preview: this is how food lovers can see your home kitchen, menu, hours, and chef story on Ghorer Ranna.",
+  bio: "Demo kitchen preview: this is how food lovers can see your home kitchen, menu, hours, and chef story on Ghorer Ranna. Sign up to list your own home kitchen like this.",
   area: "Dhanmondi 27",
   bkash_number: "",
   photo_url: null,
   verified: true,
   rating: 4.9,
   rating_count: 28,
-  open_time: "10:00",
-  close_time: "22:00",
-  order_cutoff_time: "20:00",
-  founding_rank: 7,
+  // Always open for the demo so visitors can interact with the full flow
+  open_time: "00:00",
+  close_time: "23:59",
+  order_cutoff_time: null,
+  founding_rank: 1,
 };
 
-const DEMO_DISH: DishWithChef = {
-  id: "00000000-0000-4000-8000-000000000201",
-  chef_id: DEMO_CHEF.id,
-  name: "Demo Kachi Biriyani Plate",
-  description: "A showcase listing with price, serving size, kitchen badge, chef profile, and availability—your home kitchen could look like this.",
-  price: 320,
-  cuisine: "Biriyani",
-  dietary_tags: ["Halal", "Spicy"],
-  allergens: [],
-  serving_size: "1:1 · suitable for one hungry person · roughly 650g",
-  photo_url: null,
-  daily_stock: 12,
-  is_available: true,
-  chef: DEMO_CHEF,
-};
+const DEMO_DISHES: DishWithChef[] = [
+  {
+    id: "00000000-0000-4000-8000-000000000201",
+    chef_id: DEMO_CHEF.id,
+    name: "Kachi Biriyani Plate",
+    description: "Slow-cooked mutton kachi biriyani with aloo bukhara, borhani on the side. Cooked the old-Dhaka way.",
+    price: 320,
+    cuisine: "Biriyani",
+    dietary_tags: ["Halal", "Spicy"],
+    allergens: ["Dairy"],
+    serving_size: "1 person · ~650g",
+    photo_url: null,
+    daily_stock: 12,
+    is_available: true,
+    chef: DEMO_CHEF,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000000202",
+    chef_id: DEMO_CHEF.id,
+    name: "Shorshe Ilish (2 pcs)",
+    description: "Padma ilish in mustard gravy, with steamed white rice. A proper Bangali lunch.",
+    price: 380,
+    cuisine: "Maach-Bhaat",
+    dietary_tags: ["Halal"],
+    allergens: ["Fish", "Mustard"],
+    serving_size: "1 person · 2 pieces fish + rice",
+    photo_url: null,
+    daily_stock: 8,
+    is_available: true,
+    chef: DEMO_CHEF,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000000203",
+    chef_id: DEMO_CHEF.id,
+    name: "Bhorta Platter (5 items)",
+    description: "Aloo, begun, shutki, dal and tomato bhorta with rice and ghee. Comfort food, ammar style.",
+    price: 220,
+    cuisine: "Bhorta",
+    dietary_tags: ["Halal", "Vegetarian"],
+    allergens: [],
+    serving_size: "1 person · 5 bhortas + rice",
+    photo_url: null,
+    daily_stock: 15,
+    is_available: true,
+    chef: DEMO_CHEF,
+  },
+  {
+    id: "00000000-0000-4000-8000-000000000204",
+    chef_id: DEMO_CHEF.id,
+    name: "Family Khichuri Pot (4 ppl)",
+    description: "Bhuna khichuri with beef, served with achaar, dim bhaji and salad. Perfect for a rainy day.",
+    price: 850,
+    cuisine: "Khichuri",
+    dietary_tags: ["Halal"],
+    allergens: ["Dairy"],
+    serving_size: "Shareable · serves 4",
+    photo_url: null,
+    daily_stock: 4,
+    is_available: true,
+    chef: DEMO_CHEF,
+  },
+];
 
-const isDemoDish = (dishId: string) => dishId === DEMO_DISH.id;
+const DEMO_DISH_IDS = new Set(DEMO_DISHES.map((d) => d.id));
+const isDemoDish = (dishId: string) => DEMO_DISH_IDS.has(dishId);
 const isDemoChef = (chefId: string) => chefId === DEMO_CHEF.id;
 
 function Index() {
@@ -337,7 +386,7 @@ function Index() {
         chef={profileChef}
         open={!!profileChef}
         onOpenChange={(o) => !o && setProfileChef(null)}
-        dishes={isDemoChef(profileChef?.id ?? "") ? [DEMO_DISH] : dishes}
+        dishes={isDemoChef(profileChef?.id ?? "") ? DEMO_DISHES : dishes}
         favorites={favorites}
         onToggleFav={handleToggleFav}
         onAdd={addToCart}
@@ -585,7 +634,7 @@ function ChefsGrid({
   onClearFilters: () => void;
 }) {
   const filters: Filter[] = ["All", "Lunch", "Dinner", "Under ৳200", "Top rated"];
-  const displayItems = items.length === 0 ? [DEMO_DISH] : items;
+  const displayItems = items.length === 0 ? DEMO_DISHES : items;
   const showingDemoFallback = items.length === 0;
   const toggleDietary = (t: string) => {
     const n = new Set(dietary);
@@ -597,12 +646,14 @@ function ChefsGrid({
   return (
     <section id="chefs" className="py-16 md:py-24">
       <div className="max-w-7xl mx-auto px-5">
-        <div className="flex items-end justify-between mb-6 flex-wrap gap-4">
-          <div>
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-6">
+          <div className="min-w-0">
             <div className="text-leaf font-semibold text-sm uppercase tracking-widest mb-2">Cooking near you</div>
-            <h2 className="font-display font-black text-4xl md:text-5xl text-cocoa">Today's home kitchens</h2>
+            <h2 className="font-display font-black text-4xl md:text-5xl text-cocoa leading-tight">
+              {showingDemoFallback ? "Preview kitchen" : "Today's home kitchens"}
+            </h2>
           </div>
-          <div className="relative w-full sm:w-80">
+          <div className="relative w-full lg:w-80 shrink-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
               value={search}
@@ -676,23 +727,29 @@ function ChefsGrid({
         ) : (
           <>
             {showingDemoFallback && (
-              <div className="mb-6 bg-cream rounded-3xl border border-border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
-                <div className="text-4xl">🍽️</div>
-                <div className="flex-1">
-                  <h3 className="font-display font-bold text-2xl text-cocoa">No kitchens match that yet</h3>
-                  <p className="text-muted-foreground mt-1">
-                    Here’s a demo kitchen so chefs can see how their home kitchen could look. First 20 chefs get special perks and a #1–#20 badge.
-                  </p>
-                </div>
-                <div className="flex gap-2 flex-wrap">
-                  <button onClick={onClearFilters} className="bg-background text-cocoa border border-border font-semibold px-5 py-2.5 rounded-full">
-                    Clear filters
-                  </button>
-                  <ChefSignupDialog>
-                    <button className="bg-cocoa text-cream font-bold px-5 py-2.5 rounded-full hover:bg-leaf transition">
-                      Sign up as chef
+              <div className="mb-6 bg-gradient-to-br from-cream to-mango/10 rounded-3xl border border-mango/30 p-5 sm:p-6">
+                <div className="flex flex-col md:flex-row md:items-center gap-4">
+                  <div className="flex items-start gap-4 flex-1 min-w-0">
+                    <div className="text-4xl shrink-0">🍽️</div>
+                    <div className="min-w-0">
+                      <h3 className="font-display font-bold text-xl sm:text-2xl text-cocoa leading-tight">
+                        This is a demo kitchen — yours could be next
+                      </h3>
+                      <p className="text-sm text-muted-foreground mt-1.5">
+                        No real kitchens match your filters yet. Browse the demo menu below to see exactly how your home kitchen will look to food lovers across Dhaka.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-2 flex-wrap md:flex-nowrap shrink-0">
+                    <button onClick={onClearFilters} className="bg-background text-cocoa border border-border font-semibold px-5 py-2.5 rounded-full hover:border-primary transition text-sm">
+                      Clear filters
                     </button>
-                  </ChefSignupDialog>
+                    <ChefSignupDialog>
+                      <button className="bg-cocoa text-cream font-bold px-5 py-2.5 rounded-full hover:bg-leaf transition text-sm whitespace-nowrap">
+                        Sign up as chef →
+                      </button>
+                    </ChefSignupDialog>
+                  </div>
                 </div>
               </div>
             )}
