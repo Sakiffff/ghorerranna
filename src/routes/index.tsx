@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from "@/components/ui/dialog";
@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, Search, MapPin, ShoppingBag, Heart, X, Upload, Smartphone, Copy, Check } from "lucide-react";
+import { Minus, Plus, Search, MapPin, ShoppingBag, Heart, X, Upload, Smartphone, Copy, Check, ClipboardList, ChefHat, CircleDot, Flame, Bike, PackageCheck } from "lucide-react";
 import heroThali from "@/assets/hero-thali.jpg";
 import biriyani from "@/assets/dish-biriyani.jpg";
 import rui from "@/assets/dish-rui.jpg";
@@ -70,6 +70,36 @@ const initialChefs: Dish[] = [
 
 type CartItem = Dish & { qty: number };
 
+export type OrderStatus = "Placed" | "Cooking" | "On the way" | "Delivered";
+export const ORDER_FLOW: OrderStatus[] = ["Placed", "Cooking", "On the way", "Delivered"];
+
+export type OrderGroup = {
+  chef: string;
+  bkash: string;
+  items: CartItem[];
+  subtotal: number;
+  status: OrderStatus;
+  updatedAt: number;
+};
+
+export type Order = {
+  id: string;
+  customer: string;
+  location: string;
+  trxId: string;
+  total: number;
+  delivery: number;
+  createdAt: number;
+  groups: OrderGroup[];
+};
+
+const STATUS_META: Record<OrderStatus, { icon: typeof CircleDot; tone: string; label: string }> = {
+  "Placed": { icon: CircleDot, tone: "bg-mango text-cocoa", label: "Order placed" },
+  "Cooking": { icon: Flame, tone: "bg-primary text-primary-foreground", label: "Cooking now" },
+  "On the way": { icon: Bike, tone: "bg-leaf text-cream", label: "Out for delivery" },
+  "Delivered": { icon: PackageCheck, tone: "bg-cocoa text-cream", label: "Delivered" },
+};
+
 function Index() {
   const [location, setLocation] = useState("Dhanmondi, Dhaka");
   const [search, setSearch] = useState("");
@@ -81,6 +111,55 @@ function Index() {
   const [selected, setSelected] = useState<Dish | null>(null);
   const [chefs, setChefs] = useState<Dish[]>(initialChefs);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [ordersOpen, setOrdersOpen] = useState(false);
+  const [chefDashOpen, setChefDashOpen] = useState(false);
+
+  // Auto-progress order statuses every few seconds (Placed → Cooking → On the way → Delivered)
+  useEffect(() => {
+    if (orders.length === 0) return;
+    const t = setInterval(() => {
+      setOrders((prev) => {
+        const now = Date.now();
+        let changed = false;
+        const next = prev.map((o) => {
+          const groups = o.groups.map((g) => {
+            const idx = ORDER_FLOW.indexOf(g.status);
+            if (idx >= ORDER_FLOW.length - 1) return g;
+            // Advance after ~20s in each stage
+            if (now - g.updatedAt > 20000) {
+              changed = true;
+              const nextStatus = ORDER_FLOW[idx + 1];
+              return { ...g, status: nextStatus, updatedAt: now };
+            }
+            return g;
+          });
+          return { ...o, groups };
+        });
+        return changed ? next : prev;
+      });
+    }, 4000);
+    return () => clearInterval(t);
+  }, [orders.length]);
+
+  const advanceGroup = (orderId: string, chef: string) => {
+    setOrders((prev) =>
+      prev.map((o) => {
+        if (o.id !== orderId) return o;
+        return {
+          ...o,
+          groups: o.groups.map((g) => {
+            if (g.chef !== chef) return g;
+            const idx = ORDER_FLOW.indexOf(g.status);
+            if (idx >= ORDER_FLOW.length - 1) return g;
+            const nextStatus = ORDER_FLOW[idx + 1];
+            toast.success(`${chef}: ${nextStatus}`);
+            return { ...g, status: nextStatus, updatedAt: Date.now() };
+          }),
+        };
+      }),
+    );
+  };
 
   const filtered = useMemo(() => {
     return chefs.filter((c) => {
@@ -142,6 +221,9 @@ function Index() {
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
         onChefSubmit={addChefDishes}
+        onOpenOrders={() => setOrdersOpen(true)}
+        onOpenChefDash={() => setChefDashOpen(true)}
+        ordersCount={orders.length}
       />
       <Hero
         onOrder={() => document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" })}
@@ -188,10 +270,52 @@ function Index() {
         cart={cart}
         total={cartTotal}
         location={location}
-        onPaid={() => {
+        onPaid={(customer, trxId) => {
+          // Build order grouped by chef
+          const map = new Map<string, OrderGroup>();
+          for (const item of cart) {
+            const key = `${item.chef}|${item.bkash}`;
+            const g = map.get(key) ?? {
+              chef: item.chef,
+              bkash: item.bkash,
+              items: [],
+              subtotal: 0,
+              status: "Placed" as OrderStatus,
+              updatedAt: Date.now(),
+            };
+            g.items.push(item);
+            g.subtotal += item.price * item.qty;
+            map.set(key, g);
+          }
+          const newOrder: Order = {
+            id: `ORD-${Date.now().toString(36).toUpperCase()}`,
+            customer: customer || "Guest",
+            location,
+            trxId,
+            total: cartTotal,
+            delivery: cart.length > 0 ? 60 : 0,
+            createdAt: Date.now(),
+            groups: Array.from(map.values()),
+          };
+          setOrders((prev) => [newOrder, ...prev]);
           setCart([]);
           setCheckoutOpen(false);
+          setOrdersOpen(true);
         }}
+      />
+
+      <OrdersSheet
+        open={ordersOpen}
+        onOpenChange={setOrdersOpen}
+        orders={orders}
+      />
+
+      <ChefDashboardSheet
+        open={chefDashOpen}
+        onOpenChange={setChefDashOpen}
+        orders={orders}
+        chefs={chefs}
+        onAdvance={advanceGroup}
       />
 
       <DishDialog
@@ -214,12 +338,18 @@ function Nav({
   cartCount,
   onOpenCart,
   onChefSubmit,
+  onOpenOrders,
+  onOpenChefDash,
+  ordersCount,
 }: {
   location: string;
   setLocation: (v: string) => void;
   cartCount: number;
   onOpenCart: () => void;
   onChefSubmit: (dishes: Dish[]) => void;
+  onOpenOrders: () => void;
+  onOpenChefDash: () => void;
+  ordersCount: number;
 }) {
   const [draft, setDraft] = useState(location);
   const [open, setOpen] = useState(false);
@@ -273,10 +403,30 @@ function Nav({
           </DialogContent>
         </Dialog>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <ChefSignupDialog onChefSubmit={onChefSubmit}>
-            <button className="hidden sm:inline text-sm font-semibold text-cocoa hover:text-leaf transition">Become a Home Chef</button>
+            <button className="hidden lg:inline text-sm font-semibold text-cocoa hover:text-leaf transition">Become a Home Chef</button>
           </ChefSignupDialog>
+          <button
+            onClick={onOpenChefDash}
+            className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-cocoa hover:text-leaf transition px-2 py-1 rounded-full"
+            title="Chef dashboard"
+          >
+            <ChefHat className="w-4 h-4" /> Chef
+          </button>
+          <button
+            onClick={onOpenOrders}
+            className="relative flex items-center gap-1.5 bg-cream border border-border text-cocoa rounded-full px-3 py-2 text-sm font-semibold hover:border-primary transition"
+            title="My orders"
+          >
+            <ClipboardList className="w-4 h-4" />
+            <span className="hidden sm:inline">Orders</span>
+            {ordersCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-leaf text-cream text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
+                {ordersCount}
+              </span>
+            )}
+          </button>
           <button
             onClick={onOpenCart}
             className="relative bg-cocoa text-cream rounded-full px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2"
@@ -929,9 +1079,10 @@ function BkashCheckoutDialog({
   cart: CartItem[];
   total: number;
   location: string;
-  onPaid: () => void;
+  onPaid: (customer: string, trxId: string) => void;
 }) {
   const [trxId, setTrxId] = useState("");
+  const [customer, setCustomer] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const delivery = cart.length > 0 ? 60 : 0;
   const grand = total + delivery;
@@ -961,6 +1112,10 @@ function BkashCheckoutDialog({
   };
 
   const confirm = () => {
+    if (!customer.trim()) {
+      toast.error("Please enter your name");
+      return;
+    }
     if (trxId.trim().length < 6) {
       toast.error("Please enter your bKash Transaction ID");
       return;
@@ -968,8 +1123,11 @@ function BkashCheckoutDialog({
     toast.success("Payment confirmed! 🎉", {
       description: `Order placed for ${location}. Trx: ${trxId.trim()}`,
     });
+    const c = customer.trim();
+    const t = trxId.trim();
     setTrxId("");
-    onPaid();
+    setCustomer("");
+    onPaid(c, t);
   };
 
   return (
@@ -1040,6 +1198,15 @@ function BkashCheckoutDialog({
             <span>৳{grand}</span>
           </div>
 
+          <div>
+            <Label htmlFor="cust">Your name</Label>
+            <Input
+              id="cust"
+              value={customer}
+              onChange={(e) => setCustomer(e.target.value)}
+              placeholder="e.g. Rafiq Ahmed"
+            />
+          </div>
           <div>
             <Label htmlFor="trx">bKash Transaction ID</Label>
             <Input
@@ -1157,5 +1324,262 @@ function Footer() {
         © 2026 Ghorer Ranna · Made with 🧡 in Dhaka
       </div>
     </footer>
+  );
+}
+
+function StatusTimeline({ status }: { status: OrderStatus }) {
+  const currentIdx = ORDER_FLOW.indexOf(status);
+  return (
+    <div className="flex items-center gap-1 mt-2">
+      {ORDER_FLOW.map((s, i) => {
+        const meta = STATUS_META[s];
+        const Icon = meta.icon;
+        const reached = i <= currentIdx;
+        const isCurrent = i === currentIdx;
+        return (
+          <div key={s} className="flex items-center flex-1">
+            <div
+              className={`flex flex-col items-center gap-1 ${reached ? "" : "opacity-40"}`}
+              title={meta.label}
+            >
+              <div
+                className={`w-7 h-7 rounded-full grid place-items-center ${
+                  reached ? meta.tone : "bg-cream border border-border text-muted-foreground"
+                } ${isCurrent ? "ring-2 ring-offset-2 ring-primary animate-pulse" : ""}`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+              </div>
+              <span className="text-[9px] font-semibold text-cocoa whitespace-nowrap">{s}</span>
+            </div>
+            {i < ORDER_FLOW.length - 1 && (
+              <div
+                className={`flex-1 h-0.5 mx-1 mb-4 rounded ${
+                  i < currentIdx ? "bg-leaf" : "bg-border"
+                }`}
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function OrdersSheet({
+  open,
+  onOpenChange,
+  orders,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  orders: Order[];
+}) {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
+        <SheetHeader>
+          <SheetTitle className="font-display text-2xl text-cocoa flex items-center gap-2">
+            <ClipboardList className="w-5 h-5" /> My orders
+          </SheetTitle>
+        </SheetHeader>
+
+        {orders.length === 0 ? (
+          <div className="mt-10 text-center text-muted-foreground">
+            <div className="text-5xl mb-3">🍽️</div>
+            <div className="font-semibold text-cocoa">No orders yet</div>
+            <p className="text-sm mt-1">Place your first order to track it live here.</p>
+          </div>
+        ) : (
+          <div className="mt-6 space-y-4">
+            {orders.map((o) => (
+              <div key={o.id} className="rounded-2xl border border-border bg-cream p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                      {o.id}
+                    </div>
+                    <div className="font-display font-bold text-cocoa">{o.customer}</div>
+                    <div className="text-xs text-muted-foreground flex items-center gap-1">
+                      <MapPin className="w-3 h-3" /> {o.location}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-display font-black text-cocoa">৳{o.total + o.delivery}</div>
+                    <div className="text-[10px] text-muted-foreground">
+                      {new Date(o.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-3 space-y-3">
+                  {o.groups.map((g) => (
+                    <div key={g.chef} className="rounded-xl bg-background border border-border p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="font-semibold text-cocoa text-sm">{g.chef}</div>
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_META[g.status].tone}`}
+                        >
+                          {g.status}
+                        </span>
+                      </div>
+                      <ul className="text-xs text-muted-foreground mt-1 space-y-0.5">
+                        {g.items.map((i) => (
+                          <li key={i.id}>
+                            {i.qty}× {i.dish}
+                          </li>
+                        ))}
+                      </ul>
+                      <StatusTimeline status={g.status} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function ChefDashboardSheet({
+  open,
+  onOpenChange,
+  orders,
+  chefs,
+  onAdvance,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  orders: Order[];
+  chefs: Dish[];
+  onAdvance: (orderId: string, chef: string) => void;
+}) {
+  const chefNames = useMemo(() => {
+    const set = new Set(chefs.map((c) => c.chef));
+    return Array.from(set);
+  }, [chefs]);
+  const [selectedChef, setSelectedChef] = useState<string>(chefNames[0] ?? "");
+
+  useEffect(() => {
+    if (!selectedChef && chefNames[0]) setSelectedChef(chefNames[0]);
+  }, [chefNames, selectedChef]);
+
+  const myJobs = useMemo(() => {
+    const rows: { order: Order; group: OrderGroup }[] = [];
+    for (const o of orders) {
+      for (const g of o.groups) {
+        if (g.chef === selectedChef) rows.push({ order: o, group: g });
+      }
+    }
+    return rows;
+  }, [orders, selectedChef]);
+
+  const active = myJobs.filter((r) => r.group.status !== "Delivered");
+  const done = myJobs.filter((r) => r.group.status === "Delivered");
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
+        <SheetHeader>
+          <SheetTitle className="font-display text-2xl text-cocoa flex items-center gap-2">
+            <ChefHat className="w-5 h-5" /> Chef dashboard
+          </SheetTitle>
+        </SheetHeader>
+
+        <div className="mt-4">
+          <Label className="text-xs">Viewing as</Label>
+          <select
+            value={selectedChef}
+            onChange={(e) => setSelectedChef(e.target.value)}
+            className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm font-semibold text-cocoa"
+          >
+            {chefNames.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="mt-6">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="font-display font-bold text-cocoa">Active orders</h3>
+            <span className="text-xs text-muted-foreground">{active.length} in progress</span>
+          </div>
+          {active.length === 0 ? (
+            <div className="text-sm text-muted-foreground rounded-xl border border-dashed border-border p-6 text-center">
+              No active orders for {selectedChef || "this chef"} right now.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {active.map(({ order, group }) => {
+                const idx = ORDER_FLOW.indexOf(group.status);
+                const nextStatus = ORDER_FLOW[idx + 1];
+                return (
+                  <div key={`${order.id}-${group.chef}`} className="rounded-2xl border border-border bg-cream p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                          {order.id}
+                        </div>
+                        <div className="font-display font-bold text-cocoa">{order.customer}</div>
+                        <div className="text-xs text-muted-foreground flex items-center gap-1">
+                          <MapPin className="w-3 h-3" /> {order.location}
+                        </div>
+                      </div>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-1 rounded-full ${STATUS_META[group.status].tone}`}
+                      >
+                        {group.status}
+                      </span>
+                    </div>
+                    <ul className="text-xs text-cocoa mt-2 space-y-0.5">
+                      {group.items.map((i) => (
+                        <li key={i.id} className="flex justify-between">
+                          <span>{i.qty}× {i.dish}</span>
+                          <span className="text-muted-foreground">৳{i.qty * i.price}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <StatusTimeline status={group.status} />
+                    {nextStatus && (
+                      <Button
+                        onClick={() => onAdvance(order.id, group.chef)}
+                        className="w-full mt-3 bg-cocoa hover:bg-leaf text-cream rounded-full"
+                      >
+                        Mark as {nextStatus} →
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {done.length > 0 && (
+          <div className="mt-6">
+            <h3 className="font-display font-bold text-cocoa mb-2">Delivered ({done.length})</h3>
+            <div className="space-y-2">
+              {done.map(({ order, group }) => (
+                <div
+                  key={`${order.id}-${group.chef}-done`}
+                  className="rounded-xl border border-border bg-background p-3 text-sm flex items-center justify-between"
+                >
+                  <div>
+                    <div className="font-semibold text-cocoa">{order.customer}</div>
+                    <div className="text-[10px] text-muted-foreground">{order.id}</div>
+                  </div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cocoa text-cream">
+                    Delivered
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </SheetContent>
+    </Sheet>
   );
 }
