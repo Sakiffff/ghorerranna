@@ -78,35 +78,6 @@ const initialChefs: Dish[] = [
 
 type CartItem = Dish & { qty: number };
 
-export type OrderStatus = "Placed" | "Cooking" | "On the way" | "Delivered";
-export const ORDER_FLOW: OrderStatus[] = ["Placed", "Cooking", "On the way", "Delivered"];
-
-export type OrderGroup = {
-  chef: string;
-  bkash: string;
-  items: CartItem[];
-  subtotal: number;
-  status: OrderStatus;
-  updatedAt: number;
-};
-
-export type Order = {
-  id: string;
-  customer: string;
-  location: string;
-  trxId: string;
-  total: number;
-  delivery: number;
-  createdAt: number;
-  groups: OrderGroup[];
-};
-
-const STATUS_META: Record<OrderStatus, { icon: typeof CircleDot; tone: string; label: string }> = {
-  "Placed": { icon: CircleDot, tone: "bg-mango text-cocoa", label: "Order placed" },
-  "Cooking": { icon: Flame, tone: "bg-primary text-primary-foreground", label: "Cooking now" },
-  "On the way": { icon: Bike, tone: "bg-leaf text-cream", label: "Out for delivery" },
-  "Delivered": { icon: PackageCheck, tone: "bg-cocoa text-cream", label: "Delivered" },
-};
 
 function Index() {
   const [location, setLocation] = useState("Dhanmondi, Dhaka");
