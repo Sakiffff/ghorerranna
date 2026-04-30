@@ -727,23 +727,29 @@ function ChefsGrid({
         ) : (
           <>
             {showingDemoFallback && (
-              <div className="mb-6 bg-cream rounded-3xl border border-border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
-                <div className="text-4xl">🍽️</div>
-                <div className="flex-1">
-                  <h3 className="font-display font-bold text-2xl text-cocoa">No kitchens match that yet</h3>
-                  <p className="text-muted-foreground mt-1">
-                    Here’s a demo kitchen so chefs can see how their home kitchen could look. First 20 chefs get special perks and a #1–#20 badge.
-                  </p>
-                </div>
-                <div className="flex gap-2 flex-wrap">
-                  <button onClick={onClearFilters} className="bg-background text-cocoa border border-border font-semibold px-5 py-2.5 rounded-full">
-                    Clear filters
-                  </button>
-                  <ChefSignupDialog>
-                    <button className="bg-cocoa text-cream font-bold px-5 py-2.5 rounded-full hover:bg-leaf transition">
-                      Sign up as chef
+              <div className="mb-6 bg-gradient-to-br from-cream to-mango/10 rounded-3xl border border-mango/30 p-5 sm:p-6">
+                <div className="flex flex-col md:flex-row md:items-center gap-4">
+                  <div className="flex items-start gap-4 flex-1 min-w-0">
+                    <div className="text-4xl shrink-0">🍽️</div>
+                    <div className="min-w-0">
+                      <h3 className="font-display font-bold text-xl sm:text-2xl text-cocoa leading-tight">
+                        This is a demo kitchen — yours could be next
+                      </h3>
+                      <p className="text-sm text-muted-foreground mt-1.5">
+                        No real kitchens match your filters yet. Browse the demo menu below to see exactly how your home kitchen will look to food lovers across Dhaka.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-2 flex-wrap md:flex-nowrap shrink-0">
+                    <button onClick={onClearFilters} className="bg-background text-cocoa border border-border font-semibold px-5 py-2.5 rounded-full hover:border-primary transition text-sm">
+                      Clear filters
                     </button>
-                  </ChefSignupDialog>
+                    <ChefSignupDialog>
+                      <button className="bg-cocoa text-cream font-bold px-5 py-2.5 rounded-full hover:bg-leaf transition text-sm whitespace-nowrap">
+                        Sign up as chef →
+                      </button>
+                    </ChefSignupDialog>
+                  </div>
                 </div>
               </div>
             )}
