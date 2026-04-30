@@ -763,6 +763,7 @@ function DishDialog({
                   <button onClick={() => onOpenChefProfile(dish.chef)} className="font-semibold text-leaf hover:underline">
                     {dish.chef.name}
                   </button>{" "}
+                  <FoundingChefBadge chef={dish.chef} size="md" />{" "}
                   · 📍 {dish.chef.area} · ★ {Number(dish.chef.rating).toFixed(1)}
                 </DialogDescription>
               </DialogHeader>
