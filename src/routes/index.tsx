@@ -1,34 +1,63 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from "@/components/ui/sheet";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from "@/components/ui/sheet";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, Search, MapPin, ShoppingBag, Heart, X, Upload, Smartphone, Copy, Check, ClipboardList, ChefHat } from "lucide-react";
 import {
-  OrdersSheet,
-  ChefDashboardSheet,
-  ORDER_FLOW,
-  type Order,
-  type OrderGroup,
-  type OrderStatus,
-} from "@/components/order-tracking";
+  Minus,
+  Plus,
+  Search,
+  MapPin,
+  ShoppingBag,
+  Heart,
+  X,
+  Upload,
+  Smartphone,
+  Copy,
+  Check,
+  ClipboardList,
+  ChefHat,
+  LogOut,
+  Star,
+  BadgeCheck,
+} from "lucide-react";
+import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
+import { ChefProfileSheet, FALLBACK_DISH_IMG } from "@/components/chef-profile";
+import { useAuth } from "@/lib/auth";
+import {
+  useCatalog,
+  useMyOrders,
+  useChefOrders,
+  useFavorites,
+  placeOrder,
+  uploadImage,
+  type DBOrderGroup,
+} from "@/lib/data";
+import { CUISINES, DIETARY_TAGS, type Cuisine, type CartItem, type DishWithChef, type ChefRow } from "@/lib/types";
+import { supabase } from "@/integrations/supabase/client";
 import heroThali from "@/assets/hero-thali.jpg";
-import biriyani from "@/assets/dish-biriyani.jpg";
-import rui from "@/assets/dish-rui.jpg";
-import luchi from "@/assets/dish-luchi.jpg";
-import tehari from "@/assets/dish-tehari.jpg";
-import khichuri from "@/assets/dish-khichuri.jpg";
-import polao from "@/assets/dish-polao.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Ghorer Ranna — Home-cooked food, delivered in Dhaka" },
-      { name: "description", content: "Order real homemade Bangladeshi food from talented home chefs across Dhaka. Biriyani, rui maach, khichuri and more — cooked with love, delivered hot." },
+      {
+        name: "description",
+        content:
+          "Order real homemade Bangladeshi food from talented home chefs across Dhaka. Biriyani, rui maach, khichuri and more — cooked with love, delivered hot.",
+      },
       { property: "og:title", content: "Ghorer Ranna — ঘরের রান্না, ঘরে পৌঁছে যাবে" },
       { property: "og:description", content: "Real home cooks. Real Bangladeshi flavors. Delivered across Dhaka." },
     ],
@@ -36,161 +65,96 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Cuisine = "All" | "Biriyani" | "Maach-Bhaat" | "Bhorta" | "Pitha" | "Tehari" | "Khichuri" | "Iftar" | "Mishti";
-type Filter = "All" | "Lunch" | "Dinner" | "Under 30 min" | "৳ Below 200";
-
-const cuisines: { name: Cuisine; emoji: string }[] = [
-  { name: "Biriyani", emoji: "🍚" },
-  { name: "Maach-Bhaat", emoji: "🐟" },
-  { name: "Bhorta", emoji: "🌶️" },
-  { name: "Pitha", emoji: "🥮" },
-  { name: "Tehari", emoji: "🍛" },
-  { name: "Khichuri", emoji: "🍲" },
-  { name: "Iftar", emoji: "🌙" },
-  { name: "Mishti", emoji: "🍡" },
-];
-
-type Dish = {
-  id: string;
-  dish: string;
-  chef: string;
-  area: string;
-  price: number;
-  rating: number;
-  time: string;
-  timeMin: number;
-  meal: "Lunch" | "Dinner" | "Breakfast";
-  img: string;
-  badge: string;
-  cuisine: Cuisine;
-  desc: string;
-  bkash: string; // chef's personal bKash number
-};
-
-const initialChefs: Dish[] = [
-  { id: "biriyani", dish: "Kacchi Biriyani", chef: "Munni's Kitchen", area: "Dhanmondi", price: 280, rating: 4.9, time: "35 min", timeMin: 35, meal: "Lunch", img: biriyani, badge: "🔥 Hot", cuisine: "Biriyani", desc: "Slow-cooked mutton kacchi with aromatic basmati, kewra and ghee. Served with borhani & salad.", bkash: "01711-234567" },
-  { id: "rui", dish: "Rui Maach & Bhaat", chef: "Tahmina's Rannaghor", area: "Mirpur", price: 220, rating: 4.8, time: "40 min", timeMin: 40, meal: "Lunch", img: rui, badge: "🐟 Fresh", cuisine: "Maach-Bhaat", desc: "Fresh river rui in light mustard-onion gravel with steamed rice and dal.", bkash: "01812-345678" },
-  { id: "luchi", dish: "Luchi & Aloor Dom", chef: "Shapla's Breakfast", area: "Mohakhali", price: 150, rating: 4.7, time: "25 min", timeMin: 25, meal: "Breakfast", img: luchi, badge: "🌅 Morning", cuisine: "Bhorta", desc: "Hand-rolled luchi with spicy aloor dom — a classic Bangla breakfast.", bkash: "01913-456789" },
-  { id: "tehari", dish: "Beef Tehari", chef: "Roksana Apa", area: "Uttara", price: 260, rating: 4.9, time: "45 min", timeMin: 45, meal: "Dinner", img: tehari, badge: "💯 Popular", cuisine: "Tehari", desc: "Old-Dhaka style beef tehari, slow cooked with mustard oil and whole spices.", bkash: "01611-567890" },
-  { id: "khichuri", dish: "Chicken Khichuri", chef: "Salma's Comfort", area: "Banani", price: 180, rating: 4.8, time: "30 min", timeMin: 30, meal: "Dinner", img: khichuri, badge: "☔ Rainy fav", cuisine: "Khichuri", desc: "Bhuna khichuri with tender chicken, served with beguni and dim bhaja.", bkash: "01515-678901" },
-  { id: "polao", dish: "Morog Polao", chef: "Nasrin's Dawat", area: "Gulshan", price: 320, rating: 5.0, time: "50 min", timeMin: 50, meal: "Dinner", img: polao, badge: "✨ New", cuisine: "Biriyani", desc: "Festive morog polao with whole chicken pieces, fried onions and raisins.", bkash: "01717-789012" },
-];
-
-type CartItem = Dish & { qty: number };
-
+type Filter = "All" | "Lunch" | "Dinner" | "Under ৳200" | "Top rated";
 
 function Index() {
+  const { user, loading: authLoading, signOut } = useAuth();
+  const navigate = useNavigate();
+  const { dishes, loading: catalogLoading } = useCatalog();
+  const { orders: myOrders } = useMyOrders();
+  const { myChefs, orders: chefOrders } = useChefOrders();
+  const { favorites, toggle: toggleFavDB } = useFavorites();
+
   const [location, setLocation] = useState("Dhanmondi, Dhaka");
   const [search, setSearch] = useState("");
-  const [cuisine, setCuisine] = useState<Cuisine>("All");
+  const [cuisine, setCuisine] = useState<Cuisine | "All">("All");
   const [filter, setFilter] = useState<Filter>("All");
-  const [favorites, setFavorites] = useState<Set<string>>(new Set());
+  const [dietary, setDietary] = useState<Set<string>>(new Set());
+  const [showFavsOnly, setShowFavsOnly] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
-  const [selected, setSelected] = useState<Dish | null>(null);
-  const [chefs, setChefs] = useState<Dish[]>(initialChefs);
+  const [selected, setSelected] = useState<DishWithChef | null>(null);
+  const [profileChef, setProfileChef] = useState<ChefRow | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [orders, setOrders] = useState<Order[]>([]);
   const [ordersOpen, setOrdersOpen] = useState(false);
   const [chefDashOpen, setChefDashOpen] = useState(false);
 
-  // Auto-progress order statuses every few seconds (Placed → Cooking → On the way → Delivered)
-  useEffect(() => {
-    if (orders.length === 0) return;
-    const t = setInterval(() => {
-      setOrders((prev) => {
-        const now = Date.now();
-        let changed = false;
-        const next = prev.map((o) => {
-          const groups = o.groups.map((g) => {
-            const idx = ORDER_FLOW.indexOf(g.status);
-            if (idx >= ORDER_FLOW.length - 1) return g;
-            // Advance after ~20s in each stage
-            if (now - g.updatedAt > 20000) {
-              changed = true;
-              const nextStatus = ORDER_FLOW[idx + 1];
-              return { ...g, status: nextStatus, updatedAt: now };
-            }
-            return g;
-          });
-          return { ...o, groups };
-        });
-        return changed ? next : prev;
-      });
-    }, 4000);
-    return () => clearInterval(t);
-  }, [orders.length]);
-
-  const advanceGroup = (orderId: string, chef: string) => {
-    setOrders((prev) =>
-      prev.map((o) => {
-        if (o.id !== orderId) return o;
-        return {
-          ...o,
-          groups: o.groups.map((g) => {
-            if (g.chef !== chef) return g;
-            const idx = ORDER_FLOW.indexOf(g.status);
-            if (idx >= ORDER_FLOW.length - 1) return g;
-            const nextStatus = ORDER_FLOW[idx + 1];
-            toast.success(`${chef}: ${nextStatus}`);
-            return { ...g, status: nextStatus, updatedAt: Date.now() };
-          }),
-        };
-      }),
-    );
+  const requireAuth = () => {
+    if (!user) {
+      toast("Please sign in first", { description: "You need an account to do that." });
+      navigate({ to: "/auth" });
+      return false;
+    }
+    return true;
   };
 
   const filtered = useMemo(() => {
-    return chefs.filter((c) => {
-      if (search && !`${c.dish} ${c.chef} ${c.area} ${c.cuisine}`.toLowerCase().includes(search.toLowerCase())) return false;
-      if (cuisine !== "All" && c.cuisine !== cuisine) return false;
-      if (filter === "Lunch" && c.meal !== "Lunch") return false;
-      if (filter === "Dinner" && c.meal !== "Dinner") return false;
-      if (filter === "Under 30 min" && c.timeMin > 30) return false;
-      if (filter === "৳ Below 200" && c.price >= 200) return false;
+    return dishes.filter((d) => {
+      if (showFavsOnly && !favorites.has(d.id)) return false;
+      if (search) {
+        const q = search.toLowerCase();
+        const hay = `${d.name} ${d.chef.name} ${d.chef.area} ${d.cuisine ?? ""} ${d.description ?? ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (cuisine !== "All" && d.cuisine !== cuisine) return false;
+      if (filter === "Under ৳200" && d.price >= 200) return false;
+      if (filter === "Top rated" && Number(d.chef.rating) < 4.5) return false;
+      if (dietary.size > 0) {
+        for (const t of dietary) if (!d.dietary_tags.includes(t)) return false;
+      }
       return true;
     });
-  }, [search, cuisine, filter, chefs]);
+  }, [dishes, search, cuisine, filter, dietary, showFavsOnly, favorites]);
 
-  const addToCart = (d: Dish, qty = 1) => {
+  const addToCart = (d: DishWithChef, qty = 1) => {
+    if (!requireAuth()) return;
     setCart((prev) => {
-      const existing = prev.find((p) => p.id === d.id);
-      if (existing) return prev.map((p) => (p.id === d.id ? { ...p, qty: p.qty + qty } : p));
-      return [...prev, { ...d, qty }];
+      const ex = prev.find((p) => p.dish.id === d.id);
+      if (ex) return prev.map((p) => (p.dish.id === d.id ? { ...p, qty: p.qty + qty } : p));
+      return [...prev, { dish: d, chef: d.chef, qty }];
     });
-    toast.success(`${d.dish} added to cart`, { description: `by ${d.chef}` });
+    toast.success(`${d.name} added to cart`, { description: `by ${d.chef.name}` });
   };
 
-  const updateQty = (id: string, delta: number) => {
-    setCart((prev) =>
-      prev
-        .map((p) => (p.id === id ? { ...p, qty: p.qty + delta } : p))
-        .filter((p) => p.qty > 0),
-    );
+  const updateQty = (id: string, delta: number) =>
+    setCart((prev) => prev.map((p) => (p.dish.id === id ? { ...p, qty: p.qty + delta } : p)).filter((p) => p.qty > 0));
+  const removeItem = (id: string) => setCart((prev) => prev.filter((p) => p.dish.id !== id));
+
+  const handleToggleFav = async (dishId: string) => {
+    if (!requireAuth()) return;
+    const added = await toggleFavDB(dishId);
+    toast(added ? "Saved to favorites ❤️" : "Removed from favorites");
   };
 
-  const removeItem = (id: string) => setCart((prev) => prev.filter((p) => p.id !== id));
-
-  const toggleFav = (id: string, dish: string) => {
-    setFavorites((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-        toast(`Removed ${dish} from favorites`);
-      } else {
-        next.add(id);
-        toast.success(`Saved ${dish} to favorites`);
+  const handleReorder = (group: DBOrderGroup) => {
+    // Find each dish in current catalog & add to cart
+    let added = 0;
+    for (const item of group.order_items) {
+      const dish = dishes.find((d) => d.id === item.dish_id);
+      if (dish) {
+        addToCart(dish, item.qty);
+        added++;
       }
-      return next;
-    });
-  };
-
-  const addChefDishes = (newDishes: Dish[]) => {
-    setChefs((prev) => [...newDishes, ...prev]);
+    }
+    if (added === 0) toast.error("Those dishes aren't available right now");
+    else {
+      setOrdersOpen(false);
+      setCartOpen(true);
+    }
   };
 
   const cartCount = cart.reduce((s, c) => s + c.qty, 0);
-  const cartTotal = cart.reduce((s, c) => s + c.qty * c.price, 0);
+  const cartTotal = cart.reduce((s, c) => s + c.qty * c.dish.price, 0);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -199,34 +163,44 @@ function Index() {
         setLocation={setLocation}
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
-        onChefSubmit={addChefDishes}
-        onOpenOrders={() => setOrdersOpen(true)}
-        onOpenChefDash={() => setChefDashOpen(true)}
-        ordersCount={orders.length}
+        onOpenOrders={() => (requireAuth() ? setOrdersOpen(true) : null)}
+        onOpenChefDash={() => (requireAuth() ? setChefDashOpen(true) : null)}
+        ordersCount={myOrders.length}
+        user={user}
+        onSignOut={async () => {
+          await signOut();
+          toast("Signed out");
+        }}
+        authLoading={authLoading}
       />
-      <Hero
-        onOrder={() => document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" })}
-        onChefSubmit={addChefDishes}
-      />
+      <Hero onOrder={() => document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" })} />
       <CuisineStrip selected={cuisine} onSelect={setCuisine} />
       <ChefsGrid
         items={filtered}
+        loading={catalogLoading}
         search={search}
         setSearch={setSearch}
         filter={filter}
         setFilter={setFilter}
+        dietary={dietary}
+        setDietary={setDietary}
+        showFavsOnly={showFavsOnly}
+        setShowFavsOnly={setShowFavsOnly}
         favorites={favorites}
-        toggleFav={toggleFav}
+        toggleFav={handleToggleFav}
         onSelect={setSelected}
+        onSelectChef={setProfileChef}
         onAdd={addToCart}
         onClearFilters={() => {
           setSearch("");
           setCuisine("All");
           setFilter("All");
+          setDietary(new Set());
+          setShowFavsOnly(false);
         }}
       />
       <HowItWorks />
-      <ChefCTA onChefSubmit={addChefDishes} />
+      <ChefCTA />
       <Footer />
 
       <CartSheet
@@ -238,6 +212,7 @@ function Index() {
         removeItem={removeItem}
         location={location}
         onCheckout={() => {
+          if (!requireAuth()) return;
           setCartOpen(false);
           setCheckoutOpen(true);
         }}
@@ -249,52 +224,34 @@ function Index() {
         cart={cart}
         total={cartTotal}
         location={location}
-        onPaid={(customer, trxId) => {
-          // Build order grouped by chef
-          const map = new Map<string, OrderGroup>();
-          for (const item of cart) {
-            const key = `${item.chef}|${item.bkash}`;
-            const g = map.get(key) ?? {
-              chef: item.chef,
-              bkash: item.bkash,
-              items: [],
-              subtotal: 0,
-              status: "Placed" as OrderStatus,
-              updatedAt: Date.now(),
-            };
-            g.items.push(item);
-            g.subtotal += item.price * item.qty;
-            map.set(key, g);
+        onPaid={async (customerName, trxId) => {
+          if (!user) return;
+          try {
+            await placeOrder({
+              customerId: user.id,
+              customerName,
+              location,
+              trxId,
+              deliveryFee: 60,
+              items: cart.map((c) => ({ dish: c.dish, chef: c.chef, qty: c.qty })),
+            });
+            setCart([]);
+            setCheckoutOpen(false);
+            setOrdersOpen(true);
+            toast.success("Order placed! 🎉");
+          } catch (e) {
+            toast.error((e as Error).message);
           }
-          const newOrder: Order = {
-            id: `ORD-${Date.now().toString(36).toUpperCase()}`,
-            customer: customer || "Guest",
-            location,
-            trxId,
-            total: cartTotal,
-            delivery: cart.length > 0 ? 60 : 0,
-            createdAt: Date.now(),
-            groups: Array.from(map.values()),
-          };
-          setOrders((prev) => [newOrder, ...prev]);
-          setCart([]);
-          setCheckoutOpen(false);
-          setOrdersOpen(true);
         }}
       />
 
-      <OrdersSheet
-        open={ordersOpen}
-        onOpenChange={setOrdersOpen}
-        orders={orders}
-      />
+      <OrdersSheet open={ordersOpen} onOpenChange={setOrdersOpen} orders={myOrders} onReorder={handleReorder} />
 
       <ChefDashboardSheet
         open={chefDashOpen}
         onOpenChange={setChefDashOpen}
-        orders={orders}
-        chefNames={Array.from(new Set(chefs.map((c) => c.chef)))}
-        onAdvance={advanceGroup}
+        myChefs={myChefs}
+        orders={chefOrders}
       />
 
       <DishDialog
@@ -305,7 +262,25 @@ function Index() {
           setSelected(null);
         }}
         isFav={selected ? favorites.has(selected.id) : false}
-        toggleFav={toggleFav}
+        toggleFav={handleToggleFav}
+        onOpenChefProfile={(chef) => {
+          setSelected(null);
+          setProfileChef(chef);
+        }}
+      />
+
+      <ChefProfileSheet
+        chef={profileChef}
+        open={!!profileChef}
+        onOpenChange={(o) => !o && setProfileChef(null)}
+        dishes={dishes}
+        favorites={favorites}
+        onToggleFav={handleToggleFav}
+        onAdd={addToCart}
+        onSelectDish={(d) => {
+          setProfileChef(null);
+          setSelected(d);
+        }}
       />
     </div>
   );
@@ -316,36 +291,42 @@ function Nav({
   setLocation,
   cartCount,
   onOpenCart,
-  onChefSubmit,
   onOpenOrders,
   onOpenChefDash,
   ordersCount,
+  user,
+  onSignOut,
+  authLoading,
 }: {
   location: string;
   setLocation: (v: string) => void;
   cartCount: number;
   onOpenCart: () => void;
-  onChefSubmit: (dishes: Dish[]) => void;
   onOpenOrders: () => void;
   onOpenChefDash: () => void;
   ordersCount: number;
+  user: { email?: string } | null;
+  onSignOut: () => void;
+  authLoading: boolean;
 }) {
   const [draft, setDraft] = useState(location);
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-50 backdrop-blur-md bg-background/80 border-b border-border/60">
       <div className="max-w-7xl mx-auto flex items-center justify-between px-5 py-3 gap-3">
-        <a href="/" className="flex items-center gap-2 shrink-0">
-          <div className="w-10 h-10 rounded-2xl bg-primary grid place-items-center text-2xl shadow-md rotate-[-6deg]">🍲</div>
+        <Link to="/" className="flex items-center gap-2 shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-primary grid place-items-center text-2xl shadow-md rotate-[-6deg]">
+            🍲
+          </div>
           <div className="leading-tight hidden sm:block">
             <div className="font-display font-black text-xl text-cocoa">Ghorer Ranna</div>
             <div className="text-[10px] tracking-widest text-muted-foreground uppercase">ঘরের রান্না</div>
           </div>
-        </a>
+        </Link>
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <button className="hidden md:flex items-center gap-2 bg-cream rounded-full px-4 py-2 border border-border w-[420px] text-left hover:border-primary transition">
+            <button className="hidden md:flex items-center gap-2 bg-cream rounded-full px-4 py-2 border border-border w-[360px] text-left hover:border-primary transition">
               <MapPin className="w-4 h-4 text-leaf" />
               <span className="text-sm flex-1 truncate">{location}</span>
               <span className="text-xs bg-primary text-primary-foreground rounded-full px-3 py-1 font-semibold">Change</span>
@@ -354,11 +335,11 @@ function Nav({
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Delivery location</DialogTitle>
-              <DialogDescription>We deliver across Dhaka. Pick the area where you want your food.</DialogDescription>
+              <DialogDescription>We deliver across Dhaka.</DialogDescription>
             </DialogHeader>
             <div className="space-y-3">
               <Label htmlFor="loc">Your address</Label>
-              <Input id="loc" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="e.g. House 12, Road 5, Dhanmondi" />
+              <Input id="loc" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="House 12, Road 5, Dhanmondi" />
               <div className="flex flex-wrap gap-2">
                 {["Dhanmondi", "Gulshan", "Banani", "Uttara", "Mirpur", "Mohakhali", "Bashundhara"].map((a) => (
                   <button key={a} onClick={() => setDraft(`${a}, Dhaka`)} className="text-xs px-3 py-1.5 rounded-full border border-border hover:bg-cream">
@@ -376,40 +357,39 @@ function Nav({
                 }}
                 className="bg-cocoa hover:bg-leaf text-cream"
               >
-                Save location
+                Save
               </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <ChefSignupDialog onChefSubmit={onChefSubmit}>
-            <button className="hidden lg:inline text-sm font-semibold text-cocoa hover:text-leaf transition">Become a Home Chef</button>
-          </ChefSignupDialog>
-          <button
-            onClick={onOpenChefDash}
-            className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-cocoa hover:text-leaf transition px-2 py-1 rounded-full"
-            title="Chef dashboard"
-          >
-            <ChefHat className="w-4 h-4" /> Chef
-          </button>
-          <button
-            onClick={onOpenOrders}
-            className="relative flex items-center gap-1.5 bg-cream border border-border text-cocoa rounded-full px-3 py-2 text-sm font-semibold hover:border-primary transition"
-            title="My orders"
-          >
-            <ClipboardList className="w-4 h-4" />
-            <span className="hidden sm:inline">Orders</span>
-            {ordersCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-leaf text-cream text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
-                {ordersCount}
-              </span>
-            )}
-          </button>
-          <button
-            onClick={onOpenCart}
-            className="relative bg-cocoa text-cream rounded-full px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2"
-          >
+          {user ? (
+            <>
+              <ChefSignupDialog>
+                <button className="hidden lg:inline text-sm font-semibold text-cocoa hover:text-leaf transition">Become a Home Chef</button>
+              </ChefSignupDialog>
+              <button onClick={onOpenChefDash} className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-cocoa hover:text-leaf transition px-2 py-1 rounded-full" title="Chef dashboard">
+                <ChefHat className="w-4 h-4" /> Chef
+              </button>
+              <button onClick={onOpenOrders} className="relative flex items-center gap-1.5 bg-cream border border-border text-cocoa rounded-full px-3 py-2 text-sm font-semibold hover:border-primary transition">
+                <ClipboardList className="w-4 h-4" />
+                <span className="hidden sm:inline">Orders</span>
+                {ordersCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-leaf text-cream text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
+                    {ordersCount}
+                  </span>
+                )}
+              </button>
+            </>
+          ) : (
+            !authLoading && (
+              <Link to="/auth" className="text-sm font-semibold text-cocoa hover:text-leaf transition px-3 py-2">
+                Sign in
+              </Link>
+            )
+          )}
+          <button onClick={onOpenCart} className="relative bg-cocoa text-cream rounded-full px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2">
             <ShoppingBag className="w-4 h-4" /> Cart
             {cartCount > 0 && (
               <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
@@ -417,24 +397,28 @@ function Nav({
               </span>
             )}
           </button>
+          {user && (
+            <button onClick={onSignOut} title="Sign out" className="hidden sm:grid w-9 h-9 place-items-center rounded-full bg-cream border border-border hover:border-primary">
+              <LogOut className="w-4 h-4 text-cocoa" />
+            </button>
+          )}
         </div>
       </div>
     </header>
   );
 }
 
-function Hero({ onOrder, onChefSubmit }: { onOrder: () => void; onChefSubmit: (dishes: Dish[]) => void }) {
+function Hero({ onOrder }: { onOrder: () => void }) {
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0 -z-10 bg-gradient-to-br from-mango/40 via-cream to-background" />
       <div className="absolute -top-20 -right-20 w-96 h-96 rounded-full bg-primary/30 blur-3xl -z-10" />
       <div className="absolute bottom-0 -left-20 w-96 h-96 rounded-full bg-leaf/20 blur-3xl -z-10" />
-
       <div className="max-w-7xl mx-auto px-5 py-16 md:py-24 grid md:grid-cols-2 gap-12 items-center">
         <div>
           <div className="inline-flex items-center gap-2 bg-cocoa text-cream rounded-full px-4 py-1.5 text-xs font-semibold mb-6">
             <span className="w-2 h-2 rounded-full bg-turmeric animate-pulse" />
-            Now serving Dhaka — 240+ home kitchens
+            Now serving Dhaka — home kitchens online
           </div>
           <h1 className="font-display font-black text-5xl md:text-7xl leading-[0.95] text-cocoa">
             Maa-er hate'r <br />
@@ -443,40 +427,22 @@ function Hero({ onOrder, onChefSubmit }: { onOrder: () => void; onChefSubmit: (d
             <span className="bg-primary px-3 rounded-2xl inline-block rotate-[-2deg] mt-2">door-step e.</span>
           </h1>
           <p className="mt-6 text-lg text-muted-foreground max-w-md">
-            Real home-cooked Bangladeshi food from talented housewives & home chefs across the city. No restaurants. No shortcuts. Just <em>ghorer khabar</em>.
+            Real home-cooked Bangladeshi food from talented home chefs across Dhaka. No restaurants. No shortcuts. Just <em>ghorer khabar</em>.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <button onClick={onOrder} className="bg-cocoa text-cream font-bold px-7 py-4 rounded-full text-base shadow-lg shadow-cocoa/20 hover:scale-105 transition">
               Order now →
             </button>
-            <ChefSignupDialog onChefSubmit={onChefSubmit}>
+            <ChefSignupDialog>
               <button className="bg-cream border-2 border-cocoa text-cocoa font-bold px-7 py-4 rounded-full text-base hover:bg-mango transition">
                 I cook at home 👩‍🍳
               </button>
             </ChefSignupDialog>
           </div>
-          <div className="mt-8 flex items-center gap-6 text-sm text-cocoa">
-            <div><b className="text-xl font-display">240+</b> home chefs</div>
-            <div className="w-px h-8 bg-border" />
-            <div><b className="text-xl font-display">15k+</b> meals delivered</div>
-            <div className="w-px h-8 bg-border" />
-            <div><b className="text-xl font-display">4.9</b> ⭐ avg</div>
-          </div>
         </div>
-
         <div className="relative">
           <div className="relative aspect-square rounded-[2.5rem] overflow-hidden shadow-2xl shadow-cocoa/30 rotate-2">
             <img src={heroThali} alt="Bangladeshi home-cooked thali" className="w-full h-full object-cover" />
-          </div>
-          <div className="absolute -top-4 -left-4 bg-background rounded-2xl shadow-xl px-4 py-3 rotate-[-6deg] animate-float">
-            <div className="text-xs text-muted-foreground">Just ordered</div>
-            <div className="font-bold text-cocoa">Munni's Biriyani 🍚</div>
-            <div className="text-xs text-leaf">★ 4.9 · 35 min</div>
-          </div>
-          <div className="absolute -bottom-4 -right-2 bg-leaf text-cream rounded-2xl shadow-xl px-4 py-3 rotate-[4deg]">
-            <div className="text-xs opacity-80">Today's special</div>
-            <div className="font-bold">Tahmina's Rui Maach 🐟</div>
-            <div className="text-xs">৳ 220 · 40 min</div>
           </div>
         </div>
       </div>
@@ -484,31 +450,31 @@ function Hero({ onOrder, onChefSubmit }: { onOrder: () => void; onChefSubmit: (d
   );
 }
 
-function CuisineStrip({ selected, onSelect }: { selected: Cuisine; onSelect: (c: Cuisine) => void }) {
+function CuisineStrip({ selected, onSelect }: { selected: Cuisine | "All"; onSelect: (c: Cuisine | "All") => void }) {
   return (
     <section className="py-10 border-y border-border bg-cream">
       <div className="max-w-7xl mx-auto px-5">
         <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
             onClick={() => onSelect("All")}
-            className={`shrink-0 group flex flex-col items-center gap-2 rounded-2xl px-6 py-4 border transition min-w-[110px] ${
+            className={`shrink-0 flex flex-col items-center gap-2 rounded-2xl px-6 py-4 border transition min-w-[110px] ${
               selected === "All" ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border hover:border-primary text-cocoa"
             }`}
           >
             <span className="text-3xl">✨</span>
             <span className="text-sm font-semibold">All</span>
           </button>
-          {cuisines.map((c) => {
+          {CUISINES.map((c) => {
             const active = selected === c.name;
             return (
               <button
                 key={c.name}
                 onClick={() => onSelect(c.name)}
-                className={`shrink-0 group flex flex-col items-center gap-2 rounded-2xl px-6 py-4 border transition min-w-[110px] ${
+                className={`shrink-0 flex flex-col items-center gap-2 rounded-2xl px-6 py-4 border transition min-w-[110px] ${
                   active ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border hover:border-primary text-cocoa"
                 }`}
               >
-                <span className="text-3xl group-hover:scale-110 transition">{c.emoji}</span>
+                <span className="text-3xl">{c.emoji}</span>
                 <span className="text-sm font-semibold">{c.name}</span>
               </button>
             );
@@ -521,28 +487,47 @@ function CuisineStrip({ selected, onSelect }: { selected: Cuisine; onSelect: (c:
 
 function ChefsGrid({
   items,
+  loading,
   search,
   setSearch,
   filter,
   setFilter,
+  dietary,
+  setDietary,
+  showFavsOnly,
+  setShowFavsOnly,
   favorites,
   toggleFav,
   onSelect,
+  onSelectChef,
   onAdd,
   onClearFilters,
 }: {
-  items: Dish[];
+  items: DishWithChef[];
+  loading: boolean;
   search: string;
   setSearch: (v: string) => void;
   filter: Filter;
   setFilter: (f: Filter) => void;
+  dietary: Set<string>;
+  setDietary: (s: Set<string>) => void;
+  showFavsOnly: boolean;
+  setShowFavsOnly: (v: boolean) => void;
   favorites: Set<string>;
-  toggleFav: (id: string, dish: string) => void;
-  onSelect: (d: Dish) => void;
-  onAdd: (d: Dish) => void;
+  toggleFav: (id: string) => void;
+  onSelect: (d: DishWithChef) => void;
+  onSelectChef: (c: ChefRow) => void;
+  onAdd: (d: DishWithChef) => void;
   onClearFilters: () => void;
 }) {
-  const filters: Filter[] = ["All", "Lunch", "Dinner", "Under 30 min", "৳ Below 200"];
+  const filters: Filter[] = ["All", "Lunch", "Dinner", "Under ৳200", "Top rated"];
+  const toggleDietary = (t: string) => {
+    const n = new Set(dietary);
+    if (n.has(t)) n.delete(t);
+    else n.add(t);
+    setDietary(n);
+  };
+
   return (
     <section id="chefs" className="py-16 md:py-24">
       <div className="max-w-7xl mx-auto px-5">
@@ -562,7 +547,7 @@ function ChefsGrid({
           </div>
         </div>
 
-        <div className="flex gap-2 flex-wrap mb-10">
+        <div className="flex gap-2 flex-wrap mb-3">
           {filters.map((f) => (
             <button
               key={f}
@@ -574,13 +559,41 @@ function ChefsGrid({
               {f}
             </button>
           ))}
+          <button
+            onClick={() => setShowFavsOnly(!showFavsOnly)}
+            className={`text-sm font-semibold px-4 py-2 rounded-full border transition flex items-center gap-1.5 ${
+              showFavsOnly ? "bg-red-500 text-white border-red-500" : "bg-background border-border text-cocoa hover:border-primary"
+            }`}
+          >
+            <Heart className={`w-3.5 h-3.5 ${showFavsOnly ? "fill-white" : ""}`} /> Favorites
+          </button>
         </div>
 
-        {items.length === 0 ? (
+        <div className="flex gap-2 flex-wrap mb-10">
+          {DIETARY_TAGS.map((t) => {
+            const on = dietary.has(t);
+            return (
+              <button
+                key={t}
+                onClick={() => toggleDietary(t)}
+                className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${
+                  on ? "bg-leaf text-cream border-leaf" : "bg-cream border-border text-muted-foreground hover:border-leaf"
+                }`}
+              >
+                {on ? "✓ " : ""}
+                {t}
+              </button>
+            );
+          })}
+        </div>
+
+        {loading ? (
+          <div className="text-center py-16 text-muted-foreground">Loading kitchens…</div>
+        ) : items.length === 0 ? (
           <div className="text-center py-16 bg-cream rounded-3xl">
             <div className="text-5xl mb-3">🍽️</div>
             <h3 className="font-display font-bold text-2xl text-cocoa">No kitchens match that</h3>
-            <p className="text-muted-foreground mt-2">Try a different filter or search term.</p>
+            <p className="text-muted-foreground mt-2">Try a different filter, or be the first chef to sign up!</p>
             <button onClick={onClearFilters} className="mt-4 bg-cocoa text-cream font-semibold px-5 py-2.5 rounded-full">
               Clear filters
             </button>
@@ -592,16 +605,24 @@ function ChefsGrid({
               return (
                 <article
                   key={c.id}
-                  onClick={() => onSelect(c)}
-                  className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition cursor-pointer"
+                  className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition"
                 >
-                  <div className="relative aspect-[5/4] overflow-hidden">
-                    <img src={c.img} alt={c.dish} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                    <span className="absolute top-3 left-3 bg-background/95 backdrop-blur text-xs font-bold px-3 py-1.5 rounded-full text-cocoa">{c.badge}</span>
+                  <div className="relative aspect-[5/4] overflow-hidden cursor-pointer" onClick={() => onSelect(c)}>
+                    <img
+                      src={c.photo_url ?? FALLBACK_DISH_IMG}
+                      alt={c.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    />
+                    {c.dietary_tags.length > 0 && (
+                      <span className="absolute top-3 left-3 bg-background/95 backdrop-blur text-[10px] font-bold px-2.5 py-1 rounded-full text-cocoa">
+                        {c.dietary_tags[0]}
+                      </span>
+                    )}
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        toggleFav(c.id, c.dish);
+                        toggleFav(c.id);
                       }}
                       className="absolute top-3 right-3 w-9 h-9 rounded-full bg-background/95 grid place-items-center hover:bg-primary transition"
                       aria-label="Save to favorites"
@@ -611,24 +632,33 @@ function ChefsGrid({
                   </div>
                   <div className="p-5">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="font-display font-bold text-xl text-cocoa leading-tight">{c.dish}</h3>
-                        <p className="text-sm text-muted-foreground mt-0.5">by <span className="font-semibold text-leaf">{c.chef}</span></p>
+                      <div className="cursor-pointer" onClick={() => onSelect(c)}>
+                        <h3 className="font-display font-bold text-xl text-cocoa leading-tight">{c.name}</h3>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectChef(c.chef);
+                          }}
+                          className="text-sm text-muted-foreground mt-0.5 hover:underline flex items-center gap-1"
+                        >
+                          by <span className="font-semibold text-leaf">{c.chef.name}</span>
+                          {c.chef.verified && <BadgeCheck className="w-3 h-3 text-leaf" />}
+                        </button>
                       </div>
                       <div className="text-right">
                         <div className="font-display font-black text-2xl text-cocoa">৳{c.price}</div>
                       </div>
                     </div>
                     <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1"><span className="text-turmeric">★</span> <b className="text-cocoa">{c.rating}</b></span>
-                      <span>📍 {c.area}</span>
-                      <span>⏱ {c.time}</span>
+                      <span className="flex items-center gap-1">
+                        <Star className="w-3 h-3 fill-turmeric text-turmeric" />
+                        <b className="text-cocoa">{Number(c.chef.rating).toFixed(1)}</b>
+                        <span>({c.chef.rating_count})</span>
+                      </span>
+                      <span>📍 {c.chef.area}</span>
                     </div>
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onAdd(c);
-                      }}
+                      onClick={() => onAdd(c)}
                       className="mt-4 w-full bg-primary text-primary-foreground font-bold py-3 rounded-full hover:bg-cocoa hover:text-cream transition"
                     >
                       Add to cart
@@ -650,46 +680,76 @@ function DishDialog({
   onAdd,
   isFav,
   toggleFav,
+  onOpenChefProfile,
 }: {
-  dish: Dish | null;
+  dish: DishWithChef | null;
   onClose: () => void;
-  onAdd: (d: Dish, qty: number) => void;
+  onAdd: (d: DishWithChef, qty: number) => void;
   isFav: boolean;
-  toggleFav: (id: string, dish: string) => void;
+  toggleFav: (id: string) => void;
+  onOpenChefProfile: (chef: ChefRow) => void;
 }) {
   const [qty, setQty] = useState(1);
+  useEffect(() => {
+    if (dish) setQty(1);
+  }, [dish]);
   return (
     <Dialog
       open={!!dish}
       onOpenChange={(o) => {
-        if (!o) {
-          onClose();
-          setQty(1);
-        }
+        if (!o) onClose();
       }}
     >
-      <DialogContent className="max-w-2xl p-0 overflow-hidden">
+      <DialogContent className="max-w-2xl p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
         {dish && (
           <>
             <div className="relative aspect-[16/9]">
-              <img src={dish.img} alt={dish.dish} className="w-full h-full object-cover" />
-              <button
-                onClick={() => toggleFav(dish.id, dish.dish)}
-                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-background/95 grid place-items-center"
-                aria-label="Save to favorites"
-              >
+              <img src={dish.photo_url ?? FALLBACK_DISH_IMG} alt={dish.name} className="w-full h-full object-cover" />
+              <button onClick={() => toggleFav(dish.id)} className="absolute top-3 right-3 w-10 h-10 rounded-full bg-background/95 grid place-items-center" aria-label="Save">
                 <Heart className={`w-5 h-5 ${isFav ? "fill-red-500 text-red-500" : "text-cocoa"}`} />
               </button>
-              <span className="absolute top-3 left-3 bg-background/95 text-xs font-bold px-3 py-1.5 rounded-full text-cocoa">{dish.badge}</span>
             </div>
             <div className="p-6">
               <DialogHeader>
-                <DialogTitle className="font-display text-3xl text-cocoa">{dish.dish}</DialogTitle>
+                <DialogTitle className="font-display text-3xl text-cocoa">{dish.name}</DialogTitle>
                 <DialogDescription>
-                  by <span className="font-semibold text-leaf">{dish.chef}</span> · 📍 {dish.area} · ⏱ {dish.time} · ★ {dish.rating}
+                  by{" "}
+                  <button onClick={() => onOpenChefProfile(dish.chef)} className="font-semibold text-leaf hover:underline">
+                    {dish.chef.name}
+                  </button>{" "}
+                  · 📍 {dish.chef.area} · ★ {Number(dish.chef.rating).toFixed(1)}
                 </DialogDescription>
               </DialogHeader>
-              <p className="text-muted-foreground mt-4">{dish.desc}</p>
+              {dish.description && <p className="text-muted-foreground mt-4">{dish.description}</p>}
+
+              {(dish.dietary_tags.length > 0 || dish.allergens.length > 0) && (
+                <div className="mt-4 grid sm:grid-cols-2 gap-3">
+                  {dish.dietary_tags.length > 0 && (
+                    <div>
+                      <div className="text-xs font-semibold text-cocoa mb-1.5">Diet</div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {dish.dietary_tags.map((t) => (
+                          <span key={t} className="text-[10px] font-bold bg-leaf/10 text-leaf px-2 py-1 rounded-full">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {dish.allergens.length > 0 && (
+                    <div>
+                      <div className="text-xs font-semibold text-cocoa mb-1.5">Contains</div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {dish.allergens.map((t) => (
+                          <span key={t} className="text-[10px] font-bold bg-destructive/10 text-destructive px-2 py-1 rounded-full">
+                            ⚠ {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="mt-6 flex items-center justify-between">
                 <div className="flex items-center gap-3 bg-cream rounded-full px-2 py-1 border border-border">
@@ -742,7 +802,9 @@ function CartSheet({
       <SheetContent className="w-full sm:max-w-md flex flex-col">
         <SheetHeader>
           <SheetTitle className="font-display text-2xl text-cocoa">Your cart</SheetTitle>
-          <p className="text-xs text-muted-foreground flex items-center gap-1"><MapPin className="w-3 h-3" /> {location}</p>
+          <p className="text-xs text-muted-foreground flex items-center gap-1">
+            <MapPin className="w-3 h-3" /> {location}
+          </p>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto -mx-6 px-6 py-4 space-y-3">
@@ -750,33 +812,32 @@ function CartSheet({
             <div className="text-center py-16">
               <div className="text-5xl mb-3">🛒</div>
               <p className="font-display font-bold text-xl text-cocoa">Your cart is empty</p>
-              <p className="text-sm text-muted-foreground mt-1">Browse home kitchens to add a meal.</p>
             </div>
           ) : (
             cart.map((c) => (
-              <div key={c.id} className="flex gap-3 bg-cream rounded-2xl p-3 border border-border">
-                <img src={c.img} alt={c.dish} className="w-16 h-16 rounded-xl object-cover" />
+              <div key={c.dish.id} className="flex gap-3 bg-cream rounded-2xl p-3 border border-border">
+                <img src={c.dish.photo_url ?? FALLBACK_DISH_IMG} alt={c.dish.name} className="w-16 h-16 rounded-xl object-cover" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="font-bold text-cocoa truncate">{c.dish}</div>
-                      <div className="text-xs text-muted-foreground truncate">by {c.chef}</div>
+                      <div className="font-bold text-cocoa truncate">{c.dish.name}</div>
+                      <div className="text-xs text-muted-foreground truncate">by {c.chef.name}</div>
                     </div>
-                    <button onClick={() => removeItem(c.id)} className="text-muted-foreground hover:text-destructive shrink-0" aria-label="Remove">
+                    <button onClick={() => removeItem(c.dish.id)} className="text-muted-foreground hover:text-destructive shrink-0" aria-label="Remove">
                       <X className="w-4 h-4" />
                     </button>
                   </div>
                   <div className="flex items-center justify-between mt-2">
                     <div className="flex items-center gap-2 bg-background rounded-full px-1 py-0.5 border border-border">
-                      <button onClick={() => updateQty(c.id, -1)} className="w-7 h-7 grid place-items-center rounded-full hover:bg-cream">
+                      <button onClick={() => updateQty(c.dish.id, -1)} className="w-7 h-7 grid place-items-center rounded-full hover:bg-cream">
                         <Minus className="w-3 h-3" />
                       </button>
                       <span className="font-bold text-sm w-5 text-center">{c.qty}</span>
-                      <button onClick={() => updateQty(c.id, 1)} className="w-7 h-7 grid place-items-center rounded-full hover:bg-cream">
+                      <button onClick={() => updateQty(c.dish.id, 1)} className="w-7 h-7 grid place-items-center rounded-full hover:bg-cream">
                         <Plus className="w-3 h-3" />
                       </button>
                     </div>
-                    <div className="font-display font-black text-cocoa">৳{c.price * c.qty}</div>
+                    <div className="font-display font-black text-cocoa">৳{c.dish.price * c.qty}</div>
                   </div>
                 </div>
               </div>
@@ -813,238 +874,6 @@ function CartSheet({
   );
 }
 
-type MenuDraft = { dish: string; price: string; cuisine: Cuisine; meal: "Lunch" | "Dinner" | "Breakfast"; img: string; desc: string };
-
-const FALLBACK_DISH_IMG =
-  "data:image/svg+xml;utf8," +
-  encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 320'><defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='1'><stop offset='0' stop-color='%23F5C45E'/><stop offset='1' stop-color='%23E27D3F'/></linearGradient></defs><rect width='400' height='320' fill='url(%23g)'/><text x='50%25' y='55%25' font-size='110' text-anchor='middle' dominant-baseline='middle'>🍲</text></svg>`,
-  );
-
-function fileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(r.result as string);
-    r.onerror = reject;
-    r.readAsDataURL(file);
-  });
-}
-
-function ChefSignupDialog({ children, onChefSubmit }: { children: React.ReactNode; onChefSubmit: (dishes: Dish[]) => void }) {
-  const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", phone: "", bkash: "", area: "", photo: "" });
-  const [menu, setMenu] = useState<MenuDraft[]>([
-    { dish: "", price: "", cuisine: "Biriyani", meal: "Lunch", img: "", desc: "" },
-  ]);
-
-  const reset = () => {
-    setForm({ name: "", phone: "", bkash: "", area: "", photo: "" });
-    setMenu([{ dish: "", price: "", cuisine: "Biriyani", meal: "Lunch", img: "", desc: "" }]);
-  };
-
-  const updateMenu = (i: number, patch: Partial<MenuDraft>) => {
-    setMenu((prev) => prev.map((m, idx) => (idx === i ? { ...m, ...patch } : m)));
-  };
-
-  const addMenuItem = () =>
-    setMenu((prev) => [...prev, { dish: "", price: "", cuisine: "Biriyani", meal: "Lunch", img: "", desc: "" }]);
-
-  const removeMenuItem = (i: number) => setMenu((prev) => prev.filter((_, idx) => idx !== i));
-
-  const handleSubmit = () => {
-    if (!form.name.trim() || !form.phone.trim() || !form.bkash.trim() || !form.area.trim()) {
-      toast.error("Please fill name, phone, bKash number and area");
-      return;
-    }
-    const validDishes = menu.filter((m) => m.dish.trim() && Number(m.price) > 0);
-    if (validDishes.length === 0) {
-      toast.error("Add at least one dish with a price");
-      return;
-    }
-    const chefName = `${form.name.split(" ")[0]}'s Kitchen`;
-    const stamp = Date.now();
-    const newDishes: Dish[] = validDishes.map((m, i) => ({
-      id: `chef-${stamp}-${i}`,
-      dish: m.dish.trim(),
-      chef: chefName,
-      area: form.area.trim(),
-      price: Number(m.price),
-      rating: 5.0,
-      time: "40 min",
-      timeMin: 40,
-      meal: m.meal,
-      img: m.img || form.photo || FALLBACK_DISH_IMG,
-      badge: "✨ New chef",
-      cuisine: m.cuisine,
-      desc: m.desc.trim() || `Home-cooked ${m.dish} by ${chefName}.`,
-      bkash: form.bkash.trim(),
-    }));
-    onChefSubmit(newDishes);
-    toast.success(`Welcome, ${form.name}! 🎉`, { description: `${newDishes.length} dish(es) live on Ghorer Ranna.` });
-    setOpen(false);
-    reset();
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) reset(); }}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="font-display text-2xl text-cocoa">Become a Home Chef 👩‍🍳</DialogTitle>
-          <DialogDescription>
-            Set your kitchen, add your menu and your bKash number. Customers pay you directly to bKash.
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-4">
-          {/* Photo */}
-          <div className="flex items-center gap-4">
-            <div className="w-20 h-20 rounded-full bg-cream border border-border overflow-hidden grid place-items-center shrink-0">
-              {form.photo ? (
-                <img src={form.photo} alt="Your kitchen" className="w-full h-full object-cover" />
-              ) : (
-                <span className="text-3xl">👩‍🍳</span>
-              )}
-            </div>
-            <label className="cursor-pointer inline-flex items-center gap-2 text-sm font-semibold text-cocoa border border-border rounded-full px-4 py-2 hover:bg-cream">
-              <Upload className="w-4 h-4" /> Upload your kitchen photo
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={async (e) => {
-                  const f = e.target.files?.[0];
-                  if (!f) return;
-                  const url = await fileToDataUrl(f);
-                  setForm((p) => ({ ...p, photo: url }));
-                }}
-              />
-            </label>
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="name">Your name</Label>
-              <Input id="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Tahmina Akter" />
-            </div>
-            <div>
-              <Label htmlFor="phone">Phone number</Label>
-              <Input id="phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="01XXXXXXXXX" />
-            </div>
-            <div>
-              <Label htmlFor="bkash" className="flex items-center gap-1">
-                <span className="inline-block w-3 h-3 rounded-full bg-[#E2136E]" /> bKash number (for payments)
-              </Label>
-              <Input
-                id="bkash"
-                value={form.bkash}
-                onChange={(e) => setForm({ ...form, bkash: e.target.value })}
-                placeholder="01XXXXXXXXX"
-              />
-              <p className="text-[11px] text-muted-foreground mt-1">Customers will send payment directly to this number.</p>
-            </div>
-            <div>
-              <Label htmlFor="area">Your area in Dhaka</Label>
-              <Input id="area" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} placeholder="e.g. Mirpur 10" />
-            </div>
-          </div>
-
-          {/* Menu builder */}
-          <div className="border-t border-border pt-4">
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <h4 className="font-display font-bold text-lg text-cocoa">Your menu</h4>
-                <p className="text-xs text-muted-foreground">Add the dishes you cook. Photo is optional.</p>
-              </div>
-              <Button type="button" onClick={addMenuItem} variant="outline" size="sm" className="rounded-full">
-                <Plus className="w-4 h-4 mr-1" /> Add dish
-              </Button>
-            </div>
-
-            <div className="space-y-3">
-              {menu.map((m, i) => (
-                <div key={i} className="bg-cream rounded-2xl p-3 border border-border space-y-3">
-                  <div className="flex gap-3">
-                    <label className="cursor-pointer w-20 h-20 rounded-xl overflow-hidden bg-background border border-border grid place-items-center shrink-0">
-                      {m.img ? (
-                        <img src={m.img} alt={m.dish} className="w-full h-full object-cover" />
-                      ) : (
-                        <Upload className="w-5 h-5 text-muted-foreground" />
-                      )}
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={async (e) => {
-                          const f = e.target.files?.[0];
-                          if (f) updateMenu(i, { img: await fileToDataUrl(f) });
-                        }}
-                      />
-                    </label>
-                    <div className="flex-1 grid grid-cols-2 gap-2">
-                      <Input
-                        value={m.dish}
-                        onChange={(e) => updateMenu(i, { dish: e.target.value })}
-                        placeholder="Dish name (e.g. Kacchi)"
-                      />
-                      <Input
-                        type="number"
-                        value={m.price}
-                        onChange={(e) => updateMenu(i, { price: e.target.value })}
-                        placeholder="Price ৳"
-                      />
-                      <select
-                        value={m.cuisine}
-                        onChange={(e) => updateMenu(i, { cuisine: e.target.value as Cuisine })}
-                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-                      >
-                        {cuisines.map((c) => (
-                          <option key={c.name} value={c.name}>{c.emoji} {c.name}</option>
-                        ))}
-                      </select>
-                      <select
-                        value={m.meal}
-                        onChange={(e) => updateMenu(i, { meal: e.target.value as MenuDraft["meal"] })}
-                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-                      >
-                        <option value="Breakfast">Breakfast</option>
-                        <option value="Lunch">Lunch</option>
-                        <option value="Dinner">Dinner</option>
-                      </select>
-                    </div>
-                    {menu.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeMenuItem(i)}
-                        className="text-muted-foreground hover:text-destructive shrink-0"
-                        aria-label="Remove dish"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                  <Textarea
-                    value={m.desc}
-                    onChange={(e) => updateMenu(i, { desc: e.target.value })}
-                    placeholder="Short description (optional)"
-                    rows={2}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <DialogFooter>
-          <Button onClick={handleSubmit} className="bg-cocoa hover:bg-leaf text-cream font-bold rounded-full">
-            Publish my kitchen 🚀
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 function BkashCheckoutDialog({
   open,
   onOpenChange,
@@ -1066,14 +895,13 @@ function BkashCheckoutDialog({
   const delivery = cart.length > 0 ? 60 : 0;
   const grand = total + delivery;
 
-  // Group cart items by chef + bkash so each chef gets their own payment
   const groups = useMemo(() => {
     const map = new Map<string, { chef: string; bkash: string; items: CartItem[]; subtotal: number }>();
     for (const item of cart) {
-      const key = `${item.chef}|${item.bkash}`;
-      const g = map.get(key) ?? { chef: item.chef, bkash: item.bkash, items: [], subtotal: 0 };
+      const key = `${item.chef.name}|${item.chef.bkash_number}`;
+      const g = map.get(key) ?? { chef: item.chef.name, bkash: item.chef.bkash_number, items: [], subtotal: 0 };
       g.items.push(item);
-      g.subtotal += item.price * item.qty;
+      g.subtotal += item.dish.price * item.qty;
       map.set(key, g);
     }
     return Array.from(map.values());
@@ -1099,14 +927,9 @@ function BkashCheckoutDialog({
       toast.error("Please enter your bKash Transaction ID");
       return;
     }
-    toast.success("Payment confirmed! 🎉", {
-      description: `Order placed for ${location}. Trx: ${trxId.trim()}`,
-    });
-    const c = customer.trim();
-    const t = trxId.trim();
+    onPaid(customer.trim(), trxId.trim());
     setTrxId("");
     setCustomer("");
-    onPaid(c, t);
   };
 
   return (
@@ -1117,9 +940,7 @@ function BkashCheckoutDialog({
             <span className="inline-grid place-items-center w-9 h-9 rounded-xl bg-[#E2136E] text-white font-black text-sm">bK</span>
             Pay with bKash
           </DialogTitle>
-          <DialogDescription>
-            Send payment directly to your home chef's personal bKash number, then enter the Transaction ID below to confirm.
-          </DialogDescription>
+          <DialogDescription>Send to each chef's bKash, then enter the Transaction ID.</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3">
@@ -1143,67 +964,315 @@ function BkashCheckoutDialog({
                   <Smartphone className="w-4 h-4 text-[#E2136E]" />
                   <span className="font-mono font-bold text-cocoa tracking-wide">{g.bkash}</span>
                 </div>
-                {copied === g.bkash ? (
-                  <Check className="w-4 h-4 text-leaf" />
-                ) : (
-                  <Copy className="w-4 h-4 text-muted-foreground" />
-                )}
+                {copied === g.bkash ? <Check className="w-4 h-4 text-leaf" /> : <Copy className="w-4 h-4 text-muted-foreground" />}
               </button>
-              <ul className="mt-2 text-xs text-muted-foreground space-y-0.5">
-                {g.items.map((i) => (
-                  <li key={i.id} className="flex justify-between">
-                    <span>{i.qty}× {i.dish}</span>
-                    <span>৳{i.qty * i.price}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
           ))}
 
-          <div className="rounded-2xl bg-background border border-border p-3 text-xs text-muted-foreground space-y-1">
-            <div className="font-semibold text-cocoa text-sm mb-1">How to pay:</div>
-            <div>1. Open bKash app → <b>Send Money</b></div>
-            <div>2. Enter the chef's number above & the exact amount</div>
-            <div>3. Copy the <b>Transaction ID</b> from your confirmation SMS</div>
-            <div>4. Paste it below and confirm your order</div>
-          </div>
-
           <div className="flex justify-between text-sm pt-1">
-            <span className="text-muted-foreground">Delivery fee (paid on delivery)</span>
+            <span className="text-muted-foreground">Delivery (paid on delivery)</span>
             <span className="font-semibold text-cocoa">৳{delivery}</span>
           </div>
           <div className="flex justify-between font-display font-black text-lg text-cocoa">
             <span>Grand total</span>
             <span>৳{grand}</span>
           </div>
+          <div className="text-xs text-muted-foreground">Delivering to: {location}</div>
 
           <div>
             <Label htmlFor="cust">Your name</Label>
-            <Input
-              id="cust"
-              value={customer}
-              onChange={(e) => setCustomer(e.target.value)}
-              placeholder="e.g. Rafiq Ahmed"
-            />
+            <Input id="cust" value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="e.g. Rafiq Ahmed" />
           </div>
           <div>
             <Label htmlFor="trx">bKash Transaction ID</Label>
-            <Input
-              id="trx"
-              value={trxId}
-              onChange={(e) => setTrxId(e.target.value)}
-              placeholder="e.g. 9F7HX2K3LM"
-              className="font-mono tracking-wider"
-            />
+            <Input id="trx" value={trxId} onChange={(e) => setTrxId(e.target.value)} placeholder="e.g. 9F7HX2K3LM" className="font-mono tracking-wider" />
           </div>
         </div>
 
         <DialogFooter>
-          <Button
-            onClick={confirm}
-            className="w-full bg-[#E2136E] hover:bg-[#c5105f] text-white font-bold rounded-full py-6"
-          >
-            Confirm payment & place order
+          <Button onClick={confirm} className="w-full bg-[#E2136E] hover:bg-[#c5105f] text-white font-bold rounded-full py-6">
+            Confirm & place order
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+type MenuDraft = {
+  name: string;
+  price: string;
+  cuisine: Cuisine;
+  description: string;
+  photoFile: File | null;
+  photoPreview: string;
+  dietary: Set<string>;
+  allergens: string;
+};
+
+function ChefSignupDialog({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [form, setForm] = useState({ name: "", bio: "", area: "", bkash: "" });
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState("");
+  const [menu, setMenu] = useState<MenuDraft[]>([
+    { name: "", price: "", cuisine: "Biriyani", description: "", photoFile: null, photoPreview: "", dietary: new Set(), allergens: "" },
+  ]);
+
+  const reset = () => {
+    setForm({ name: "", bio: "", area: "", bkash: "" });
+    setPhotoFile(null);
+    setPhotoPreview("");
+    setMenu([{ name: "", price: "", cuisine: "Biriyani", description: "", photoFile: null, photoPreview: "", dietary: new Set(), allergens: "" }]);
+  };
+
+  const updateMenu = (i: number, patch: Partial<MenuDraft>) =>
+    setMenu((prev) => prev.map((m, idx) => (idx === i ? { ...m, ...patch } : m)));
+  const addMenuItem = () =>
+    setMenu((prev) => [
+      ...prev,
+      { name: "", price: "", cuisine: "Biriyani", description: "", photoFile: null, photoPreview: "", dietary: new Set(), allergens: "" },
+    ]);
+  const removeMenuItem = (i: number) => setMenu((prev) => prev.filter((_, idx) => idx !== i));
+
+  const onTrigger = (e: React.MouseEvent) => {
+    if (!user) {
+      e.preventDefault();
+      toast("Please sign in first");
+      navigate({ to: "/auth" });
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!user) return;
+    if (!form.name.trim() || !form.area.trim() || !form.bkash.trim()) {
+      toast.error("Please fill kitchen name, area and bKash number");
+      return;
+    }
+    const valid = menu.filter((m) => m.name.trim() && Number(m.price) > 0);
+    if (valid.length === 0) {
+      toast.error("Add at least one dish with a price");
+      return;
+    }
+    setBusy(true);
+    try {
+      let photo_url: string | null = null;
+      if (photoFile) photo_url = await uploadImage("chef-photos", user.id, photoFile);
+
+      // Create or update chef
+      const { data: existingChef } = await supabase.from("chefs").select("id").eq("user_id", user.id).maybeSingle();
+      let chefId: string;
+      if (existingChef) {
+        chefId = existingChef.id;
+        await supabase
+          .from("chefs")
+          .update({ name: form.name.trim(), bio: form.bio.trim() || null, area: form.area.trim(), bkash_number: form.bkash.trim(), ...(photo_url ? { photo_url } : {}) })
+          .eq("id", chefId);
+      } else {
+        const { data: newChef, error } = await supabase
+          .from("chefs")
+          .insert({
+            user_id: user.id,
+            name: form.name.trim(),
+            bio: form.bio.trim() || null,
+            area: form.area.trim(),
+            bkash_number: form.bkash.trim(),
+            photo_url,
+          })
+          .select("id")
+          .single();
+        if (error || !newChef) throw error ?? new Error("Failed to create kitchen");
+        chefId = newChef.id;
+      }
+
+      // Add chef role (idempotent via unique constraint)
+      await supabase.from("user_roles").insert({ user_id: user.id, role: "chef" }).select().maybeSingle();
+
+      // Upload + insert dishes
+      for (const m of valid) {
+        let dish_photo: string | null = null;
+        if (m.photoFile) dish_photo = await uploadImage("dish-photos", user.id, m.photoFile);
+        await supabase.from("dishes").insert({
+          chef_id: chefId,
+          name: m.name.trim(),
+          description: m.description.trim() || null,
+          price: Number(m.price),
+          cuisine: m.cuisine,
+          photo_url: dish_photo,
+          dietary_tags: Array.from(m.dietary),
+          allergens: m.allergens
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+        });
+      }
+
+      toast.success(`Welcome, ${form.name}! 🎉`, { description: `${valid.length} dish(es) live on Ghorer Ranna.` });
+      setOpen(false);
+      reset();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        if (o && !user) {
+          toast("Please sign in first");
+          navigate({ to: "/auth" });
+          return;
+        }
+        setOpen(o);
+        if (!o) reset();
+      }}
+    >
+      <DialogTrigger asChild onClick={onTrigger}>
+        {children}
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="font-display text-2xl text-cocoa">Become a Home Chef 👩‍🍳</DialogTitle>
+          <DialogDescription>Set your kitchen + menu. Customers pay you directly to bKash.</DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="flex items-center gap-4">
+            <div className="w-20 h-20 rounded-full bg-cream border border-border overflow-hidden grid place-items-center shrink-0">
+              {photoPreview ? <img src={photoPreview} alt="Kitchen" className="w-full h-full object-cover" /> : <span className="text-3xl">👩‍🍳</span>}
+            </div>
+            <label className="cursor-pointer inline-flex items-center gap-2 text-sm font-semibold text-cocoa border border-border rounded-full px-4 py-2 hover:bg-cream">
+              <Upload className="w-4 h-4" /> Kitchen photo
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  setPhotoFile(f);
+                  setPhotoPreview(URL.createObjectURL(f));
+                }}
+              />
+            </label>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <Label htmlFor="kn">Kitchen name</Label>
+              <Input id="kn" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Tahmina's Rannaghor" />
+            </div>
+            <div>
+              <Label htmlFor="ar">Area in Dhaka</Label>
+              <Input id="ar" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} placeholder="e.g. Mirpur 10" />
+            </div>
+            <div className="sm:col-span-2">
+              <Label htmlFor="bk" className="flex items-center gap-1">
+                <span className="inline-block w-3 h-3 rounded-full bg-[#E2136E]" /> bKash number (for payments)
+              </Label>
+              <Input id="bk" value={form.bkash} onChange={(e) => setForm({ ...form, bkash: e.target.value })} placeholder="01XXXXXXXXX" />
+            </div>
+            <div className="sm:col-span-2">
+              <Label htmlFor="bio">Short bio (optional)</Label>
+              <Textarea id="bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} rows={2} placeholder="Tell customers about your cooking style…" />
+            </div>
+          </div>
+
+          <div className="border-t border-border pt-4">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h4 className="font-display font-bold text-lg text-cocoa">Your menu</h4>
+                <p className="text-xs text-muted-foreground">Add dishes you cook.</p>
+              </div>
+              <Button type="button" onClick={addMenuItem} variant="outline" size="sm" className="rounded-full">
+                <Plus className="w-4 h-4 mr-1" /> Add dish
+              </Button>
+            </div>
+
+            <div className="space-y-3">
+              {menu.map((m, i) => (
+                <div key={i} className="bg-cream rounded-2xl p-3 border border-border space-y-3">
+                  <div className="flex gap-3">
+                    <label className="cursor-pointer w-20 h-20 rounded-xl overflow-hidden bg-background border border-border grid place-items-center shrink-0">
+                      {m.photoPreview ? (
+                        <img src={m.photoPreview} alt={m.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <Upload className="w-5 h-5 text-muted-foreground" />
+                      )}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) updateMenu(i, { photoFile: f, photoPreview: URL.createObjectURL(f) });
+                        }}
+                      />
+                    </label>
+                    <div className="flex-1 grid grid-cols-2 gap-2">
+                      <Input value={m.name} onChange={(e) => updateMenu(i, { name: e.target.value })} placeholder="Dish name" />
+                      <Input
+                        type="number"
+                        value={m.price}
+                        onChange={(e) => updateMenu(i, { price: e.target.value })}
+                        placeholder="Price ৳"
+                      />
+                      <select
+                        value={m.cuisine}
+                        onChange={(e) => updateMenu(i, { cuisine: e.target.value as Cuisine })}
+                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm col-span-2"
+                      >
+                        {CUISINES.map((c) => (
+                          <option key={c.name} value={c.name}>
+                            {c.emoji} {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {menu.length > 1 && (
+                      <button type="button" onClick={() => removeMenuItem(i)} className="text-muted-foreground hover:text-destructive shrink-0">
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                  <Textarea value={m.description} onChange={(e) => updateMenu(i, { description: e.target.value })} placeholder="Description (optional)" rows={2} />
+                  <div className="flex flex-wrap gap-1.5">
+                    {DIETARY_TAGS.map((t) => {
+                      const on = m.dietary.has(t);
+                      return (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => {
+                            const n = new Set(m.dietary);
+                            if (n.has(t)) n.delete(t);
+                            else n.add(t);
+                            updateMenu(i, { dietary: n });
+                          }}
+                          className={`text-[10px] font-bold px-2 py-1 rounded-full border ${on ? "bg-leaf text-cream border-leaf" : "bg-background border-border text-muted-foreground"}`}
+                        >
+                          {on ? "✓ " : ""}
+                          {t}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <Input value={m.allergens} onChange={(e) => updateMenu(i, { allergens: e.target.value })} placeholder="Allergens (comma-separated, e.g. Peanuts, Dairy)" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button onClick={handleSubmit} disabled={busy} className="bg-cocoa hover:bg-leaf text-cream font-bold rounded-full">
+            {busy ? "Publishing…" : "Publish my kitchen 🚀"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -1214,8 +1283,8 @@ function BkashCheckoutDialog({
 function HowItWorks() {
   const steps = [
     { n: "01", t: "Pick your kitchen", d: "Browse home chefs near you. Read reviews from real neighbors.", emoji: "🏠" },
-    { n: "02", t: "Order your khabar", d: "Place an order for lunch, dinner or office tiffin subscription.", emoji: "📱" },
-    { n: "03", t: "Eat like family", d: "Hot, fresh, home-cooked food delivered in 30-45 minutes.", emoji: "🍱" },
+    { n: "02", t: "Order your khabar", d: "Place an order for lunch or dinner.", emoji: "📱" },
+    { n: "03", t: "Eat like family", d: "Hot, fresh, home-cooked food delivered.", emoji: "🍱" },
   ];
   return (
     <section className="py-16 md:py-24 bg-cream">
@@ -1237,7 +1306,7 @@ function HowItWorks() {
   );
 }
 
-function ChefCTA({ onChefSubmit }: { onChefSubmit: (dishes: Dish[]) => void }) {
+function ChefCTA() {
   return (
     <section id="become-chef" className="py-16 md:py-24">
       <div className="max-w-6xl mx-auto px-5">
@@ -1251,17 +1320,9 @@ function ChefCTA({ onChefSubmit }: { onChefSubmit: (dishes: Dish[]) => void }) {
               <span className="italic text-mango">apnar income.</span>
             </h2>
             <p className="mt-6 text-lg opacity-90 max-w-lg">
-              Thousands of housewives in Dhaka cook brilliantly but can't reach customers. We change that. List your menu, set your hours, cook from home. We handle delivery, payments, and customers.
+              List your menu, set your hours, cook from home. We handle delivery and customers.
             </p>
-            <div className="mt-8 grid grid-cols-3 gap-4 max-w-md">
-              {[["৳25k+", "avg monthly"], ["0%", "setup cost"], ["100%", "from home"]].map(([n, l]) => (
-                <div key={l as string} className="bg-cream/10 rounded-2xl p-4 backdrop-blur">
-                  <div className="font-display font-black text-2xl text-mango">{n}</div>
-                  <div className="text-xs opacity-80 mt-1">{l}</div>
-                </div>
-              ))}
-            </div>
-            <ChefSignupDialog onChefSubmit={onChefSubmit}>
+            <ChefSignupDialog>
               <button className="mt-8 bg-primary text-cocoa font-bold px-8 py-4 rounded-full hover:bg-mango transition shadow-xl">
                 Start cooking with us →
               </button>
@@ -1283,19 +1344,21 @@ function Footer() {
             <div className="font-display font-black text-xl text-cocoa">Ghorer Ranna</div>
           </div>
           <p className="mt-4 text-muted-foreground max-w-sm text-sm">
-            Bangladesh's first home-cooked food platform. Real food, real cooks, real flavors — delivered across Dhaka.
+            Bangladesh's first home-cooked food platform. Real food, real cooks, real flavors.
           </p>
         </div>
         <div>
           <div className="font-display font-bold text-cocoa mb-3">For Eaters</div>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li>How it works</li><li>Office tiffin</li><li>Subscription plans</li><li>Help</li>
+            <li>How it works</li>
+            <li>Help</li>
           </ul>
         </div>
         <div>
           <div className="font-display font-bold text-cocoa mb-3">For Home Chefs</div>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li>Become a chef</li><li>Chef stories</li><li>Earnings calculator</li><li>Support</li>
+            <li>Become a chef</li>
+            <li>Support</li>
           </ul>
         </div>
       </div>
@@ -1305,4 +1368,3 @@ function Footer() {
     </footer>
   );
 }
-
