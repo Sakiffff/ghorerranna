@@ -287,6 +287,7 @@ function Index() {
         onOpenChefDash={() => (requireAuth() ? setChefDashOpen(true) : null)}
         ordersCount={myOrders.length}
         user={user}
+        isChef={myChefs.length > 0}
         onSignOut={async () => {
           await signOut();
           toast("Signed out");
