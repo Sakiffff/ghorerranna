@@ -93,11 +93,11 @@ export function StatusTimeline({ status }: { status: OrderStatus }) {
 export function OrdersSheet({
   open,
   onOpenChange,
-  orders,
+  orders = [],
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  orders: Order[];
+  orders?: Order[];
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -173,14 +173,14 @@ export function OrdersSheet({
 export function ChefDashboardSheet({
   open,
   onOpenChange,
-  orders,
-  chefNames,
+  orders = [],
+  chefNames = [],
   onAdvance,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  orders: Order[];
-  chefNames: string[];
+  orders?: Order[];
+  chefNames?: string[];
   onAdvance: (orderId: string, chef: string) => void;
 }) {
   const [selectedChef, setSelectedChef] = useState<string>(chefNames[0] ?? "");
