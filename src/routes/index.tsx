@@ -566,6 +566,24 @@ function ChefsGrid({
           </div>
         </div>
 
+        {/* Founding chef perks banner */}
+        <div className="mb-6 rounded-3xl border-2 border-mango/40 bg-gradient-to-r from-mango/15 via-turmeric/10 to-leaf/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="text-3xl shrink-0">🏆</div>
+          <div className="flex-1 min-w-0">
+            <div className="font-display font-black text-cocoa text-base sm:text-lg leading-tight">
+              First 20 chefs get the <span className="bg-cocoa text-cream px-2 py-0.5 rounded-full text-sm align-middle">Founding Chef</span> badge
+            </div>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+              Permanent #1–#20 badge on your kitchen, top placement in search, lower platform fee for life. Cook from home, get paid weekly.
+            </p>
+          </div>
+          <ChefSignupDialog>
+            <button className="bg-cocoa text-cream font-bold px-5 py-3 rounded-full hover:bg-leaf transition shrink-0 text-sm">
+              Claim my spot →
+            </button>
+          </ChefSignupDialog>
+        </div>
+
         <div className="flex gap-2 flex-wrap mb-3">
           {filters.map((f) => (
             <button
