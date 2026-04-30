@@ -106,12 +106,13 @@ export function useCatalog() {
       supabase.from("chefs").select("*").order("created_at", { ascending: false }),
     ]);
     if (!chefRes.error && chefRes.data) {
-      // Compute founding ranks: first 20 chefs by created_at ASC.
-      const sortedAsc = [...chefRes.data].sort((a, b) =>
-        String(a.created_at).localeCompare(String(b.created_at)),
-      );
+      // Compute founding ranks: first 20 real chefs by created_at ASC.
+      // Demo/showcase chefs (name starts with "DEMO") are excluded.
+      const realChefsAsc = [...chefRes.data]
+        .filter((c) => !String(c.name).toUpperCase().startsWith("DEMO"))
+        .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
       const rankMap = new Map<string, number>();
-      sortedAsc.slice(0, 20).forEach((c, i) => rankMap.set(c.id, i + 1));
+      realChefsAsc.slice(0, 20).forEach((c, i) => rankMap.set(c.id, i + 1));
       const annotatedChefs = chefRes.data.map((c) => ({
         ...c,
         founding_rank: rankMap.get(c.id) ?? null,
