@@ -173,6 +173,12 @@ function Index() {
         }}
         authLoading={authLoading}
       />
+      {!user && !authLoading && (
+        <div className="bg-leaf text-cream text-center text-sm py-2 px-4">
+          🎉 Sign up and get <b>৳100 off</b> your first order —{" "}
+          <Link to="/auth" className="underline font-bold">create account</Link>
+        </div>
+      )}
       <Hero onOrder={() => document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" })} />
       <CuisineStrip selected={cuisine} onSelect={setCuisine} />
       <ChefsGrid
@@ -1353,15 +1359,17 @@ function Footer() {
         <div>
           <div className="font-display font-bold text-cocoa mb-3">For Eaters</div>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li>How it works</li>
-            <li>Help</li>
+            <li><Link to="/faq" className="hover:text-cocoa">How it works / FAQ</Link></li>
+            <li><Link to="/refund-policy" className="hover:text-cocoa">Refund policy</Link></li>
           </ul>
         </div>
         <div>
-          <div className="font-display font-bold text-cocoa mb-3">For Home Chefs</div>
+          <div className="font-display font-bold text-cocoa mb-3">Company</div>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li>Become a chef</li>
-            <li>Support</li>
+            <li><Link to="/cooks" className="hover:text-cocoa">Become a chef</Link></li>
+            <li><Link to="/rider" className="hover:text-cocoa">Become a rider</Link></li>
+            <li><Link to="/terms" className="hover:text-cocoa">Terms</Link></li>
+            <li><Link to="/privacy" className="hover:text-cocoa">Privacy</Link></li>
           </ul>
         </div>
       </div>
