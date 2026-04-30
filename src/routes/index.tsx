@@ -1362,6 +1362,31 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
                 <Textarea id="bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} rows={2} placeholder="e.g. 20 years cooking biriyani for my family — now sharing it with you ❤️" />
               </div>
             </div>
+
+            <div className="rounded-2xl border border-border bg-cream/50 p-3 space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="text-lg">🕒</span>
+                <div>
+                  <div className="font-display font-bold text-cocoa text-sm">Kitchen hours (Asia/Dhaka time)</div>
+                  <div className="text-[11px] text-muted-foreground">Customers will see when you're open & by when to order today.</div>
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <Label htmlFor="ot" className="text-[11px]">Opens</Label>
+                  <Input id="ot" type="time" value={form.open_time} onChange={(e) => setForm({ ...form, open_time: e.target.value })} />
+                </div>
+                <div>
+                  <Label htmlFor="ct" className="text-[11px]">Closes</Label>
+                  <Input id="ct" type="time" value={form.close_time} onChange={(e) => setForm({ ...form, close_time: e.target.value })} />
+                </div>
+                <div>
+                  <Label htmlFor="cut" className="text-[11px]">Order by</Label>
+                  <Input id="cut" type="time" value={form.order_cutoff_time} onChange={(e) => setForm({ ...form, order_cutoff_time: e.target.value })} />
+                </div>
+              </div>
+              <p className="text-[11px] text-muted-foreground">"Order by" is the latest time today's orders are accepted (e.g. 8:00 PM if you cook for delivery by 10 PM).</p>
+            </div>
           </section>
 
           {/* Step 2: Menu */}
