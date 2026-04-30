@@ -35,6 +35,9 @@ export type ChefRow = {
   verified: boolean;
   rating: number;
   rating_count: number;
+  open_time: string | null;
+  close_time: string | null;
+  order_cutoff_time: string | null;
 };
 
 export type DishRow = {
