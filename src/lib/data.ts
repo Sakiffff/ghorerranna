@@ -366,12 +366,19 @@ export type PlaceOrderInput = {
   location: string;
   trxId: string;
   deliveryFee: number;
+  deliveryMethod: "cod" | "bkash";
+  phone: string;
+  addressArea: string;
+  addressRoad?: string;
+  addressHouse?: string;
+  addressLandmark?: string;
+  promoCode?: string | null;
+  discount?: number;
   items: { dish: DishRow; chef: ChefRow; qty: number }[];
 };
 
 export async function placeOrder(input: PlaceOrderInput): Promise<string> {
   const total = input.items.reduce((s, i) => s + i.dish.price * i.qty, 0);
-  // 1. Insert order
   const { data: ord, error: ordErr } = await supabase
     .from("orders")
     .insert({
@@ -381,12 +388,20 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string> {
       trx_id: input.trxId,
       total,
       delivery_fee: input.deliveryFee,
+      delivery_method: input.deliveryMethod,
+      phone: input.phone,
+      address_area: input.addressArea,
+      address_road: input.addressRoad ?? null,
+      address_house: input.addressHouse ?? null,
+      address_landmark: input.addressLandmark ?? null,
+      promo_code: input.promoCode ?? null,
+      discount: input.discount ?? 0,
     })
     .select("id")
     .single();
   if (ordErr || !ord) throw ordErr ?? new Error("Order failed");
 
-  // 2. Group items by chef
+  // Group by chef
   const groups = new Map<string, { chef: ChefRow; items: typeof input.items; subtotal: number }>();
   for (const it of input.items) {
     const g = groups.get(it.chef.id) ?? { chef: it.chef, items: [], subtotal: 0 };
@@ -395,7 +410,6 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string> {
     groups.set(it.chef.id, g);
   }
 
-  // 3. Insert order_groups
   const groupInserts = Array.from(groups.values()).map((g) => ({
     order_id: ord.id,
     chef_id: g.chef.id,
@@ -407,7 +421,6 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string> {
     .select("id, chef_id");
   if (gErr || !insertedGroups) throw gErr ?? new Error("Group insert failed");
 
-  // 4. Insert order_items
   const itemRows = insertedGroups.flatMap((ig) => {
     const g = groups.get(ig.chef_id)!;
     return g.items.map((it) => ({
@@ -421,5 +434,194 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string> {
   const { error: iErr } = await supabase.from("order_items").insert(itemRows);
   if (iErr) throw iErr;
 
+  // Mark promo as used
+  if (input.promoCode) {
+    await supabase
+      .from("customer_promos")
+      .update({ used_at: new Date().toISOString(), used_order_id: ord.id })
+      .eq("user_id", input.customerId)
+      .eq("code", input.promoCode);
+  }
+
   return ord.id;
 }
+
+// ---- Customer addresses ----
+export function useMyAddresses() {
+  const { user } = useAuth();
+  const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
+
+  const load = useCallback(async () => {
+    if (!user) return setAddresses([]);
+    const { data } = await supabase
+      .from("customer_addresses")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("is_default", { ascending: false });
+    setAddresses((data ?? []) as CustomerAddress[]);
+  }, [user]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  return { addresses, reload: load };
+}
+
+export async function saveAddress(userId: string, addr: Omit<CustomerAddress, "id" | "user_id">) {
+  const { error } = await supabase.from("customer_addresses").insert({ ...addr, user_id: userId });
+  if (error) throw error;
+}
+
+// ---- Promos ----
+export function useMyPromos() {
+  const { user } = useAuth();
+  const [promos, setPromos] = useState<CustomerPromo[]>([]);
+
+  const load = useCallback(async () => {
+    if (!user) return setPromos([]);
+    const { data } = await supabase
+      .from("customer_promos")
+      .select("*, promo_codes(description, amount, min_order)")
+      .eq("user_id", user.id)
+      .is("used_at", null);
+    setPromos((data ?? []) as unknown as CustomerPromo[]);
+  }, [user]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  return { promos, reload: load };
+}
+
+// ---- Profile (referral code) ----
+export function useMyProfile() {
+  const { user } = useAuth();
+  const [profile, setProfile] = useState<{ display_name: string | null; referral_code: string | null } | null>(null);
+  useEffect(() => {
+    if (!user) return setProfile(null);
+    supabase
+      .from("profiles")
+      .select("display_name, referral_code")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(({ data }) => setProfile(data));
+  }, [user]);
+  return profile;
+}
+
+// ---- Rider helpers ----
+export function useMyRider() {
+  const { user } = useAuth();
+  const [rider, setRider] = useState<RiderRow | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    if (!user) {
+      setRider(null);
+      setLoading(false);
+      return;
+    }
+    const { data } = await supabase.from("riders").select("*").eq("user_id", user.id).maybeSingle();
+    setRider((data as RiderRow) ?? null);
+    setLoading(false);
+  }, [user]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  return { rider, loading, reload: load };
+}
+
+export async function upsertRider(userId: string, patch: Partial<RiderRow> & { name: string; phone: string }) {
+  const { data: existing } = await supabase.from("riders").select("id").eq("user_id", userId).maybeSingle();
+  if (existing) {
+    const { error } = await supabase.from("riders").update(patch).eq("user_id", userId);
+    if (error) throw error;
+  } else {
+    const { error } = await supabase.from("riders").insert({ ...patch, user_id: userId });
+    if (error) throw error;
+    // Add rider role
+    await supabase.from("user_roles").insert({ user_id: userId, role: "rider" as never }).select().maybeSingle();
+  }
+}
+
+export type RiderJob = DBOrderGroup & {
+  order: {
+    id: string;
+    customer_name: string;
+    phone: string | null;
+    location: string;
+    address_area: string | null;
+    address_road: string | null;
+    address_house: string | null;
+    address_landmark: string | null;
+    delivery_fee: number;
+    delivery_method: string;
+    total: number;
+  };
+};
+
+export function useRiderJobs(rider: RiderRow | null) {
+  const [available, setAvailable] = useState<RiderJob[]>([]);
+  const [mine, setMine] = useState<RiderJob[]>([]);
+
+  const load = useCallback(async () => {
+    if (!rider) {
+      setAvailable([]);
+      setMine([]);
+      return;
+    }
+    const sel =
+      "*, chef:chefs(name, area, bkash_number, user_id), order_items(*), order:orders(id, customer_name, phone, location, address_area, address_road, address_house, address_landmark, delivery_fee, delivery_method, total)";
+    const [{ data: avail }, { data: own }] = await Promise.all([
+      supabase
+        .from("order_groups")
+        .select(sel)
+        .is("rider_id", null)
+        .eq("status", "Cooking")
+        .order("updated_at", { ascending: true }),
+      supabase
+        .from("order_groups")
+        .select(sel)
+        .eq("rider_id", rider.id)
+        .order("updated_at", { ascending: false }),
+    ]);
+    setAvailable((avail ?? []) as unknown as RiderJob[]);
+    setMine((own ?? []) as unknown as RiderJob[]);
+  }, [rider]);
+
+  useEffect(() => {
+    load();
+    if (!rider) return;
+    const ch = supabase
+      .channel(`rider-jobs-${rider.id}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "order_groups" }, () => load())
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [rider, load]);
+
+  return { available, mine, reload: load };
+}
+
+export async function claimJob(groupId: string, riderId: string) {
+  const { error } = await supabase
+    .from("order_groups")
+    .update({ rider_id: riderId, status: "On the way" as OrderStatus, picked_up_at: new Date().toISOString() })
+    .eq("id", groupId);
+  if (error) throw error;
+}
+
+export async function completeDelivery(groupId: string, otpInput: string, expectedOtp: string) {
+  if (otpInput.trim() !== expectedOtp) throw new Error("OTP doesn't match. Ask the customer for the 4-digit code.");
+  const { error } = await supabase
+    .from("order_groups")
+    .update({ status: "Delivered" as OrderStatus, delivered_at: new Date().toISOString() })
+    .eq("id", groupId);
+  if (error) throw error;
+}
+
