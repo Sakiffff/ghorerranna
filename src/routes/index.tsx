@@ -235,7 +235,7 @@ function Index() {
       <CuisineStrip selected={cuisine} onSelect={setCuisine} />
       <ChefsGrid
         items={filtered}
-        loading={catalogLoading}
+        loading={catalogLoading && dishes.length > 0}
         search={search}
         setSearch={setSearch}
         filter={filter}
