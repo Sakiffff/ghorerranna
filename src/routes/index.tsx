@@ -1419,17 +1419,42 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
                     </div>
                   </div>
 
-                  <select
-                    value={m.cuisine}
-                    onChange={(e) => updateMenu(i, { cuisine: e.target.value as Cuisine })}
-                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-                  >
-                    {CUISINES.map((c) => (
-                      <option key={c.name} value={c.name}>
-                        {c.emoji} {c.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="grid sm:grid-cols-2 gap-2">
+                    <div>
+                      <Label className="text-xs">Cuisine</Label>
+                      <select
+                        value={m.cuisine}
+                        onChange={(e) => updateMenu(i, { cuisine: e.target.value as Cuisine })}
+                        className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                      >
+                        {CUISINES.map((c) => (
+                          <option key={c.name} value={c.name}>
+                            {c.emoji} {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <Label className="text-xs">Portion / serving size</Label>
+                      <select
+                        value={m.servingPreset}
+                        onChange={(e) => updateMenu(i, { servingPreset: e.target.value })}
+                        className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                      >
+                        {SERVING_PRESETS.map((p) => (
+                          <option key={p} value={p}>{p}</option>
+                        ))}
+                        <option value="Other">Other (type your own)</option>
+                      </select>
+                    </div>
+                  </div>
+                  {m.servingPreset === "Other" && (
+                    <Input
+                      value={m.servingCustom}
+                      onChange={(e) => updateMenu(i, { servingCustom: e.target.value })}
+                      placeholder='e.g. "1 full chicken, 4 rotis", "750g", "serves 2 hungry adults"'
+                    />
+                  )}
 
                   <Textarea value={m.description} onChange={(e) => updateMenu(i, { description: e.target.value })} placeholder="Describe it (optional) — e.g. Slow-cooked mutton, basmati rice, secret spices" rows={2} />
 
