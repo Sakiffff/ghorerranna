@@ -776,10 +776,21 @@ function DishDialog({
                 <div className="font-display font-black text-3xl text-cocoa">৳{dish.price * qty}</div>
               </div>
 
-              <DialogFooter className="mt-6">
+              <DialogFooter className="mt-6 flex-col gap-2">
                 <Button onClick={() => onAdd(dish, qty)} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold py-6 rounded-full text-base">
                   Add {qty} to cart · ৳{dish.price * qty}
                 </Button>
+                {dish.chef.bkash_number && (
+                  <a
+                    href={`tel:${dish.chef.bkash_number}`}
+                    className="w-full flex items-center justify-center gap-2 bg-leaf hover:bg-cocoa text-cream font-bold py-4 rounded-full text-base transition-colors shadow-lg"
+                  >
+                    📞 Call {dish.chef.name}
+                  </a>
+                )}
+                <p className="text-xs text-muted-foreground text-center italic w-full">
+                  It is suggested to call the chef after confirming your order.
+                </p>
               </DialogFooter>
             </div>
           </>
