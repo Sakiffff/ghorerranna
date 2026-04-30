@@ -661,6 +661,7 @@ function ChefsGrid({
                         >
                           by <span className="font-semibold text-leaf">{c.chef.name}</span>
                           {c.chef.verified && <BadgeCheck className="w-3 h-3 text-leaf" />}
+                          <FoundingChefBadge chef={c.chef} />
                         </button>
                       </div>
                       <div className="text-right">
