@@ -20,6 +20,7 @@ export type Database = {
           bio: string | null
           bkash_number: string
           created_at: string
+          disabled: boolean
           id: string
           name: string
           photo_url: string | null
@@ -33,6 +34,7 @@ export type Database = {
           bio?: string | null
           bkash_number: string
           created_at?: string
+          disabled?: boolean
           id?: string
           name: string
           photo_url?: string | null
@@ -46,6 +48,7 @@ export type Database = {
           bio?: string | null
           bkash_number?: string
           created_at?: string
+          disabled?: boolean
           id?: string
           name?: string
           photo_url?: string | null
@@ -108,6 +111,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      disputes: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          customer_id: string
+          description: string
+          id: string
+          order_id: string
+          status: string
+          subject: string
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          customer_id: string
+          description: string
+          id?: string
+          order_id: string
+          status?: string
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          customer_id?: string
+          description?: string
+          id?: string
+          order_id?: string
+          status?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       favorites: {
         Row: {
@@ -356,7 +395,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "customer" | "chef"
+      app_role: "customer" | "chef" | "admin"
       order_status: "Placed" | "Cooking" | "On the way" | "Delivered"
     }
     CompositeTypes: {
@@ -485,7 +524,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["customer", "chef"],
+      app_role: ["customer", "chef", "admin"],
       order_status: ["Placed", "Cooking", "On the way", "Delivered"],
     },
   },

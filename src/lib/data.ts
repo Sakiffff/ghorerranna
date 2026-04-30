@@ -267,6 +267,39 @@ export async function fetchMyReviewedGroups(userId: string): Promise<Set<string>
   return new Set((data ?? []).map((r) => r.group_id));
 }
 
+// ---- Admin role check ----
+export function useIsAdmin() {
+  const { user } = useAuth();
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      if (!user) {
+        if (mounted) {
+          setIsAdmin(false);
+          setLoading(false);
+        }
+        return;
+      }
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      if (mounted) {
+        setIsAdmin(!!data);
+        setLoading(false);
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [user]);
+  return { isAdmin, loading };
+}
+
 // ---- Image upload helper ----
 export async function uploadImage(bucket: "chef-photos" | "dish-photos", userId: string, file: File): Promise<string> {
   const ext = file.name.split(".").pop() || "jpg";
