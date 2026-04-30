@@ -69,6 +69,42 @@ export const Route = createFileRoute("/")({
 
 type Filter = "All" | "Lunch" | "Dinner" | "Under ৳200" | "Top rated";
 
+const DEMO_CHEF: ChefRow = {
+  id: "00000000-0000-4000-8000-000000000101",
+  user_id: "00000000-0000-4000-8000-000000000102",
+  name: "DEMO — Amma's Rannaghor",
+  bio: "Demo kitchen preview: this is how food lovers can see your home kitchen, menu, hours, and chef story on Ghorer Ranna.",
+  area: "Dhanmondi 27",
+  bkash_number: "",
+  photo_url: null,
+  verified: true,
+  rating: 4.9,
+  rating_count: 28,
+  open_time: "10:00",
+  close_time: "22:00",
+  order_cutoff_time: "20:00",
+  founding_rank: 7,
+};
+
+const DEMO_DISH: DishWithChef = {
+  id: "00000000-0000-4000-8000-000000000201",
+  chef_id: DEMO_CHEF.id,
+  name: "Demo Kachi Biriyani Plate",
+  description: "A showcase listing with price, serving size, kitchen badge, chef profile, and availability—your home kitchen could look like this.",
+  price: 320,
+  cuisine: "Biriyani",
+  dietary_tags: ["Halal", "Spicy"],
+  allergens: [],
+  serving_size: "1:1 · suitable for one hungry person · roughly 650g",
+  photo_url: null,
+  daily_stock: 12,
+  is_available: true,
+  chef: DEMO_CHEF,
+};
+
+const isDemoDish = (dishId: string) => dishId === DEMO_DISH.id;
+const isDemoChef = (chefId: string) => chefId === DEMO_CHEF.id;
+
 function Index() {
   const { user, loading: authLoading, signOut } = useAuth();
   const navigate = useNavigate();
@@ -119,6 +155,11 @@ function Index() {
   }, [dishes, search, cuisine, filter, dietary, showFavsOnly, favorites]);
 
   const addToCart = (d: DishWithChef, qty = 1) => {
+    if (isDemoDish(d.id)) {
+      toast("This is a demo kitchen preview", { description: "Sign up to list your own home kitchen like this." });
+      navigate({ to: "/auth" });
+      return;
+    }
     if (!requireAuth()) return;
     const av = getAvailability(d.chef);
     if (av.state === "closed" || av.state === "cutoff_passed") {
@@ -138,6 +179,10 @@ function Index() {
   const removeItem = (id: string) => setCart((prev) => prev.filter((p) => p.dish.id !== id));
 
   const handleToggleFav = async (dishId: string) => {
+    if (isDemoDish(dishId)) {
+      toast("Demo preview only", { description: "Real kitchens can be saved after they go live." });
+      return;
+    }
     if (!requireAuth()) return;
     const added = await toggleFavDB(dishId);
     toast(added ? "Saved to favorites ❤️" : "Removed from favorites");
