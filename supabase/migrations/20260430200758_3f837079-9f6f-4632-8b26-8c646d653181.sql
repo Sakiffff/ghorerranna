@@ -1,0 +1,1 @@
+ALTER TABLE public.dishes ADD COLUMN IF NOT EXISTS serving_size TEXT;
