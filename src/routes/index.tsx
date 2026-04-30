@@ -419,6 +419,7 @@ function Nav({
   setLocation,
   search,
   setSearch,
+  searchPool,
   cartCount,
   onOpenCart,
   onOpenOrders,
@@ -432,6 +433,7 @@ function Nav({
   setLocation: (v: string) => void;
   search: string;
   setSearch: (v: string) => void;
+  searchPool: DishWithChef[];
   cartCount: number;
   onOpenCart: () => void;
   onOpenOrders: () => void;
@@ -444,8 +446,53 @@ function Nav({
   const [draft, setDraft] = useState(location);
   const [open, setOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
+  const [showSuggest, setShowSuggest] = useState(false);
   // Extract just the area (first segment) for the compact pill
   const shortLocation = location.split(",")[0]?.trim() || location;
+
+  // Build autocomplete suggestions: dishes, chefs, areas
+  type Suggestion = { kind: "dish" | "chef" | "area"; label: string; sub?: string };
+  const suggestions = useMemo<Suggestion[]>(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return [];
+    const dishes: Suggestion[] = [];
+    const chefsMap = new Map<string, Suggestion>();
+    const areasMap = new Map<string, Suggestion>();
+    for (const d of searchPool) {
+      if (d.name.toLowerCase().includes(q)) {
+        dishes.push({ kind: "dish", label: d.name, sub: `${d.chef.name} • ${d.chef.area}` });
+      }
+      if (d.chef.name.toLowerCase().includes(q) && !chefsMap.has(d.chef.id)) {
+        chefsMap.set(d.chef.id, { kind: "chef", label: d.chef.name, sub: d.chef.area });
+      }
+      if (d.chef.area.toLowerCase().includes(q) && !areasMap.has(d.chef.area.toLowerCase())) {
+        areasMap.set(d.chef.area.toLowerCase(), { kind: "area", label: d.chef.area });
+      }
+    }
+    // De-dupe dishes by label, cap each section
+    const seenDish = new Set<string>();
+    const uniqDishes = dishes.filter((s) => {
+      const k = s.label.toLowerCase();
+      if (seenDish.has(k)) return false;
+      seenDish.add(k);
+      return true;
+    });
+    return [
+      ...uniqDishes.slice(0, 5),
+      ...Array.from(chefsMap.values()).slice(0, 3),
+      ...Array.from(areasMap.values()).slice(0, 3),
+    ];
+  }, [search, searchPool]);
+
+  const pickSuggestion = (s: Suggestion) => {
+    setSearch(s.label);
+    setShowSuggest(false);
+    // Scroll to the chefs grid so users see results immediately
+    setTimeout(() => {
+      document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
+  };
+
   return (
     <header className="sticky top-0 z-50 backdrop-blur-md bg-background/80 border-b border-border/60">
       <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-5 py-3 gap-2 sm:gap-3">
@@ -481,16 +528,37 @@ function Nav({
               />
               <input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onFocus={() => setSearchFocused(true)}
-                onBlur={() => setSearchFocused(false)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setShowSuggest(true);
+                }}
+                onFocus={() => {
+                  setSearchFocused(true);
+                  setShowSuggest(true);
+                }}
+                onBlur={() => {
+                  setSearchFocused(false);
+                  // Delay so click on suggestion registers
+                  setTimeout(() => setShowSuggest(false), 150);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setShowSuggest(false);
+                  if (e.key === "Enter") {
+                    setShowSuggest(false);
+                    document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" });
+                  }
+                }}
                 placeholder="Search biriyani, bhorta, chefs…"
                 aria-label="Search dishes and chefs"
                 className="w-full bg-transparent rounded-full pl-10 pr-10 py-2.5 text-sm outline-none placeholder:text-muted-foreground"
               />
               {search && (
                 <button
-                  onClick={() => setSearch("")}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    setSearch("");
+                    setShowSuggest(false);
+                  }}
                   className="absolute right-2 w-7 h-7 grid place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-cocoa transition animate-scale-in"
                   aria-label="Clear search"
                 >
@@ -498,6 +566,63 @@ function Nav({
                 </button>
               )}
             </div>
+
+            {/* Autocomplete dropdown */}
+            {showSuggest && search.trim() && (
+              <div className="absolute left-0 right-0 top-full mt-2 z-50 bg-popover border border-border rounded-2xl shadow-xl overflow-hidden animate-fade-in">
+                {suggestions.length === 0 ? (
+                  <div className="px-4 py-6 text-center text-sm text-muted-foreground">
+                    No matches for <span className="font-semibold text-cocoa">"{search}"</span>
+                  </div>
+                ) : (
+                  <ul className="max-h-80 overflow-y-auto py-1">
+                    {(() => {
+                      const groups: { kind: Suggestion["kind"]; title: string; items: Suggestion[] }[] = [
+                        { kind: "dish", title: "Dishes", items: suggestions.filter((s) => s.kind === "dish") },
+                        { kind: "chef", title: "Chefs", items: suggestions.filter((s) => s.kind === "chef") },
+                        { kind: "area", title: "Areas", items: suggestions.filter((s) => s.kind === "area") },
+                      ];
+                      return groups
+                        .filter((g) => g.items.length > 0)
+                        .map((g) => (
+                          <li key={g.kind}>
+                            <div className="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                              {g.title}
+                            </div>
+                            {g.items.map((s, i) => (
+                              <button
+                                key={`${g.kind}-${i}-${s.label}`}
+                                onMouseDown={(e) => {
+                                  e.preventDefault();
+                                  pickSuggestion(s);
+                                }}
+                                className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-cream transition group/item"
+                              >
+                                <span
+                                  className={`w-8 h-8 rounded-full grid place-items-center shrink-0 ${
+                                    s.kind === "dish"
+                                      ? "bg-mango/30 text-cocoa"
+                                      : s.kind === "chef"
+                                        ? "bg-leaf/20 text-leaf"
+                                        : "bg-turmeric/25 text-cocoa"
+                                  }`}
+                                >
+                                  {s.kind === "dish" ? "🍛" : s.kind === "chef" ? <ChefHat className="w-4 h-4" /> : <MapPin className="w-4 h-4" />}
+                                </span>
+                                <span className="flex-1 min-w-0">
+                                  <span className="block text-sm font-semibold text-cocoa truncate">{s.label}</span>
+                                  {s.sub && <span className="block text-xs text-muted-foreground truncate">{s.sub}</span>}
+                                </span>
+                                <span className="text-[10px] text-muted-foreground opacity-0 group-hover/item:opacity-100 transition">↵</span>
+                              </button>
+                            ))}
+                          </li>
+                        ));
+                    })()}
+                  </ul>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Compact location pill */}
