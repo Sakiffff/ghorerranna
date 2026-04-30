@@ -58,10 +58,13 @@ export type Database = {
           area: string
           bio: string | null
           bkash_number: string
+          close_time: string | null
           created_at: string
           disabled: boolean
           id: string
           name: string
+          open_time: string | null
+          order_cutoff_time: string | null
           photo_url: string | null
           rating: number
           rating_count: number
@@ -72,10 +75,13 @@ export type Database = {
           area: string
           bio?: string | null
           bkash_number: string
+          close_time?: string | null
           created_at?: string
           disabled?: boolean
           id?: string
           name: string
+          open_time?: string | null
+          order_cutoff_time?: string | null
           photo_url?: string | null
           rating?: number
           rating_count?: number
@@ -86,10 +92,13 @@ export type Database = {
           area?: string
           bio?: string | null
           bkash_number?: string
+          close_time?: string | null
           created_at?: string
           disabled?: boolean
           id?: string
           name?: string
+          open_time?: string | null
+          order_cutoff_time?: string | null
           photo_url?: string | null
           rating?: number
           rating_count?: number
