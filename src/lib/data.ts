@@ -156,7 +156,7 @@ export function useChefOrders() {
 
     // Group back into "DBOrder" shape, one entry per parent order
     const orderMap = new Map<string, DBOrder>();
-    for (const g of (groupData ?? []) as Array<DBOrderGroup & { order: DBOrder }>) {
+    for (const g of (groupData ?? []) as unknown as Array<DBOrderGroup & { order: DBOrder }>) {
       const o = g.order;
       if (!o) continue;
       const existing = orderMap.get(o.id);
@@ -246,21 +246,20 @@ export function useFavorites() {
 
 // ---- Reviews ----
 export async function fetchReviewsForChef(chefId: string): Promise<ReviewRow[]> {
-  const { data, error } = await supabase
+  const { data } = await supabase
     .from("reviews")
-    .select("*, profiles:profiles!reviews_customer_id_fkey(display_name)")
+    .select("*")
     .eq("chef_id", chefId)
     .order("created_at", { ascending: false });
-  if (error) {
-    // profile join may not be set up; retry without
-    const fallback = await supabase
-      .from("reviews")
-      .select("*")
-      .eq("chef_id", chefId)
-      .order("created_at", { ascending: false });
-    return (fallback.data ?? []) as ReviewRow[];
+  const reviews = (data ?? []) as ReviewRow[];
+  // Hydrate display names separately (no FK relationship in PostgREST cache)
+  if (reviews.length > 0) {
+    const ids = Array.from(new Set(reviews.map((r) => r.customer_id)));
+    const { data: profs } = await supabase.from("profiles").select("id, display_name").in("id", ids);
+    const map = new Map((profs ?? []).map((p) => [p.id, p.display_name]));
+    return reviews.map((r) => ({ ...r, profiles: { display_name: map.get(r.customer_id) ?? null } }));
   }
-  return (data ?? []) as ReviewRow[];
+  return reviews;
 }
 
 export async function fetchMyReviewedGroups(userId: string): Promise<Set<string>> {
