@@ -224,24 +224,27 @@ function Index() {
         }}
       />
 
-      <BkashCheckoutDialog
+      <CheckoutDialog
         open={checkoutOpen}
         onOpenChange={setCheckoutOpen}
         cart={cart}
         total={cartTotal}
         location={location}
-        onPaid={async (customerName, trxId) => {
+        onPlace={async (data) => {
           if (!user) return;
           try {
             await placeOrder({
               customerId: user.id,
-              customerName,
-              location,
-              trxId: trxId || "COD",
+              customerName: data.customerName,
+              location: `${data.addressHouse ? data.addressHouse + ", " : ""}${data.addressRoad ? "Road " + data.addressRoad + ", " : ""}${data.addressArea}`,
+              trxId: data.trxId || "COD",
               deliveryFee: 60,
-              deliveryMethod: trxId ? "bkash" : "cod",
-              phone: "",
-              addressArea: location,
+              deliveryMethod: data.method,
+              phone: data.phone,
+              addressArea: data.addressArea,
+              addressRoad: data.addressRoad,
+              addressHouse: data.addressHouse,
+              addressLandmark: data.addressLandmark,
               items: cart.map((c) => ({ dish: c.dish, chef: c.chef, qty: c.qty })),
             });
             setCart([]);
@@ -883,23 +886,40 @@ function CartSheet({
   );
 }
 
-function BkashCheckoutDialog({
+type CheckoutData = {
+  customerName: string;
+  phone: string;
+  method: "cod" | "bkash";
+  trxId: string;
+  addressArea: string;
+  addressRoad: string;
+  addressHouse: string;
+  addressLandmark: string;
+};
+
+function CheckoutDialog({
   open,
   onOpenChange,
   cart,
   total,
   location,
-  onPaid,
+  onPlace,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   cart: CartItem[];
   total: number;
   location: string;
-  onPaid: (customer: string, trxId: string) => void;
+  onPlace: (data: CheckoutData) => void;
 }) {
+  const [method, setMethod] = useState<"cod" | "bkash">("cod");
   const [trxId, setTrxId] = useState("");
   const [customer, setCustomer] = useState("");
+  const [phone, setPhone] = useState("");
+  const [area, setArea] = useState(location);
+  const [road, setRoad] = useState("");
+  const [house, setHouse] = useState("");
+  const [landmark, setLandmark] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const delivery = cart.length > 0 ? 60 : 0;
   const grand = total + delivery;
@@ -928,79 +948,165 @@ function BkashCheckoutDialog({
   };
 
   const confirm = () => {
-    if (!customer.trim()) {
-      toast.error("Please enter your name");
-      return;
+    if (!customer.trim()) return toast.error("Please enter your name");
+    if (!/^01[0-9]{9}$/.test(phone.trim())) return toast.error("Enter a valid 11-digit Bangladeshi mobile number");
+    if (!area.trim()) return toast.error("Please enter your area");
+    if (method === "cod") {
+      if (!house.trim()) return toast.error("House/flat is required for cash on delivery");
+      if (!road.trim()) return toast.error("Road number is required for cash on delivery");
     }
-    if (trxId.trim().length < 6) {
-      toast.error("Please enter your bKash Transaction ID");
-      return;
+    if (method === "bkash" && trxId.trim().length < 6) {
+      return toast.error("Please enter your bKash Transaction ID");
     }
-    onPaid(customer.trim(), trxId.trim());
+    onPlace({
+      customerName: customer.trim(),
+      phone: phone.trim(),
+      method,
+      trxId: method === "bkash" ? trxId.trim() : "",
+      addressArea: area.trim(),
+      addressRoad: road.trim(),
+      addressHouse: house.trim(),
+      addressLandmark: landmark.trim(),
+    });
     setTrxId("");
-    setCustomer("");
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl text-cocoa flex items-center gap-2">
-            <span className="inline-grid place-items-center w-9 h-9 rounded-xl bg-[#E2136E] text-white font-black text-sm">bK</span>
-            Pay with bKash
-          </DialogTitle>
-          <DialogDescription>Send to each chef's bKash, then enter the Transaction ID.</DialogDescription>
+          <DialogTitle className="font-display text-2xl text-cocoa">Checkout</DialogTitle>
+          <DialogDescription>Choose how you'd like to pay and where we should deliver.</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3">
-          {groups.map((g) => (
-            <div key={g.bkash} className="rounded-2xl border border-border bg-cream p-4">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <div>
-                  <div className="text-xs text-muted-foreground">Pay to</div>
-                  <div className="font-display font-bold text-cocoa">{g.chef}</div>
-                </div>
-                <div className="text-right">
-                  <div className="text-xs text-muted-foreground">Subtotal</div>
-                  <div className="font-display font-black text-cocoa">৳{g.subtotal}</div>
-                </div>
-              </div>
+        <div className="space-y-4">
+          {/* Payment method selector */}
+          <div>
+            <Label className="mb-2 block">Payment method</Label>
+            <div className="grid grid-cols-2 gap-2">
               <button
-                onClick={() => copy(g.bkash)}
-                className="w-full flex items-center justify-between gap-2 bg-background border border-dashed border-[#E2136E] rounded-xl px-3 py-2 hover:bg-[#E2136E]/5"
+                type="button"
+                onClick={() => setMethod("cod")}
+                className={`rounded-2xl border-2 p-3 text-left transition ${
+                  method === "cod" ? "border-cocoa bg-cream" : "border-border hover:border-cocoa/50"
+                }`}
               >
-                <div className="flex items-center gap-2">
-                  <Smartphone className="w-4 h-4 text-[#E2136E]" />
-                  <span className="font-mono font-bold text-cocoa tracking-wide">{g.bkash}</span>
-                </div>
-                {copied === g.bkash ? <Check className="w-4 h-4 text-leaf" /> : <Copy className="w-4 h-4 text-muted-foreground" />}
+                <div className="font-display font-bold text-cocoa">💵 Cash on Delivery</div>
+                <div className="text-xs text-muted-foreground">Pay the rider when food arrives</div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMethod("bkash")}
+                className={`rounded-2xl border-2 p-3 text-left transition ${
+                  method === "bkash" ? "border-[#E2136E] bg-[#E2136E]/5" : "border-border hover:border-[#E2136E]/50"
+                }`}
+              >
+                <div className="font-display font-bold text-[#E2136E]">bKash</div>
+                <div className="text-xs text-muted-foreground">Pay each chef directly now</div>
               </button>
             </div>
-          ))}
+          </div>
 
-          <div className="flex justify-between text-sm pt-1">
-            <span className="text-muted-foreground">Delivery (paid on delivery)</span>
-            <span className="font-semibold text-cocoa">৳{delivery}</span>
+          {/* Contact */}
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <Label htmlFor="cust">Your name</Label>
+              <Input id="cust" value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="Rafiq Ahmed" maxLength={80} />
+            </div>
+            <div>
+              <Label htmlFor="phone">Mobile</Label>
+              <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01XXXXXXXXX" inputMode="numeric" maxLength={11} />
+            </div>
           </div>
-          <div className="flex justify-between font-display font-black text-lg text-cocoa">
-            <span>Grand total</span>
-            <span>৳{grand}</span>
-          </div>
-          <div className="text-xs text-muted-foreground">Delivering to: {location}</div>
 
-          <div>
-            <Label htmlFor="cust">Your name</Label>
-            <Input id="cust" value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="e.g. Rafiq Ahmed" />
+          {/* Address */}
+          <div className="rounded-2xl border border-border bg-cream/50 p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="text-sm font-bold text-cocoa flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-leaf" /> Delivery address
+              </div>
+              {method === "cod" && <span className="text-[10px] uppercase tracking-wider text-leaf font-bold">Required</span>}
+            </div>
+            <div>
+              <Label htmlFor="area" className="text-xs">Area / Neighborhood *</Label>
+              <Input id="area" value={area} onChange={(e) => setArea(e.target.value)} placeholder="Dhanmondi, Dhaka" />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label htmlFor="house" className="text-xs">House/Flat {method === "cod" && "*"}</Label>
+                <Input id="house" value={house} onChange={(e) => setHouse(e.target.value)} placeholder="Flat 4B, House 12" />
+              </div>
+              <div>
+                <Label htmlFor="road" className="text-xs">Road {method === "cod" && "*"}</Label>
+                <Input id="road" value={road} onChange={(e) => setRoad(e.target.value)} placeholder="5/A" />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="landmark" className="text-xs">Landmark (optional)</Label>
+              <Input id="landmark" value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="Near Star Kabab" />
+            </div>
           </div>
-          <div>
-            <Label htmlFor="trx">bKash Transaction ID</Label>
-            <Input id="trx" value={trxId} onChange={(e) => setTrxId(e.target.value)} placeholder="e.g. 9F7HX2K3LM" className="font-mono tracking-wider" />
+
+          {/* bKash payment instructions */}
+          {method === "bkash" && (
+            <div className="space-y-2">
+              <div className="text-xs text-muted-foreground">Send to each chef's bKash, then enter the Transaction ID below.</div>
+              {groups.map((g) => (
+                <div key={g.bkash} className="rounded-2xl border border-border bg-cream p-3">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div>
+                      <div className="text-xs text-muted-foreground">Pay to</div>
+                      <div className="font-display font-bold text-cocoa">{g.chef}</div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-xs text-muted-foreground">Subtotal</div>
+                      <div className="font-display font-black text-cocoa">৳{g.subtotal}</div>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => copy(g.bkash)}
+                    className="w-full flex items-center justify-between gap-2 bg-background border border-dashed border-[#E2136E] rounded-xl px-3 py-2 hover:bg-[#E2136E]/5"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Smartphone className="w-4 h-4 text-[#E2136E]" />
+                      <span className="font-mono font-bold text-cocoa tracking-wide">{g.bkash}</span>
+                    </div>
+                    {copied === g.bkash ? <Check className="w-4 h-4 text-leaf" /> : <Copy className="w-4 h-4 text-muted-foreground" />}
+                  </button>
+                </div>
+              ))}
+              <div>
+                <Label htmlFor="trx">bKash Transaction ID</Label>
+                <Input id="trx" value={trxId} onChange={(e) => setTrxId(e.target.value)} placeholder="e.g. 9F7HX2K3LM" className="font-mono tracking-wider" />
+              </div>
+            </div>
+          )}
+
+          {/* Totals */}
+          <div className="border-t border-border pt-3 space-y-1">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Food subtotal</span>
+              <span className="font-semibold text-cocoa">৳{total}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Delivery {method === "cod" ? "(pay rider)" : ""}</span>
+              <span className="font-semibold text-cocoa">৳{delivery}</span>
+            </div>
+            <div className="flex justify-between font-display font-black text-lg text-cocoa">
+              <span>Grand total</span>
+              <span>৳{grand}</span>
+            </div>
           </div>
         </div>
 
         <DialogFooter>
-          <Button onClick={confirm} className="w-full bg-[#E2136E] hover:bg-[#c5105f] text-white font-bold rounded-full py-6">
-            Confirm & place order
+          <Button
+            onClick={confirm}
+            className={`w-full font-bold rounded-full py-6 text-white ${
+              method === "bkash" ? "bg-[#E2136E] hover:bg-[#c5105f]" : "bg-cocoa hover:bg-leaf"
+            }`}
+          >
+            {method === "cod" ? `Place order (Pay ৳${grand} on delivery)` : "Confirm payment & place order"}
           </Button>
         </DialogFooter>
       </DialogContent>
