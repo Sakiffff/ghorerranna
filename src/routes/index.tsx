@@ -190,12 +190,20 @@ function Index() {
   };
 
   const filtered = useMemo(() => {
-    return dishes.filter((d) => {
+    // Always include demo dishes in the searchable pool so search works on previews too.
+    // Avoid duplicates if a real dish ever shares an id.
+    const realIds = new Set(dishes.map((d) => d.id));
+    const pool = [...dishes, ...DEMO_DISHES.filter((d) => !realIds.has(d.id))];
+    return pool.filter((d) => {
       if (showFavsOnly && !favorites.has(d.id)) return false;
       if (search) {
         const q = search.toLowerCase();
         const hay = `${d.name} ${d.chef.name} ${d.chef.area} ${d.cuisine ?? ""} ${d.description ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
+      } else if (isDemoDish(d.id) && dishes.length > 0) {
+        // When not searching and we have real dishes, hide demos from the main grid
+        // (the existing fallback handles the empty-state preview).
+        return false;
       }
       if (cuisine !== "All" && d.cuisine !== cuisine) return false;
       if (filter === "Under ৳200" && d.price >= 200) return false;
