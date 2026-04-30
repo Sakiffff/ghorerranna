@@ -651,7 +651,12 @@ function ChefsGrid({
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
-                    {c.dietary_tags.length > 0 && (
+                    {c.chef.name.toUpperCase().startsWith("DEMO") && (
+                      <span className="absolute top-3 left-3 bg-cocoa text-cream text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shadow-md">
+                        🎬 Demo kitchen
+                      </span>
+                    )}
+                    {!c.chef.name.toUpperCase().startsWith("DEMO") && c.dietary_tags.length > 0 && (
                       <span className="absolute top-3 left-3 bg-background/95 backdrop-blur text-[10px] font-bold px-2.5 py-1 rounded-full text-cocoa">
                         {c.dietary_tags[0]}
                       </span>
