@@ -50,6 +50,10 @@ import { getAvailability, availabilityLabel } from "@/lib/availability";
 import { FoundingChefBadge } from "@/components/founding-badge";
 import { supabase } from "@/integrations/supabase/client";
 import heroThali from "@/assets/hero-thali.jpg";
+import demoBiriyani from "@/assets/demo-biriyani.jpg";
+import demoIlish from "@/assets/demo-ilish.jpg";
+import demoBhorta from "@/assets/demo-bhorta.jpg";
+import demoKhichuri from "@/assets/demo-khichuri.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
