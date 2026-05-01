@@ -535,9 +535,9 @@ function Nav({
   return (
     <header className="sticky top-0 z-50 backdrop-blur-md bg-background/80 border-b border-border/60">
       <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-5 py-3 gap-2 sm:gap-3">
-        <Link to="/" className="flex items-center gap-2 shrink-0">
+        <Link to="/" className="flex items-center gap-2 shrink-0" translate="no">
           <img src={logoUrl} alt="Ghorer Ranna logo" width={44} height={44} className="w-11 h-11 rounded-2xl shadow-md object-contain" />
-          <div className="leading-tight hidden sm:block">
+          <div className="leading-tight hidden sm:block" translate="no">
             <div className="font-display font-black text-xl text-cocoa">Ghorer Ranna</div>
             <div className="text-[10px] tracking-widest text-muted-foreground uppercase">ঘরের রান্না</div>
           </div>
