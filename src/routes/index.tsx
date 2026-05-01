@@ -71,6 +71,42 @@ import cuisineKhichuri from "@/assets/cuisine-khichuri.jpg";
 import cuisineIftar from "@/assets/cuisine-iftar.jpg";
 import cuisineMishti from "@/assets/cuisine-mishti.jpg";
 import cuisineOther from "@/assets/cuisine-other.jpg";
+import cuisineKacchi from "@/assets/cuisine-kacchi.jpg";
+import cuisineMorogPolao from "@/assets/cuisine-morog-polao.jpg";
+import cuisineBhunaKhichuri from "@/assets/cuisine-bhuna-khichuri.jpg";
+import cuisineIlish from "@/assets/cuisine-ilish.jpg";
+import cuisinePantaIlish from "@/assets/cuisine-panta-ilish.jpg";
+import cuisineShorsheMaach from "@/assets/cuisine-shorshe-maach.jpg";
+import cuisineChingri from "@/assets/cuisine-chingri.jpg";
+import cuisineShutki from "@/assets/cuisine-shutki.jpg";
+import cuisineBhaji from "@/assets/cuisine-bhaji.jpg";
+import cuisineShobji from "@/assets/cuisine-shobji.jpg";
+import cuisineDaal from "@/assets/cuisine-daal.jpg";
+import cuisineMurgi from "@/assets/cuisine-murgi.jpg";
+import cuisineGosht from "@/assets/cuisine-gosht.jpg";
+import cuisineKebab from "@/assets/cuisine-kebab.jpg";
+import cuisineHaleem from "@/assets/cuisine-haleem.jpg";
+import cuisineNehari from "@/assets/cuisine-nehari.jpg";
+import cuisinePaya from "@/assets/cuisine-paya.jpg";
+import cuisineKaloBhuna from "@/assets/cuisine-kalo-bhuna.jpg";
+import cuisineRezala from "@/assets/cuisine-rezala.jpg";
+import cuisineKorma from "@/assets/cuisine-korma.jpg";
+import cuisineParatha from "@/assets/cuisine-paratha.jpg";
+import cuisineLuchi from "@/assets/cuisine-luchi.jpg";
+import cuisineNaanRoti from "@/assets/cuisine-naan-roti.jpg";
+import cuisineBreakfast from "@/assets/cuisine-breakfast.jpg";
+import cuisineRoshogolla from "@/assets/cuisine-roshogolla.jpg";
+import cuisineFirni from "@/assets/cuisine-firni.jpg";
+import cuisinePayesh from "@/assets/cuisine-payesh.jpg";
+import cuisineHalua from "@/assets/cuisine-halua.jpg";
+import cuisineDoi from "@/assets/cuisine-doi.jpg";
+import cuisineBorhani from "@/assets/cuisine-borhani.jpg";
+import cuisineFaluda from "@/assets/cuisine-faluda.jpg";
+import cuisineChatpati from "@/assets/cuisine-chatpati.jpg";
+import cuisineFuchka from "@/assets/cuisine-fuchka.jpg";
+import cuisineSingara from "@/assets/cuisine-singara.jpg";
+import cuisineShingaraSamosa from "@/assets/cuisine-shingara-samosa.jpg";
+import cuisineStreetFood from "@/assets/cuisine-street-food.jpg";
 import chefWoman from "@/assets/chef-woman-hero.jpg";
 import stepHome from "@/assets/step-home.png";
 import stepPhone from "@/assets/step-phone.png";
@@ -80,13 +116,49 @@ import iconTrophy from "@/assets/icon-trophy.png";
 const CUISINE_PHOTOS: Record<string, string> = {
   All: cuisineAll,
   Biriyani: cuisineBiriyani,
-  "Maach-Bhaat": cuisineMaachBhaat,
-  Bhorta: cuisineBhorta,
-  Pitha: cuisinePitha,
+  Kacchi: cuisineKacchi,
   Tehari: cuisineTehari,
+  "Morog Polao": cuisineMorogPolao,
   Khichuri: cuisineKhichuri,
-  Iftar: cuisineIftar,
+  "Bhuna Khichuri": cuisineBhunaKhichuri,
+  "Maach-Bhaat": cuisineMaachBhaat,
+  Ilish: cuisineIlish,
+  "Panta-Ilish": cuisinePantaIlish,
+  "Shorshe Maach": cuisineShorsheMaach,
+  Chingri: cuisineChingri,
+  Shutki: cuisineShutki,
+  Bhorta: cuisineBhorta,
+  Bhaji: cuisineBhaji,
+  Shobji: cuisineShobji,
+  Daal: cuisineDaal,
+  Murgi: cuisineMurgi,
+  Gosht: cuisineGosht,
+  Kebab: cuisineKebab,
+  Haleem: cuisineHaleem,
+  Nehari: cuisineNehari,
+  Paya: cuisinePaya,
+  "Kalo Bhuna": cuisineKaloBhuna,
+  Rezala: cuisineRezala,
+  Korma: cuisineKorma,
+  Paratha: cuisineParatha,
+  Luchi: cuisineLuchi,
+  "Naan-Roti": cuisineNaanRoti,
+  Breakfast: cuisineBreakfast,
+  Pitha: cuisinePitha,
   Mishti: cuisineMishti,
+  Roshogolla: cuisineRoshogolla,
+  Firni: cuisineFirni,
+  Payesh: cuisinePayesh,
+  Halua: cuisineHalua,
+  Doi: cuisineDoi,
+  Borhani: cuisineBorhani,
+  Faluda: cuisineFaluda,
+  Iftar: cuisineIftar,
+  Chatpati: cuisineChatpati,
+  Fuchka: cuisineFuchka,
+  Singara: cuisineSingara,
+  "Shingara-Samosa": cuisineShingaraSamosa,
+  "Street Food": cuisineStreetFood,
   Other: cuisineOther,
 };
 import logoUrl from "@/assets/logo.png";
