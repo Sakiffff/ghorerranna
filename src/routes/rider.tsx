@@ -311,10 +311,12 @@ function StatPill({ icon, value, label }: { icon: React.ReactNode; value: string
   );
 }
 
-function Perk({ icon, title, desc }: { icon: string; title: string; desc: string }) {
+function Perk({ Icon, title, desc }: { Icon: React.ComponentType<{ className?: string }>; title: string; desc: string }) {
   return (
     <div className="flex items-start gap-3">
-      <div className="text-2xl">{icon}</div>
+      <div className="w-10 h-10 grid place-items-center rounded-xl bg-cream/10 border border-cream/15 text-mango shrink-0">
+        <Icon className="w-5 h-5" />
+      </div>
       <div>
         <div className="font-display font-bold text-cream">{title}</div>
         <div className="text-xs text-cream/70">{desc}</div>
