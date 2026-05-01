@@ -2628,21 +2628,29 @@ function HowItWorks() {
     <section className="py-16 md:py-24 bg-cream">
       <div className="max-w-7xl mx-auto px-5">
         <h2 className="font-display font-black text-4xl md:text-5xl text-center text-cocoa mb-3">How it works</h2>
-        <p className="text-center text-muted-foreground mb-12">Three steps. Zero hassle. All ghorer khabar.</p>
-        <div className="grid md:grid-cols-3 gap-6">
+        <p className="text-center text-muted-foreground mb-3">Three steps. Zero hassle. All ghorer khabar.</p>
+        <p className="text-center mb-12">
+          <Link
+            to="/faq"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-mango hover:text-turmeric transition-colors story-link"
+          >
+            Check out frequently asked questions →
+          </Link>
+        </p>
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-10 sm:gap-6 md:gap-6 pt-6">
           {steps.map((s, i) => (
-            <div key={s.n} className={`relative bg-background rounded-3xl p-8 pt-14 border border-border ${i === 1 ? "md:translate-y-6" : ""}`}>
+            <div key={s.n} className={`relative bg-background rounded-3xl p-6 sm:p-8 pt-14 border border-border ${i === 1 ? "md:translate-y-6" : ""}`}>
               <img
                 src={s.img}
                 alt={s.t}
                 loading="lazy"
                 width={120}
                 height={120}
-                className="absolute -top-10 left-6 w-24 h-24 object-contain drop-shadow-xl"
+                className="absolute -top-10 left-6 w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-xl"
               />
-              <div className="font-display font-black text-5xl text-mango">{s.n}</div>
-              <h3 className="font-display font-bold text-2xl text-cocoa mt-2">{s.t}</h3>
-              <p className="text-muted-foreground mt-2">{s.d}</p>
+              <div className="font-display font-black text-4xl sm:text-5xl text-mango">{s.n}</div>
+              <h3 className="font-display font-bold text-xl sm:text-2xl text-cocoa mt-2">{s.t}</h3>
+              <p className="text-muted-foreground mt-2 text-sm sm:text-base">{s.d}</p>
             </div>
           ))}
         </div>
