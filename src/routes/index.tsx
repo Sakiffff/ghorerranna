@@ -35,6 +35,12 @@ import {
   User as UserIcon,
   Pencil,
   ChevronRight,
+  Home,
+  Smartphone as SmartphoneIcon,
+  UtensilsCrossed,
+  Trophy,
+  CookingPot,
+
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
