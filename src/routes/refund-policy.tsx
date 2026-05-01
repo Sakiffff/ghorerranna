@@ -1,5 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LegalHeader, Section } from "./terms";
+import { LegalHeader, LegalHero, Section } from "./terms";
+import {
+  Wallet,
+  CheckCircle2,
+  CircleDollarSign,
+  XCircle,
+  HelpCircle,
+} from "lucide-react";
 
 export const Route = createFileRoute("/refund-policy")({
   head: () => ({
@@ -13,29 +20,44 @@ export const Route = createFileRoute("/refund-policy")({
 
 function RefundPage() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-cream">
       <LegalHeader />
-      <main className="max-w-3xl mx-auto px-5 py-12">
-        <h1 className="font-display font-black text-4xl text-cocoa mb-2">Refund Policy</h1>
-        <p className="text-sm text-muted-foreground mb-8">Last updated: April 2026</p>
+      <LegalHero
+        eyebrow="Refunds"
+        Icon={Wallet}
+        title="Fair, fast refunds."
+        subtitle="If something goes wrong with your meal, we make it right — quickly."
+        updated="Last updated · April 2026"
+      />
 
-        <Section title="Full refund">
-          - Order never reached you.<br />
-          - Wrong food was delivered.<br />
-          - Food was unsafe to eat (spoiled, contaminated).
-        </Section>
-        <Section title="Partial refund">
-          - One or more items missing from the delivery.<br />
-          - Food arrived significantly cold or damaged due to delivery.
-        </Section>
-        <Section title="No refund">
-          - You changed your mind after the cook started cooking.<br />
-          - You disliked the taste (subjective preference). We'll share your feedback with the cook.<br />
-          - Wrong address provided by you.
-        </Section>
-        <Section title="How to request">
-          Open your order in the Orders sheet and tap "Report a problem" within 24 hours of delivery. We respond within 2 business days. bKash refunds take 1–3 days. Cash refunds are issued as Ghorer Ranna credit.
-        </Section>
+      <main className="max-w-3xl mx-auto px-5 pb-20 -mt-8 relative z-10">
+        <div className="grid gap-3">
+          <Section title="Full refund" Icon={CheckCircle2} delay={0}>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>Order never reached you.</li>
+              <li>Wrong food was delivered.</li>
+              <li>Food was unsafe to eat (spoiled, contaminated).</li>
+            </ul>
+          </Section>
+          <Section title="Partial refund" Icon={CircleDollarSign} delay={60}>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>One or more items missing from the delivery.</li>
+              <li>Food arrived significantly cold or damaged due to delivery.</li>
+            </ul>
+          </Section>
+          <Section title="No refund" Icon={XCircle} delay={120}>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>You changed your mind after the cook started cooking.</li>
+              <li>You disliked the taste (subjective preference). We'll share your feedback with the cook.</li>
+              <li>Wrong address provided by you.</li>
+            </ul>
+          </Section>
+          <Section title="How to request" Icon={HelpCircle} delay={180}>
+            Open your order in the Orders sheet and tap{" "}
+            <span className="font-semibold text-cocoa">"Report a problem"</span> within 24 hours of delivery.
+            We respond within 2 business days. bKash refunds take 1–3 days. Cash refunds are issued as Ghorer Ranna credit.
+          </Section>
+        </div>
       </main>
     </div>
   );
