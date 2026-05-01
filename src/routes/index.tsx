@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from "@/components/ui/sheet";
 import {
@@ -35,6 +35,7 @@ import {
   User as UserIcon,
   Pencil,
   ChevronRight,
+  ChevronLeft,
   Clock,
 
 } from "lucide-react";
@@ -1274,10 +1275,76 @@ function Hero({ onOrder }: { onOrder: () => void }) {
 }
 
 function CuisineStrip({ selected, onSelect }: { selected: Cuisine | "All"; onSelect: (c: Cuisine | "All") => void }) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [canLeft, setCanLeft] = useState(false);
+  const [canRight, setCanRight] = useState(false);
+
+  const updateArrows = () => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setCanLeft(el.scrollLeft > 4);
+    setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    updateArrows();
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.addEventListener("scroll", updateArrows, { passive: true });
+    window.addEventListener("resize", updateArrows);
+    return () => {
+      el.removeEventListener("scroll", updateArrows);
+      window.removeEventListener("resize", updateArrows);
+    };
+  }, []);
+
+  const scrollBy = (dir: 1 | -1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * Math.round(el.clientWidth * 0.8), behavior: "smooth" });
+  };
+
   return (
     <section className="py-10 border-y border-border bg-cream">
-      <div className="max-w-7xl mx-auto px-5">
-        <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="max-w-7xl mx-auto px-5 relative">
+        {/* Desktop arrows */}
+        <button
+          type="button"
+          aria-label="Scroll categories left"
+          onClick={() => scrollBy(-1)}
+          className={`hidden md:grid place-items-center absolute left-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-cocoa text-cream shadow-lg shadow-cocoa/20 border border-cocoa/20 transition ${
+            canLeft ? "opacity-100 hover:scale-105" : "opacity-0 pointer-events-none"
+          }`}
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+        <button
+          type="button"
+          aria-label="Scroll categories right"
+          onClick={() => scrollBy(1)}
+          className={`hidden md:grid place-items-center absolute right-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-cocoa text-cream shadow-lg shadow-cocoa/20 border border-cocoa/20 transition ${
+            canRight ? "opacity-100 hover:scale-105" : "opacity-0 pointer-events-none"
+          }`}
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+
+        {/* Edge fades (desktop) */}
+        <div
+          className={`hidden md:block pointer-events-none absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-cream to-transparent z-[5] transition-opacity ${
+            canLeft ? "opacity-100" : "opacity-0"
+          }`}
+        />
+        <div
+          className={`hidden md:block pointer-events-none absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-cream to-transparent z-[5] transition-opacity ${
+            canRight ? "opacity-100" : "opacity-0"
+          }`}
+        />
+
+        <div
+          ref={scrollerRef}
+          className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           <button
             onClick={() => onSelect("All")}
             className={`shrink-0 flex flex-col items-center gap-2 rounded-2xl px-4 py-3 border transition min-w-[110px] ${
