@@ -1315,44 +1315,48 @@ function ChefsGrid({
           </ChefSignupDialog>
         </div>
 
-        <div className="flex gap-2 flex-wrap mb-3">
-          {filters.map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`text-sm font-semibold px-4 py-2 rounded-full border transition ${
-                filter === f ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border text-cocoa hover:border-primary"
-              }`}
-            >
-              {f}
-            </button>
-          ))}
-          <button
-            onClick={() => setShowFavsOnly(!showFavsOnly)}
-            className={`text-sm font-semibold px-4 py-2 rounded-full border transition flex items-center gap-1.5 ${
-              showFavsOnly ? "bg-red-500 text-white border-red-500" : "bg-background border-border text-cocoa hover:border-primary"
-            }`}
-          >
-            <Heart className={`w-3.5 h-3.5 ${showFavsOnly ? "fill-white" : ""}`} /> Favorites
-          </button>
-        </div>
-
-        <div className="flex gap-2 flex-wrap mb-10">
-          {DIETARY_TAGS.map((t) => {
-            const on = dietary.has(t);
-            return (
+        <div className="filter-rail mb-3">
+          <div className="filter-rail__scroll">
+            {filters.map((f) => (
               <button
-                key={t}
-                onClick={() => toggleDietary(t)}
-                className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${
-                  on ? "bg-leaf text-cream border-leaf" : "bg-cream border-border text-muted-foreground hover:border-leaf"
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`shrink-0 text-sm font-semibold px-4 py-2 rounded-full border transition ${
+                  filter === f ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border text-cocoa hover:border-primary"
                 }`}
               >
-                {on ? "✓ " : ""}
-                {t}
+                {f}
               </button>
-            );
-          })}
+            ))}
+            <button
+              onClick={() => setShowFavsOnly(!showFavsOnly)}
+              className={`shrink-0 text-sm font-semibold px-4 py-2 rounded-full border transition flex items-center gap-1.5 ${
+                showFavsOnly ? "bg-red-500 text-white border-red-500" : "bg-background border-border text-cocoa hover:border-primary"
+              }`}
+            >
+              <Heart className={`w-3.5 h-3.5 ${showFavsOnly ? "fill-white" : ""}`} /> Favorites
+            </button>
+          </div>
+        </div>
+
+        <div className="filter-rail mb-10">
+          <div className="filter-rail__scroll">
+            {DIETARY_TAGS.map((t) => {
+              const on = dietary.has(t);
+              return (
+                <button
+                  key={t}
+                  onClick={() => toggleDietary(t)}
+                  className={`shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border transition ${
+                    on ? "bg-leaf text-cream border-leaf" : "bg-cream border-border text-muted-foreground hover:border-leaf"
+                  }`}
+                >
+                  {on ? "✓ " : ""}
+                  {t}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {loading ? (
