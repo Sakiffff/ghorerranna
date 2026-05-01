@@ -47,13 +47,13 @@ function CooksPage() {
               <Sparkles className="w-3.5 h-3.5 text-mango" />
               Now onboarding home chefs
             </div>
-            <h1 className="mt-5 font-display font-black leading-[0.95] tracking-tight text-5xl sm:text-6xl lg:text-7xl">
+            <h1 className="mt-5 font-display font-black leading-[0.95] tracking-tight text-[2.5rem] sm:text-6xl lg:text-7xl">
               Apnar ranna,
               <span className="block mt-1 bg-gradient-to-r from-cocoa via-leaf to-cocoa bg-clip-text text-transparent italic">
                 apnar income.
               </span>
             </h1>
-            <p className="mt-5 text-lg sm:text-xl text-cocoa/80 max-w-md font-medium">
+            <p className="mt-5 text-base sm:text-xl text-cocoa/80 max-w-md font-medium">
               Cook from home. We bring you customers, handle delivery, and process payments.
               You earn <span className="font-bold text-cocoa">৳15,000–40,000</span> per month.
             </p>
