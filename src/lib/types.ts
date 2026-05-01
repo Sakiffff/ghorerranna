@@ -54,7 +54,7 @@ export type DishRow = {
   photo_url: string | null;
   daily_stock: number | null;
   is_available: boolean;
-  prep_time_minutes: number | null;
+  prep_time_minutes?: number | null;
 };
 
 // Joined dish + chef for display
