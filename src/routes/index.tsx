@@ -2165,6 +2165,21 @@ function ChefSignupDialog({
                     />
                   )}
 
+                  <div>
+                    <Label className="text-xs">Usual time to prepare (minutes)</Label>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      value={m.prepTimeMinutes}
+                      onChange={(e) => updateMenu(i, { prepTimeMinutes: e.target.value })}
+                      placeholder="e.g. 45 — how long after an order before this dish is ready"
+                    />
+                    <p className="text-[11px] text-muted-foreground mt-1">
+                      No need to cook in advance — customers will see this so they know when to expect their food.
+                    </p>
+                  </div>
+
                   <Textarea value={m.description} onChange={(e) => updateMenu(i, { description: e.target.value })} placeholder="Describe it (optional) — e.g. Slow-cooked mutton, basmati rice, secret spices" rows={2} />
 
                   <details className="text-xs">
