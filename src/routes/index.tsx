@@ -2290,9 +2290,9 @@ function ChefSignupDialog({
 
 function HowItWorks() {
   const steps = [
-    { n: "01", t: "Pick your kitchen", d: "Browse home chefs near you. Read reviews from real neighbors.", emoji: "🏠" },
-    { n: "02", t: "Order your khabar", d: "Place an order for lunch or dinner.", emoji: "📱" },
-    { n: "03", t: "Eat like family", d: "Hot, fresh, home-cooked food delivered.", emoji: "🍱" },
+    { n: "01", t: "Pick your kitchen", d: "Browse home chefs near you. Read reviews from real neighbors.", Icon: Home },
+    { n: "02", t: "Order your khabar", d: "Place an order for lunch or dinner.", Icon: Smartphone },
+    { n: "03", t: "Eat like family", d: "Hot, fresh, home-cooked food delivered.", Icon: UtensilsCrossed },
   ];
   return (
     <section className="py-16 md:py-24 bg-cream">
@@ -2302,7 +2302,9 @@ function HowItWorks() {
         <div className="grid md:grid-cols-3 gap-6">
           {steps.map((s, i) => (
             <div key={s.n} className={`relative bg-background rounded-3xl p-8 border border-border ${i === 1 ? "md:translate-y-6" : ""}`}>
-              <div className="absolute -top-6 left-8 text-7xl">{s.emoji}</div>
+              <div className="absolute -top-7 left-8 h-14 w-14 rounded-2xl bg-cocoa text-cream flex items-center justify-center shadow-lg ring-4 ring-cream">
+                <s.Icon className="w-7 h-7" strokeWidth={2} />
+              </div>
               <div className="mt-10 font-display font-black text-5xl text-mango">{s.n}</div>
               <h3 className="font-display font-bold text-2xl text-cocoa mt-2">{s.t}</h3>
               <p className="text-muted-foreground mt-2">{s.d}</p>
