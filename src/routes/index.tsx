@@ -1957,9 +1957,11 @@ function ChefSignupDialog({
         if (!o) reset();
       }}
     >
-      <DialogTrigger asChild onClick={onTrigger}>
-        {children}
-      </DialogTrigger>
+      {children ? (
+        <DialogTrigger asChild onClick={onTrigger}>
+          {children}
+        </DialogTrigger>
+      ) : null}
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl text-cocoa">Become a Home Chef 👩‍🍳</DialogTitle>
