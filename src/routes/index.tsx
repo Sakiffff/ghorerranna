@@ -58,6 +58,29 @@ import demoBiriyani from "@/assets/demo-biriyani.jpg";
 import demoIlish from "@/assets/demo-ilish.jpg";
 import demoBhorta from "@/assets/demo-bhorta.jpg";
 import demoKhichuri from "@/assets/demo-khichuri.jpg";
+import cuisineAll from "@/assets/cuisine-all.jpg";
+import cuisineBiriyani from "@/assets/cuisine-biriyani.jpg";
+import cuisineMaachBhaat from "@/assets/cuisine-maach-bhaat.jpg";
+import cuisineBhorta from "@/assets/cuisine-bhorta.jpg";
+import cuisinePitha from "@/assets/cuisine-pitha.jpg";
+import cuisineTehari from "@/assets/cuisine-tehari.jpg";
+import cuisineKhichuri from "@/assets/cuisine-khichuri.jpg";
+import cuisineIftar from "@/assets/cuisine-iftar.jpg";
+import cuisineMishti from "@/assets/cuisine-mishti.jpg";
+import cuisineOther from "@/assets/cuisine-other.jpg";
+
+const CUISINE_PHOTOS: Record<string, string> = {
+  All: cuisineAll,
+  Biriyani: cuisineBiriyani,
+  "Maach-Bhaat": cuisineMaachBhaat,
+  Bhorta: cuisineBhorta,
+  Pitha: cuisinePitha,
+  Tehari: cuisineTehari,
+  Khichuri: cuisineKhichuri,
+  Iftar: cuisineIftar,
+  Mishti: cuisineMishti,
+  Other: cuisineOther,
+};
 import logoUrl from "@/assets/logo.png";
 
 export const Route = createFileRoute("/")({
