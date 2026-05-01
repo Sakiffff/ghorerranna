@@ -1413,12 +1413,12 @@ function DishDialog({
         if (!o) onClose();
       }}
     >
-      <DialogContent className="max-w-2xl p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl p-0 overflow-hidden max-h-[90vh] overflow-y-auto fancy-scroll">
         {dish && (
           <>
             <div className="relative aspect-[16/9]">
               <img src={dish.photo_url ?? FALLBACK_DISH_IMG} alt={dish.name} className="w-full h-full object-cover" />
-              <button onClick={() => toggleFav(dish.id)} className="absolute top-3 right-3 w-10 h-10 rounded-full bg-background/95 grid place-items-center" aria-label="Save">
+              <button onClick={() => toggleFav(dish.id)} className="absolute top-3 left-3 w-10 h-10 rounded-full bg-background/95 backdrop-blur grid place-items-center shadow-md hover:scale-105 transition" aria-label="Save">
                 <Heart className={`w-5 h-5 ${isFav ? "fill-red-500 text-red-500" : "text-cocoa"}`} />
               </button>
             </div>
