@@ -18,7 +18,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import logo from "@/assets/logo.png";
-import welcomeHero from "@/assets/welcome-hero.png";
+import welcomeHero from "@/assets/welcome-hero.jpg";
 import cookHero from "@/assets/cook-hero.jpg";
 import riderHero from "@/assets/rider-hero.jpg";
 import dishBiriyani from "@/assets/dish-biriyani.jpg";
@@ -111,12 +111,12 @@ export function WelcomeLanding() {
               <span>Real ammar haath, real Bangladeshi flavor</span>
             </div>
 
-            <h1 className="font-black tracking-tight leading-[0.95] text-[2.6rem] sm:text-6xl lg:text-7xl">
-              <span className="block text-cocoa">Home-cooked.</span>
+            <h1 className="font-black tracking-tight leading-[1.05] text-[2rem] sm:text-5xl lg:text-6xl">
+              <span className="block text-cocoa">GhorerRanna thakte</span>
               <span className="block bg-gradient-to-r from-turmeric via-mango to-turmeric bg-clip-text text-transparent">
-                Hot. Honest.
+                bahirer khabar
               </span>
-              <span className="block text-cocoa">At your door.</span>
+              <span className="block text-cocoa">keno?</span>
             </h1>
 
             <p className="mt-5 sm:mt-6 text-base sm:text-lg text-cocoa/70 max-w-xl leading-relaxed">
