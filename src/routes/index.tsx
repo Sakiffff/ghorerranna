@@ -930,7 +930,16 @@ function ProfileMenu({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ChefSignupDialog open={chefSignupOpen} onOpenChange={setChefSignupOpen} />
     </>
+  );
+}
+
+function _ProfileMenuEnd() {
+  return null;
+}
+// removed duplicate closer below
   );
 }
 
