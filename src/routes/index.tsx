@@ -1016,7 +1016,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
             <span className="w-2 h-2 rounded-full bg-turmeric animate-pulse" />
             Now serving Dhaka — home kitchens online
           </div>
-          <h1 className="font-display font-black text-5xl md:text-7xl leading-[0.95] text-cocoa">
+          <h1 className="font-display font-black text-5xl md:text-7xl leading-[0.95] text-cocoa" translate="no">
             Maa-er hate'r <br />
             <span className="italic text-leaf">ranna</span>, ekhon
             <br />
