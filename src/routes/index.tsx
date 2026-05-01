@@ -405,6 +405,7 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <ChefSignupDialog open={chefSignupOpenGlobal} onOpenChange={setChefSignupOpenGlobal} />
       <div className="sticky top-0 z-50">
         {!user && !authLoading && (
           <Link
