@@ -1165,14 +1165,14 @@ function ChefsGrid({
         <div className="mb-6 rounded-3xl border-2 border-mango/40 bg-gradient-to-r from-mango/15 via-turmeric/10 to-leaf/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">
           <img src={iconTrophy} alt="Trophy" loading="lazy" width={64} height={64} className="shrink-0 h-14 w-14 object-contain drop-shadow-md" />
           <div className="flex-1 min-w-0">
-            <h3 className="font-display font-black text-cocoa text-lg sm:text-xl leading-tight">
+            <h3 className="font-sans font-semibold text-cocoa text-base sm:text-lg leading-tight tracking-tight">
               First 20 chefs get the{" "}
-              <span className="inline-flex items-center bg-cocoa text-cream px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-bold tracking-wide align-middle">
+              <span className="inline-flex items-center bg-cocoa text-cream px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide align-middle">
                 Founding Chef
               </span>{" "}
               badge
             </h3>
-            <p className="font-display text-sm sm:text-[15px] text-cocoa/70 mt-1.5 leading-snug">
+            <p className="font-sans text-sm text-cocoa/70 mt-1.5 leading-relaxed">
               Permanent #1–#20 badge on your kitchen and top placement in search — for life. Cook from home, keep 100% of your food earnings, get paid weekly.
             </p>
           </div>
@@ -1295,12 +1295,12 @@ function ChefsGrid({
                     <div className="flex items-start justify-between gap-3">
                       <h3
                         onClick={() => onSelect(c)}
-                        className="font-display font-bold text-xl text-cocoa leading-tight cursor-pointer line-clamp-2 flex-1"
+                        className="font-sans font-semibold text-[17px] text-cocoa leading-snug tracking-tight cursor-pointer line-clamp-2 flex-1"
                       >
                         {c.name}
                       </h3>
                       <div className="text-right shrink-0">
-                        <div className="font-display font-black text-2xl text-cocoa leading-none">৳{c.price}</div>
+                        <div className="font-sans font-bold text-2xl text-cocoa leading-none tracking-tight">৳{c.price}</div>
                         {c.serving_size && (
                           <div className="text-[10px] text-muted-foreground mt-1 max-w-[110px] leading-tight">
                             {c.serving_size}
@@ -1318,7 +1318,7 @@ function ChefsGrid({
                       className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-cocoa transition group/by"
                     >
                       <span>by</span>
-                      <span className="font-display font-semibold text-leaf group-hover/by:underline">
+                      <span className="font-sans font-semibold text-leaf group-hover/by:underline">
                         {c.chef.name}
                       </span>
                       {c.chef.verified && <BadgeCheck className="w-3.5 h-3.5 text-leaf" />}
