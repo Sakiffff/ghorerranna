@@ -204,7 +204,7 @@ function ChefsTab() {
   if (loading) return <Loading />;
 
   return (
-    <Card className="p-0 overflow-hidden">
+    <Card className="p-0 overflow-hidden overflow-x-auto">
       <Table>
         <TableHeader>
           <TableRow>
@@ -323,7 +323,7 @@ function DishesTab() {
         onChange={(e) => setFilter(e.target.value)}
         className="max-w-sm"
       />
-      <Card className="p-0 overflow-hidden">
+      <Card className="p-0 overflow-hidden overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
@@ -443,7 +443,7 @@ function UsersTab() {
         onChange={(e) => setFilter(e.target.value)}
         className="max-w-sm"
       />
-      <Card className="p-0 overflow-hidden">
+      <Card className="p-0 overflow-hidden overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
@@ -772,7 +772,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
       </div>
 
       {/* Owed per chef */}
-      <Card className="p-0 overflow-hidden">
+      <Card className="p-0 overflow-hidden overflow-x-auto">
         <div className="p-4 border-b">
           <h3 className="font-semibold">Owed to each chef</h3>
           <p className="text-xs text-muted-foreground">
@@ -820,7 +820,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
       </Card>
 
       {/* Unpaid order detail */}
-      <Card className="p-0 overflow-hidden">
+      <Card className="p-0 overflow-hidden overflow-x-auto">
         <div className="p-4 border-b">
           <h3 className="font-semibold">Unpaid delivered orders ({unpaid.length})</h3>
         </div>
@@ -882,7 +882,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
       </Card>
 
       {/* Payout history */}
-      <Card className="p-0 overflow-hidden">
+      <Card className="p-0 overflow-hidden overflow-x-auto">
         <div className="p-4 border-b">
           <h3 className="font-semibold">Recent payouts</h3>
         </div>
