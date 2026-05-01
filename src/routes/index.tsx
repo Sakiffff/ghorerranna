@@ -936,13 +936,6 @@ function ProfileMenu({
   );
 }
 
-function _ProfileMenuEnd() {
-  return null;
-}
-// removed duplicate closer below
-  );
-}
-
 function MenuRow({
   icon,
   label,
