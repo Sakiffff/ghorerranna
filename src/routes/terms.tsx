@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { BackButton } from "@/components/back-button";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
