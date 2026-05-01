@@ -607,7 +607,7 @@ function Nav({
             )}
             <button
               onClick={onOpenCart}
-              className="relative bg-cocoa text-cream rounded-full px-3 sm:px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2"
+              className="hidden sm:flex relative bg-cocoa text-cream rounded-full px-3 sm:px-4 py-2 text-sm font-semibold hover:bg-leaf transition items-center gap-2"
               aria-label="Cart"
             >
               <ShoppingBag className="w-4 h-4" />
@@ -624,6 +624,8 @@ function Nav({
                 isChef={isChef}
                 onOpenChefDash={onOpenChefDash}
                 onSignOut={onSignOut}
+                cartCount={cartCount}
+                onOpenCart={onOpenCart}
               />
             )}
           </div>
@@ -862,11 +864,15 @@ function ProfileMenu({
   isChef,
   onOpenChefDash,
   onSignOut,
+  cartCount,
+  onOpenCart,
 }: {
   user: { email?: string; id?: string } | null;
   isChef: boolean;
   onOpenChefDash: () => void;
   onSignOut: () => void;
+  cartCount: number;
+  onOpenCart: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -920,11 +926,16 @@ function ProfileMenu({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <button
-            className="w-10 h-10 rounded-full bg-gradient-to-br from-mango via-primary to-leaf text-cream font-display font-black grid place-items-center shadow-md hover:shadow-lg ring-2 ring-background hover:ring-leaf/40 transition-all"
+            className="relative w-10 h-10 rounded-full bg-gradient-to-br from-mango via-primary to-leaf text-cream font-display font-black grid place-items-center shadow-md hover:shadow-lg ring-2 ring-background hover:ring-leaf/40 transition-all"
             aria-label="Profile menu"
             title="Profile"
           >
             {initial}
+            {cartCount > 0 && (
+              <span className="sm:hidden absolute -top-1 -right-1 bg-cocoa text-cream text-[10px] font-black w-5 h-5 grid place-items-center rounded-full ring-2 ring-background">
+                {cartCount}
+              </span>
+            )}
           </button>
         </PopoverTrigger>
         <PopoverContent align="end" className="w-72 p-0 rounded-2xl overflow-hidden border-border shadow-xl">
@@ -946,6 +957,18 @@ function ProfileMenu({
           </div>
 
           <div className="py-1.5">
+            <div className="sm:hidden">
+              <MenuRow
+                icon={<ShoppingBag className="w-4 h-4" />}
+                label="Cart"
+                sub={cartCount > 0 ? `${cartCount} item${cartCount === 1 ? "" : "s"}` : "Empty"}
+                onClick={() => {
+                  setOpen(false);
+                  onOpenCart();
+                }}
+                highlight={cartCount > 0}
+              />
+            </div>
             <MenuRow
               icon={<Pencil className="w-4 h-4" />}
               label="Edit name"
