@@ -35,6 +35,11 @@ import {
   User as UserIcon,
   Pencil,
   ChevronRight,
+  Home,
+  UtensilsCrossed,
+  Trophy,
+  CookingPot,
+
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
@@ -1156,7 +1161,9 @@ function ChefsGrid({
 
         {/* Founding chef perks banner */}
         <div className="mb-6 rounded-3xl border-2 border-mango/40 bg-gradient-to-r from-mango/15 via-turmeric/10 to-leaf/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">
-          <div className="text-3xl shrink-0">🏆</div>
+          <div className="shrink-0 h-12 w-12 rounded-full bg-mango/20 ring-2 ring-mango/40 flex items-center justify-center">
+            <Trophy className="w-6 h-6 text-mango" strokeWidth={2.25} />
+          </div>
           <div className="flex-1 min-w-0">
             <div className="font-display font-black text-cocoa text-base sm:text-lg leading-tight">
               First 20 chefs get the <span className="bg-cocoa text-cream px-2 py-0.5 rounded-full text-sm align-middle">Founding Chef</span> badge
@@ -2283,9 +2290,9 @@ function ChefSignupDialog({
 
 function HowItWorks() {
   const steps = [
-    { n: "01", t: "Pick your kitchen", d: "Browse home chefs near you. Read reviews from real neighbors.", emoji: "🏠" },
-    { n: "02", t: "Order your khabar", d: "Place an order for lunch or dinner.", emoji: "📱" },
-    { n: "03", t: "Eat like family", d: "Hot, fresh, home-cooked food delivered.", emoji: "🍱" },
+    { n: "01", t: "Pick your kitchen", d: "Browse home chefs near you. Read reviews from real neighbors.", Icon: Home },
+    { n: "02", t: "Order your khabar", d: "Place an order for lunch or dinner.", Icon: Smartphone },
+    { n: "03", t: "Eat like family", d: "Hot, fresh, home-cooked food delivered.", Icon: UtensilsCrossed },
   ];
   return (
     <section className="py-16 md:py-24 bg-cream">
@@ -2295,7 +2302,9 @@ function HowItWorks() {
         <div className="grid md:grid-cols-3 gap-6">
           {steps.map((s, i) => (
             <div key={s.n} className={`relative bg-background rounded-3xl p-8 border border-border ${i === 1 ? "md:translate-y-6" : ""}`}>
-              <div className="absolute -top-6 left-8 text-7xl">{s.emoji}</div>
+              <div className="absolute -top-7 left-8 h-14 w-14 rounded-2xl bg-cocoa text-cream flex items-center justify-center shadow-lg ring-4 ring-cream">
+                <s.Icon className="w-7 h-7" strokeWidth={2} />
+              </div>
               <div className="mt-10 font-display font-black text-5xl text-mango">{s.n}</div>
               <h3 className="font-display font-bold text-2xl text-cocoa mt-2">{s.t}</h3>
               <p className="text-muted-foreground mt-2">{s.d}</p>
@@ -2313,7 +2322,7 @@ function ChefCTA() {
       <div className="max-w-6xl mx-auto px-5">
         <div className="relative overflow-hidden rounded-[2.5rem] bg-cocoa text-cream p-10 md:p-16">
           <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-primary/30 blur-3xl" />
-          <div className="absolute -left-10 bottom-0 text-[14rem] opacity-10 leading-none">👩‍🍳</div>
+          <CookingPot className="absolute -left-10 bottom-0 w-[28rem] h-[28rem] text-cream/5 pointer-events-none" strokeWidth={1.25} />
           <div className="relative max-w-2xl">
             <div className="text-mango font-semibold text-sm uppercase tracking-widest mb-3">For home chefs</div>
             <h2 className="font-display font-black text-4xl md:text-6xl leading-[1]">
