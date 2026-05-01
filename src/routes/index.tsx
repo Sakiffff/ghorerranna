@@ -2666,13 +2666,22 @@ function ChefSignupDialog({
           </section>
         </div>
 
-        <DialogFooter className="mt-2">
-          <Button onClick={handleSubmit} disabled={busy} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-6 text-base">
+        {/* Sticky footer CTA */}
+        <div className="shrink-0 border-t border-border bg-background/95 backdrop-blur px-5 sm:px-7 py-3 sm:py-4">
+          <Button
+            onClick={handleSubmit}
+            disabled={busy}
+            className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-5 sm:py-6 text-sm sm:text-base shadow-lg shadow-cocoa/20 transition-transform hover:scale-[1.01] disabled:hover:scale-100"
+          >
             {busy ? "Publishing your kitchen…" : "🚀 Publish my kitchen & start earning"}
           </Button>
-        </DialogFooter>
+          <p className="text-[10px] sm:text-[11px] text-muted-foreground text-center mt-2">
+            By publishing, you agree to keep your menu accurate & cook with care.
+          </p>
+        </div>
       </DialogContent>
     </Dialog>
+
   );
 }
 
