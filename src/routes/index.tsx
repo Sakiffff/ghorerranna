@@ -2472,44 +2472,46 @@ function ChefSignupDialog({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border bg-cream/50 p-3 space-y-2">
+            <div className="rounded-2xl border border-border bg-gradient-to-br from-cream to-cream/40 p-3 sm:p-4 space-y-3">
               <div className="flex items-center gap-2">
-                <span className="text-lg">🕒</span>
-                <div>
-                  <div className="font-display font-bold text-cocoa text-sm">Kitchen hours (Asia/Dhaka time)</div>
-                  <div className="text-[11px] text-muted-foreground">Customers will see when you're open & by when to order today.</div>
+                <span className="w-8 h-8 rounded-xl bg-mango/20 grid place-items-center text-base shrink-0">🕒</span>
+                <div className="min-w-0">
+                  <div className="font-display font-bold text-cocoa text-sm">Kitchen hours <span className="font-normal text-muted-foreground text-[11px]">(Asia/Dhaka)</span></div>
+                  <div className="text-[11px] text-muted-foreground">When you're open & by when to order today.</div>
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <Label htmlFor="ot" className="text-[11px]">Opens</Label>
-                  <Input id="ot" type="time" value={form.open_time} onChange={(e) => setForm({ ...form, open_time: e.target.value })} />
+                  <Label htmlFor="ot" className="text-[11px] text-muted-foreground">Opens</Label>
+                  <Input id="ot" type="time" value={form.open_time} onChange={(e) => setForm({ ...form, open_time: e.target.value })} className="h-10 text-sm" />
                 </div>
                 <div>
-                  <Label htmlFor="ct" className="text-[11px]">Closes</Label>
-                  <Input id="ct" type="time" value={form.close_time} onChange={(e) => setForm({ ...form, close_time: e.target.value })} />
+                  <Label htmlFor="ct" className="text-[11px] text-muted-foreground">Closes</Label>
+                  <Input id="ct" type="time" value={form.close_time} onChange={(e) => setForm({ ...form, close_time: e.target.value })} className="h-10 text-sm" />
                 </div>
                 <div>
-                  <Label htmlFor="cut" className="text-[11px]">Order by</Label>
-                  <Input id="cut" type="time" value={form.order_cutoff_time} onChange={(e) => setForm({ ...form, order_cutoff_time: e.target.value })} />
+                  <Label htmlFor="cut" className="text-[11px] text-muted-foreground">Order by</Label>
+                  <Input id="cut" type="time" value={form.order_cutoff_time} onChange={(e) => setForm({ ...form, order_cutoff_time: e.target.value })} className="h-10 text-sm" />
                 </div>
               </div>
-              <p className="text-[11px] text-muted-foreground">"Order by" is the latest time today's orders are accepted (e.g. 8:00 PM if you cook for delivery by 10 PM).</p>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">"Order by" is the latest time today's orders are accepted (e.g. 8:00 PM if you cook for delivery by 10 PM).</p>
             </div>
           </section>
 
           {/* Step 2: Menu */}
-          <section className="space-y-3 border-t border-border pt-5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="w-7 h-7 rounded-full bg-cocoa text-cream grid place-items-center font-bold text-sm">2</span>
-                <h4 className="font-display font-bold text-lg text-cocoa">Your dishes & prices</h4>
+          <section className="space-y-4 border-t border-border pt-6">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-8 h-8 rounded-full bg-cocoa text-cream grid place-items-center font-display font-black text-sm shadow-md shrink-0">2</span>
+                <div className="min-w-0">
+                  <h4 className="font-display font-bold text-base sm:text-lg text-cocoa leading-tight">Your dishes & prices</h4>
+                  <p className="text-[11px] text-muted-foreground">A photo, a name, a price. That's it.</p>
+                </div>
               </div>
-              <Button type="button" onClick={addMenuItem} variant="outline" size="sm" className="rounded-full">
-                <Plus className="w-4 h-4 mr-1" /> Add dish
+              <Button type="button" onClick={addMenuItem} variant="outline" size="sm" className="rounded-full shrink-0">
+                <Plus className="w-4 h-4 mr-1" /> Add
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground -mt-1">Add a clear photo, the dish name, and the price. That's it.</p>
 
             <div className="space-y-4">
               {menu.map((m, i) => (
