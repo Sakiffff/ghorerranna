@@ -301,3 +301,86 @@ html[data-lang="bn"] .wordmark-stack .wordmark-en {
   font-weight: 700;
 }
 
+
+/* ===== Modern signup strip (no emojis) ===== */
+.signup-strip {
+  background: linear-gradient(95deg,
+    color-mix(in oklab, var(--cocoa) 95%, black),
+    color-mix(in oklab, var(--leaf) 70%, var(--cocoa)) 55%,
+    color-mix(in oklab, var(--cocoa) 95%, black));
+  background-size: 200% 100%;
+  animation: signup-shimmer 8s ease-in-out infinite;
+  border-bottom: 1px solid color-mix(in oklab, var(--cocoa) 30%, transparent);
+  letter-spacing: -0.005em;
+  font-family: var(--font-sans);
+  text-decoration: none;
+  transition: background-position 400ms ease, transform 200ms ease;
+}
+.signup-strip:hover {
+  background-position: 100% 0;
+}
+.signup-strip__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 6px;
+  background: color-mix(in oklab, var(--turmeric) 90%, white);
+  color: var(--cocoa);
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 6px -2px color-mix(in oklab, var(--turmeric) 70%, transparent);
+}
+.signup-strip__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 10px 4px 12px;
+  background: color-mix(in oklab, white 18%, transparent);
+  border: 1px solid color-mix(in oklab, white 30%, transparent);
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  backdrop-filter: blur(4px);
+  transition: background 200ms ease, border-color 200ms ease;
+}
+.signup-strip:hover .signup-strip__cta {
+  background: color-mix(in oklab, white 28%, transparent);
+  border-color: color-mix(in oklab, white 50%, transparent);
+}
+@keyframes signup-shimmer {
+  0%, 100% { background-position: 0% 0; }
+  50% { background-position: 100% 0; }
+}
+
+/* xs breakpoint (>=420px) helper */
+@media (min-width: 420px) {
+  .xs\:inline-flex { display: inline-flex; }
+}
+
+/* ===== Floating hero review badges ===== */
+.review-float {
+  z-index: 2;
+  transform-origin: center;
+  animation-duration: 5s;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.review-float--tl {
+  animation-name: float-wobble-a;
+}
+.review-float--br {
+  animation-name: float-wobble-b;
+  animation-delay: -2s;
+}
+@keyframes float-wobble-a {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-6px) rotate(-1deg); }
+}
+@keyframes float-wobble-b {
+  0%, 100% { transform: translateY(0) rotate(5deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
