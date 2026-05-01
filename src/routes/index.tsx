@@ -864,11 +864,15 @@ function ProfileMenu({
   isChef,
   onOpenChefDash,
   onSignOut,
+  cartCount,
+  onOpenCart,
 }: {
   user: { email?: string; id?: string } | null;
   isChef: boolean;
   onOpenChefDash: () => void;
   onSignOut: () => void;
+  cartCount: number;
+  onOpenCart: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
