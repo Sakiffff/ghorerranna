@@ -546,12 +546,12 @@ function Nav({
 
   return (
     <header className="sticky top-0 z-50 backdrop-blur-md bg-background/80 border-b border-border/60">
-      <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-5 py-3 gap-2 sm:gap-3">
+      <div className="max-w-7xl mx-auto flex items-center justify-between px-3 sm:px-5 py-2.5 sm:py-3 gap-2 sm:gap-3">
         <Link to="/" className="flex items-center gap-2 shrink-0" translate="no">
-          <img src={logoUrl} alt="Ghorer Ranna logo" width={44} height={44} className="w-11 h-11 rounded-2xl shadow-md object-contain" />
-          <div className="leading-tight hidden sm:flex flex-col wordmark-stack" translate="no">
-            <div className="wordmark-en font-display font-black text-xl text-cocoa">Ghorer Ranna</div>
-            <div className="wordmark-bn text-[10px] tracking-widest text-muted-foreground uppercase">ঘরের রান্না</div>
+          <img src={logoUrl} alt="Ghorer Ranna logo" width={44} height={44} className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl shadow-md object-contain" />
+          <div className="leading-tight flex flex-col wordmark-stack" translate="no">
+            <div className="wordmark-en font-display font-black text-sm sm:text-xl text-cocoa whitespace-nowrap">Ghorer Ranna</div>
+            <div className="wordmark-bn text-[9px] sm:text-[10px] tracking-widest text-muted-foreground uppercase">ঘরের রান্না</div>
           </div>
         </Link>
 
