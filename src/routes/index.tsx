@@ -545,226 +545,313 @@ function Nav({
   };
 
   return (
-    <header className="sticky top-0 z-50 backdrop-blur-md bg-background/80 border-b border-border/60">
-      <div className="max-w-7xl mx-auto flex items-center justify-between px-3 sm:px-5 py-2.5 sm:py-3 gap-2 sm:gap-3">
-        <Link to="/" className="flex items-center gap-2 shrink-0" translate="no">
-          <img src={logoUrl} alt="Ghorer Ranna logo" width={44} height={44} className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl shadow-md object-contain" />
-          <div className="leading-tight flex flex-col wordmark-stack" translate="no">
-            <div className="wordmark-en font-display font-black text-sm sm:text-xl text-cocoa whitespace-nowrap">Ghorer Ranna</div>
-            <div className="wordmark-bn text-[9px] sm:text-[10px] tracking-widest text-muted-foreground uppercase">ঘরের রান্না</div>
-          </div>
-        </Link>
-
-        {/* Search + compact location group */}
-        <div className="flex-1 max-w-2xl flex items-center gap-2 animate-fade-in">
-          <div
-            className={`group relative flex-1 transition-all duration-300 ease-out ${
-              searchFocused ? "scale-[1.02]" : "scale-100"
-            }`}
-          >
-            {/* Glow ring */}
-            <div
-              className={`absolute -inset-0.5 rounded-full bg-gradient-to-r from-turmeric via-mango to-leaf opacity-0 blur transition-opacity duration-300 ${
-                searchFocused ? "opacity-60" : "group-hover:opacity-30"
-              }`}
-              aria-hidden
-            />
-            <div className="relative flex items-center bg-cream rounded-full border border-border focus-within:border-primary transition-colors shadow-sm">
-              <Search
-                className={`absolute left-3.5 w-4 h-4 transition-colors ${
-                  searchFocused ? "text-leaf" : "text-muted-foreground"
-                }`}
-              />
-              <input
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setShowSuggest(true);
-                }}
-                onFocus={() => {
-                  setSearchFocused(true);
-                  setShowSuggest(true);
-                }}
-                onBlur={() => {
-                  setSearchFocused(false);
-                  // Delay so click on suggestion registers
-                  setTimeout(() => setShowSuggest(false), 150);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") setShowSuggest(false);
-                  if (e.key === "Enter") {
-                    setShowSuggest(false);
-                    document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" });
-                  }
-                }}
-                placeholder="Search biriyani, bhorta, chefs…"
-                aria-label="Search dishes and chefs"
-                className="w-full bg-transparent rounded-full pl-10 pr-10 py-2.5 text-sm outline-none placeholder:text-muted-foreground"
-              />
-              {search && (
-                <button
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    setSearch("");
-                    setShowSuggest(false);
-                  }}
-                  className="absolute right-2 w-7 h-7 grid place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-cocoa transition animate-scale-in"
-                  aria-label="Clear search"
-                >
-                  ×
-                </button>
-              )}
+    <header className="sticky top-0 z-50 backdrop-blur-md bg-background/85 border-b border-border/60">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 sm:py-3">
+        {/* Top row: logo + actions */}
+        <div className="flex items-center justify-between gap-2 sm:gap-3">
+          <Link to="/" className="flex items-center gap-2 shrink-0" translate="no">
+            <img src={logoUrl} alt="Ghorer Ranna logo" width={44} height={44} className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl shadow-md object-contain" />
+            <div className="leading-tight flex flex-col wordmark-stack" translate="no">
+              <div className="wordmark-en font-display font-black text-sm sm:text-xl text-cocoa whitespace-nowrap">Ghorer Ranna</div>
+              <div className="wordmark-bn text-[9px] sm:text-[10px] tracking-widest text-muted-foreground uppercase">ঘরের রান্না</div>
             </div>
+          </Link>
 
-            {/* Autocomplete dropdown */}
-            {showSuggest && search.trim() && (
-              <div className="absolute left-0 right-0 top-full mt-2 z-50 bg-popover border border-border rounded-2xl shadow-xl overflow-hidden animate-fade-in">
-                {suggestions.length === 0 ? (
-                  <div className="px-4 py-6 text-center text-sm text-muted-foreground">
-                    No matches for <span className="font-semibold text-cocoa">"{search}"</span>
-                  </div>
-                ) : (
-                  <ul className="max-h-80 overflow-y-auto py-1">
-                    {(() => {
-                      const groups: { kind: Suggestion["kind"]; title: string; items: Suggestion[] }[] = [
-                        { kind: "dish", title: "Dishes", items: suggestions.filter((s) => s.kind === "dish") },
-                        { kind: "chef", title: "Chefs", items: suggestions.filter((s) => s.kind === "chef") },
-                        { kind: "area", title: "Areas", items: suggestions.filter((s) => s.kind === "area") },
-                      ];
-                      return groups
-                        .filter((g) => g.items.length > 0)
-                        .map((g) => (
-                          <li key={g.kind}>
-                            <div className="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                              {g.title}
-                            </div>
-                            {g.items.map((s, i) => (
-                              <button
-                                key={`${g.kind}-${i}-${s.label}`}
-                                onMouseDown={(e) => {
-                                  e.preventDefault();
-                                  pickSuggestion(s);
-                                }}
-                                className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-cream transition group/item"
-                              >
-                                <span
-                                  className={`w-8 h-8 rounded-full grid place-items-center shrink-0 ${
-                                    s.kind === "dish"
-                                      ? "bg-mango/30 text-cocoa"
-                                      : s.kind === "chef"
-                                        ? "bg-leaf/20 text-leaf"
-                                        : "bg-turmeric/25 text-cocoa"
-                                  }`}
-                                >
-                                  {s.kind === "dish" ? "🍛" : s.kind === "chef" ? <ChefHat className="w-4 h-4" /> : <MapPin className="w-4 h-4" />}
-                                </span>
-                                <span className="flex-1 min-w-0">
-                                  <span className="block text-sm font-semibold text-cocoa truncate">{s.label}</span>
-                                  {s.sub && <span className="block text-xs text-muted-foreground truncate">{s.sub}</span>}
-                                </span>
-                                <span className="text-[10px] text-muted-foreground opacity-0 group-hover/item:opacity-100 transition">↵</span>
-                              </button>
-                            ))}
-                          </li>
-                        ));
-                    })()}
-                  </ul>
-                )}
-              </div>
-            )}
+          {/* Desktop search inline */}
+          <div className="hidden md:flex flex-1 max-w-2xl items-center gap-2 animate-fade-in">
+            <SearchField
+              search={search}
+              setSearch={setSearch}
+              searchFocused={searchFocused}
+              setSearchFocused={setSearchFocused}
+              showSuggest={showSuggest}
+              setShowSuggest={setShowSuggest}
+              suggestions={suggestions}
+              pickSuggestion={pickSuggestion}
+            />
+            <LocationPill
+              open={open}
+              setOpen={setOpen}
+              location={location}
+              shortLocation={shortLocation}
+              draft={draft}
+              setDraft={setDraft}
+              setLocation={setLocation}
+            />
           </div>
 
-          {/* Compact location pill */}
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <LanguageToggle />
+            {user ? (
               <button
-                className="hidden sm:flex items-center gap-1.5 bg-background hover:bg-cream rounded-full px-3 py-2 border border-border hover:border-leaf/60 transition-all text-left shrink-0 group"
-                title={`Delivering to ${location}`}
+                onClick={onOpenOrders}
+                className="relative w-9 h-9 sm:w-10 sm:h-10 grid place-items-center bg-cream border border-border text-cocoa rounded-full hover:border-primary transition"
+                title="My orders"
+                aria-label="My orders"
               >
-                <MapPin className="w-3.5 h-3.5 text-leaf shrink-0" />
-                <span className="text-xs font-semibold text-cocoa max-w-[100px] truncate">{shortLocation}</span>
-                <span className="text-[10px] text-muted-foreground group-hover:text-leaf transition-colors">▾</span>
+                <ClipboardList className="w-4 h-4" />
+                {ordersCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-leaf text-cream text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
+                    {ordersCount}
+                  </span>
+                )}
               </button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Delivery location</DialogTitle>
-                <DialogDescription>We deliver across Dhaka.</DialogDescription>
-              </DialogHeader>
-              <div className="space-y-3">
-                <Label htmlFor="loc">Your address</Label>
-                <Input id="loc" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="House 12, Road 5, Dhanmondi" />
-                <div className="flex flex-wrap gap-2">
-                  {["Dhanmondi", "Gulshan", "Banani", "Uttara", "Mirpur", "Mohakhali", "Bashundhara"].map((a) => (
-                    <button key={a} onClick={() => setDraft(`${a}, Dhaka`)} className="text-xs px-3 py-1.5 rounded-full border border-border hover:bg-cream">
-                      {a}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <DialogFooter>
-                <Button
-                  onClick={() => {
-                    setLocation(draft || "Dhaka");
-                    toast.success(`Delivering to ${draft || "Dhaka"}`);
-                    setOpen(false);
-                  }}
-                  className="bg-cocoa hover:bg-leaf text-cream"
-                >
-                  Save
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <LanguageToggle />
-          {user ? (
+            ) : (
+              !authLoading && (
+                <Link to="/auth" className="text-xs sm:text-sm font-semibold text-cocoa hover:text-leaf transition px-2 sm:px-3 py-2">
+                  Sign in
+                </Link>
+              )
+            )}
             <button
-              onClick={onOpenOrders}
-              className="relative w-10 h-10 grid place-items-center bg-cream border border-border text-cocoa rounded-full hover:border-primary transition"
-              title="My orders"
-              aria-label="My orders"
+              onClick={onOpenCart}
+              className="relative bg-cocoa text-cream rounded-full px-3 sm:px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2"
+              aria-label="Cart"
             >
-              <ClipboardList className="w-4 h-4" />
-              {ordersCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-leaf text-cream text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
-                  {ordersCount}
+              <ShoppingBag className="w-4 h-4" />
+              <span className="hidden sm:inline">Cart</span>
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
+                  {cartCount}
                 </span>
               )}
             </button>
-          ) : (
-            !authLoading && (
-              <Link to="/auth" className="text-sm font-semibold text-cocoa hover:text-leaf transition px-3 py-2">
-                Sign in
-              </Link>
-            )
-          )}
-          <button
-            onClick={onOpenCart}
-            className="relative bg-cocoa text-cream rounded-full px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2"
-            aria-label="Cart"
-          >
-            <ShoppingBag className="w-4 h-4" />
-            <span className="hidden sm:inline">Cart</span>
-            {cartCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
-                {cartCount}
-              </span>
+            {user && (
+              <ProfileMenu
+                user={user}
+                isChef={isChef}
+                onOpenChefDash={onOpenChefDash}
+                onSignOut={onSignOut}
+              />
             )}
-          </button>
-          {user && (
-            <ProfileMenu
-              user={user}
-              isChef={isChef}
-              onOpenChefDash={onOpenChefDash}
-              onSignOut={onSignOut}
-            />
-          )}
+          </div>
+        </div>
+
+        {/* Mobile search row */}
+        <div className="md:hidden mt-2.5 flex items-center gap-2">
+          <SearchField
+            search={search}
+            setSearch={setSearch}
+            searchFocused={searchFocused}
+            setSearchFocused={setSearchFocused}
+            showSuggest={showSuggest}
+            setShowSuggest={setShowSuggest}
+            suggestions={suggestions}
+            pickSuggestion={pickSuggestion}
+          />
+          <LocationPill
+            open={open}
+            setOpen={setOpen}
+            location={location}
+            shortLocation={shortLocation}
+            draft={draft}
+            setDraft={setDraft}
+            setLocation={setLocation}
+            compact
+          />
         </div>
       </div>
     </header>
+  );
+}
+
+function SearchField({
+  search,
+  setSearch,
+  searchFocused,
+  setSearchFocused,
+  showSuggest,
+  setShowSuggest,
+  suggestions,
+  pickSuggestion,
+}: {
+  search: string;
+  setSearch: (v: string) => void;
+  searchFocused: boolean;
+  setSearchFocused: (v: boolean) => void;
+  showSuggest: boolean;
+  setShowSuggest: (v: boolean) => void;
+  suggestions: { kind: "dish" | "chef" | "area"; label: string; sub?: string }[];
+  pickSuggestion: (s: { kind: "dish" | "chef" | "area"; label: string; sub?: string }) => void;
+}) {
+  return (
+    <div
+      className={`group relative flex-1 transition-all duration-300 ease-out ${
+        searchFocused ? "scale-[1.02]" : "scale-100"
+      }`}
+    >
+      <div
+        className={`absolute -inset-0.5 rounded-full bg-gradient-to-r from-turmeric via-mango to-leaf opacity-0 blur transition-opacity duration-300 ${
+          searchFocused ? "opacity-60" : "group-hover:opacity-30"
+        }`}
+        aria-hidden
+      />
+      <div className="relative flex items-center bg-cream rounded-full border border-border focus-within:border-primary transition-colors shadow-sm">
+        <Search
+          className={`absolute left-3.5 w-4 h-4 transition-colors ${
+            searchFocused ? "text-leaf" : "text-muted-foreground"
+          }`}
+        />
+        <input
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setShowSuggest(true);
+          }}
+          onFocus={() => {
+            setSearchFocused(true);
+            setShowSuggest(true);
+          }}
+          onBlur={() => {
+            setSearchFocused(false);
+            setTimeout(() => setShowSuggest(false), 150);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setShowSuggest(false);
+            if (e.key === "Enter") {
+              setShowSuggest(false);
+              document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" });
+            }
+          }}
+          placeholder="Search biriyani, bhorta, chefs…"
+          aria-label="Search dishes and chefs"
+          className="w-full bg-transparent rounded-full pl-10 pr-10 py-2.5 text-sm outline-none placeholder:text-muted-foreground"
+        />
+        {search && (
+          <button
+            onMouseDown={(e) => {
+              e.preventDefault();
+              setSearch("");
+              setShowSuggest(false);
+            }}
+            className="absolute right-2 w-7 h-7 grid place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-cocoa transition animate-scale-in"
+            aria-label="Clear search"
+          >
+            ×
+          </button>
+        )}
+      </div>
+
+      {showSuggest && search.trim() && (
+        <div className="absolute left-0 right-0 top-full mt-2 z-50 bg-popover border border-border rounded-2xl shadow-xl overflow-hidden animate-fade-in">
+          {suggestions.length === 0 ? (
+            <div className="px-4 py-6 text-center text-sm text-muted-foreground">
+              No matches for <span className="font-semibold text-cocoa">"{search}"</span>
+            </div>
+          ) : (
+            <ul className="max-h-80 overflow-y-auto py-1">
+              {(() => {
+                const groups = [
+                  { kind: "dish" as const, title: "Dishes", items: suggestions.filter((s) => s.kind === "dish") },
+                  { kind: "chef" as const, title: "Chefs", items: suggestions.filter((s) => s.kind === "chef") },
+                  { kind: "area" as const, title: "Areas", items: suggestions.filter((s) => s.kind === "area") },
+                ];
+                return groups
+                  .filter((g) => g.items.length > 0)
+                  .map((g) => (
+                    <li key={g.kind}>
+                      <div className="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                        {g.title}
+                      </div>
+                      {g.items.map((s, i) => (
+                        <button
+                          key={`${g.kind}-${i}-${s.label}`}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            pickSuggestion(s);
+                          }}
+                          className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-cream transition group/item"
+                        >
+                          <span
+                            className={`w-8 h-8 rounded-full grid place-items-center shrink-0 ${
+                              s.kind === "dish"
+                                ? "bg-mango/30 text-cocoa"
+                                : s.kind === "chef"
+                                  ? "bg-leaf/20 text-leaf"
+                                  : "bg-turmeric/25 text-cocoa"
+                            }`}
+                          >
+                            {s.kind === "dish" ? "🍛" : s.kind === "chef" ? <ChefHat className="w-4 h-4" /> : <MapPin className="w-4 h-4" />}
+                          </span>
+                          <span className="flex-1 min-w-0">
+                            <span className="block text-sm font-semibold text-cocoa truncate">{s.label}</span>
+                            {s.sub && <span className="block text-xs text-muted-foreground truncate">{s.sub}</span>}
+                          </span>
+                          <span className="text-[10px] text-muted-foreground opacity-0 group-hover/item:opacity-100 transition">↵</span>
+                        </button>
+                      ))}
+                    </li>
+                  ));
+              })()}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LocationPill({
+  open,
+  setOpen,
+  location,
+  shortLocation,
+  draft,
+  setDraft,
+  setLocation,
+  compact = false,
+}: {
+  open: boolean;
+  setOpen: (o: boolean) => void;
+  location: string;
+  shortLocation: string;
+  draft: string;
+  setDraft: (v: string) => void;
+  setLocation: (v: string) => void;
+  compact?: boolean;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <button
+          className="flex items-center gap-1.5 bg-background hover:bg-cream rounded-full px-3 py-2 border border-border hover:border-leaf/60 transition-all text-left shrink-0 group"
+          title={`Delivering to ${location}`}
+        >
+          <MapPin className="w-3.5 h-3.5 text-leaf shrink-0" />
+          <span className={`text-xs font-semibold text-cocoa truncate ${compact ? "max-w-[80px]" : "max-w-[100px]"}`}>{shortLocation}</span>
+          <span className="text-[10px] text-muted-foreground group-hover:text-leaf transition-colors">▾</span>
+        </button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Delivery location</DialogTitle>
+          <DialogDescription>We deliver across Dhaka.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3">
+          <Label htmlFor="loc">Your address</Label>
+          <Input id="loc" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="House 12, Road 5, Dhanmondi" />
+          <div className="flex flex-wrap gap-2">
+            {["Dhanmondi", "Gulshan", "Banani", "Uttara", "Mirpur", "Mohakhali", "Bashundhara"].map((a) => (
+              <button key={a} onClick={() => setDraft(`${a}, Dhaka`)} className="text-xs px-3 py-1.5 rounded-full border border-border hover:bg-cream">
+                {a}
+              </button>
+            ))}
+          </div>
+        </div>
+        <DialogFooter>
+          <Button
+            onClick={() => {
+              setLocation(draft || "Dhaka");
+              toast.success(`Delivering to ${draft || "Dhaka"}`);
+              setOpen(false);
+            }}
+            className="bg-cocoa hover:bg-leaf text-cream"
+          >
+            Save
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
