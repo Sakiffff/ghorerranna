@@ -1044,24 +1044,43 @@ function CuisineStrip({ selected, onSelect }: { selected: Cuisine | "All"; onSel
         <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
             onClick={() => onSelect("All")}
-            className={`shrink-0 flex flex-col items-center gap-2 rounded-2xl px-6 py-4 border transition min-w-[110px] ${
+            className={`shrink-0 flex flex-col items-center gap-2 rounded-2xl px-4 py-3 border transition min-w-[110px] ${
               selected === "All" ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border hover:border-primary text-cocoa"
             }`}
           >
-            <span className="text-3xl">✨</span>
+            <img
+              src={CUISINE_PHOTOS.All}
+              alt="All cuisines"
+              loading="lazy"
+              width={64}
+              height={64}
+              className={`h-14 w-14 rounded-full object-cover ring-2 ${selected === "All" ? "ring-cream/40" : "ring-border"}`}
+            />
             <span className="text-sm font-semibold">All</span>
           </button>
           {CUISINES.map((c) => {
             const active = selected === c.name;
+            const photo = CUISINE_PHOTOS[c.name];
             return (
               <button
                 key={c.name}
                 onClick={() => onSelect(c.name)}
-                className={`shrink-0 flex flex-col items-center gap-2 rounded-2xl px-6 py-4 border transition min-w-[110px] ${
+                className={`shrink-0 flex flex-col items-center gap-2 rounded-2xl px-4 py-3 border transition min-w-[110px] ${
                   active ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border hover:border-primary text-cocoa"
                 }`}
               >
-                <span className="text-3xl">{c.emoji}</span>
+                {photo ? (
+                  <img
+                    src={photo}
+                    alt={c.name}
+                    loading="lazy"
+                    width={64}
+                    height={64}
+                    className={`h-14 w-14 rounded-full object-cover ring-2 ${active ? "ring-cream/40" : "ring-border"}`}
+                  />
+                ) : (
+                  <span className="text-3xl">{c.emoji}</span>
+                )}
                 <span className="text-sm font-semibold">{c.name}</span>
               </button>
             );
