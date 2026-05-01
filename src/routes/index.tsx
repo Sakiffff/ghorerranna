@@ -54,6 +54,7 @@ import {
 import { CUISINES, DIETARY_TAGS, type Cuisine, type CartItem, type DishWithChef, type ChefRow } from "@/lib/types";
 import { getAvailability, availabilityLabel } from "@/lib/availability";
 import { FoundingChefBadge } from "@/components/founding-badge";
+import { LanguageToggle } from "@/components/language-toggle";
 import { supabase } from "@/integrations/supabase/client";
 import heroThali from "@/assets/hero-thali.jpg";
 import demoBiriyani from "@/assets/demo-biriyani.jpg";
