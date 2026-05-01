@@ -1109,35 +1109,64 @@ function Hero({ onOrder }: { onOrder: () => void }) {
       <div className="absolute inset-0 -z-10 bg-gradient-to-br from-mango/40 via-cream to-background" />
       <div className="absolute -top-20 -right-20 w-96 h-96 rounded-full bg-primary/30 blur-3xl -z-10" />
       <div className="absolute bottom-0 -left-20 w-96 h-96 rounded-full bg-leaf/20 blur-3xl -z-10" />
-      <div className="max-w-7xl mx-auto px-5 pt-6 pb-16 md:pt-10 md:pb-20 grid md:grid-cols-2 gap-12 items-center">
-        <div>
-          <div className="inline-flex items-center gap-2 bg-cocoa text-cream rounded-full px-4 py-1.5 text-xs font-semibold mb-6">
+      <div className="max-w-7xl mx-auto px-5 pt-5 pb-14 md:pt-10 md:pb-20 grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+        {/* Photo first on mobile, second on desktop */}
+        <div className="relative order-1 md:order-2">
+          <div className="relative aspect-square rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl shadow-cocoa/30 rotate-2">
+            <img src={heroThali} alt="Bangladeshi home-cooked thali" className="w-full h-full object-cover" />
+          </div>
+          {/* Floating review badges */}
+          <div className="review-float review-float--tl absolute -top-3 -left-3 sm:-top-4 sm:-left-5 bg-card/95 backdrop-blur rounded-2xl px-3 py-2 shadow-xl border border-border flex items-center gap-2 max-w-[180px]">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-mango to-turmeric grid place-items-center text-cocoa font-display font-black text-sm shrink-0">
+              M
+            </div>
+            <div className="min-w-0">
+              <div className="text-[12px] font-bold text-cocoa truncate leading-tight">Munni's Kitchen</div>
+              <div className="flex items-center gap-1 mt-0.5">
+                <Star className="w-3 h-3 fill-turmeric text-turmeric" />
+                <span className="text-[11px] font-semibold text-cocoa">4.9</span>
+                <span className="text-[10px] text-muted-foreground">· 142 orders</span>
+              </div>
+            </div>
+          </div>
+          <div className="review-float review-float--br absolute -bottom-3 -right-3 sm:-bottom-4 sm:-right-5 bg-card/95 backdrop-blur rounded-2xl px-3 py-2 shadow-xl border border-border flex items-center gap-2 max-w-[190px]">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-leaf to-cocoa grid place-items-center text-cream font-display font-black text-sm shrink-0">
+              S
+            </div>
+            <div className="min-w-0">
+              <div className="text-[12px] font-bold text-cocoa truncate leading-tight">Selina's Kitchen</div>
+              <div className="flex items-center gap-1 mt-0.5">
+                <Star className="w-3 h-3 fill-turmeric text-turmeric" />
+                <span className="text-[11px] font-semibold text-cocoa">4.8</span>
+                <span className="text-[10px] text-muted-foreground">· 98 orders</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="order-2 md:order-1">
+          <div className="inline-flex items-center gap-2 bg-cocoa text-cream rounded-full px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-semibold mb-4 sm:mb-6">
             <span className="w-2 h-2 rounded-full bg-turmeric animate-pulse" />
             Now serving Dhaka — home kitchens online
           </div>
-          <h1 className="font-display font-black text-5xl md:text-7xl leading-[0.95] text-cocoa" translate="no">
+          <h1 className="font-display font-black text-4xl sm:text-5xl md:text-7xl leading-[0.95] text-cocoa" translate="no">
             Maa-er hate'r <br />
             <span className="italic text-leaf">ranna</span>, ekhon
             <br />
             <span className="bg-primary px-3 rounded-2xl inline-block rotate-[-2deg] mt-2">door-step e.</span>
           </h1>
-          <p className="mt-6 text-lg text-muted-foreground max-w-md">
+          <p className="mt-5 sm:mt-6 text-base sm:text-lg text-muted-foreground max-w-md">
             Real home-cooked Bangladeshi food from talented home chefs across Dhaka. No restaurants. No shortcuts. Just <em>ghorer khabar</em>.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <button onClick={onOrder} className="bg-cocoa text-cream font-bold px-7 py-4 rounded-full text-base shadow-lg shadow-cocoa/20 hover:scale-105 transition">
+          <div className="mt-6 sm:mt-8 flex flex-wrap gap-3">
+            <button onClick={onOrder} className="bg-cocoa text-cream font-bold px-6 sm:px-7 py-3.5 sm:py-4 rounded-full text-sm sm:text-base shadow-lg shadow-cocoa/20 hover:scale-105 transition">
               Order now →
             </button>
             <ChefSignupDialog>
-              <button className="bg-cream border-2 border-cocoa text-cocoa font-bold px-7 py-4 rounded-full text-base hover:bg-mango transition">
+              <button className="bg-cream border-2 border-cocoa text-cocoa font-bold px-6 sm:px-7 py-3.5 sm:py-4 rounded-full text-sm sm:text-base hover:bg-mango transition">
                 I cook at home 👩‍🍳
               </button>
             </ChefSignupDialog>
-          </div>
-        </div>
-        <div className="relative">
-          <div className="relative aspect-square rounded-[2.5rem] overflow-hidden shadow-2xl shadow-cocoa/30 rotate-2">
-            <img src={heroThali} alt="Bangladeshi home-cooked thali" className="w-full h-full object-cover" />
           </div>
         </div>
       </div>
