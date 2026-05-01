@@ -289,6 +289,25 @@ function Index() {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [ordersOpen, setOrdersOpen] = useState(false);
   const [chefDashOpen, setChefDashOpen] = useState(false);
+  const [chefSignupOpenGlobal, setChefSignupOpenGlobal] = useState(false);
+
+  // Open chef signup if URL has ?signup=chef (from /cooks CTAs)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("signup") === "chef") {
+      if (!user) {
+        toast("Please sign in first");
+        navigate({ to: "/auth" });
+      } else {
+        setChefSignupOpenGlobal(true);
+      }
+      // Clean the URL
+      params.delete("signup");
+      const qs = params.toString();
+      window.history.replaceState({}, "", window.location.pathname + (qs ? `?${qs}` : ""));
+    }
+  }, [user]);
 
   const requireAuth = () => {
     if (!user) {
@@ -386,6 +405,7 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <ChefSignupDialog open={chefSignupOpenGlobal} onOpenChange={setChefSignupOpenGlobal} />
       <div className="sticky top-0 z-50">
         {!user && !authLoading && (
           <Link
