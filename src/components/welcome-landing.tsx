@@ -159,14 +159,16 @@ export function WelcomeLanding() {
           {/* Hero image */}
           <div className="relative">
             <div className="relative aspect-square max-w-[520px] mx-auto">
-              <div className="absolute inset-0 bg-gradient-to-br from-mango/30 via-turmeric/20 to-transparent rounded-[3rem] blur-2xl" />
-              <img
-                src={welcomeHero}
-                alt="Home chef serving freshly cooked Bangladeshi food"
-                className="relative w-full h-full object-contain animate-float drop-shadow-2xl"
-                width={1024}
-                height={1024}
-              />
+              <div className="absolute -inset-4 bg-gradient-to-br from-mango/40 via-turmeric/30 to-transparent rounded-[3rem] blur-2xl" />
+              <div className="relative w-full h-full rounded-[2.5rem] overflow-hidden shadow-2xl ring-1 ring-cocoa/10 animate-float">
+                <img
+                  src={welcomeHero}
+                  alt="Home chef serving freshly cooked Bangladeshi food"
+                  className="w-full h-full object-cover"
+                  width={1024}
+                  height={1024}
+                />
+              </div>
               {/* Floating cards */}
               <div className="absolute -left-2 sm:left-4 top-12 bg-card rounded-2xl shadow-xl px-3 py-2 border border-cocoa/5 animate-float-slow">
                 <div className="flex items-center gap-2">
