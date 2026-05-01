@@ -65,7 +65,7 @@ function FaqPage() {
                 <AccordionTrigger className="text-left py-5 hover:no-underline group">
                   <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 pr-2">
                     <div className="shrink-0 w-10 h-10 grid place-items-center rounded-2xl bg-gradient-to-br from-mango to-turmeric text-cocoa shadow-sm group-hover:scale-110 group-hover:rotate-[-6deg] transition-transform">
-                      <f.Icon className="w-4.5 h-4.5" />
+                      <f.Icon className="w-[18px] h-[18px]" />
                     </div>
                     <span className="font-display font-bold text-cocoa text-[15px] sm:text-base leading-snug">
                       {f.q}
