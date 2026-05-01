@@ -14,6 +14,11 @@ import {
   Power,
   PowerOff,
   ArrowLeft,
+  Wallet,
+  Clock,
+  Heart,
+  Sparkles,
+  ArrowRight,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -25,6 +30,8 @@ import {
   type RiderJob,
 } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
+import logo from "@/assets/logo.png";
+import riderHero from "@/assets/rider-hero.jpg";
 
 export const Route = createFileRoute("/rider")({
   head: () => ({
@@ -52,8 +59,8 @@ function RiderPage() {
 
   return (
     <div className="min-h-screen bg-cream">
-      <header className="sticky top-0 z-30 bg-cocoa text-cream px-5 py-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <header className="sticky top-0 z-30 bg-cocoa/95 backdrop-blur text-cream px-5 py-3 flex items-center justify-between gap-3 border-b border-cream/10">
+        <div className="flex items-center gap-3">
           <Link
             to="/"
             aria-label="Back to home"
@@ -63,8 +70,8 @@ function RiderPage() {
             <span>Back</span>
           </Link>
           <div className="flex items-center gap-2 pl-1">
-            <Bike className="w-5 h-5" />
-            <span className="font-display font-black">Rider</span>
+            <img src={logo} alt="Ghorer Ranna" className="h-7 w-7 rounded-md object-contain" />
+            <span className="font-display font-black tracking-tight">Ghorer Ranna · Riders</span>
           </div>
         </div>
         <button onClick={signOut} className="text-xs flex items-center gap-1 opacity-80 hover:opacity-100">
@@ -72,13 +79,13 @@ function RiderPage() {
         </button>
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 py-6">
-        {!rider ? (
-          <RiderOnboard onSaved={reload} />
-        ) : (
+      {!rider ? (
+        <RiderOnboard onSaved={reload} />
+      ) : (
+        <main className="max-w-2xl mx-auto px-4 py-6">
           <RiderJobsView rider={rider} onChange={reload} />
-        )}
-      </main>
+        </main>
+      )}
     </div>
   );
 }
@@ -117,37 +124,201 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
   };
 
   return (
-    <div className="bg-background rounded-3xl border border-border p-6">
-      <div className="text-center mb-6">
-        <div className="text-5xl mb-2">🛵</div>
-        <h1 className="font-display font-black text-2xl text-cocoa">Become a Ghorer Ranna rider</h1>
-        <p className="text-sm text-muted-foreground mt-1">Earn ৳40 per delivery, work your own hours.</p>
+    <div className="relative overflow-hidden">
+      {/* HERO */}
+      <section className="relative">
+        {/* Yellow gradient backdrop */}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-br from-mango via-turmeric to-mango" />
+        <div className="absolute inset-0 -z-10 opacity-40 [background:radial-gradient(circle_at_20%_20%,oklch(0.97_0.02_85)_0%,transparent_55%),radial-gradient(circle_at_80%_80%,oklch(0.85_0.16_90)_0%,transparent_50%)]" />
+        {/* Floating blurred blobs */}
+        <div className="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-cream/40 blur-3xl animate-float -z-10" />
+        <div className="absolute top-40 -right-24 w-80 h-80 rounded-full bg-leaf/20 blur-3xl animate-float -z-10" style={{ animationDelay: "1.2s" }} />
+
+        <div className="max-w-6xl mx-auto px-5 lg:px-10 pt-10 pb-16 lg:pt-20 lg:pb-28 grid lg:grid-cols-2 gap-10 lg:gap-6 items-center">
+          {/* LEFT — copy */}
+          <div className="relative z-10 text-cocoa animate-fade-in">
+            <div className="inline-flex items-center gap-2 rounded-full bg-cocoa text-cream px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest shadow-lg">
+              <Sparkles className="w-3.5 h-3.5 text-mango" />
+              Now hiring in Dhaka
+            </div>
+            <h1 className="mt-5 font-display font-black leading-[0.95] tracking-tight text-5xl sm:text-6xl lg:text-7xl">
+              Become a
+              <span className="block mt-1 bg-gradient-to-r from-cocoa via-leaf to-cocoa bg-clip-text text-transparent">
+                Ghorer Ranna
+              </span>
+              <span className="block mt-1">Rider <span className="inline-block animate-bounce-slow">🛵</span></span>
+            </h1>
+            <p className="mt-5 text-lg sm:text-xl text-cocoa/80 max-w-md font-medium">
+              Wear the yellow jersey. Carry home-cooked love across Dhaka. Earn on your own clock.
+            </p>
+
+            {/* Stat pills */}
+            <div className="mt-7 grid grid-cols-3 gap-3 max-w-md">
+              <StatPill icon={<Wallet className="w-4 h-4" />} value="৳40" label="per drop" />
+              <StatPill icon={<Clock className="w-4 h-4" />} value="Flex" label="your hours" />
+              <StatPill icon={<Heart className="w-4 h-4" />} value="Family" label="not staff" />
+            </div>
+
+            <a
+              href="#rider-signup"
+              className="group mt-8 inline-flex items-center gap-2 rounded-full bg-cocoa text-cream px-7 py-4 font-bold text-base shadow-2xl shadow-cocoa/30 hover:scale-105 active:scale-95 transition-all"
+            >
+              Start earning today
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </a>
+          </div>
+
+          {/* RIGHT — hero image */}
+          <div className="relative animate-fade-in" style={{ animationDelay: "0.15s" }}>
+            <div className="relative aspect-[4/5] sm:aspect-[3/4] lg:aspect-[4/5] max-w-md mx-auto">
+              {/* Glow */}
+              <div className="absolute inset-0 -z-10 bg-gradient-to-tr from-turmeric via-mango to-cream rounded-[2.5rem] blur-2xl opacity-70 animate-pulse-slow" />
+              {/* Image card */}
+              <div className="relative h-full rounded-[2.5rem] overflow-hidden border-4 border-cream shadow-2xl shadow-cocoa/30 bg-cream">
+                <img
+                  src={riderHero}
+                  alt="A smiling Ghorer Ranna rider in a yellow jersey and cap on his bicycle"
+                  className="w-full h-full object-cover"
+                  width={1080}
+                  height={1350}
+                />
+                {/* Floating badges */}
+                <div className="absolute top-4 left-4 bg-cream rounded-2xl px-3 py-2 shadow-xl flex items-center gap-2 animate-float">
+                  <div className="w-8 h-8 grid place-items-center rounded-full bg-leaf text-cream">
+                    <CheckCircle2 className="w-4 h-4" />
+                  </div>
+                  <div className="text-left">
+                    <div className="text-[9px] uppercase tracking-widest text-muted-foreground font-bold">Today</div>
+                    <div className="text-sm font-display font-black text-cocoa leading-none">12 deliveries</div>
+                  </div>
+                </div>
+                <div className="absolute bottom-4 right-4 bg-cocoa text-cream rounded-2xl px-3 py-2 shadow-xl flex items-center gap-2 animate-float" style={{ animationDelay: "0.6s" }}>
+                  <Wallet className="w-5 h-5 text-mango" />
+                  <div className="text-left">
+                    <div className="text-[9px] uppercase tracking-widest opacity-70 font-bold">Earned</div>
+                    <div className="text-sm font-display font-black leading-none">৳ 480</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PERKS STRIP */}
+      <section className="bg-cocoa text-cream py-8">
+        <div className="max-w-6xl mx-auto px-5 lg:px-10 grid grid-cols-2 md:grid-cols-4 gap-6">
+          <Perk icon="💰" title="Daily payouts" desc="Cash in hand, every day" />
+          <Perk icon="👕" title="Free jersey + cap" desc="Brand-new kit on signup" />
+          <Perk icon="🛵" title="Bike or bicycle" desc="Use what you ride" />
+          <Perk icon="🤝" title="Real support" desc="A team that has your back" />
+        </div>
+      </section>
+
+      {/* SIGN UP FORM */}
+      <section id="rider-signup" className="py-14 px-5">
+        <div className="max-w-xl mx-auto">
+          <div className="text-center mb-7">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-leaf">
+              <span className="h-px w-8 bg-leaf" /> Sign up <span className="h-px w-8 bg-leaf" />
+            </div>
+            <h2 className="mt-3 font-display font-black text-3xl sm:text-4xl text-cocoa">
+              Join the family in 60 seconds
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">No bosses. No nonsense. Just real work and real pay.</p>
+          </div>
+
+          <div className="relative">
+            <div className="absolute -inset-2 bg-gradient-to-br from-turmeric via-mango to-cream rounded-[2rem] blur-xl opacity-60 -z-10" />
+            <form
+              onSubmit={submit}
+              className="bg-background rounded-3xl border-2 border-cocoa/10 p-6 sm:p-8 shadow-xl space-y-4"
+            >
+              <div>
+                <Label className="text-cocoa font-bold">Full name</Label>
+                <Input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Md. Imran Hossain"
+                  className="mt-1.5 h-12 rounded-xl bg-cream/60 border-cocoa/15 focus-visible:ring-turmeric"
+                />
+              </div>
+              <div>
+                <Label className="text-cocoa font-bold">Phone number</Label>
+                <Input
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="01XXXXXXXXX"
+                  className="mt-1.5 h-12 rounded-xl bg-cream/60 border-cocoa/15 focus-visible:ring-turmeric"
+                />
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-cocoa font-bold">Vehicle</Label>
+                  <select
+                    value={vehicle}
+                    onChange={(e) => setVehicle(e.target.value)}
+                    className="mt-1.5 w-full h-12 rounded-xl border border-cocoa/15 bg-cream/60 px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-turmeric"
+                  >
+                    <option value="bike">🏍️ Motorbike</option>
+                    <option value="bicycle">🚲 Bicycle</option>
+                    <option value="cng">🛺 CNG / Auto</option>
+                  </select>
+                </div>
+                <div>
+                  <Label className="text-cocoa font-bold">Working area</Label>
+                  <Input
+                    value={area}
+                    onChange={(e) => setArea(e.target.value)}
+                    placeholder="e.g. Dhanmondi"
+                    className="mt-1.5 h-12 rounded-xl bg-cream/60 border-cocoa/15 focus-visible:ring-turmeric"
+                  />
+                </div>
+              </div>
+              <Button
+                disabled={busy}
+                className="group w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-7 text-base shadow-xl shadow-cocoa/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+              >
+                {busy ? (
+                  "Saving…"
+                ) : (
+                  <span className="inline-flex items-center gap-2">
+                    Start delivering
+                    <Bike className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  </span>
+                )}
+              </Button>
+              <p className="text-[11px] text-center text-muted-foreground">
+                By signing up you agree to our rider terms · ID verification on first delivery
+              </p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function StatPill({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
+  return (
+    <div className="rounded-2xl bg-cream/80 backdrop-blur border border-cocoa/10 px-3 py-2.5 shadow-sm">
+      <div className="flex items-center gap-1.5 text-cocoa">
+        {icon}
+        <span className="font-display font-black text-lg leading-none">{value}</span>
       </div>
-      <form onSubmit={submit} className="space-y-3">
-        <div>
-          <Label>Full name</Label>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Md. Imran Hossain" />
-        </div>
-        <div>
-          <Label>Phone number</Label>
-          <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01XXXXXXXXX" />
-        </div>
-        <div>
-          <Label>Vehicle</Label>
-          <select value={vehicle} onChange={(e) => setVehicle(e.target.value)} className="w-full h-10 rounded-md border border-input bg-transparent px-3 text-sm">
-            <option value="bike">Motorbike</option>
-            <option value="bicycle">Bicycle</option>
-            <option value="cng">CNG / Auto</option>
-          </select>
-        </div>
-        <div>
-          <Label>Working area in Dhaka</Label>
-          <Input value={area} onChange={(e) => setArea(e.target.value)} placeholder="e.g. Dhanmondi" />
-        </div>
-        <Button disabled={busy} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-6">
-          {busy ? "Saving…" : "Start delivering"}
-        </Button>
-      </form>
+      <div className="text-[10px] uppercase tracking-widest text-cocoa/60 font-bold mt-1">{label}</div>
+    </div>
+  );
+}
+
+function Perk({ icon, title, desc }: { icon: string; title: string; desc: string }) {
+  return (
+    <div className="flex items-start gap-3">
+      <div className="text-2xl">{icon}</div>
+      <div>
+        <div className="font-display font-bold text-cream">{title}</div>
+        <div className="text-xs text-cream/70">{desc}</div>
+      </div>
     </div>
   );
 }
