@@ -2322,7 +2322,7 @@ function ChefCTA() {
       <div className="max-w-6xl mx-auto px-5">
         <div className="relative overflow-hidden rounded-[2.5rem] bg-cocoa text-cream p-10 md:p-16">
           <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-primary/30 blur-3xl" />
-          <div className="absolute -left-10 bottom-0 text-[14rem] opacity-10 leading-none">👩‍🍳</div>
+          <CookingPot className="absolute -left-10 bottom-0 w-[28rem] h-[28rem] text-cream/5 pointer-events-none" strokeWidth={1.25} />
           <div className="relative max-w-2xl">
             <div className="text-mango font-semibold text-sm uppercase tracking-widest mb-3">For home chefs</div>
             <h2 className="font-display font-black text-4xl md:text-6xl leading-[1]">
