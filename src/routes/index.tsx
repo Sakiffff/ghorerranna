@@ -307,43 +307,45 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Nav
-        location={location}
-        setLocation={setLocation}
-        search={search}
-        setSearch={setSearch}
-        searchPool={[...dishes, ...DEMO_DISHES]}
-        cartCount={cartCount}
-        onOpenCart={() => setCartOpen(true)}
-        onOpenOrders={() => (requireAuth() ? setOrdersOpen(true) : null)}
-        onOpenChefDash={() => (requireAuth() ? setChefDashOpen(true) : null)}
-        ordersCount={myOrders.length}
-        user={user}
-        isChef={myChefs.length > 0}
-        onSignOut={async () => {
-          await signOut();
-          toast("Signed out");
-        }}
-        authLoading={authLoading}
-      />
-      {!user && !authLoading && (
-        <Link
-          to="/auth"
-          className="signup-strip group flex items-center justify-center gap-2 sm:gap-3 px-4 py-2.5 text-cream"
-        >
-          <span className="signup-strip__badge">
-            <BadgeCheck className="w-3.5 h-3.5" strokeWidth={2.5} />
-            <span>New here</span>
-          </span>
-          <span className="text-[13px] sm:text-sm font-medium tracking-tight">
-            Get <b className="font-extrabold">৳100 off</b> your first order
-          </span>
-          <span className="signup-strip__cta hidden xs:inline-flex">
-            Create account
-            <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={2.5} />
-          </span>
-        </Link>
-      )}
+      <div className="sticky top-0 z-50">
+        {!user && !authLoading && (
+          <Link
+            to="/auth"
+            className="signup-strip group flex items-center justify-center gap-2 sm:gap-3 px-4 py-2.5"
+          >
+            <span className="signup-strip__badge">
+              <BadgeCheck className="w-3.5 h-3.5" strokeWidth={2.5} />
+              <span>New here</span>
+            </span>
+            <span className="text-[13px] sm:text-sm font-semibold tracking-tight">
+              Get <b className="font-extrabold">৳100 off</b> your first order
+            </span>
+            <span className="signup-strip__cta hidden xs:inline-flex">
+              Create account
+              <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={2.5} />
+            </span>
+          </Link>
+        )}
+        <Nav
+          location={location}
+          setLocation={setLocation}
+          search={search}
+          setSearch={setSearch}
+          searchPool={[...dishes, ...DEMO_DISHES]}
+          cartCount={cartCount}
+          onOpenCart={() => setCartOpen(true)}
+          onOpenOrders={() => (requireAuth() ? setOrdersOpen(true) : null)}
+          onOpenChefDash={() => (requireAuth() ? setChefDashOpen(true) : null)}
+          ordersCount={myOrders.length}
+          user={user}
+          isChef={myChefs.length > 0}
+          onSignOut={async () => {
+            await signOut();
+            toast("Signed out");
+          }}
+          authLoading={authLoading}
+        />
+      </div>
       <Hero onOrder={() => document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" })} />
       <CuisineStrip selected={cuisine} onSelect={setCuisine} />
       <ChefsGrid
