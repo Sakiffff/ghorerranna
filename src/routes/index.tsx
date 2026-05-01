@@ -163,6 +163,7 @@ const CUISINE_PHOTOS: Record<string, string> = {
   Other: cuisineOther,
 };
 import logoUrl from "@/assets/logo.png";
+import { WelcomeLanding } from "@/components/welcome-landing";
 
 export const Route = createFileRoute("/")({
   head: () => ({
