@@ -36,7 +36,6 @@ import {
   Pencil,
   ChevronRight,
   Home,
-  Smartphone as SmartphoneIcon,
   UtensilsCrossed,
   Trophy,
   CookingPot,
