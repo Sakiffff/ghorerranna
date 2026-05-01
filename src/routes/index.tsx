@@ -1290,39 +1290,59 @@ function ChefsGrid({
                     </button>
                   </div>
                   <div className="p-5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="cursor-pointer" onClick={() => onSelect(c)}>
-                        <h3 className="font-display font-bold text-xl text-cocoa leading-tight">{c.name}</h3>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onSelectChef(c.chef);
-                          }}
-                          className="text-sm text-muted-foreground mt-0.5 hover:underline flex items-center gap-1"
-                        >
-                          by <span className="font-semibold text-leaf">{c.chef.name}</span>
-                          {c.chef.verified && <BadgeCheck className="w-3 h-3 text-leaf" />}
-                          <FoundingChefBadge chef={c.chef} />
-                        </button>
-                      </div>
-                      <div className="text-right">
-                        <div className="font-display font-black text-2xl text-cocoa">৳{c.price}</div>
+                    {/* Title row */}
+                    <div className="flex items-start justify-between gap-3">
+                      <h3
+                        onClick={() => onSelect(c)}
+                        className="font-display font-bold text-xl text-cocoa leading-tight cursor-pointer line-clamp-2 flex-1"
+                      >
+                        {c.name}
+                      </h3>
+                      <div className="text-right shrink-0">
+                        <div className="font-display font-black text-2xl text-cocoa leading-none">৳{c.price}</div>
                         {c.serving_size && (
-                          <div className="text-[10px] text-muted-foreground mt-0.5 max-w-[120px]">{c.serving_size}</div>
+                          <div className="text-[10px] text-muted-foreground mt-1 max-w-[110px] leading-tight">
+                            {c.serving_size}
+                          </div>
                         )}
                       </div>
                     </div>
-                    <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Star className="w-3 h-3 fill-turmeric text-turmeric" />
-                        <b className="text-cocoa">{Number(c.chef.rating).toFixed(1)}</b>
-                        <span>({c.chef.rating_count})</span>
+
+                    {/* Chef byline */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectChef(c.chef);
+                      }}
+                      className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-cocoa transition group/by"
+                    >
+                      <span>by</span>
+                      <span className="font-display font-semibold text-leaf group-hover/by:underline">
+                        {c.chef.name}
                       </span>
-                      <span className="flex items-center gap-2">
-                        {c.prep_time_minutes ? <span className="text-leaf font-semibold">⏱️ ~{c.prep_time_minutes}m</span> : null}
-                        <span>📍 {c.chef.area}</span>
+                      {c.chef.verified && <BadgeCheck className="w-3.5 h-3.5 text-leaf" />}
+                      <FoundingChefBadge chef={c.chef} />
+                    </button>
+
+                    {/* Meta row — divided pills */}
+                    <div className="mt-4 flex items-center gap-2 text-xs flex-wrap">
+                      <span className="inline-flex items-center gap-1 bg-turmeric/15 text-cocoa font-semibold px-2.5 py-1 rounded-full">
+                        <Star className="w-3 h-3 fill-turmeric text-turmeric" />
+                        {Number(c.chef.rating).toFixed(1)}
+                        <span className="text-muted-foreground font-normal">({c.chef.rating_count})</span>
+                      </span>
+                      {c.prep_time_minutes ? (
+                        <span className="inline-flex items-center gap-1 bg-leaf/10 text-leaf font-semibold px-2.5 py-1 rounded-full">
+                          <Clock className="w-3 h-3" />~{c.prep_time_minutes}m
+                        </span>
+                      ) : null}
+                      <span className="inline-flex items-center gap-1 text-muted-foreground font-medium px-1">
+                        <MapPin className="w-3 h-3" />
+                        {c.chef.area}
                       </span>
                     </div>
+
+                    {/* Availability */}
                     {(() => {
                       const av = getAvailability(c.chef);
                       if (av.state === "unset") return null;
@@ -1339,6 +1359,8 @@ function ChefsGrid({
                         </div>
                       );
                     })()}
+
+                    {/* CTA */}
                     {(() => {
                       const av = getAvailability(c.chef);
                       const closed = av.state === "closed" || av.state === "cutoff_passed";
