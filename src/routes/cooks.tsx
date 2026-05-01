@@ -223,7 +223,8 @@ function CooksPage() {
           </div>
 
           <Link
-            to="/auth"
+            to="/"
+            search={{ signup: "chef" }}
             className="group mt-9 inline-flex items-center gap-2 rounded-full bg-mango text-cocoa font-bold px-8 py-4 text-base shadow-2xl shadow-mango/40 hover:scale-105 active:scale-95 transition-all"
           >
             Apply in 5 minutes
