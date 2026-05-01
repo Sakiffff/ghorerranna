@@ -70,7 +70,7 @@ import cuisineKhichuri from "@/assets/cuisine-khichuri.jpg";
 import cuisineIftar from "@/assets/cuisine-iftar.jpg";
 import cuisineMishti from "@/assets/cuisine-mishti.jpg";
 import cuisineOther from "@/assets/cuisine-other.jpg";
-import chefWoman from "@/assets/chef-woman.jpg";
+import chefWoman from "@/assets/chef-woman.png";
 import stepHome from "@/assets/step-home.png";
 import stepPhone from "@/assets/step-phone.png";
 import stepMeal from "@/assets/step-meal.png";
