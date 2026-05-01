@@ -18,7 +18,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import logo from "@/assets/logo.png";
-import welcomeHero from "@/assets/welcome-hero.jpg";
+import welcomeHero from "@/assets/welcome-hero.png";
 import cookHero from "@/assets/cook-hero.jpg";
 import riderHero from "@/assets/rider-hero.jpg";
 import dishBiriyani from "@/assets/dish-biriyani.jpg";
@@ -174,8 +174,8 @@ export function WelcomeLanding() {
                     <ShieldCheck className="w-4 h-4 text-leaf" />
                   </div>
                   <div>
-                    <div className="text-[10px] text-cocoa/60 font-semibold">100% Halal</div>
-                    <div className="text-xs font-bold">Verified kitchens</div>
+                    <div className="text-[10px] text-cocoa/60 font-semibold">Made with love</div>
+                    <div className="text-xs font-bold">Home-made Food cooked for you</div>
                   </div>
                 </div>
               </div>
@@ -185,8 +185,8 @@ export function WelcomeLanding() {
                     <Clock className="w-4 h-4 text-cocoa" />
                   </div>
                   <div>
-                    <div className="text-[10px] text-cocoa/60 font-semibold">Delivered hot</div>
-                    <div className="text-xs font-bold">In 30–45 min</div>
+                    <div className="text-[10px] text-cocoa/60 font-semibold">To your door</div>
+                    <div className="text-xs font-bold">Delivered seamlessly</div>
                   </div>
                 </div>
               </div>
