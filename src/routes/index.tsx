@@ -1796,6 +1796,7 @@ type MenuDraft = {
   allergens: string;
   servingPreset: string; // one of SERVING_PRESETS or "Other"
   servingCustom: string; // free-text when servingPreset === "Other"
+  prepTimeMinutes: string; // typical prep time in minutes (optional)
 };
 
 const emptyMenuItem = (): MenuDraft => ({
@@ -1809,6 +1810,7 @@ const emptyMenuItem = (): MenuDraft => ({
   allergens: "",
   servingPreset: "Suitable for 1 person",
   servingCustom: "",
+  prepTimeMinutes: "",
 });
 
 function ChefSignupDialog({
@@ -1922,6 +1924,7 @@ function ChefSignupDialog({
           m.servingPreset === "Other"
             ? (m.servingCustom.trim() || null)
             : m.servingPreset || null;
+        const prepTime = Number(m.prepTimeMinutes);
         await supabase.from("dishes").insert({
           chef_id: chefId,
           name: m.name.trim(),
@@ -1930,6 +1933,7 @@ function ChefSignupDialog({
           cuisine: m.cuisine,
           photo_url: dish_photo,
           serving_size,
+          prep_time_minutes: Number.isFinite(prepTime) && prepTime > 0 ? Math.round(prepTime) : null,
           dietary_tags: Array.from(m.dietary),
           allergens: m.allergens
             .split(",")
