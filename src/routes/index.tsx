@@ -832,15 +832,16 @@ function ProfileMenu({
                 }}
               />
             ) : (
-              <ChefSignupDialog>
-                <MenuRow
-                  icon={<ChefHat className="w-4 h-4" />}
-                  label="Become a Home Chef"
-                  sub="List your kitchen on Ghorer Ranna"
-                  onClick={() => setOpen(false)}
-                  highlight
-                />
-              </ChefSignupDialog>
+              <MenuRow
+                icon={<ChefHat className="w-4 h-4" />}
+                label="Become a Home Chef"
+                sub="List your kitchen on Ghorer Ranna"
+                onClick={() => {
+                  setOpen(false);
+                  setTimeout(() => setChefSignupOpen(true), 50);
+                }}
+                highlight
+              />
             )}
           </div>
 
