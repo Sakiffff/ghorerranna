@@ -1807,10 +1807,24 @@ const emptyMenuItem = (): MenuDraft => ({
   servingCustom: "",
 });
 
-function ChefSignupDialog({ children }: { children: React.ReactNode }) {
+function ChefSignupDialog({
+  children,
+  open: openProp,
+  onOpenChange: onOpenChangeProp,
+}: {
+  children?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (o: boolean) => void;
+}) {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const isControlled = openProp !== undefined;
+  const open = isControlled ? !!openProp : openState;
+  const setOpen = (o: boolean) => {
+    if (!isControlled) setOpenState(o);
+    onOpenChangeProp?.(o);
+  };
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({
     name: "",
