@@ -32,6 +32,9 @@ function AuthPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-mango/40 via-cream to-background grid place-items-center px-4 py-10">
       <div className="w-full max-w-md">
+        <div className="mb-4">
+          <BackButton to="/" label="Back to home" />
+        </div>
         <Link to="/" className="flex items-center gap-2 justify-center mb-6">
           <img src={logo} alt="Ghorer Ranna" className="w-12 h-12 rounded-2xl object-contain shadow-md" />
           <div className="leading-tight">
