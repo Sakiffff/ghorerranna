@@ -707,6 +707,7 @@ function Nav({
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
+          <LanguageToggle />
           {user ? (
             <button
               onClick={onOpenOrders}
