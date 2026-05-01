@@ -81,9 +81,8 @@ function FaqPage() {
         </div>
 
         {/* Still stuck */}
-        <div className="relative mt-8 rounded-3xl overflow-hidden p-6 sm:p-8 animate-fade-in" style={{ animationDelay: "300ms" }}>
-          <div className="absolute inset-0 -z-10 bg-gradient-to-br from-cocoa to-cocoa/90" />
-          <div className="absolute inset-0 -z-10 opacity-40 [background:radial-gradient(circle_at_80%_20%,oklch(0.85_0.16_90/0.6)_0%,transparent_55%)]" />
+        <div className="relative mt-8 rounded-3xl overflow-hidden isolate p-6 sm:p-8 animate-fade-in bg-gradient-to-br from-cocoa to-cocoa/90" style={{ animationDelay: "300ms" }}>
+          <div className="absolute inset-0 opacity-40 pointer-events-none [background:radial-gradient(circle_at_80%_20%,oklch(0.85_0.16_90/0.6)_0%,transparent_55%)]" />
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
             <div className="flex-1">
               <div className="text-[10px] uppercase tracking-[0.2em] font-bold text-mango">Still stuck?</div>
