@@ -14,6 +14,11 @@ import {
   Power,
   PowerOff,
   ArrowLeft,
+  Wallet,
+  Clock,
+  Heart,
+  Sparkles,
+  ArrowRight,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -25,6 +30,8 @@ import {
   type RiderJob,
 } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
+import logo from "@/assets/logo.png";
+import riderHero from "@/assets/rider-hero.jpg";
 
 export const Route = createFileRoute("/rider")({
   head: () => ({
