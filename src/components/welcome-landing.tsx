@@ -112,11 +112,11 @@ export function WelcomeLanding() {
             </div>
 
             <h1 className="font-black tracking-tight leading-[1.05] text-[2rem] sm:text-5xl lg:text-6xl">
-              <span className="block text-cocoa">GhorerRanna thakte</span>
               <span className="block bg-gradient-to-r from-turmeric via-mango to-turmeric bg-clip-text text-transparent">
-                bahirer khabar
+                GhorerRanna
               </span>
-              <span className="block text-cocoa">keno?</span>
+              <span className="block text-cocoa">thakte bahirer</span>
+              <span className="block text-cocoa">khabar keno?</span>
             </h1>
 
             <p className="mt-5 sm:mt-6 text-base sm:text-lg text-cocoa/70 max-w-xl leading-relaxed">
@@ -169,8 +169,8 @@ export function WelcomeLanding() {
                   height={1024}
                 />
               </div>
-              {/* Floating cards */}
-              <div className="absolute -left-2 sm:left-4 top-12 bg-card rounded-2xl shadow-xl px-3 py-2 border border-cocoa/5 animate-float-slow">
+              {/* Floating cards — placed in corners to avoid covering the chef's face */}
+              <div className="absolute -left-2 sm:-left-4 bottom-24 bg-card rounded-2xl shadow-xl px-3 py-2 border border-cocoa/5 animate-float-slow">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-full bg-leaf/15 grid place-items-center">
                     <ShieldCheck className="w-4 h-4 text-leaf" />
@@ -181,7 +181,7 @@ export function WelcomeLanding() {
                   </div>
                 </div>
               </div>
-              <div className="absolute -right-2 sm:right-4 bottom-16 bg-card rounded-2xl shadow-xl px-3 py-2 border border-cocoa/5 animate-float">
+              <div className="absolute -right-2 sm:-right-4 top-10 bg-card rounded-2xl shadow-xl px-3 py-2 border border-cocoa/5 animate-float">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-full bg-mango/30 grid place-items-center">
                     <Clock className="w-4 h-4 text-cocoa" />
@@ -206,27 +206,27 @@ export function WelcomeLanding() {
             <p className="mt-3 text-cocoa/65 max-w-xl mx-auto">Two ways to earn with Ghorer Ranna — both built around your schedule.</p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-5 sm:gap-7">
+          <div className="grid md:grid-cols-2 gap-5 sm:gap-7 items-stretch">
             {/* Cook card */}
             <Link
               to="/cooks"
-              className="group relative overflow-hidden rounded-3xl bg-card shadow-xl border border-cocoa/5 hover:shadow-2xl hover:-translate-y-1 transition-all"
+              className="group relative overflow-hidden rounded-3xl bg-card shadow-xl border border-cocoa/5 hover:shadow-2xl hover:-translate-y-1 transition-all flex flex-col h-full"
             >
-              <div className="grid grid-cols-[140px_1fr] sm:grid-cols-[200px_1fr]">
-                <div className="relative overflow-hidden">
-                  <img src={cookHero} alt="Home chef" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
+              <div className="grid grid-cols-[140px_1fr] sm:grid-cols-[200px_1fr] flex-1">
+                <div className="relative overflow-hidden bg-cocoa/5">
+                  <img src={cookHero} alt="Home chef" className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
                   <div className="absolute inset-0 bg-gradient-to-tr from-cocoa/40 to-transparent" />
                   <div className="absolute top-3 left-3 bg-mango text-cocoa text-[10px] font-black px-2 py-1 rounded-full uppercase tracking-wide">For Cooks</div>
                 </div>
-                <div className="p-4 sm:p-6">
+                <div className="p-4 sm:p-6 flex flex-col">
                   <div className="flex items-center gap-2 mb-2">
-                    <ChefHat className="w-5 h-5 text-turmeric" />
+                    <ChefHat className="w-5 h-5 text-turmeric shrink-0" />
                     <h3 className="font-black text-lg sm:text-xl">List your home kitchen</h3>
                   </div>
-                  <p className="text-xs sm:text-sm text-cocoa/65 mb-4 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-cocoa/65 mb-4 leading-relaxed flex-1">
                     Turn your ammar haath into income. Set your menu, your hours, your prices — we handle delivery & payments.
                   </p>
-                  <div className="inline-flex items-center gap-1.5 text-cocoa font-bold text-sm group-hover:gap-3 transition-all">
+                  <div className="inline-flex items-center gap-1.5 text-cocoa font-bold text-sm group-hover:gap-3 transition-all mt-auto">
                     Become a chef <ArrowRight className="w-4 h-4" />
                   </div>
                 </div>
@@ -236,23 +236,23 @@ export function WelcomeLanding() {
             {/* Rider card */}
             <Link
               to="/rider"
-              className="group relative overflow-hidden rounded-3xl bg-card shadow-xl border border-cocoa/5 hover:shadow-2xl hover:-translate-y-1 transition-all"
+              className="group relative overflow-hidden rounded-3xl bg-card shadow-xl border border-cocoa/5 hover:shadow-2xl hover:-translate-y-1 transition-all flex flex-col h-full"
             >
-              <div className="grid grid-cols-[140px_1fr] sm:grid-cols-[200px_1fr]">
-                <div className="relative overflow-hidden">
-                  <img src={riderHero} alt="Delivery rider" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
+              <div className="grid grid-cols-[140px_1fr] sm:grid-cols-[200px_1fr] flex-1">
+                <div className="relative overflow-hidden bg-cocoa/5">
+                  <img src={riderHero} alt="Delivery rider" className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
                   <div className="absolute inset-0 bg-gradient-to-tr from-cocoa/40 to-transparent" />
                   <div className="absolute top-3 left-3 bg-leaf text-cream text-[10px] font-black px-2 py-1 rounded-full uppercase tracking-wide">For Riders</div>
                 </div>
-                <div className="p-4 sm:p-6">
+                <div className="p-4 sm:p-6 flex flex-col">
                   <div className="flex items-center gap-2 mb-2">
-                    <Bike className="w-5 h-5 text-leaf" />
+                    <Bike className="w-5 h-5 text-leaf shrink-0" />
                     <h3 className="font-black text-lg sm:text-xl">Become a Ghorer Rider</h3>
                   </div>
-                  <p className="text-xs sm:text-sm text-cocoa/65 mb-4 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-cocoa/65 mb-4 leading-relaxed flex-1">
                     Earn up to ৳25,000/month delivering hot home-cooked food across Dhaka. Flexible hours, weekly payouts.
                   </p>
-                  <div className="inline-flex items-center gap-1.5 text-cocoa font-bold text-sm group-hover:gap-3 transition-all">
+                  <div className="inline-flex items-center gap-1.5 text-cocoa font-bold text-sm group-hover:gap-3 transition-all mt-auto">
                     Start riding <ArrowRight className="w-4 h-4" />
                   </div>
                 </div>
