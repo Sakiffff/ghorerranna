@@ -34,11 +34,10 @@ function CooksPage() {
       <LegalHeader />
 
       {/* HERO */}
-      <section className="relative">
-        <div className="absolute inset-0 -z-10 bg-gradient-to-br from-mango via-turmeric to-mango" />
-        <div className="absolute inset-0 -z-10 opacity-40 [background:radial-gradient(circle_at_20%_20%,oklch(0.97_0.02_85)_0%,transparent_55%),radial-gradient(circle_at_80%_80%,oklch(0.62_0.13_145/0.4)_0%,transparent_55%)]" />
-        <div className="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-cream/40 blur-3xl animate-float -z-10" />
-        <div className="absolute top-40 -right-24 w-80 h-80 rounded-full bg-leaf/20 blur-3xl animate-float -z-10" style={{ animationDelay: "1.2s" }} />
+      <section className="relative isolate overflow-hidden bg-gradient-to-br from-mango via-turmeric to-mango">
+        <div className="absolute inset-0 opacity-40 pointer-events-none [background:radial-gradient(circle_at_20%_20%,oklch(0.97_0.02_85)_0%,transparent_55%),radial-gradient(circle_at_80%_80%,oklch(0.62_0.13_145/0.4)_0%,transparent_55%)]" />
+        <div className="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-cream/40 blur-3xl animate-float pointer-events-none" />
+        <div className="absolute top-40 -right-24 w-80 h-80 rounded-full bg-leaf/20 blur-3xl animate-float pointer-events-none" style={{ animationDelay: "1.2s" }} />
 
         <div className="max-w-6xl mx-auto px-5 lg:px-10 pt-10 pb-16 lg:pt-20 lg:pb-28 grid lg:grid-cols-2 gap-10 lg:gap-6 items-center">
           {/* LEFT */}
