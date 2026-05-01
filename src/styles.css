@@ -66,8 +66,8 @@
   --color-leaf: var(--leaf);
   --color-cocoa: var(--cocoa);
   --color-cream: var(--cream);
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Baloo Da 2", "Hind Siliguri", "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Hind Siliguri", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
