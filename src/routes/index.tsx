@@ -163,6 +163,7 @@ const CUISINE_PHOTOS: Record<string, string> = {
   Other: cuisineOther,
 };
 import logoUrl from "@/assets/logo.png";
+import { WelcomeLanding } from "@/components/welcome-landing";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -377,6 +378,11 @@ function Index() {
 
   const cartCount = cart.reduce((s, c) => s + c.qty, 0);
   const cartTotal = cart.reduce((s, c) => s + c.qty * c.dish.price, 0);
+
+  // Show marketing landing page to unauthenticated visitors
+  if (!authLoading && !user) {
+    return <WelcomeLanding />;
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground">

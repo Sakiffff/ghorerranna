@@ -1,0 +1,482 @@
+import { Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  ArrowRight,
+  MapPin,
+  Search,
+  ChefHat,
+  Bike,
+  Utensils,
+  Sparkles,
+  ShieldCheck,
+  Clock,
+  Heart,
+  Star,
+  Smartphone,
+  PackageCheck,
+  ChevronRight,
+} from "lucide-react";
+import logo from "@/assets/logo.png";
+import welcomeHero from "@/assets/welcome-hero.jpg";
+import cookHero from "@/assets/cook-hero.jpg";
+import riderHero from "@/assets/rider-hero.jpg";
+import dishBiriyani from "@/assets/dish-biriyani.jpg";
+import dishKhichuri from "@/assets/dish-khichuri.jpg";
+import dishRui from "@/assets/dish-rui.jpg";
+import dishTehari from "@/assets/dish-tehari.jpg";
+import dishLuchi from "@/assets/dish-luchi.jpg";
+import dishPolao from "@/assets/dish-polao.jpg";
+import cuisineBhorta from "@/assets/cuisine-bhorta.jpg";
+import cuisineMishti from "@/assets/cuisine-mishti.jpg";
+
+const FOOD_STRIP = [
+  { src: dishBiriyani, name: "Kacchi Biriyani" },
+  { src: dishRui, name: "Shorshe Ilish" },
+  { src: cuisineBhorta, name: "Bhorta Platter" },
+  { src: dishKhichuri, name: "Bhuna Khichuri" },
+  { src: dishTehari, name: "Beef Tehari" },
+  { src: dishLuchi, name: "Luchi & Aloor Dom" },
+  { src: dishPolao, name: "Morog Polao" },
+  { src: cuisineMishti, name: "Roshogolla" },
+];
+
+export function WelcomeLanding() {
+  const [scrollY, setScrollY] = useState(0);
+  useEffect(() => {
+    const onScroll = () => setScrollY(window.scrollY);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-cream font-display text-cocoa overflow-x-hidden">
+      {/* Top business banner */}
+      <div className="bg-cocoa text-cream text-center text-xs sm:text-sm py-2.5 px-4 flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+        <span className="opacity-90">Are you a home chef or a rider?</span>
+        <Link
+          to="/cooks"
+          className="inline-flex items-center gap-1 rounded-full bg-mango px-3 py-1 text-cocoa font-bold hover:bg-turmeric transition-colors"
+        >
+          Join the family <ArrowRight className="w-3 h-3" />
+        </Link>
+      </div>
+
+      {/* Sticky header */}
+      <header className="sticky top-0 z-40 bg-cream/85 backdrop-blur-xl border-b border-cocoa/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <img src={logo} alt="Ghorer Ranna" className="h-10 w-10 rounded-xl object-contain shadow-sm group-hover:scale-105 transition-transform" />
+            <div className="leading-tight">
+              <div className="font-black text-lg tracking-tight">Ghorer Ranna</div>
+              <div className="text-[10px] uppercase tracking-[0.18em] text-cocoa/55 -mt-0.5">ঘরের রান্না</div>
+            </div>
+          </Link>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              to="/auth"
+              className="hidden sm:inline-flex items-center rounded-full border-2 border-cocoa/15 hover:border-cocoa px-4 py-2 text-sm font-bold transition-colors"
+            >
+              Sign in
+            </Link>
+            <Link
+              to="/auth"
+              className="inline-flex items-center gap-1.5 rounded-full bg-cocoa text-cream px-4 sm:px-5 py-2 text-sm font-bold shadow-md hover:bg-cocoa/90 hover:shadow-lg transition-all"
+            >
+              Sign up <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* HERO */}
+      <section className="relative isolate overflow-hidden">
+        {/* Floating bg blobs */}
+        <div
+          aria-hidden
+          className="absolute -top-32 -right-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-br from-mango/40 to-turmeric/30 blur-3xl"
+          style={{ transform: `translate3d(0, ${scrollY * 0.15}px, 0)` }}
+        />
+        <div
+          aria-hidden
+          className="absolute top-40 -left-40 w-[28rem] h-[28rem] rounded-full bg-gradient-to-tr from-leaf/20 to-mango/20 blur-3xl"
+          style={{ transform: `translate3d(0, ${scrollY * -0.08}px, 0)` }}
+        />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-16 sm:pb-24 grid lg:grid-cols-[1.1fr_1fr] gap-8 sm:gap-12 items-center relative">
+          {/* Copy */}
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-2 rounded-full bg-cocoa/5 border border-cocoa/10 px-3.5 py-1.5 text-xs font-bold text-cocoa mb-5 sm:mb-6 animate-fade-in">
+              <Sparkles className="w-3.5 h-3.5 text-turmeric" />
+              <span>Real ammar haath, real Bangladeshi flavor</span>
+            </div>
+
+            <h1 className="font-black tracking-tight leading-[0.95] text-[2.6rem] sm:text-6xl lg:text-7xl">
+              <span className="block text-cocoa">Home-cooked.</span>
+              <span className="block bg-gradient-to-r from-turmeric via-mango to-turmeric bg-clip-text text-transparent">
+                Hot. Honest.
+              </span>
+              <span className="block text-cocoa">At your door.</span>
+            </h1>
+
+            <p className="mt-5 sm:mt-6 text-base sm:text-lg text-cocoa/70 max-w-xl leading-relaxed">
+              Order real <span className="font-bold text-cocoa">ghorer ranna</span> from talented home chefs across Dhaka — biriyani, ilish, bhorta, khichuri, mishti — cooked with love, delivered fresh.
+            </p>
+
+            {/* Location search bar (visual) */}
+            <div className="mt-7 sm:mt-8 flex items-stretch gap-2 max-w-xl bg-card rounded-full p-1.5 sm:p-2 shadow-xl border border-cocoa/10">
+              <div className="flex items-center flex-1 gap-2 pl-3 sm:pl-4 min-w-0">
+                <MapPin className="w-4 h-4 text-turmeric shrink-0" />
+                <input
+                  type="text"
+                  placeholder="Enter your area in Dhaka"
+                  className="flex-1 bg-transparent outline-none text-sm font-medium placeholder:text-cocoa/40 min-w-0"
+                />
+              </div>
+              <Link
+                to="/auth"
+                className="inline-flex items-center gap-1.5 rounded-full bg-cocoa text-cream px-4 sm:px-6 py-2.5 text-sm font-bold whitespace-nowrap shadow-md hover:bg-cocoa/90 transition-all hover:scale-[1.02]"
+              >
+                <Search className="w-4 h-4" /> Find food
+              </Link>
+            </div>
+
+            {/* Quick stats */}
+            <div className="mt-8 sm:mt-10 grid grid-cols-3 gap-3 sm:gap-6 max-w-xl">
+              {[
+                { num: "200+", label: "Home chefs" },
+                { num: "50+", label: "Areas in Dhaka" },
+                { num: "4.9★", label: "Avg rating" },
+              ].map((s) => (
+                <div key={s.label} className="text-center sm:text-left">
+                  <div className="font-black text-2xl sm:text-3xl text-cocoa">{s.num}</div>
+                  <div className="text-[11px] sm:text-xs text-cocoa/60 uppercase tracking-wider font-semibold">{s.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Hero image */}
+          <div className="relative">
+            <div className="relative aspect-square max-w-[520px] mx-auto">
+              <div className="absolute inset-0 bg-gradient-to-br from-mango/30 via-turmeric/20 to-transparent rounded-[3rem] blur-2xl" />
+              <img
+                src={welcomeHero}
+                alt="Home chef serving freshly cooked Bangladeshi food"
+                className="relative w-full h-full object-contain animate-float drop-shadow-2xl"
+                width={1024}
+                height={1024}
+              />
+              {/* Floating cards */}
+              <div className="absolute -left-2 sm:left-4 top-12 bg-card rounded-2xl shadow-xl px-3 py-2 border border-cocoa/5 animate-float-slow">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full bg-leaf/15 grid place-items-center">
+                    <ShieldCheck className="w-4 h-4 text-leaf" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-cocoa/60 font-semibold">100% Halal</div>
+                    <div className="text-xs font-bold">Verified kitchens</div>
+                  </div>
+                </div>
+              </div>
+              <div className="absolute -right-2 sm:right-4 bottom-16 bg-card rounded-2xl shadow-xl px-3 py-2 border border-cocoa/5 animate-float">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full bg-mango/30 grid place-items-center">
+                    <Clock className="w-4 h-4 text-cocoa" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-cocoa/60 font-semibold">Delivered hot</div>
+                    <div className="text-xs font-bold">In 30–45 min</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* DUAL CTA — Cook & Rider (Foodi-style) */}
+      <section className="relative bg-gradient-to-b from-cream to-mango/10 py-14 sm:py-20 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-10 sm:mb-14">
+            <div className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-turmeric mb-3">Join the family</div>
+            <h2 className="font-black text-3xl sm:text-5xl tracking-tight">Cook with us. Ride with us.</h2>
+            <p className="mt-3 text-cocoa/65 max-w-xl mx-auto">Two ways to earn with Ghorer Ranna — both built around your schedule.</p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-5 sm:gap-7">
+            {/* Cook card */}
+            <Link
+              to="/cooks"
+              className="group relative overflow-hidden rounded-3xl bg-card shadow-xl border border-cocoa/5 hover:shadow-2xl hover:-translate-y-1 transition-all"
+            >
+              <div className="grid grid-cols-[140px_1fr] sm:grid-cols-[200px_1fr]">
+                <div className="relative overflow-hidden">
+                  <img src={cookHero} alt="Home chef" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
+                  <div className="absolute inset-0 bg-gradient-to-tr from-cocoa/40 to-transparent" />
+                  <div className="absolute top-3 left-3 bg-mango text-cocoa text-[10px] font-black px-2 py-1 rounded-full uppercase tracking-wide">For Cooks</div>
+                </div>
+                <div className="p-4 sm:p-6">
+                  <div className="flex items-center gap-2 mb-2">
+                    <ChefHat className="w-5 h-5 text-turmeric" />
+                    <h3 className="font-black text-lg sm:text-xl">List your home kitchen</h3>
+                  </div>
+                  <p className="text-xs sm:text-sm text-cocoa/65 mb-4 leading-relaxed">
+                    Turn your ammar haath into income. Set your menu, your hours, your prices — we handle delivery & payments.
+                  </p>
+                  <div className="inline-flex items-center gap-1.5 text-cocoa font-bold text-sm group-hover:gap-3 transition-all">
+                    Become a chef <ArrowRight className="w-4 h-4" />
+                  </div>
+                </div>
+              </div>
+            </Link>
+
+            {/* Rider card */}
+            <Link
+              to="/rider"
+              className="group relative overflow-hidden rounded-3xl bg-card shadow-xl border border-cocoa/5 hover:shadow-2xl hover:-translate-y-1 transition-all"
+            >
+              <div className="grid grid-cols-[140px_1fr] sm:grid-cols-[200px_1fr]">
+                <div className="relative overflow-hidden">
+                  <img src={riderHero} alt="Delivery rider" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
+                  <div className="absolute inset-0 bg-gradient-to-tr from-cocoa/40 to-transparent" />
+                  <div className="absolute top-3 left-3 bg-leaf text-cream text-[10px] font-black px-2 py-1 rounded-full uppercase tracking-wide">For Riders</div>
+                </div>
+                <div className="p-4 sm:p-6">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Bike className="w-5 h-5 text-leaf" />
+                    <h3 className="font-black text-lg sm:text-xl">Become a Ghorer Rider</h3>
+                  </div>
+                  <p className="text-xs sm:text-sm text-cocoa/65 mb-4 leading-relaxed">
+                    Earn up to ৳25,000/month delivering hot home-cooked food across Dhaka. Flexible hours, weekly payouts.
+                  </p>
+                  <div className="inline-flex items-center gap-1.5 text-cocoa font-bold text-sm group-hover:gap-3 transition-all">
+                    Start riding <ArrowRight className="w-4 h-4" />
+                  </div>
+                </div>
+              </div>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* WHY GHORER RANNA */}
+      <section className="py-14 sm:py-24 px-4 sm:px-6 bg-cream">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12 sm:mb-16">
+            <div className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-turmeric mb-3">Why us</div>
+            <h2 className="font-black text-3xl sm:text-5xl tracking-tight max-w-2xl mx-auto leading-tight">
+              Not another restaurant app. <span className="bg-gradient-to-r from-turmeric to-mango bg-clip-text text-transparent">A home kitchen platform.</span>
+            </h2>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {[
+              {
+                icon: ChefHat,
+                color: "from-turmeric to-mango",
+                title: "Real home chefs",
+                desc: "Every dish cooked by a real person in a real home kitchen. No cloud kitchens, no factory food.",
+              },
+              {
+                icon: Utensils,
+                color: "from-mango to-turmeric",
+                title: "Authentic recipes",
+                desc: "Old-Dhaka kacchi, padma ilish, gram-style bhortas — recipes passed down generations.",
+              },
+              {
+                icon: PackageCheck,
+                color: "from-leaf to-leaf/70",
+                title: "Hot delivery",
+                desc: "Insulated delivery boxes & smart routing keep your food restaurant-fresh, every time.",
+              },
+              {
+                icon: Heart,
+                color: "from-cocoa to-cocoa/70",
+                title: "Support real people",
+                desc: "Every order goes directly to a home chef supporting their family. No middlemen.",
+              },
+            ].map((f, i) => (
+              <div
+                key={f.title}
+                className="group relative bg-card rounded-3xl p-5 sm:p-6 shadow-md hover:shadow-2xl border border-cocoa/5 hover:-translate-y-1.5 transition-all duration-300"
+                style={{ animationDelay: `${i * 100}ms` }}
+              >
+                <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${f.color} grid place-items-center mb-4 shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform`}>
+                  <f.icon className="w-6 h-6 text-cream" strokeWidth={2.5} />
+                </div>
+                <h3 className="font-black text-lg mb-2">{f.title}</h3>
+                <p className="text-sm text-cocoa/65 leading-relaxed">{f.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FOOD MARQUEE */}
+      <section className="py-12 sm:py-16 bg-gradient-to-r from-mango/15 via-turmeric/10 to-mango/15 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-8 text-center">
+          <div className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-turmeric mb-2">Today's menu</div>
+          <h2 className="font-black text-3xl sm:text-5xl tracking-tight">A taste of what's cooking</h2>
+        </div>
+        <div className="relative">
+          <div className="flex gap-4 sm:gap-6 animate-marquee">
+            {[...FOOD_STRIP, ...FOOD_STRIP].map((item, i) => (
+              <div key={i} className="shrink-0 w-44 sm:w-56 group">
+                <div className="relative rounded-2xl overflow-hidden shadow-lg aspect-[4/5] bg-cocoa/5">
+                  <img
+                    src={item.src}
+                    alt={item.name}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-cocoa/85 via-cocoa/30 to-transparent p-3 pt-10">
+                    <div className="font-bold text-cream text-sm">{item.name}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* HOW IT WORKS */}
+      <section className="py-14 sm:py-24 px-4 sm:px-6 bg-cream">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12 sm:mb-16">
+            <div className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-turmeric mb-3">How it works</div>
+            <h2 className="font-black text-3xl sm:text-5xl tracking-tight">Three steps to ghorer khabar</h2>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6 sm:gap-8 relative">
+            {/* connector line desktop */}
+            <div className="hidden md:block absolute top-12 left-[16%] right-[16%] h-0.5 bg-gradient-to-r from-turmeric via-mango to-leaf opacity-30" />
+
+            {[
+              { icon: Smartphone, num: "01", title: "Browse", desc: "Pick from hundreds of home-cooked dishes near you. Filter by cuisine, dietary need, or chef." },
+              { icon: ChefHat, num: "02", title: "Order", desc: "Your home chef gets the order instantly and starts cooking — fresh, just for you." },
+              { icon: PackageCheck, num: "03", title: "Enjoy", desc: "Our riders bring it to your door, hot and on time. Rate your chef and reorder anytime." },
+            ].map((s, i) => (
+              <div
+                key={s.num}
+                className="relative text-center group"
+                style={{ animationDelay: `${i * 150}ms` }}
+              >
+                <div className="relative inline-grid place-items-center w-24 h-24 rounded-full bg-gradient-to-br from-turmeric to-mango shadow-xl mb-5 group-hover:scale-110 transition-transform z-10">
+                  <s.icon className="w-10 h-10 text-cream" strokeWidth={2} />
+                  <div className="absolute -top-1 -right-1 bg-cocoa text-cream text-[10px] font-black px-2 py-1 rounded-full">{s.num}</div>
+                </div>
+                <h3 className="font-black text-xl mb-2">{s.title}</h3>
+                <p className="text-sm text-cocoa/65 max-w-xs mx-auto leading-relaxed">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-center mt-10 sm:mt-12">
+            <Link to="/faq" className="inline-flex items-center gap-1 text-sm font-bold text-cocoa border-b-2 border-mango hover:border-turmeric transition-colors pb-0.5">
+              Check out frequently asked questions <ChevronRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* TESTIMONIALS */}
+      <section className="py-14 sm:py-24 px-4 sm:px-6 bg-gradient-to-b from-cream to-mango/10">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <div className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-turmeric mb-3">Loved in Dhaka</div>
+            <h2 className="font-black text-3xl sm:text-5xl tracking-tight">From our family</h2>
+          </div>
+          <div className="grid md:grid-cols-3 gap-5 sm:gap-6">
+            {[
+              { name: "Rifah, Dhanmondi", quote: "Tasted exactly like my Nanu's kacchi. I cried a little. 10/10 will reorder.", stars: 5 },
+              { name: "Tanvir, Banani", quote: "Bhuna khichuri on a rainy day, delivered hot in 30 min. This app is dangerous.", stars: 5 },
+              { name: "Nusrat, Uttara", quote: "Finally, real home food without begging my mom to cook. The chefs are wonderful.", stars: 5 },
+            ].map((t) => (
+              <div key={t.name} className="bg-card rounded-3xl p-6 shadow-md border border-cocoa/5 hover:shadow-xl hover:-translate-y-1 transition-all">
+                <div className="flex gap-0.5 mb-3">
+                  {Array.from({ length: t.stars }).map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-turmeric text-turmeric" />
+                  ))}
+                </div>
+                <p className="text-sm text-cocoa/80 leading-relaxed mb-4">"{t.quote}"</p>
+                <div className="text-xs font-bold text-cocoa/60 uppercase tracking-wider">— {t.name}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FINAL CTA */}
+      <section className="relative py-16 sm:py-24 px-4 sm:px-6 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-turmeric via-mango to-turmeric" />
+        <div aria-hidden className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 30%, rgba(255,255,255,0.4) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(255,255,255,0.3) 0%, transparent 40%)" }} />
+        <div className="relative max-w-4xl mx-auto text-center">
+          <img src={logo} alt="" className="w-16 h-16 mx-auto mb-5 rounded-2xl shadow-xl animate-float" />
+          <h2 className="font-black text-4xl sm:text-6xl tracking-tight text-cocoa leading-[0.95]">
+            Hungry for ghorer khabar?
+          </h2>
+          <p className="mt-4 text-base sm:text-lg text-cocoa/75 max-w-xl mx-auto">
+            Sign up in 30 seconds. Your first home-cooked meal is one tap away.
+          </p>
+          <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+            <Link
+              to="/auth"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-cocoa text-cream px-8 py-4 text-base font-black shadow-2xl hover:scale-105 hover:bg-cocoa/90 transition-all"
+            >
+              Get started — it's free <ArrowRight className="w-5 h-5" />
+            </Link>
+            <Link
+              to="/cooks"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-cream/90 backdrop-blur text-cocoa px-8 py-4 text-base font-black border-2 border-cocoa/10 hover:bg-cream transition-all"
+            >
+              I'm a home chef
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="bg-cocoa text-cream/80 py-12 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
+            <div>
+              <div className="flex items-center gap-2.5 mb-4">
+                <img src={logo} alt="" className="h-10 w-10 rounded-xl object-contain" />
+                <div className="font-black text-cream text-lg">Ghorer Ranna</div>
+              </div>
+              <p className="text-sm leading-relaxed">
+                Bangladesh's home kitchen platform. Real home chefs. Real flavors. Delivered across Dhaka.
+              </p>
+            </div>
+            <div>
+              <div className="text-cream font-black mb-3 text-sm uppercase tracking-wider">For you</div>
+              <ul className="space-y-2 text-sm">
+                <li><Link to="/auth" className="hover:text-mango transition-colors">Order food</Link></li>
+                <li><Link to="/faq" className="hover:text-mango transition-colors">FAQ</Link></li>
+                <li><Link to="/refund-policy" className="hover:text-mango transition-colors">Refund policy</Link></li>
+              </ul>
+            </div>
+            <div>
+              <div className="text-cream font-black mb-3 text-sm uppercase tracking-wider">Join us</div>
+              <ul className="space-y-2 text-sm">
+                <li><Link to="/cooks" className="hover:text-mango transition-colors">Become a chef</Link></li>
+                <li><Link to="/rider" className="hover:text-mango transition-colors">Become a rider</Link></li>
+              </ul>
+            </div>
+            <div>
+              <div className="text-cream font-black mb-3 text-sm uppercase tracking-wider">Legal</div>
+              <ul className="space-y-2 text-sm">
+                <li><Link to="/terms" className="hover:text-mango transition-colors">Terms & conditions</Link></li>
+                <li><Link to="/privacy" className="hover:text-mango transition-colors">Privacy policy</Link></li>
+              </ul>
+            </div>
+          </div>
+          <div className="pt-6 border-t border-cream/10 text-xs text-cream/50 text-center">
+            © {new Date().getFullYear()} Ghorer Ranna. Cooked with love in Dhaka.
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
