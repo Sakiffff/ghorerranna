@@ -1719,7 +1719,7 @@ function CheckoutDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto fancy-scroll">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl text-cocoa">Checkout</DialogTitle>
           <DialogDescription>Choose how you'd like to pay and where we should deliver.</DialogDescription>
@@ -2055,7 +2055,7 @@ function ChefSignupDialog({
           {children}
         </DialogTrigger>
       ) : null}
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto fancy-scroll">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl text-cocoa">Become a Home Chef 👩‍🍳</DialogTitle>
           <DialogDescription>Just 3 things: your kitchen, your food photos, your prices. Takes 5 minutes.</DialogDescription>
