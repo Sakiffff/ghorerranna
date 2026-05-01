@@ -1266,7 +1266,10 @@ function ChefsGrid({
                         <b className="text-cocoa">{Number(c.chef.rating).toFixed(1)}</b>
                         <span>({c.chef.rating_count})</span>
                       </span>
-                      <span>📍 {c.chef.area}</span>
+                      <span className="flex items-center gap-2">
+                        {c.prep_time_minutes ? <span className="text-leaf font-semibold">⏱️ ~{c.prep_time_minutes}m</span> : null}
+                        <span>📍 {c.chef.area}</span>
+                      </span>
                     </div>
                     {(() => {
                       const av = getAvailability(c.chef);
