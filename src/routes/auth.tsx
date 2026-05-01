@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import logo from "@/assets/logo.png";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -31,7 +32,7 @@ function AuthPage() {
     <div className="min-h-screen bg-gradient-to-br from-mango/40 via-cream to-background grid place-items-center px-4 py-10">
       <div className="w-full max-w-md">
         <Link to="/" className="flex items-center gap-2 justify-center mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-primary grid place-items-center text-3xl shadow-md rotate-[-6deg]">🍲</div>
+          <img src={logo} alt="Ghorer Ranna" className="w-12 h-12 rounded-2xl object-contain shadow-md" />
           <div className="leading-tight">
             <div className="font-display font-black text-2xl text-cocoa">Ghorer Ranna</div>
             <div className="text-[10px] tracking-widest text-muted-foreground uppercase">ঘরের রান্না</div>
