@@ -957,6 +957,18 @@ function ProfileMenu({
           </div>
 
           <div className="py-1.5">
+            <div className="sm:hidden">
+              <MenuRow
+                icon={<ShoppingBag className="w-4 h-4" />}
+                label="Cart"
+                sub={cartCount > 0 ? `${cartCount} item${cartCount === 1 ? "" : "s"}` : "Empty"}
+                onClick={() => {
+                  setOpen(false);
+                  onOpenCart();
+                }}
+                highlight={cartCount > 0}
+              />
+            </div>
             <MenuRow
               icon={<Pencil className="w-4 h-4" />}
               label="Edit name"
