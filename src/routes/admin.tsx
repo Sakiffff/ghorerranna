@@ -747,9 +747,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
   if (loading) return <Loading />;
 
   const totalOwed = Array.from(owedByChef.values()).reduce((s, v) => s + v.net, 0);
-  const totalFees = Array.from(owedByChef.values()).reduce((s, v) => s + v.fee, 0);
   const totalPaidLifetime = payouts.reduce((s, p) => s + p.net_amount, 0);
-  const totalFeesLifetime = payouts.reduce((s, p) => s + p.platform_fee, 0);
 
   return (
     <div className="space-y-4">
