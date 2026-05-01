@@ -199,14 +199,13 @@ function CooksPage() {
       </section>
 
       {/* WHO COOKS */}
-      <section className="relative py-16 px-5 overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-gradient-to-br from-cocoa via-cocoa to-leaf/40" />
-        <div className="absolute inset-0 -z-10 opacity-30 [background:radial-gradient(circle_at_30%_50%,oklch(0.85_0.16_90/0.5)_0%,transparent_50%)]" />
-        <div className="max-w-3xl mx-auto text-center text-cream animate-fade-in">
-          <h2 className="font-display font-black text-3xl md:text-5xl">
+      <section className="relative py-16 px-5 overflow-hidden bg-gradient-to-br from-cocoa via-cocoa to-leaf/40">
+        <div className="absolute inset-0 opacity-30 pointer-events-none [background:radial-gradient(circle_at_30%_50%,oklch(0.85_0.16_90/0.5)_0%,transparent_50%)]" />
+        <div className="relative z-10 max-w-3xl mx-auto text-center text-cream animate-fade-in">
+          <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl leading-tight">
             Who cooks <span className="text-mango italic">with us?</span>
           </h2>
-          <p className="mt-5 text-base sm:text-lg opacity-90 max-w-xl mx-auto">
+          <p className="mt-5 text-sm sm:text-base md:text-lg opacity-90 max-w-xl mx-auto px-2">
             Mothers feeding their families. Retirees who love to cook. Students earning tuition.
             Aunties with secret biriyani recipes. <span className="font-bold text-mango">If you cook with love, we want you.</span>
           </p>
