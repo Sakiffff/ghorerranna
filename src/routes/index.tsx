@@ -1413,12 +1413,12 @@ function DishDialog({
         if (!o) onClose();
       }}
     >
-      <DialogContent className="max-w-2xl p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl p-0 overflow-hidden max-h-[90vh] overflow-y-auto fancy-scroll">
         {dish && (
           <>
             <div className="relative aspect-[16/9]">
               <img src={dish.photo_url ?? FALLBACK_DISH_IMG} alt={dish.name} className="w-full h-full object-cover" />
-              <button onClick={() => toggleFav(dish.id)} className="absolute top-3 right-3 w-10 h-10 rounded-full bg-background/95 grid place-items-center" aria-label="Save">
+              <button onClick={() => toggleFav(dish.id)} className="absolute top-3 left-3 w-10 h-10 rounded-full bg-background/95 backdrop-blur grid place-items-center shadow-md hover:scale-105 transition" aria-label="Save">
                 <Heart className={`w-5 h-5 ${isFav ? "fill-red-500 text-red-500" : "text-cocoa"}`} />
               </button>
             </div>
@@ -1719,7 +1719,7 @@ function CheckoutDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto fancy-scroll">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl text-cocoa">Checkout</DialogTitle>
           <DialogDescription>Choose how you'd like to pay and where we should deliver.</DialogDescription>
@@ -2055,7 +2055,7 @@ function ChefSignupDialog({
           {children}
         </DialogTrigger>
       ) : null}
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto fancy-scroll">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl text-cocoa">Become a Home Chef 👩‍🍳</DialogTitle>
           <DialogDescription>Just 3 things: your kitchen, your food photos, your prices. Takes 5 minutes.</DialogDescription>
