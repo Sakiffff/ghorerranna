@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import logo from "@/assets/logo.png";
+import { BackButton } from "@/components/back-button";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
