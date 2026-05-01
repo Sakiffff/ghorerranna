@@ -1,23 +1,95 @@
 export type Cuisine =
   | "Biriyani"
-  | "Maach-Bhaat"
-  | "Bhorta"
-  | "Pitha"
+  | "Kacchi"
   | "Tehari"
+  | "Morog Polao"
   | "Khichuri"
-  | "Iftar"
+  | "Maach-Bhaat"
+  | "Ilish"
+  | "Chingri"
+  | "Shutki"
+  | "Bhorta"
+  | "Bhaji"
+  | "Daal"
+  | "Shobji"
+  | "Murgi"
+  | "Gosht"
+  | "Kebab"
+  | "Haleem"
+  | "Nehari"
+  | "Paya"
+  | "Kalo Bhuna"
+  | "Rezala"
+  | "Korma"
+  | "Pitha"
   | "Mishti"
+  | "Roshogolla"
+  | "Firni"
+  | "Payesh"
+  | "Halua"
+  | "Iftar"
+  | "Chatpati"
+  | "Fuchka"
+  | "Singara"
+  | "Shingara-Samosa"
+  | "Paratha"
+  | "Luchi"
+  | "Naan-Roti"
+  | "Bhuna Khichuri"
+  | "Panta-Ilish"
+  | "Shorshe Maach"
+  | "Doi"
+  | "Borhani"
+  | "Faluda"
+  | "Street Food"
+  | "Breakfast"
   | "Other";
 
 export const CUISINES: { name: Cuisine; emoji: string }[] = [
   { name: "Biriyani", emoji: "🍚" },
-  { name: "Maach-Bhaat", emoji: "🐟" },
-  { name: "Bhorta", emoji: "🌶️" },
-  { name: "Pitha", emoji: "🥮" },
+  { name: "Kacchi", emoji: "🍖" },
   { name: "Tehari", emoji: "🍛" },
+  { name: "Morog Polao", emoji: "🍗" },
   { name: "Khichuri", emoji: "🍲" },
-  { name: "Iftar", emoji: "🌙" },
+  { name: "Bhuna Khichuri", emoji: "🥘" },
+  { name: "Maach-Bhaat", emoji: "🐟" },
+  { name: "Ilish", emoji: "🐠" },
+  { name: "Panta-Ilish", emoji: "🍶" },
+  { name: "Shorshe Maach", emoji: "🌾" },
+  { name: "Chingri", emoji: "🦐" },
+  { name: "Shutki", emoji: "🌶" },
+  { name: "Bhorta", emoji: "🌶️" },
+  { name: "Bhaji", emoji: "🥬" },
+  { name: "Shobji", emoji: "🥕" },
+  { name: "Daal", emoji: "🫘" },
+  { name: "Murgi", emoji: "🍗" },
+  { name: "Gosht", emoji: "🥩" },
+  { name: "Kebab", emoji: "🍢" },
+  { name: "Haleem", emoji: "🥣" },
+  { name: "Nehari", emoji: "🍜" },
+  { name: "Paya", emoji: "🦴" },
+  { name: "Kalo Bhuna", emoji: "🍛" },
+  { name: "Rezala", emoji: "🥘" },
+  { name: "Korma", emoji: "🍲" },
+  { name: "Paratha", emoji: "🫓" },
+  { name: "Luchi", emoji: "🥯" },
+  { name: "Naan-Roti", emoji: "🍞" },
+  { name: "Breakfast", emoji: "🌅" },
+  { name: "Pitha", emoji: "🥮" },
   { name: "Mishti", emoji: "🍡" },
+  { name: "Roshogolla", emoji: "⚪" },
+  { name: "Firni", emoji: "🍮" },
+  { name: "Payesh", emoji: "🥛" },
+  { name: "Halua", emoji: "🍯" },
+  { name: "Doi", emoji: "🥣" },
+  { name: "Borhani", emoji: "🥤" },
+  { name: "Faluda", emoji: "🍨" },
+  { name: "Iftar", emoji: "🌙" },
+  { name: "Chatpati", emoji: "🥗" },
+  { name: "Fuchka", emoji: "🫧" },
+  { name: "Singara", emoji: "🔺" },
+  { name: "Shingara-Samosa", emoji: "🥟" },
+  { name: "Street Food", emoji: "🛺" },
   { name: "Other", emoji: "✨" },
 ];
 
