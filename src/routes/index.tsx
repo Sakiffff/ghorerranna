@@ -978,7 +978,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
       <div className="absolute inset-0 -z-10 bg-gradient-to-br from-mango/40 via-cream to-background" />
       <div className="absolute -top-20 -right-20 w-96 h-96 rounded-full bg-primary/30 blur-3xl -z-10" />
       <div className="absolute bottom-0 -left-20 w-96 h-96 rounded-full bg-leaf/20 blur-3xl -z-10" />
-      <div className="max-w-7xl mx-auto px-5 py-16 md:py-24 grid md:grid-cols-2 gap-12 items-center">
+      <div className="max-w-7xl mx-auto px-5 pt-6 pb-16 md:pt-10 md:pb-20 grid md:grid-cols-2 gap-12 items-center">
         <div>
           <div className="inline-flex items-center gap-2 bg-cocoa text-cream rounded-full px-4 py-1.5 text-xs font-semibold mb-6">
             <span className="w-2 h-2 rounded-full bg-turmeric animate-pulse" />
