@@ -1164,10 +1164,14 @@ function ChefsGrid({
         <div className="mb-6 rounded-3xl border-2 border-mango/40 bg-gradient-to-r from-mango/15 via-turmeric/10 to-leaf/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">
           <img src={iconTrophy} alt="Trophy" loading="lazy" width={64} height={64} className="shrink-0 h-14 w-14 object-contain drop-shadow-md" />
           <div className="flex-1 min-w-0">
-            <div className="font-display font-black text-cocoa text-base sm:text-lg leading-tight">
-              First 20 chefs get the <span className="bg-cocoa text-cream px-2 py-0.5 rounded-full text-sm align-middle">Founding Chef</span> badge
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+            <h3 className="font-display font-black text-cocoa text-lg sm:text-xl leading-tight">
+              First 20 chefs get the{" "}
+              <span className="inline-flex items-center bg-cocoa text-cream px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-bold tracking-wide align-middle">
+                Founding Chef
+              </span>{" "}
+              badge
+            </h3>
+            <p className="font-display text-sm sm:text-[15px] text-cocoa/70 mt-1.5 leading-snug">
               Permanent #1–#20 badge on your kitchen and top placement in search — for life. Cook from home, keep 100% of your food earnings, get paid weekly.
             </p>
           </div>
