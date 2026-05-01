@@ -35,10 +35,6 @@ import {
   User as UserIcon,
   Pencil,
   ChevronRight,
-  Home,
-  UtensilsCrossed,
-  Trophy,
-  CookingPot,
 
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -73,6 +69,11 @@ import cuisineKhichuri from "@/assets/cuisine-khichuri.jpg";
 import cuisineIftar from "@/assets/cuisine-iftar.jpg";
 import cuisineMishti from "@/assets/cuisine-mishti.jpg";
 import cuisineOther from "@/assets/cuisine-other.jpg";
+import chefWoman from "@/assets/chef-woman.jpg";
+import stepHome from "@/assets/step-home.png";
+import stepPhone from "@/assets/step-phone.png";
+import stepMeal from "@/assets/step-meal.png";
+import iconTrophy from "@/assets/icon-trophy.png";
 
 const CUISINE_PHOTOS: Record<string, string> = {
   All: cuisineAll,
@@ -1161,9 +1162,7 @@ function ChefsGrid({
 
         {/* Founding chef perks banner */}
         <div className="mb-6 rounded-3xl border-2 border-mango/40 bg-gradient-to-r from-mango/15 via-turmeric/10 to-leaf/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">
-          <div className="shrink-0 h-12 w-12 rounded-full bg-mango/20 ring-2 ring-mango/40 flex items-center justify-center">
-            <Trophy className="w-6 h-6 text-mango" strokeWidth={2.25} />
-          </div>
+          <img src={iconTrophy} alt="Trophy" loading="lazy" width={64} height={64} className="shrink-0 h-14 w-14 object-contain drop-shadow-md" />
           <div className="flex-1 min-w-0">
             <div className="font-display font-black text-cocoa text-base sm:text-lg leading-tight">
               First 20 chefs get the <span className="bg-cocoa text-cream px-2 py-0.5 rounded-full text-sm align-middle">Founding Chef</span> badge
@@ -2290,9 +2289,9 @@ function ChefSignupDialog({
 
 function HowItWorks() {
   const steps = [
-    { n: "01", t: "Pick your kitchen", d: "Browse home chefs near you. Read reviews from real neighbors.", Icon: Home },
-    { n: "02", t: "Order your khabar", d: "Place an order for lunch or dinner.", Icon: Smartphone },
-    { n: "03", t: "Eat like family", d: "Hot, fresh, home-cooked food delivered.", Icon: UtensilsCrossed },
+    { n: "01", t: "Pick your kitchen", d: "Browse home chefs near you. Read reviews from real neighbors.", img: stepHome },
+    { n: "02", t: "Order your khabar", d: "Place an order for lunch or dinner.", img: stepPhone },
+    { n: "03", t: "Eat like family", d: "Hot, fresh, home-cooked food delivered.", img: stepMeal },
   ];
   return (
     <section className="py-16 md:py-24 bg-cream">
@@ -2301,11 +2300,16 @@ function HowItWorks() {
         <p className="text-center text-muted-foreground mb-12">Three steps. Zero hassle. All ghorer khabar.</p>
         <div className="grid md:grid-cols-3 gap-6">
           {steps.map((s, i) => (
-            <div key={s.n} className={`relative bg-background rounded-3xl p-8 border border-border ${i === 1 ? "md:translate-y-6" : ""}`}>
-              <div className="absolute -top-7 left-8 h-14 w-14 rounded-2xl bg-cocoa text-cream flex items-center justify-center shadow-lg ring-4 ring-cream">
-                <s.Icon className="w-7 h-7" strokeWidth={2} />
-              </div>
-              <div className="mt-10 font-display font-black text-5xl text-mango">{s.n}</div>
+            <div key={s.n} className={`relative bg-background rounded-3xl p-8 pt-14 border border-border ${i === 1 ? "md:translate-y-6" : ""}`}>
+              <img
+                src={s.img}
+                alt={s.t}
+                loading="lazy"
+                width={120}
+                height={120}
+                className="absolute -top-10 left-6 w-24 h-24 object-contain drop-shadow-xl"
+              />
+              <div className="font-display font-black text-5xl text-mango">{s.n}</div>
               <h3 className="font-display font-bold text-2xl text-cocoa mt-2">{s.t}</h3>
               <p className="text-muted-foreground mt-2">{s.d}</p>
             </div>
@@ -2320,9 +2324,8 @@ function ChefCTA() {
   return (
     <section id="become-chef" className="py-16 md:py-24">
       <div className="max-w-6xl mx-auto px-5">
-        <div className="relative overflow-hidden rounded-[2.5rem] bg-cocoa text-cream p-10 md:p-16">
-          <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-primary/30 blur-3xl" />
-          <CookingPot className="absolute -left-10 bottom-0 w-[28rem] h-[28rem] text-cream/5 pointer-events-none" strokeWidth={1.25} />
+        <div className="relative overflow-hidden rounded-[2.5rem] bg-cocoa text-cream p-10 md:p-16 grid md:grid-cols-2 gap-8 items-center">
+          <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-primary/30 blur-3xl pointer-events-none" />
           <div className="relative max-w-2xl">
             <div className="text-mango font-semibold text-sm uppercase tracking-widest mb-3">For home chefs</div>
             <h2 className="font-display font-black text-4xl md:text-6xl leading-[1]">
@@ -2337,6 +2340,17 @@ function ChefCTA() {
                 Start cooking with us →
               </button>
             </ChefSignupDialog>
+          </div>
+          <div className="relative hidden md:block">
+            <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-mango/30 to-primary/20 blur-2xl" />
+            <img
+              src={chefWoman}
+              alt="Confident home chef"
+              loading="lazy"
+              width={1024}
+              height={1280}
+              className="relative w-full max-w-md mx-auto rounded-[2rem] object-cover aspect-[4/5] shadow-2xl ring-4 ring-mango/30"
+            />
           </div>
         </div>
       </div>
