@@ -327,10 +327,22 @@ function Index() {
         authLoading={authLoading}
       />
       {!user && !authLoading && (
-        <div className="bg-leaf text-cream text-center text-sm py-2 px-4">
-          🎉 Sign up and get <b>৳100 off</b> your first order —{" "}
-          <Link to="/auth" className="underline font-bold">create account</Link>
-        </div>
+        <Link
+          to="/auth"
+          className="signup-strip group flex items-center justify-center gap-2 sm:gap-3 px-4 py-2.5 text-cream"
+        >
+          <span className="signup-strip__badge">
+            <BadgeCheck className="w-3.5 h-3.5" strokeWidth={2.5} />
+            <span>New here</span>
+          </span>
+          <span className="text-[13px] sm:text-sm font-medium tracking-tight">
+            Get <b className="font-extrabold">৳100 off</b> your first order
+          </span>
+          <span className="signup-strip__cta hidden xs:inline-flex">
+            Create account
+            <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={2.5} />
+          </span>
+        </Link>
       )}
       <Hero onOrder={() => document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" })} />
       <CuisineStrip selected={cuisine} onSelect={setCuisine} />
