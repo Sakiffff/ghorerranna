@@ -35,10 +35,6 @@ import {
   User as UserIcon,
   Pencil,
   ChevronRight,
-  Home,
-  UtensilsCrossed,
-  Trophy,
-  CookingPot,
 
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
