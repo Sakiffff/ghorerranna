@@ -2385,27 +2385,57 @@ function ChefSignupDialog({
           {children}
         </DialogTrigger>
       ) : null}
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto fancy-scroll">
-        <DialogHeader>
-          <DialogTitle className="font-display text-2xl text-cocoa">Become a Home Chef 👩‍🍳</DialogTitle>
-          <DialogDescription>Just 3 things: your kitchen, your food photos, your prices. Takes 5 minutes.</DialogDescription>
-        </DialogHeader>
+      <DialogContent className="p-0 gap-0 max-w-2xl w-[calc(100vw-1rem)] sm:w-full max-h-[92vh] sm:max-h-[90vh] overflow-hidden flex flex-col rounded-3xl">
+        {/* Polished gradient header */}
+        <div className="relative shrink-0 px-5 sm:px-7 pt-6 pb-5 bg-gradient-to-br from-mango/25 via-cream to-leaf/15 border-b border-border">
+          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-mango/20 blur-3xl pointer-events-none" />
+          <div className="relative flex items-start gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-cocoa text-cream grid place-items-center text-2xl shrink-0 shadow-lg">
+              👩‍🍳
+            </div>
+            <div className="flex-1 min-w-0">
+              <DialogHeader className="space-y-1 text-left">
+                <DialogTitle className="font-display text-xl sm:text-2xl text-cocoa leading-tight">
+                  Become a Home Chef
+                </DialogTitle>
+                <DialogDescription className="text-xs sm:text-sm text-cocoa/70">
+                  Your kitchen, your food, your prices — live in 5 minutes.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="mt-3 flex items-center gap-2 text-[11px] sm:text-xs">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-background/80 border border-border text-cocoa font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-leaf" /> Free to list
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-background/80 border border-border text-cocoa font-semibold">
+                  ⏱ ~5 min
+                </span>
+                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-background/80 border border-border text-cocoa font-semibold">
+                  💰 Keep what you earn
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
 
-        <div className="space-y-6">
+        {/* Scrollable body */}
+        <div className="flex-1 overflow-y-auto fancy-scroll px-5 sm:px-7 py-5 sm:py-6 space-y-7">
           {/* Step 1: Kitchen */}
-          <section className="space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-full bg-cocoa text-cream grid place-items-center font-bold text-sm">1</span>
-              <h4 className="font-display font-bold text-lg text-cocoa">About your kitchen</h4>
+          <section className="space-y-4">
+            <div className="flex items-center gap-3">
+              <span className="w-8 h-8 rounded-full bg-cocoa text-cream grid place-items-center font-display font-black text-sm shadow-md">1</span>
+              <div>
+                <h4 className="font-display font-bold text-base sm:text-lg text-cocoa leading-tight">About your kitchen</h4>
+                <p className="text-[11px] text-muted-foreground">Tell customers who you are.</p>
+              </div>
             </div>
 
-            <label className="flex items-center gap-4 cursor-pointer rounded-2xl border-2 border-dashed border-border bg-cream p-4 hover:border-leaf transition">
-              <div className="w-20 h-20 rounded-2xl bg-background border border-border overflow-hidden grid place-items-center shrink-0">
-                {photoPreview ? <img src={photoPreview} alt="Kitchen" className="w-full h-full object-cover" /> : <span className="text-3xl">📸</span>}
+            <label className="flex items-center gap-3 sm:gap-4 cursor-pointer rounded-2xl border-2 border-dashed border-border bg-cream/60 p-3 sm:p-4 hover:border-leaf hover:bg-cream transition">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-background border border-border overflow-hidden grid place-items-center shrink-0">
+                {photoPreview ? <img src={photoPreview} alt="Kitchen" className="w-full h-full object-cover" /> : <span className="text-2xl sm:text-3xl">📸</span>}
               </div>
-              <div className="flex-1">
-                <div className="font-bold text-cocoa">{photoPreview ? "Change kitchen photo" : "Add a photo of you or your kitchen"}</div>
-                <div className="text-xs text-muted-foreground mt-0.5">Customers love seeing the chef behind the food.</div>
+              <div className="flex-1 min-w-0">
+                <div className="font-bold text-cocoa text-sm sm:text-base truncate">{photoPreview ? "Change kitchen photo" : "Add a photo of you or your kitchen"}</div>
+                <div className="text-[11px] sm:text-xs text-muted-foreground mt-0.5">Customers love seeing the chef behind the food.</div>
               </div>
               <input
                 type="file"
@@ -2442,44 +2472,46 @@ function ChefSignupDialog({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border bg-cream/50 p-3 space-y-2">
+            <div className="rounded-2xl border border-border bg-gradient-to-br from-cream to-cream/40 p-3 sm:p-4 space-y-3">
               <div className="flex items-center gap-2">
-                <span className="text-lg">🕒</span>
-                <div>
-                  <div className="font-display font-bold text-cocoa text-sm">Kitchen hours (Asia/Dhaka time)</div>
-                  <div className="text-[11px] text-muted-foreground">Customers will see when you're open & by when to order today.</div>
+                <span className="w-8 h-8 rounded-xl bg-mango/20 grid place-items-center text-base shrink-0">🕒</span>
+                <div className="min-w-0">
+                  <div className="font-display font-bold text-cocoa text-sm">Kitchen hours <span className="font-normal text-muted-foreground text-[11px]">(Asia/Dhaka)</span></div>
+                  <div className="text-[11px] text-muted-foreground">When you're open & by when to order today.</div>
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <Label htmlFor="ot" className="text-[11px]">Opens</Label>
-                  <Input id="ot" type="time" value={form.open_time} onChange={(e) => setForm({ ...form, open_time: e.target.value })} />
+                  <Label htmlFor="ot" className="text-[11px] text-muted-foreground">Opens</Label>
+                  <Input id="ot" type="time" value={form.open_time} onChange={(e) => setForm({ ...form, open_time: e.target.value })} className="h-10 text-sm" />
                 </div>
                 <div>
-                  <Label htmlFor="ct" className="text-[11px]">Closes</Label>
-                  <Input id="ct" type="time" value={form.close_time} onChange={(e) => setForm({ ...form, close_time: e.target.value })} />
+                  <Label htmlFor="ct" className="text-[11px] text-muted-foreground">Closes</Label>
+                  <Input id="ct" type="time" value={form.close_time} onChange={(e) => setForm({ ...form, close_time: e.target.value })} className="h-10 text-sm" />
                 </div>
                 <div>
-                  <Label htmlFor="cut" className="text-[11px]">Order by</Label>
-                  <Input id="cut" type="time" value={form.order_cutoff_time} onChange={(e) => setForm({ ...form, order_cutoff_time: e.target.value })} />
+                  <Label htmlFor="cut" className="text-[11px] text-muted-foreground">Order by</Label>
+                  <Input id="cut" type="time" value={form.order_cutoff_time} onChange={(e) => setForm({ ...form, order_cutoff_time: e.target.value })} className="h-10 text-sm" />
                 </div>
               </div>
-              <p className="text-[11px] text-muted-foreground">"Order by" is the latest time today's orders are accepted (e.g. 8:00 PM if you cook for delivery by 10 PM).</p>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">"Order by" is the latest time today's orders are accepted (e.g. 8:00 PM if you cook for delivery by 10 PM).</p>
             </div>
           </section>
 
           {/* Step 2: Menu */}
-          <section className="space-y-3 border-t border-border pt-5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="w-7 h-7 rounded-full bg-cocoa text-cream grid place-items-center font-bold text-sm">2</span>
-                <h4 className="font-display font-bold text-lg text-cocoa">Your dishes & prices</h4>
+          <section className="space-y-4 border-t border-border pt-6">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-8 h-8 rounded-full bg-cocoa text-cream grid place-items-center font-display font-black text-sm shadow-md shrink-0">2</span>
+                <div className="min-w-0">
+                  <h4 className="font-display font-bold text-base sm:text-lg text-cocoa leading-tight">Your dishes & prices</h4>
+                  <p className="text-[11px] text-muted-foreground">A photo, a name, a price. That's it.</p>
+                </div>
               </div>
-              <Button type="button" onClick={addMenuItem} variant="outline" size="sm" className="rounded-full">
-                <Plus className="w-4 h-4 mr-1" /> Add dish
+              <Button type="button" onClick={addMenuItem} variant="outline" size="sm" className="rounded-full shrink-0">
+                <Plus className="w-4 h-4 mr-1" /> Add
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground -mt-1">Add a clear photo, the dish name, and the price. That's it.</p>
 
             <div className="space-y-4">
               {menu.map((m, i) => (
@@ -2634,13 +2666,22 @@ function ChefSignupDialog({
           </section>
         </div>
 
-        <DialogFooter className="mt-2">
-          <Button onClick={handleSubmit} disabled={busy} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-6 text-base">
+        {/* Sticky footer CTA */}
+        <div className="shrink-0 border-t border-border bg-background/95 backdrop-blur px-5 sm:px-7 py-3 sm:py-4">
+          <Button
+            onClick={handleSubmit}
+            disabled={busy}
+            className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-5 sm:py-6 text-sm sm:text-base shadow-lg shadow-cocoa/20 transition-transform hover:scale-[1.01] disabled:hover:scale-100"
+          >
             {busy ? "Publishing your kitchen…" : "🚀 Publish my kitchen & start earning"}
           </Button>
-        </DialogFooter>
+          <p className="text-[10px] sm:text-[11px] text-muted-foreground text-center mt-2">
+            By publishing, you agree to keep your menu accurate & cook with care.
+          </p>
+        </div>
       </DialogContent>
     </Dialog>
+
   );
 }
 
