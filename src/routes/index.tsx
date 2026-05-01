@@ -1243,7 +1243,11 @@ function CuisineStrip({ selected, onSelect }: { selected: Cuisine | "All"; onSel
                     className={`h-14 w-14 rounded-full object-cover ring-2 ${active ? "ring-cream/40" : "ring-border"}`}
                   />
                 ) : (
-                  <span className="text-3xl">{c.emoji}</span>
+                  <span
+                    className={`h-14 w-14 rounded-full flex items-center justify-center text-2xl ring-2 ${active ? "ring-cream/40 bg-cream/10" : "ring-border bg-muted"}`}
+                  >
+                    {c.emoji}
+                  </span>
                 )}
                 <span className="text-sm font-semibold">{c.name}</span>
               </button>
