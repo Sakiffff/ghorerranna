@@ -926,11 +926,16 @@ function ProfileMenu({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <button
-            className="w-10 h-10 rounded-full bg-gradient-to-br from-mango via-primary to-leaf text-cream font-display font-black grid place-items-center shadow-md hover:shadow-lg ring-2 ring-background hover:ring-leaf/40 transition-all"
+            className="relative w-10 h-10 rounded-full bg-gradient-to-br from-mango via-primary to-leaf text-cream font-display font-black grid place-items-center shadow-md hover:shadow-lg ring-2 ring-background hover:ring-leaf/40 transition-all"
             aria-label="Profile menu"
             title="Profile"
           >
             {initial}
+            {cartCount > 0 && (
+              <span className="sm:hidden absolute -top-1 -right-1 bg-cocoa text-cream text-[10px] font-black w-5 h-5 grid place-items-center rounded-full ring-2 ring-background">
+                {cartCount}
+              </span>
+            )}
           </button>
         </PopoverTrigger>
         <PopoverContent align="end" className="w-72 p-0 rounded-2xl overflow-hidden border-border shadow-xl">
