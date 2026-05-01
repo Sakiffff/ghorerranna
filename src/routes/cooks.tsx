@@ -34,11 +34,10 @@ function CooksPage() {
       <LegalHeader />
 
       {/* HERO */}
-      <section className="relative">
-        <div className="absolute inset-0 -z-10 bg-gradient-to-br from-mango via-turmeric to-mango" />
-        <div className="absolute inset-0 -z-10 opacity-40 [background:radial-gradient(circle_at_20%_20%,oklch(0.97_0.02_85)_0%,transparent_55%),radial-gradient(circle_at_80%_80%,oklch(0.62_0.13_145/0.4)_0%,transparent_55%)]" />
-        <div className="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-cream/40 blur-3xl animate-float -z-10" />
-        <div className="absolute top-40 -right-24 w-80 h-80 rounded-full bg-leaf/20 blur-3xl animate-float -z-10" style={{ animationDelay: "1.2s" }} />
+      <section className="relative isolate overflow-hidden bg-gradient-to-br from-mango via-turmeric to-mango">
+        <div className="absolute inset-0 opacity-40 pointer-events-none [background:radial-gradient(circle_at_20%_20%,oklch(0.97_0.02_85)_0%,transparent_55%),radial-gradient(circle_at_80%_80%,oklch(0.62_0.13_145/0.4)_0%,transparent_55%)]" />
+        <div className="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-cream/40 blur-3xl animate-float pointer-events-none" />
+        <div className="absolute top-40 -right-24 w-80 h-80 rounded-full bg-leaf/20 blur-3xl animate-float pointer-events-none" style={{ animationDelay: "1.2s" }} />
 
         <div className="max-w-6xl mx-auto px-5 lg:px-10 pt-10 pb-16 lg:pt-20 lg:pb-28 grid lg:grid-cols-2 gap-10 lg:gap-6 items-center">
           {/* LEFT */}
@@ -47,13 +46,13 @@ function CooksPage() {
               <Sparkles className="w-3.5 h-3.5 text-mango" />
               Now onboarding home chefs
             </div>
-            <h1 className="mt-5 font-display font-black leading-[0.95] tracking-tight text-5xl sm:text-6xl lg:text-7xl">
+            <h1 className="mt-5 font-display font-black leading-[0.95] tracking-tight text-[2.5rem] sm:text-6xl lg:text-7xl">
               Apnar ranna,
               <span className="block mt-1 bg-gradient-to-r from-cocoa via-leaf to-cocoa bg-clip-text text-transparent italic">
                 apnar income.
               </span>
             </h1>
-            <p className="mt-5 text-lg sm:text-xl text-cocoa/80 max-w-md font-medium">
+            <p className="mt-5 text-base sm:text-xl text-cocoa/80 max-w-md font-medium">
               Cook from home. We bring you customers, handle delivery, and process payments.
               You earn <span className="font-bold text-cocoa">৳15,000–40,000</span> per month.
             </p>
@@ -199,14 +198,13 @@ function CooksPage() {
       </section>
 
       {/* WHO COOKS */}
-      <section className="relative py-16 px-5 overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-gradient-to-br from-cocoa via-cocoa to-leaf/40" />
-        <div className="absolute inset-0 -z-10 opacity-30 [background:radial-gradient(circle_at_30%_50%,oklch(0.85_0.16_90/0.5)_0%,transparent_50%)]" />
-        <div className="max-w-3xl mx-auto text-center text-cream animate-fade-in">
-          <h2 className="font-display font-black text-3xl md:text-5xl">
+      <section className="relative py-16 px-5 overflow-hidden bg-gradient-to-br from-cocoa via-cocoa to-leaf/40">
+        <div className="absolute inset-0 opacity-30 pointer-events-none [background:radial-gradient(circle_at_30%_50%,oklch(0.85_0.16_90/0.5)_0%,transparent_50%)]" />
+        <div className="relative z-10 max-w-3xl mx-auto text-center text-cream animate-fade-in">
+          <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl leading-tight">
             Who cooks <span className="text-mango italic">with us?</span>
           </h2>
-          <p className="mt-5 text-base sm:text-lg opacity-90 max-w-xl mx-auto">
+          <p className="mt-5 text-sm sm:text-base md:text-lg opacity-90 max-w-xl mx-auto px-2">
             Mothers feeding their families. Retirees who love to cook. Students earning tuition.
             Aunties with secret biriyani recipes. <span className="font-bold text-mango">If you cook with love, we want you.</span>
           </p>

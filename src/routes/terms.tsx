@@ -104,20 +104,19 @@ export function LegalHero({
   updated?: string;
 }) {
   return (
-    <section className="relative overflow-hidden">
-      <div className="absolute inset-0 -z-10 bg-gradient-to-br from-mango via-turmeric/80 to-mango" />
-      <div className="absolute inset-0 -z-10 opacity-50 [background:radial-gradient(circle_at_15%_20%,oklch(0.97_0.02_85)_0%,transparent_55%),radial-gradient(circle_at_85%_80%,oklch(0.62_0.13_145/0.35)_0%,transparent_55%)]" />
-      <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-cream/40 blur-3xl animate-float -z-10" />
+    <section className="relative overflow-hidden isolate bg-gradient-to-br from-mango via-turmeric/80 to-mango">
+      <div className="absolute inset-0 opacity-50 pointer-events-none [background:radial-gradient(circle_at_15%_20%,oklch(0.97_0.02_85)_0%,transparent_55%),radial-gradient(circle_at_85%_80%,oklch(0.62_0.13_145/0.35)_0%,transparent_55%)]" />
+      <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-cream/40 blur-3xl animate-float pointer-events-none" />
 
-      <div className="max-w-3xl mx-auto px-5 pt-12 pb-20 text-cocoa animate-fade-in">
+      <div className="relative max-w-3xl mx-auto px-5 pt-12 pb-20 text-cocoa animate-fade-in">
         <div className="inline-flex items-center gap-2 rounded-full bg-cocoa text-cream px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] shadow-lg">
           <Icon className="w-3.5 h-3.5 text-mango" />
           {eyebrow}
         </div>
-        <h1 className="mt-5 font-display font-black tracking-tight text-4xl sm:text-5xl lg:text-6xl leading-[1]">
+        <h1 className="mt-5 font-display font-black tracking-tight text-3xl sm:text-5xl lg:text-6xl leading-[1.05]">
           {title}
         </h1>
-        <p className="mt-4 text-base sm:text-lg text-cocoa/80 max-w-xl font-medium">{subtitle}</p>
+        <p className="mt-4 text-sm sm:text-lg text-cocoa/80 max-w-xl font-medium">{subtitle}</p>
         {updated && (
           <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.18em] text-cocoa/60">{updated}</p>
         )}

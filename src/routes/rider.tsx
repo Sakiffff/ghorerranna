@@ -126,13 +126,11 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
   return (
     <div className="relative overflow-hidden">
       {/* HERO */}
-      <section className="relative">
-        {/* Yellow gradient backdrop */}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-br from-mango via-turmeric to-mango" />
-        <div className="absolute inset-0 -z-10 opacity-40 [background:radial-gradient(circle_at_20%_20%,oklch(0.97_0.02_85)_0%,transparent_55%),radial-gradient(circle_at_80%_80%,oklch(0.85_0.16_90)_0%,transparent_50%)]" />
+      <section className="relative isolate overflow-hidden bg-gradient-to-br from-mango via-turmeric to-mango">
+        <div className="absolute inset-0 opacity-40 pointer-events-none [background:radial-gradient(circle_at_20%_20%,oklch(0.97_0.02_85)_0%,transparent_55%),radial-gradient(circle_at_80%_80%,oklch(0.85_0.16_90)_0%,transparent_50%)]" />
         {/* Floating blurred blobs */}
-        <div className="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-cream/40 blur-3xl animate-float -z-10" />
-        <div className="absolute top-40 -right-24 w-80 h-80 rounded-full bg-leaf/20 blur-3xl animate-float -z-10" style={{ animationDelay: "1.2s" }} />
+        <div className="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-cream/40 blur-3xl animate-float pointer-events-none" />
+        <div className="absolute top-40 -right-24 w-80 h-80 rounded-full bg-leaf/20 blur-3xl animate-float pointer-events-none" style={{ animationDelay: "1.2s" }} />
 
         <div className="max-w-6xl mx-auto px-5 lg:px-10 pt-10 pb-16 lg:pt-20 lg:pb-28 grid lg:grid-cols-2 gap-10 lg:gap-6 items-center">
           {/* LEFT — copy */}
@@ -141,14 +139,14 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
               <Sparkles className="w-3.5 h-3.5 text-mango" />
               Now hiring in Dhaka
             </div>
-            <h1 className="mt-5 font-display font-black leading-[0.95] tracking-tight text-5xl sm:text-6xl lg:text-7xl">
+            <h1 className="mt-5 font-display font-black leading-[0.95] tracking-tight text-[2.5rem] sm:text-6xl lg:text-7xl">
               Become a
               <span className="block mt-1 bg-gradient-to-r from-cocoa via-leaf to-cocoa bg-clip-text text-transparent">
                 Ghorer Ranna
               </span>
               <span className="block mt-1">Rider</span>
             </h1>
-            <p className="mt-5 text-lg sm:text-xl text-cocoa/80 max-w-md font-medium">
+            <p className="mt-5 text-base sm:text-xl text-cocoa/80 max-w-md font-medium">
               Wear the yellow jersey. Carry home-cooked love across Dhaka. Earn on your own clock.
             </p>
 
