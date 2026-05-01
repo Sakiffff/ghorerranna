@@ -35,6 +35,7 @@ import {
   User as UserIcon,
   Pencil,
   ChevronRight,
+  Clock,
 
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -69,7 +70,7 @@ import cuisineKhichuri from "@/assets/cuisine-khichuri.jpg";
 import cuisineIftar from "@/assets/cuisine-iftar.jpg";
 import cuisineMishti from "@/assets/cuisine-mishti.jpg";
 import cuisineOther from "@/assets/cuisine-other.jpg";
-import chefWoman from "@/assets/chef-woman.jpg";
+import chefWoman from "@/assets/chef-woman.png";
 import stepHome from "@/assets/step-home.png";
 import stepPhone from "@/assets/step-phone.png";
 import stepMeal from "@/assets/step-meal.png";
@@ -1164,10 +1165,14 @@ function ChefsGrid({
         <div className="mb-6 rounded-3xl border-2 border-mango/40 bg-gradient-to-r from-mango/15 via-turmeric/10 to-leaf/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">
           <img src={iconTrophy} alt="Trophy" loading="lazy" width={64} height={64} className="shrink-0 h-14 w-14 object-contain drop-shadow-md" />
           <div className="flex-1 min-w-0">
-            <div className="font-display font-black text-cocoa text-base sm:text-lg leading-tight">
-              First 20 chefs get the <span className="bg-cocoa text-cream px-2 py-0.5 rounded-full text-sm align-middle">Founding Chef</span> badge
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+            <h3 className="font-display font-black text-cocoa text-lg sm:text-xl leading-tight">
+              First 20 chefs get the{" "}
+              <span className="inline-flex items-center bg-cocoa text-cream px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-bold tracking-wide align-middle">
+                Founding Chef
+              </span>{" "}
+              badge
+            </h3>
+            <p className="font-display text-sm sm:text-[15px] text-cocoa/70 mt-1.5 leading-snug">
               Permanent #1–#20 badge on your kitchen and top placement in search — for life. Cook from home, keep 100% of your food earnings, get paid weekly.
             </p>
           </div>
@@ -1286,39 +1291,59 @@ function ChefsGrid({
                     </button>
                   </div>
                   <div className="p-5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="cursor-pointer" onClick={() => onSelect(c)}>
-                        <h3 className="font-display font-bold text-xl text-cocoa leading-tight">{c.name}</h3>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onSelectChef(c.chef);
-                          }}
-                          className="text-sm text-muted-foreground mt-0.5 hover:underline flex items-center gap-1"
-                        >
-                          by <span className="font-semibold text-leaf">{c.chef.name}</span>
-                          {c.chef.verified && <BadgeCheck className="w-3 h-3 text-leaf" />}
-                          <FoundingChefBadge chef={c.chef} />
-                        </button>
-                      </div>
-                      <div className="text-right">
-                        <div className="font-display font-black text-2xl text-cocoa">৳{c.price}</div>
+                    {/* Title row */}
+                    <div className="flex items-start justify-between gap-3">
+                      <h3
+                        onClick={() => onSelect(c)}
+                        className="font-display font-bold text-xl text-cocoa leading-tight cursor-pointer line-clamp-2 flex-1"
+                      >
+                        {c.name}
+                      </h3>
+                      <div className="text-right shrink-0">
+                        <div className="font-display font-black text-2xl text-cocoa leading-none">৳{c.price}</div>
                         {c.serving_size && (
-                          <div className="text-[10px] text-muted-foreground mt-0.5 max-w-[120px]">{c.serving_size}</div>
+                          <div className="text-[10px] text-muted-foreground mt-1 max-w-[110px] leading-tight">
+                            {c.serving_size}
+                          </div>
                         )}
                       </div>
                     </div>
-                    <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Star className="w-3 h-3 fill-turmeric text-turmeric" />
-                        <b className="text-cocoa">{Number(c.chef.rating).toFixed(1)}</b>
-                        <span>({c.chef.rating_count})</span>
+
+                    {/* Chef byline */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectChef(c.chef);
+                      }}
+                      className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-cocoa transition group/by"
+                    >
+                      <span>by</span>
+                      <span className="font-display font-semibold text-leaf group-hover/by:underline">
+                        {c.chef.name}
                       </span>
-                      <span className="flex items-center gap-2">
-                        {c.prep_time_minutes ? <span className="text-leaf font-semibold">⏱️ ~{c.prep_time_minutes}m</span> : null}
-                        <span>📍 {c.chef.area}</span>
+                      {c.chef.verified && <BadgeCheck className="w-3.5 h-3.5 text-leaf" />}
+                      <FoundingChefBadge chef={c.chef} />
+                    </button>
+
+                    {/* Meta row — divided pills */}
+                    <div className="mt-4 flex items-center gap-2 text-xs flex-wrap">
+                      <span className="inline-flex items-center gap-1 bg-turmeric/15 text-cocoa font-semibold px-2.5 py-1 rounded-full">
+                        <Star className="w-3 h-3 fill-turmeric text-turmeric" />
+                        {Number(c.chef.rating).toFixed(1)}
+                        <span className="text-muted-foreground font-normal">({c.chef.rating_count})</span>
+                      </span>
+                      {c.prep_time_minutes ? (
+                        <span className="inline-flex items-center gap-1 bg-leaf/10 text-leaf font-semibold px-2.5 py-1 rounded-full">
+                          <Clock className="w-3 h-3" />~{c.prep_time_minutes}m
+                        </span>
+                      ) : null}
+                      <span className="inline-flex items-center gap-1 text-muted-foreground font-medium px-1">
+                        <MapPin className="w-3 h-3" />
+                        {c.chef.area}
                       </span>
                     </div>
+
+                    {/* Availability */}
                     {(() => {
                       const av = getAvailability(c.chef);
                       if (av.state === "unset") return null;
@@ -1335,6 +1360,8 @@ function ChefsGrid({
                         </div>
                       );
                     })()}
+
+                    {/* CTA */}
                     {(() => {
                       const av = getAvailability(c.chef);
                       const closed = av.state === "closed" || av.state === "cutoff_passed";
@@ -2324,15 +2351,28 @@ function ChefCTA() {
   return (
     <section id="become-chef" className="py-16 md:py-24">
       <div className="max-w-6xl mx-auto px-5">
-        <div className="relative overflow-hidden rounded-[2.5rem] bg-cocoa text-cream p-10 md:p-16 grid md:grid-cols-2 gap-8 items-center">
-          <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-primary/30 blur-3xl pointer-events-none" />
-          <div className="relative max-w-2xl">
+        <div className="relative overflow-hidden rounded-[2.5rem] bg-cocoa text-cream p-8 sm:p-10 md:p-16 grid md:grid-cols-[1.1fr_0.9fr] gap-6 md:gap-8 items-center min-h-[420px]">
+          {/* Glow accents */}
+          <div className="absolute -right-20 -top-20 w-96 h-96 rounded-full bg-mango/30 blur-3xl pointer-events-none" />
+          <div className="absolute right-10 bottom-0 w-72 h-72 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
+
+          {/* Mobile: chef floats behind text on the right */}
+          <img
+            src={chefWoman}
+            alt=""
+            aria-hidden
+            loading="lazy"
+            className="md:hidden absolute -right-8 -bottom-4 w-56 h-auto object-contain opacity-30 pointer-events-none [filter:sepia(0.5)_hue-rotate(-15deg)_saturate(1.4)_brightness(0.9)]"
+          />
+
+          {/* Text */}
+          <div className="relative z-10 max-w-2xl">
             <div className="text-mango font-semibold text-sm uppercase tracking-widest mb-3">For home chefs</div>
-            <h2 className="font-display font-black text-4xl md:text-6xl leading-[1]">
+            <h2 className="font-display font-black text-4xl sm:text-5xl md:text-6xl leading-[1]">
               Apnar ranna, <br />
               <span className="italic text-mango">apnar income.</span>
             </h2>
-            <p className="mt-6 text-lg opacity-90 max-w-lg">
+            <p className="mt-6 text-base sm:text-lg opacity-90 max-w-lg">
               List your menu, set your hours, cook from home. We handle delivery and customers.
             </p>
             <ChefSignupDialog>
@@ -2341,15 +2381,17 @@ function ChefCTA() {
               </button>
             </ChefSignupDialog>
           </div>
-          <div className="relative hidden md:block">
-            <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-mango/30 to-primary/20 blur-2xl" />
+
+          {/* Desktop chef portrait — transparent with warm hue */}
+          <div className="relative hidden md:flex items-end justify-center self-stretch">
+            <div className="absolute inset-0 rounded-full bg-gradient-radial from-mango/40 via-primary/15 to-transparent blur-2xl" />
             <img
               src={chefWoman}
               alt="Confident home chef"
               loading="lazy"
               width={1024}
               height={1280}
-              className="relative w-full max-w-md mx-auto rounded-[2rem] object-cover aspect-[4/5] shadow-2xl ring-4 ring-mango/30"
+              className="relative w-full max-w-sm object-contain drop-shadow-[0_25px_45px_rgba(0,0,0,0.45)] [filter:sepia(0.25)_saturate(1.15)_brightness(1.05)]"
             />
           </div>
         </div>
