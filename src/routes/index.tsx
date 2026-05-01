@@ -547,7 +547,7 @@ function Nav({
   };
 
   return (
-    <header className="sticky top-0 z-50 backdrop-blur-md bg-background/85 border-b border-border/60">
+    <header className="backdrop-blur-md bg-background/85 border-b border-border/60">
       <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 sm:py-3">
         {/* Top row: logo + actions */}
         <div className="flex items-center justify-between gap-2 sm:gap-3">
