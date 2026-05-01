@@ -739,6 +739,7 @@ function ProfileMenu({
   const [editOpen, setEditOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [chefSignupOpen, setChefSignupOpen] = useState(false);
   const [name, setName] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [displayName, setDisplayName] = useState<string | null>(null);
@@ -831,15 +832,16 @@ function ProfileMenu({
                 }}
               />
             ) : (
-              <ChefSignupDialog>
-                <MenuRow
-                  icon={<ChefHat className="w-4 h-4" />}
-                  label="Become a Home Chef"
-                  sub="List your kitchen on Ghorer Ranna"
-                  onClick={() => setOpen(false)}
-                  highlight
-                />
-              </ChefSignupDialog>
+              <MenuRow
+                icon={<ChefHat className="w-4 h-4" />}
+                label="Become a Home Chef"
+                sub="List your kitchen on Ghorer Ranna"
+                onClick={() => {
+                  setOpen(false);
+                  setTimeout(() => setChefSignupOpen(true), 50);
+                }}
+                highlight
+              />
             )}
           </div>
 
@@ -928,6 +930,8 @@ function ProfileMenu({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ChefSignupDialog open={chefSignupOpen} onOpenChange={setChefSignupOpen} />
     </>
   );
 }
@@ -1807,10 +1811,24 @@ const emptyMenuItem = (): MenuDraft => ({
   servingCustom: "",
 });
 
-function ChefSignupDialog({ children }: { children: React.ReactNode }) {
+function ChefSignupDialog({
+  children,
+  open: openProp,
+  onOpenChange: onOpenChangeProp,
+}: {
+  children?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (o: boolean) => void;
+}) {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const isControlled = openProp !== undefined;
+  const open = isControlled ? !!openProp : openState;
+  const setOpen = (o: boolean) => {
+    if (!isControlled) setOpenState(o);
+    onOpenChangeProp?.(o);
+  };
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({
     name: "",
@@ -1943,9 +1961,11 @@ function ChefSignupDialog({ children }: { children: React.ReactNode }) {
         if (!o) reset();
       }}
     >
-      <DialogTrigger asChild onClick={onTrigger}>
-        {children}
-      </DialogTrigger>
+      {children ? (
+        <DialogTrigger asChild onClick={onTrigger}>
+          {children}
+        </DialogTrigger>
+      ) : null}
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl text-cocoa">Become a Home Chef 👩‍🍳</DialogTitle>
