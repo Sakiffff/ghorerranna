@@ -1174,7 +1174,6 @@ function Hero({ onOrder }: { onOrder: () => void }) {
           </div>
         </div>
       </div>
-      </div>
     </section>
   );
 }
