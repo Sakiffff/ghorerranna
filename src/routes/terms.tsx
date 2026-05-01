@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { BackButton } from "@/components/back-button";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
@@ -50,11 +51,12 @@ function TermsPage() {
 export function LegalHeader() {
   return (
     <header className="border-b border-border bg-cream py-4">
-      <div className="max-w-7xl mx-auto px-5">
+      <div className="max-w-7xl mx-auto px-5 flex items-center justify-between gap-3">
         <Link to="/" className="flex items-center gap-2">
           <div className="w-9 h-9 rounded-2xl bg-primary grid place-items-center text-xl rotate-[-6deg]">🍲</div>
-          <span className="font-display font-black text-cocoa">Ghorer Ranna</span>
+          <span className="font-display font-black text-cocoa hidden xs:inline">Ghorer Ranna</span>
         </Link>
+        <BackButton to="/" label="Back to home" />
       </div>
     </header>
   );

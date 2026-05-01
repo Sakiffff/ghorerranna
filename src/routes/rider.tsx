@@ -13,6 +13,7 @@ import {
   LogOut,
   Power,
   PowerOff,
+  ArrowLeft,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -51,11 +52,21 @@ function RiderPage() {
 
   return (
     <div className="min-h-screen bg-cream">
-      <header className="sticky top-0 z-30 bg-cocoa text-cream px-5 py-3 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2">
-          <Bike className="w-5 h-5" />
-          <span className="font-display font-black">Rider</span>
-        </Link>
+      <header className="sticky top-0 z-30 bg-cocoa text-cream px-5 py-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Link
+            to="/"
+            aria-label="Back to home"
+            className="group inline-flex items-center gap-1.5 rounded-full bg-cream/10 hover:bg-cream/20 border border-cream/20 px-3 py-1.5 text-xs font-semibold transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" strokeWidth={2.5} />
+            <span>Back</span>
+          </Link>
+          <div className="flex items-center gap-2 pl-1">
+            <Bike className="w-5 h-5" />
+            <span className="font-display font-black">Rider</span>
+          </div>
+        </div>
         <button onClick={signOut} className="text-xs flex items-center gap-1 opacity-80 hover:opacity-100">
           <LogOut className="w-4 h-4" /> Sign out
         </button>
