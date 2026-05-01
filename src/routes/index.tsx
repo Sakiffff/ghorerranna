@@ -1266,7 +1266,10 @@ function ChefsGrid({
                         <b className="text-cocoa">{Number(c.chef.rating).toFixed(1)}</b>
                         <span>({c.chef.rating_count})</span>
                       </span>
-                      <span>📍 {c.chef.area}</span>
+                      <span className="flex items-center gap-2">
+                        {c.prep_time_minutes ? <span className="text-leaf font-semibold">⏱️ ~{c.prep_time_minutes}m</span> : null}
+                        <span>📍 {c.chef.area}</span>
+                      </span>
                     </div>
                     {(() => {
                       const av = getAvailability(c.chef);
@@ -1358,11 +1361,18 @@ function DishDialog({
               </DialogHeader>
               {dish.description && <p className="text-muted-foreground mt-4">{dish.description}</p>}
 
-              {dish.serving_size && (
-                <div className="mt-3 inline-flex items-center gap-2 bg-mango/20 border border-mango/40 text-cocoa text-sm font-semibold px-3 py-1.5 rounded-full">
-                  🍽️ {dish.serving_size}
-                </div>
-              )}
+              <div className="mt-3 flex flex-wrap gap-2">
+                {dish.serving_size && (
+                  <div className="inline-flex items-center gap-2 bg-mango/20 border border-mango/40 text-cocoa text-sm font-semibold px-3 py-1.5 rounded-full">
+                    🍽️ {dish.serving_size}
+                  </div>
+                )}
+                {dish.prep_time_minutes ? (
+                  <div className="inline-flex items-center gap-2 bg-leaf/10 border border-leaf/30 text-leaf text-sm font-semibold px-3 py-1.5 rounded-full">
+                    ⏱️ Ready in ~{dish.prep_time_minutes} min
+                  </div>
+                ) : null}
+              </div>
 
               {(dish.dietary_tags.length > 0 || dish.allergens.length > 0) && (
                 <div className="mt-4 grid sm:grid-cols-2 gap-3">
@@ -1796,6 +1806,7 @@ type MenuDraft = {
   allergens: string;
   servingPreset: string; // one of SERVING_PRESETS or "Other"
   servingCustom: string; // free-text when servingPreset === "Other"
+  prepTimeMinutes: string; // typical prep time in minutes (optional)
 };
 
 const emptyMenuItem = (): MenuDraft => ({
@@ -1809,6 +1820,7 @@ const emptyMenuItem = (): MenuDraft => ({
   allergens: "",
   servingPreset: "Suitable for 1 person",
   servingCustom: "",
+  prepTimeMinutes: "",
 });
 
 function ChefSignupDialog({
@@ -1922,6 +1934,7 @@ function ChefSignupDialog({
           m.servingPreset === "Other"
             ? (m.servingCustom.trim() || null)
             : m.servingPreset || null;
+        const prepTime = Number(m.prepTimeMinutes);
         await supabase.from("dishes").insert({
           chef_id: chefId,
           name: m.name.trim(),
@@ -1930,6 +1943,7 @@ function ChefSignupDialog({
           cuisine: m.cuisine,
           photo_url: dish_photo,
           serving_size,
+          prep_time_minutes: Number.isFinite(prepTime) && prepTime > 0 ? Math.round(prepTime) : null,
           dietary_tags: Array.from(m.dietary),
           allergens: m.allergens
             .split(",")
@@ -2160,6 +2174,21 @@ function ChefSignupDialog({
                       placeholder='e.g. "1 full chicken, 4 rotis", "750g", "serves 2 hungry adults"'
                     />
                   )}
+
+                  <div>
+                    <Label className="text-xs">Usual time to prepare (minutes)</Label>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      value={m.prepTimeMinutes}
+                      onChange={(e) => updateMenu(i, { prepTimeMinutes: e.target.value })}
+                      placeholder="e.g. 45 — how long after an order before this dish is ready"
+                    />
+                    <p className="text-[11px] text-muted-foreground mt-1">
+                      No need to cook in advance — customers will see this so they know when to expect their food.
+                    </p>
+                  </div>
 
                   <Textarea value={m.description} onChange={(e) => updateMenu(i, { description: e.target.value })} placeholder="Describe it (optional) — e.g. Slow-cooked mutton, basmati rice, secret spices" rows={2} />
 

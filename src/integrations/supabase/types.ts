@@ -194,6 +194,7 @@ export type Database = {
           is_available: boolean
           name: string
           photo_url: string | null
+          prep_time_minutes: number | null
           price: number
           serving_size: string | null
         }
@@ -209,6 +210,7 @@ export type Database = {
           is_available?: boolean
           name: string
           photo_url?: string | null
+          prep_time_minutes?: number | null
           price: number
           serving_size?: string | null
         }
@@ -224,6 +226,7 @@ export type Database = {
           is_available?: boolean
           name?: string
           photo_url?: string | null
+          prep_time_minutes?: number | null
           price?: number
           serving_size?: string | null
         }
