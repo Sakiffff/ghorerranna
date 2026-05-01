@@ -146,7 +146,7 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
               <span className="block mt-1 bg-gradient-to-r from-cocoa via-leaf to-cocoa bg-clip-text text-transparent">
                 Ghorer Ranna
               </span>
-              <span className="block mt-1">Rider <span className="inline-block animate-bounce-slow">🛵</span></span>
+              <span className="block mt-1">Rider</span>
             </h1>
             <p className="mt-5 text-lg sm:text-xl text-cocoa/80 max-w-md font-medium">
               Wear the yellow jersey. Carry home-cooked love across Dhaka. Earn on your own clock.
@@ -208,10 +208,10 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
       {/* PERKS STRIP */}
       <section className="bg-cocoa text-cream py-8">
         <div className="max-w-6xl mx-auto px-5 lg:px-10 grid grid-cols-2 md:grid-cols-4 gap-6">
-          <Perk icon="💰" title="Daily payouts" desc="Cash in hand, every day" />
-          <Perk icon="👕" title="Free jersey + cap" desc="Brand-new kit on signup" />
-          <Perk icon="🛵" title="Bike or bicycle" desc="Use what you ride" />
-          <Perk icon="🤝" title="Real support" desc="A team that has your back" />
+          <Perk Icon={Wallet} title="Daily payouts" desc="Cash in hand, every day" />
+          <Perk Icon={Sparkles} title="Free jersey + cap" desc="Brand-new kit on signup" />
+          <Perk Icon={Bike} title="Bike or bicycle" desc="Use what you ride" />
+          <Perk Icon={Heart} title="Real support" desc="A team that has your back" />
         </div>
       </section>
 
@@ -260,9 +260,9 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
                     onChange={(e) => setVehicle(e.target.value)}
                     className="mt-1.5 w-full h-12 rounded-xl border border-cocoa/15 bg-cream/60 px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-turmeric"
                   >
-                    <option value="bike">🏍️ Motorbike</option>
-                    <option value="bicycle">🚲 Bicycle</option>
-                    <option value="cng">🛺 CNG / Auto</option>
+                    <option value="bike">Motorbike</option>
+                    <option value="bicycle">Bicycle</option>
+                    <option value="cng">CNG / Auto</option>
                   </select>
                 </div>
                 <div>
