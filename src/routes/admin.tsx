@@ -132,13 +132,15 @@ function AdminPage() {
 
       <main className="max-w-7xl mx-auto p-4">
         <Tabs defaultValue="payouts">
-          <TabsList className="grid grid-cols-5 w-full max-w-3xl">
-            <TabsTrigger value="payouts">Payouts</TabsTrigger>
-            <TabsTrigger value="chefs">Chefs</TabsTrigger>
-            <TabsTrigger value="dishes">Dishes</TabsTrigger>
-            <TabsTrigger value="users">Users</TabsTrigger>
-            <TabsTrigger value="disputes">Disputes</TabsTrigger>
-          </TabsList>
+          <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
+            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-5 sm:w-full sm:max-w-3xl">
+              <TabsTrigger value="payouts">Payouts</TabsTrigger>
+              <TabsTrigger value="chefs">Chefs</TabsTrigger>
+              <TabsTrigger value="dishes">Dishes</TabsTrigger>
+              <TabsTrigger value="users">Users</TabsTrigger>
+              <TabsTrigger value="disputes">Disputes</TabsTrigger>
+            </TabsList>
+          </div>
 
           <TabsContent value="payouts" className="mt-4">
             <PayoutsTab adminId={user.id} />
