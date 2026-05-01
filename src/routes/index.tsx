@@ -1358,11 +1358,18 @@ function DishDialog({
               </DialogHeader>
               {dish.description && <p className="text-muted-foreground mt-4">{dish.description}</p>}
 
-              {dish.serving_size && (
-                <div className="mt-3 inline-flex items-center gap-2 bg-mango/20 border border-mango/40 text-cocoa text-sm font-semibold px-3 py-1.5 rounded-full">
-                  🍽️ {dish.serving_size}
-                </div>
-              )}
+              <div className="mt-3 flex flex-wrap gap-2">
+                {dish.serving_size && (
+                  <div className="inline-flex items-center gap-2 bg-mango/20 border border-mango/40 text-cocoa text-sm font-semibold px-3 py-1.5 rounded-full">
+                    🍽️ {dish.serving_size}
+                  </div>
+                )}
+                {dish.prep_time_minutes ? (
+                  <div className="inline-flex items-center gap-2 bg-leaf/10 border border-leaf/30 text-leaf text-sm font-semibold px-3 py-1.5 rounded-full">
+                    ⏱️ Ready in ~{dish.prep_time_minutes} min
+                  </div>
+                ) : null}
+              </div>
 
               {(dish.dietary_tags.length > 0 || dish.allergens.length > 0) && (
                 <div className="mt-4 grid sm:grid-cols-2 gap-3">
