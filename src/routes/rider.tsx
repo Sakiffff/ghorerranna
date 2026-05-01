@@ -13,6 +13,7 @@ import {
   LogOut,
   Power,
   PowerOff,
+  ArrowLeft,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import {
