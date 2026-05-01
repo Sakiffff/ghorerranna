@@ -70,7 +70,7 @@ import cuisineKhichuri from "@/assets/cuisine-khichuri.jpg";
 import cuisineIftar from "@/assets/cuisine-iftar.jpg";
 import cuisineMishti from "@/assets/cuisine-mishti.jpg";
 import cuisineOther from "@/assets/cuisine-other.jpg";
-import chefWoman from "@/assets/chef-woman.png";
+import chefWoman from "@/assets/chef-woman-hero.jpg";
 import stepHome from "@/assets/step-home.png";
 import stepPhone from "@/assets/step-phone.png";
 import stepMeal from "@/assets/step-meal.png";
@@ -2351,48 +2351,40 @@ function ChefCTA() {
   return (
     <section id="become-chef" className="py-16 md:py-24">
       <div className="max-w-6xl mx-auto px-5">
-        <div className="relative overflow-hidden rounded-[2.5rem] bg-cocoa text-cream p-8 sm:p-10 md:p-16 grid md:grid-cols-[1.1fr_0.9fr] gap-6 md:gap-8 items-center min-h-[420px]">
-          {/* Glow accents */}
-          <div className="absolute -right-20 -top-20 w-96 h-96 rounded-full bg-mango/30 blur-3xl pointer-events-none" />
-          <div className="absolute right-10 bottom-0 w-72 h-72 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
-
-          {/* Mobile: chef floats behind text on the right */}
-          <img
-            src={chefWoman}
-            alt=""
-            aria-hidden
-            loading="lazy"
-            className="md:hidden absolute -right-8 -bottom-4 w-56 h-auto object-contain opacity-30 pointer-events-none [filter:sepia(0.5)_hue-rotate(-15deg)_saturate(1.4)_brightness(0.9)]"
-          />
-
-          {/* Text */}
-          <div className="relative z-10 max-w-2xl">
-            <div className="text-mango font-semibold text-sm uppercase tracking-widest mb-3">For home chefs</div>
-            <h2 className="font-display font-black text-4xl sm:text-5xl md:text-6xl leading-[1]">
-              Apnar ranna, <br />
-              <span className="italic text-mango">apnar income.</span>
-            </h2>
-            <p className="mt-6 text-base sm:text-lg opacity-90 max-w-lg">
-              List your menu, set your hours, cook from home. We handle delivery and customers.
-            </p>
-            <ChefSignupDialog>
-              <button className="mt-8 bg-primary text-cocoa font-bold px-8 py-4 rounded-full hover:bg-mango transition shadow-xl">
-                Start cooking with us →
-              </button>
-            </ChefSignupDialog>
-          </div>
-
-          {/* Desktop chef portrait — transparent with warm hue */}
-          <div className="relative hidden md:flex items-end justify-center self-stretch">
-            <div className="absolute inset-0 rounded-full bg-gradient-radial from-mango/40 via-primary/15 to-transparent blur-2xl" />
+        <div className="relative overflow-hidden rounded-[2.5rem] bg-cocoa text-cream grid md:grid-cols-2 shadow-2xl ring-1 ring-cocoa/20">
+          {/* Image side — full bleed, no cutout */}
+          <div className="relative h-64 sm:h-80 md:h-auto md:min-h-[520px] order-first md:order-last overflow-hidden">
             <img
               src={chefWoman}
-              alt="Confident home chef"
+              alt="Confident home chef ready to cook"
               loading="lazy"
-              width={1024}
+              width={1280}
               height={1280}
-              className="relative w-full max-w-sm object-contain drop-shadow-[0_25px_45px_rgba(0,0,0,0.45)] [filter:sepia(0.25)_saturate(1.15)_brightness(1.05)]"
+              className="absolute inset-0 w-full h-full object-cover object-center"
             />
+            {/* Smooth blend into cocoa panel */}
+            <div className="absolute inset-0 bg-gradient-to-r from-cocoa via-cocoa/30 to-transparent md:bg-gradient-to-l" />
+            <div className="absolute inset-0 md:hidden bg-gradient-to-t from-cocoa via-cocoa/40 to-transparent" />
+          </div>
+
+          {/* Text side */}
+          <div className="relative z-10 p-8 sm:p-10 md:p-14 lg:p-16 flex flex-col justify-center">
+            <div className="text-mango font-semibold text-xs sm:text-sm uppercase tracking-[0.2em] mb-4">For home chefs</div>
+            <h2 className="font-display font-black text-4xl sm:text-5xl md:text-6xl leading-[1.02]">
+              Apnar ranna,<br />
+              <span className="italic text-mango">apnar income.</span>
+            </h2>
+            <p className="mt-5 text-base sm:text-lg opacity-85 max-w-md leading-relaxed">
+              List your menu, set your hours, cook from home. We handle delivery and customers — you keep what you earn.
+            </p>
+            <div className="mt-8">
+              <ChefSignupDialog>
+                <button className="inline-flex items-center gap-2 bg-primary text-cocoa font-bold px-7 py-4 rounded-full hover:bg-mango transition-all hover:scale-[1.02] shadow-xl shadow-primary/30">
+                  Start cooking with us
+                  <span aria-hidden>→</span>
+                </button>
+              </ChefSignupDialog>
+            </div>
           </div>
         </div>
       </div>
