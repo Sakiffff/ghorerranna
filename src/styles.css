@@ -388,3 +388,26 @@ html[data-lang="bn"] .wordmark-stack .wordmark-en {
   0%, 100% { transform: translateY(0) rotate(5deg); }
   50% { transform: translateY(-5px) rotate(2deg); }
 }
+
+/* ===== Horizontal swipe filter rail with right-edge fade ===== */
+.filter-rail {
+  position: relative;
+  margin-left: -1.25rem;
+  margin-right: -1.25rem;
+  /* Fade right edge to hint more content */
+  -webkit-mask-image: linear-gradient(to right, black 0, black calc(100% - 48px), transparent 100%);
+          mask-image: linear-gradient(to right, black 0, black calc(100% - 48px), transparent 100%);
+}
+.filter-rail__scroll {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 3rem 0.5rem 1.25rem;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+.filter-rail__scroll::-webkit-scrollbar { display: none; }
+.filter-rail__scroll > * { scroll-snap-align: start; }
