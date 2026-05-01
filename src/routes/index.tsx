@@ -2696,12 +2696,13 @@ function ChefCTA() {
               List your menu, set your hours, cook from home. We handle delivery and customers — you keep what you earn.
             </p>
             <div className="mt-8">
-              <ChefSignupDialog>
-                <button className="inline-flex items-center gap-2 bg-primary text-cocoa font-bold px-7 py-4 rounded-full hover:bg-mango transition-all hover:scale-[1.02] shadow-xl shadow-primary/30">
-                  Start cooking with us
-                  <span aria-hidden>→</span>
-                </button>
-              </ChefSignupDialog>
+              <Link
+                to="/cooks"
+                className="inline-flex items-center gap-2 bg-primary text-cocoa font-bold px-7 py-4 rounded-full hover:bg-mango transition-all hover:scale-[1.02] shadow-xl shadow-primary/30"
+              >
+                Start cooking with us
+                <span aria-hidden>→</span>
+              </Link>
             </div>
           </div>
         </div>
