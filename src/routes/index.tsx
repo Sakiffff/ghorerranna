@@ -739,6 +739,7 @@ function ProfileMenu({
   const [editOpen, setEditOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [chefSignupOpen, setChefSignupOpen] = useState(false);
   const [name, setName] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [displayName, setDisplayName] = useState<string | null>(null);
