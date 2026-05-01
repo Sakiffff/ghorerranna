@@ -37,7 +37,7 @@ function CooksPage() {
           {[
             { emoji: "📱", t: "List your menu", d: "Tell us what you cook and set your prices. Approved within 2 days." },
             { emoji: "🛵", t: "We handle delivery", d: "Riders pick up from your door and deliver to customers. You focus on cooking." },
-            { emoji: "💰", t: "Get paid weekly", d: "bKash payouts every Sunday. We take a small platform fee, you keep the rest." },
+            { emoji: "💰", t: "Get paid weekly", d: "bKash payouts every Sunday. Zero commission — you keep 100% of what your food earns." },
           ].map((s) => (
             <div key={s.t} className="bg-cream rounded-3xl p-6 border border-border">
               <div className="text-4xl mb-3">{s.emoji}</div>

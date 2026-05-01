@@ -1120,7 +1120,7 @@ function ChefsGrid({
               First 20 chefs get the <span className="bg-cocoa text-cream px-2 py-0.5 rounded-full text-sm align-middle">Founding Chef</span> badge
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Permanent #1–#20 badge on your kitchen, top placement in search, lower platform fee for life. Cook from home, get paid weekly.
+              Permanent #1–#20 badge on your kitchen and top placement in search — for life. Cook from home, keep 100% of your food earnings, get paid weekly.
             </p>
           </div>
           <ChefSignupDialog>
