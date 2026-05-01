@@ -132,13 +132,15 @@ function AdminPage() {
 
       <main className="max-w-7xl mx-auto p-4">
         <Tabs defaultValue="payouts">
-          <TabsList className="grid grid-cols-5 w-full max-w-3xl">
-            <TabsTrigger value="payouts">Payouts</TabsTrigger>
-            <TabsTrigger value="chefs">Chefs</TabsTrigger>
-            <TabsTrigger value="dishes">Dishes</TabsTrigger>
-            <TabsTrigger value="users">Users</TabsTrigger>
-            <TabsTrigger value="disputes">Disputes</TabsTrigger>
-          </TabsList>
+          <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
+            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-5 sm:w-full sm:max-w-3xl">
+              <TabsTrigger value="payouts">Payouts</TabsTrigger>
+              <TabsTrigger value="chefs">Chefs</TabsTrigger>
+              <TabsTrigger value="dishes">Dishes</TabsTrigger>
+              <TabsTrigger value="users">Users</TabsTrigger>
+              <TabsTrigger value="disputes">Disputes</TabsTrigger>
+            </TabsList>
+          </div>
 
           <TabsContent value="payouts" className="mt-4">
             <PayoutsTab adminId={user.id} />
@@ -202,7 +204,7 @@ function ChefsTab() {
   if (loading) return <Loading />;
 
   return (
-    <Card className="p-0 overflow-hidden">
+    <Card className="p-0 overflow-hidden overflow-x-auto">
       <Table>
         <TableHeader>
           <TableRow>
@@ -321,7 +323,7 @@ function DishesTab() {
         onChange={(e) => setFilter(e.target.value)}
         className="max-w-sm"
       />
-      <Card className="p-0 overflow-hidden">
+      <Card className="p-0 overflow-hidden overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
@@ -441,7 +443,7 @@ function UsersTab() {
         onChange={(e) => setFilter(e.target.value)}
         className="max-w-sm"
       />
-      <Card className="p-0 overflow-hidden">
+      <Card className="p-0 overflow-hidden overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
@@ -770,7 +772,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
       </div>
 
       {/* Owed per chef */}
-      <Card className="p-0 overflow-hidden">
+      <Card className="p-0 overflow-hidden overflow-x-auto">
         <div className="p-4 border-b">
           <h3 className="font-semibold">Owed to each chef</h3>
           <p className="text-xs text-muted-foreground">
@@ -818,7 +820,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
       </Card>
 
       {/* Unpaid order detail */}
-      <Card className="p-0 overflow-hidden">
+      <Card className="p-0 overflow-hidden overflow-x-auto">
         <div className="p-4 border-b">
           <h3 className="font-semibold">Unpaid delivered orders ({unpaid.length})</h3>
         </div>
@@ -880,7 +882,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
       </Card>
 
       {/* Payout history */}
-      <Card className="p-0 overflow-hidden">
+      <Card className="p-0 overflow-hidden overflow-x-auto">
         <div className="p-4 border-b">
           <h3 className="font-semibold">Recent payouts</h3>
         </div>
