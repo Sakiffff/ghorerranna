@@ -1161,7 +1161,9 @@ function ChefsGrid({
 
         {/* Founding chef perks banner */}
         <div className="mb-6 rounded-3xl border-2 border-mango/40 bg-gradient-to-r from-mango/15 via-turmeric/10 to-leaf/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">
-          <div className="text-3xl shrink-0">🏆</div>
+          <div className="shrink-0 h-12 w-12 rounded-full bg-mango/20 ring-2 ring-mango/40 flex items-center justify-center">
+            <Trophy className="w-6 h-6 text-mango" strokeWidth={2.25} />
+          </div>
           <div className="flex-1 min-w-0">
             <div className="font-display font-black text-cocoa text-base sm:text-lg leading-tight">
               First 20 chefs get the <span className="bg-cocoa text-cream px-2 py-0.5 rounded-full text-sm align-middle">Founding Chef</span> badge
