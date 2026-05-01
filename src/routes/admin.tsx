@@ -616,7 +616,8 @@ function Loading() {
 }
 
 /* ---------------- Payouts ---------------- */
-const PLATFORM_FEE_PCT = 15; // % platform fee on chef subtotal
+// We do not take a commission from chefs. Chefs receive 100% of their subtotal.
+const PLATFORM_FEE_PCT = 0;
 
 type DeliveredGroup = {
   id: string;
@@ -746,31 +747,25 @@ function PayoutsTab({ adminId }: { adminId: string }) {
   if (loading) return <Loading />;
 
   const totalOwed = Array.from(owedByChef.values()).reduce((s, v) => s + v.net, 0);
-  const totalFees = Array.from(owedByChef.values()).reduce((s, v) => s + v.fee, 0);
   const totalPaidLifetime = payouts.reduce((s, p) => s + p.net_amount, 0);
-  const totalFeesLifetime = payouts.reduce((s, p) => s + p.platform_fee, 0);
 
   return (
     <div className="space-y-4">
       {/* Summary */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         <Card className="p-4">
           <div className="text-xs text-muted-foreground">Owed to chefs</div>
           <div className="text-2xl font-bold">৳{totalOwed}</div>
           <div className="text-xs text-muted-foreground mt-1">{unpaid.length} unpaid orders</div>
         </Card>
         <Card className="p-4">
-          <div className="text-xs text-muted-foreground">Platform fees pending</div>
-          <div className="text-2xl font-bold text-primary">৳{totalFees}</div>
-          <div className="text-xs text-muted-foreground mt-1">{PLATFORM_FEE_PCT}% per order</div>
-        </Card>
-        <Card className="p-4">
           <div className="text-xs text-muted-foreground">Paid out (all time)</div>
           <div className="text-2xl font-bold">৳{totalPaidLifetime}</div>
         </Card>
         <Card className="p-4">
-          <div className="text-xs text-muted-foreground">Platform earned (all time)</div>
-          <div className="text-2xl font-bold text-primary">৳{totalFeesLifetime}</div>
+          <div className="text-xs text-muted-foreground">Commission from chefs</div>
+          <div className="text-2xl font-bold text-primary">৳0</div>
+          <div className="text-xs text-muted-foreground mt-1">We don't charge chefs.</div>
         </Card>
       </div>
 
@@ -789,8 +784,6 @@ function PayoutsTab({ adminId }: { adminId: string }) {
               <TableHead>Chef</TableHead>
               <TableHead>bKash</TableHead>
               <TableHead>Orders</TableHead>
-              <TableHead>Gross</TableHead>
-              <TableHead>Fee ({PLATFORM_FEE_PCT}%)</TableHead>
               <TableHead>Net to send</TableHead>
               <TableHead className="text-right">Action</TableHead>
             </TableRow>
@@ -798,7 +791,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
           <TableBody>
             {owedByChef.size === 0 && (
               <TableRow>
-                <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
                   Nothing owed right now. 🎉
                 </TableCell>
               </TableRow>
@@ -808,8 +801,6 @@ function PayoutsTab({ adminId }: { adminId: string }) {
                 <TableCell className="font-medium">{v.chefName}</TableCell>
                 <TableCell className="font-mono text-xs">{v.bkash}</TableCell>
                 <TableCell>{v.count}</TableCell>
-                <TableCell>৳{v.gross}</TableCell>
-                <TableCell className="text-primary">৳{v.fee}</TableCell>
                 <TableCell className="font-bold">৳{v.net}</TableCell>
                 <TableCell className="text-right">
                   <Button
@@ -898,7 +889,6 @@ function PayoutsTab({ adminId }: { adminId: string }) {
             <TableRow>
               <TableHead>Paid at</TableHead>
               <TableHead>Net</TableHead>
-              <TableHead>Fee</TableHead>
               <TableHead>TrxID</TableHead>
             </TableRow>
           </TableHeader>
@@ -907,13 +897,12 @@ function PayoutsTab({ adminId }: { adminId: string }) {
               <TableRow key={p.id}>
                 <TableCell className="text-xs">{new Date(p.paid_at).toLocaleString()}</TableCell>
                 <TableCell className="font-bold">৳{p.net_amount}</TableCell>
-                <TableCell className="text-primary">৳{p.platform_fee}</TableCell>
                 <TableCell className="font-mono text-xs">{p.bkash_trx_id ?? "—"}</TableCell>
               </TableRow>
             ))}
             {payouts.length === 0 && (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-muted-foreground py-6">
+                <TableCell colSpan={3} className="text-center text-muted-foreground py-6">
                   No payouts recorded yet.
                 </TableCell>
               </TableRow>
