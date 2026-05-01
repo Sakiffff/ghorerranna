@@ -59,8 +59,8 @@ function RiderPage() {
 
   return (
     <div className="min-h-screen bg-cream">
-      <header className="sticky top-0 z-30 bg-cocoa text-cream px-5 py-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <header className="sticky top-0 z-30 bg-cocoa/95 backdrop-blur text-cream px-5 py-3 flex items-center justify-between gap-3 border-b border-cream/10">
+        <div className="flex items-center gap-3">
           <Link
             to="/"
             aria-label="Back to home"
@@ -70,8 +70,8 @@ function RiderPage() {
             <span>Back</span>
           </Link>
           <div className="flex items-center gap-2 pl-1">
-            <Bike className="w-5 h-5" />
-            <span className="font-display font-black">Rider</span>
+            <img src={logo} alt="Ghorer Ranna" className="h-7 w-7 rounded-md object-contain" />
+            <span className="font-display font-black tracking-tight">Ghorer Ranna · Riders</span>
           </div>
         </div>
         <button onClick={signOut} className="text-xs flex items-center gap-1 opacity-80 hover:opacity-100">
@@ -79,13 +79,13 @@ function RiderPage() {
         </button>
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 py-6">
-        {!rider ? (
-          <RiderOnboard onSaved={reload} />
-        ) : (
+      {!rider ? (
+        <RiderOnboard onSaved={reload} />
+      ) : (
+        <main className="max-w-2xl mx-auto px-4 py-6">
           <RiderJobsView rider={rider} onChange={reload} />
-        )}
-      </main>
+        </main>
+      )}
     </div>
   );
 }
