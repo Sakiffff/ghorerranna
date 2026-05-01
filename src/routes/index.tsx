@@ -607,7 +607,7 @@ function Nav({
             )}
             <button
               onClick={onOpenCart}
-              className="relative bg-cocoa text-cream rounded-full px-3 sm:px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2"
+              className="hidden sm:flex relative bg-cocoa text-cream rounded-full px-3 sm:px-4 py-2 text-sm font-semibold hover:bg-leaf transition items-center gap-2"
               aria-label="Cart"
             >
               <ShoppingBag className="w-4 h-4" />
@@ -624,6 +624,8 @@ function Nav({
                 isChef={isChef}
                 onOpenChefDash={onOpenChefDash}
                 onSignOut={onSignOut}
+                cartCount={cartCount}
+                onOpenCart={onOpenCart}
               />
             )}
           </div>
