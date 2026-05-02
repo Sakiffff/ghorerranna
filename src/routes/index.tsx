@@ -1902,16 +1902,16 @@ function DishDialog({
                   <Button
                     onClick={() => onAdd(dish, qty)}
                     disabled={closed}
-                    className="w-full bg-cocoa hover:bg-leaf text-cream font-bold py-6 rounded-2xl text-base disabled:opacity-50 shadow-lg"
+                    className="w-full bg-cocoa hover:bg-cocoa/90 text-cream font-bold py-6 rounded-2xl text-base disabled:opacity-50 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.4)]"
                   >
                     {closed ? "Not accepting orders now" : `Add ${qty} to cart · ৳${dish.price * qty}`}
                   </Button>
                   {dish.chef.bkash_number && (
                     <a
                       href={`tel:${dish.chef.bkash_number}`}
-                      className="w-full flex items-center justify-center gap-2 bg-leaf hover:bg-cocoa text-cream font-bold py-4 rounded-2xl text-base transition-colors shadow-lg"
+                      className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-mango via-turmeric to-mango bg-[length:200%_100%] hover:bg-[position:100%_0] text-cocoa font-bold py-4 rounded-2xl text-base transition-[background-position] duration-500 shadow-[0_10px_30px_-10px_color-mix(in_oklab,var(--turmeric)_70%,transparent)] ring-1 ring-turmeric/40"
                     >
-                      <Phone className="w-4 h-4 text-turmeric fill-turmeric" strokeWidth={2.5} />
+                      <Phone className="w-4 h-4 text-cocoa" strokeWidth={2.5} />
                       Call {dish.chef.name}
                     </a>
                   )}
