@@ -71,11 +71,11 @@ export function ChefProfileSheet({
         </div>
 
         <div className="-mt-12 relative">
-          <div className="w-24 h-24 rounded-3xl bg-background border-4 border-background overflow-hidden shadow-xl grid place-items-center text-5xl">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-background border-4 border-background overflow-hidden shadow-xl grid place-items-center">
             {chef.photo_url ? (
               <img src={chef.photo_url} alt={chef.name} className="w-full h-full object-cover" />
             ) : (
-              "👩‍🍳"
+              <Utensils className="w-10 h-10 text-turmeric" strokeWidth={2} />
             )}
           </div>
           <div className="mt-3 flex items-start justify-between gap-2">
