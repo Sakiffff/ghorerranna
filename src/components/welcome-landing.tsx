@@ -111,7 +111,7 @@ export function WelcomeLanding() {
               <span>Home-made food, delivered with love</span>
             </div>
 
-            <h1 className="font-black tracking-tight leading-[0.98] text-[2.6rem] xs:text-5xl sm:text-6xl lg:text-[4.5rem] xl:text-[5.25rem] text-cocoa">
+            <h1 className="font-black tracking-tight leading-[1.02] sm:leading-[0.98] text-[2rem] xs:text-[2.4rem] sm:text-5xl md:text-6xl lg:text-[4.25rem] xl:text-[5rem] text-cocoa break-words hyphens-none">
               <span
                 className="wavy-text bg-gradient-to-br from-[oklch(0.55_0.16_55)] via-[oklch(0.62_0.18_60)] to-[oklch(0.5_0.15_45)] bg-clip-text text-transparent"
                 aria-label="GhorerRanna"
