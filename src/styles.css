@@ -181,6 +181,10 @@
   display: inline-block;
   max-width: 100%;
 }
+.hero-brand-name {
+  color: var(--cocoa);
+  text-shadow: 0 2px 0 color-mix(in oklab, var(--mango) 42%, transparent);
+}
 .wavy-text > span {
   display: inline-block;
   animation: name-wave 3.6s ease-in-out infinite;
