@@ -50,7 +50,7 @@ export function WelcomeLanding() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-cream font-display text-cocoa overflow-x-hidden">
+    <div className="min-h-screen bg-cream font-display text-cocoa overflow-x-hidden notranslate" translate="no">
       {/* Top business banner */}
       <div className="bg-cocoa text-cream text-center text-xs sm:text-sm py-2.5 px-4 flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
         <span className="opacity-90">Are you a home chef or a rider?</span>
