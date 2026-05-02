@@ -178,8 +178,8 @@
 
 /* Gentle, warm wavy motion — letters undulate like a calm breeze */
 .wavy-text {
-  display: inline-flex;
-  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
 }
 .wavy-text > span {
   display: inline-block;
