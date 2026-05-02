@@ -160,10 +160,14 @@ export function ChefProfileSheet({
                         <button onClick={() => onSelectDish(d)} className="text-left min-w-0">
                           <div className="font-bold text-cocoa truncate">{d.name}</div>
                           {d.serving_size && (
-                            <div className="text-[10px] font-semibold text-leaf truncate">🍽️ {d.serving_size}</div>
+                            <div className="text-[10px] font-semibold text-leaf truncate flex items-center gap-1">
+                              <Utensils className="w-2.5 h-2.5 text-turmeric" strokeWidth={2.5} /> {d.serving_size}
+                            </div>
                           )}
                           {d.prep_time_minutes ? (
-                            <div className="text-[10px] font-semibold text-cocoa/70 truncate">⏱️ Ready in ~{d.prep_time_minutes} min</div>
+                            <div className="text-[10px] font-semibold text-cocoa/70 truncate flex items-center gap-1">
+                              <Clock className="w-2.5 h-2.5 text-turmeric" strokeWidth={2.5} /> Ready in ~{d.prep_time_minutes} min
+                            </div>
                           ) : null}
                           <div className="text-xs text-muted-foreground line-clamp-1">{d.description}</div>
                         </button>
