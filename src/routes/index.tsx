@@ -2288,6 +2288,7 @@ type MenuDraft = {
   name: string;
   price: string;
   cuisine: Cuisine;
+  mealType: MealType | "";
   description: string;
   photoFile: File | null;
   photoPreview: string;
@@ -2302,6 +2303,7 @@ const emptyMenuItem = (): MenuDraft => ({
   name: "",
   price: "",
   cuisine: "Biriyani",
+  mealType: "",
   description: "",
   photoFile: null,
   photoPreview: "",
