@@ -1439,6 +1439,7 @@ function CuisineStrip({ selected, onSelect }: { selected: Cuisine | "All"; onSel
 
 function ChefsGrid({
   items,
+  allChefs,
   loading,
   search,
   setSearch,
@@ -1456,6 +1457,7 @@ function ChefsGrid({
   onClearFilters,
 }: {
   items: DishWithChef[];
+  allChefs: ChefRow[];
   loading: boolean;
   search: string;
   setSearch: (v: string) => void;
