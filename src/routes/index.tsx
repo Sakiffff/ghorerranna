@@ -1779,7 +1779,7 @@ function DishDialog({
                       </button>
                       <FoundingChefBadge chef={dish.chef} size="sm" />
                       <span className="inline-flex items-center gap-1 text-cocoa/70">
-                        <MapPin className="w-3.5 h-3.5 text-turmeric" strokeWidth={2.5} />
+                        <MapPin className="w-3.5 h-3.5 text-leaf" strokeWidth={2.5} />
                         {dish.chef.area}
                       </span>
                       <span className="inline-flex items-center gap-1 text-cocoa/70">
