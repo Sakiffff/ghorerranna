@@ -113,7 +113,7 @@ export function WelcomeLanding() {
 
             <h1 className="font-black tracking-tight leading-[1.02] sm:leading-[0.98] text-[2rem] xs:text-[2.4rem] sm:text-5xl md:text-6xl lg:text-[4.25rem] xl:text-[5rem] text-cocoa break-words hyphens-none">
               <span
-                className="wavy-text bg-gradient-to-br from-[oklch(0.42_0.13_45)] via-[oklch(0.5_0.17_55)] to-[oklch(0.38_0.12_40)] bg-clip-text text-transparent"
+                className="wavy-text hero-brand-name"
                 aria-label="GhorerRanna"
               >
                 {"GhorerRanna".split("").map((ch, i) => (
