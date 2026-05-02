@@ -1744,7 +1744,7 @@ function DishDialog({
         if (!o) onClose();
       }}
     >
-      <DialogContent className="max-w-xl p-0 overflow-hidden max-h-[92vh] overflow-y-auto fancy-scroll rounded-3xl border-0 shadow-2xl bg-background">
+      <DialogContent className="max-w-xl p-0 overflow-hidden max-h-[92vh] overflow-y-auto glow-scroll rounded-3xl border-0 shadow-2xl bg-background">
         {dish && (() => {
           const av = getAvailability(dish.chef);
           const closed = av.state === "closed" || av.state === "cutoff_passed";
@@ -1779,7 +1779,7 @@ function DishDialog({
                       </button>
                       <FoundingChefBadge chef={dish.chef} size="sm" />
                       <span className="inline-flex items-center gap-1 text-cocoa/70">
-                        <MapPin className="w-3.5 h-3.5 text-turmeric" strokeWidth={2.5} />
+                        <MapPin className="w-3.5 h-3.5 text-leaf" strokeWidth={2.5} />
                         {dish.chef.area}
                       </span>
                       <span className="inline-flex items-center gap-1 text-cocoa/70">
@@ -1798,9 +1798,9 @@ function DishDialog({
                 {(dish.serving_size || dish.prep_time_minutes) && (
                   <div className="mt-5 grid grid-cols-2 gap-3">
                     {dish.serving_size && (
-                      <div className="flex items-center gap-3 bg-cream rounded-2xl p-3 border border-border">
-                        <div className="w-10 h-10 rounded-xl bg-turmeric/20 grid place-items-center shrink-0">
-                          <Utensils className="w-5 h-5 text-turmeric" strokeWidth={2.5} />
+                      <div className="flex items-center gap-3 bg-gradient-to-br from-cream to-mango/20 rounded-2xl p-3 border border-turmeric/30">
+                        <div className="w-10 h-10 rounded-xl bg-leaf/15 grid place-items-center shrink-0 ring-1 ring-leaf/30">
+                          <Utensils className="w-5 h-5 text-leaf" strokeWidth={2.5} />
                         </div>
                         <div className="min-w-0">
                           <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Serves</div>
@@ -1809,9 +1809,9 @@ function DishDialog({
                       </div>
                     )}
                     {dish.prep_time_minutes ? (
-                      <div className="flex items-center gap-3 bg-cream rounded-2xl p-3 border border-border">
-                        <div className="w-10 h-10 rounded-xl bg-turmeric/20 grid place-items-center shrink-0">
-                          <Clock className="w-5 h-5 text-turmeric" strokeWidth={2.5} />
+                      <div className="flex items-center gap-3 bg-gradient-to-br from-cream to-mango/20 rounded-2xl p-3 border border-turmeric/30">
+                        <div className="w-10 h-10 rounded-xl bg-turmeric/25 grid place-items-center shrink-0 ring-1 ring-turmeric/40">
+                          <Clock className="w-5 h-5 text-cocoa" strokeWidth={2.5} />
                         </div>
                         <div className="min-w-0">
                           <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Ready in</div>
@@ -1828,7 +1828,7 @@ function DishDialog({
                     {dish.dietary_tags.length > 0 && (
                       <div>
                         <div className="text-[10px] uppercase tracking-wide font-bold text-muted-foreground mb-1.5 flex items-center gap-1">
-                          <Leaf className="w-3 h-3 text-turmeric" strokeWidth={2.5} /> Diet
+                          <Leaf className="w-3 h-3 text-leaf" strokeWidth={2.5} /> Diet
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {dish.dietary_tags.map((t) => (
@@ -1842,7 +1842,7 @@ function DishDialog({
                     {dish.allergens.length > 0 && (
                       <div>
                         <div className="text-[10px] uppercase tracking-wide font-bold text-muted-foreground mb-1.5 flex items-center gap-1">
-                          <AlertTriangle className="w-3 h-3 text-turmeric" strokeWidth={2.5} /> Contains
+                          <AlertTriangle className="w-3 h-3 text-destructive" strokeWidth={2.5} /> Contains
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {dish.allergens.map((t) => (
@@ -1902,16 +1902,16 @@ function DishDialog({
                   <Button
                     onClick={() => onAdd(dish, qty)}
                     disabled={closed}
-                    className="w-full bg-cocoa hover:bg-leaf text-cream font-bold py-6 rounded-2xl text-base disabled:opacity-50 shadow-lg"
+                    className="w-full bg-cocoa hover:bg-cocoa/90 text-cream font-bold py-6 rounded-2xl text-base disabled:opacity-50 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.4)]"
                   >
                     {closed ? "Not accepting orders now" : `Add ${qty} to cart · ৳${dish.price * qty}`}
                   </Button>
                   {dish.chef.bkash_number && (
                     <a
                       href={`tel:${dish.chef.bkash_number}`}
-                      className="w-full flex items-center justify-center gap-2 bg-leaf hover:bg-cocoa text-cream font-bold py-4 rounded-2xl text-base transition-colors shadow-lg"
+                      className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-mango via-turmeric to-mango bg-[length:200%_100%] hover:bg-[position:100%_0] text-cocoa font-bold py-4 rounded-2xl text-base transition-[background-position] duration-500 shadow-[0_10px_30px_-10px_color-mix(in_oklab,var(--turmeric)_70%,transparent)] ring-1 ring-turmeric/40"
                     >
-                      <Phone className="w-4 h-4 text-turmeric fill-turmeric" strokeWidth={2.5} />
+                      <Phone className="w-4 h-4 text-cocoa" strokeWidth={2.5} />
                       Call {dish.chef.name}
                     </a>
                   )}
