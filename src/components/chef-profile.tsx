@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Heart, Star, MapPin, BadgeCheck, Phone } from "lucide-react";
+import { Heart, Star, MapPin, BadgeCheck, Phone, ArrowLeft, X, Utensils, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fetchReviewsForChef, type ReviewRow } from "@/lib/data";
 import type { ChefRow, DishWithChef } from "@/lib/types";
