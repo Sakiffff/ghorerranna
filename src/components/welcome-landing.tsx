@@ -103,31 +103,33 @@ export function WelcomeLanding() {
           style={{ transform: `translate3d(0, ${scrollY * -0.08}px, 0)` }}
         />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-16 sm:pb-24 grid lg:grid-cols-2 gap-8 sm:gap-10 lg:gap-14 items-center relative">
-          {/* Copy */}
-          <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 rounded-full bg-cocoa text-cream px-4 py-2 text-xs sm:text-sm font-bold mb-5 sm:mb-6 shadow-lg animate-fade-in">
-              <Sparkles className="w-4 h-4 text-mango" />
-              <span>Food Delivery App for Home-Made Food</span>
+        <div className="relative grid lg:grid-cols-[1.05fr_1fr] xl:grid-cols-[1fr_1fr] items-stretch min-h-[calc(100vh-8rem)]">
+          {/* Copy column */}
+          <div className="relative z-10 px-5 sm:px-8 lg:pl-12 xl:pl-20 lg:pr-10 pt-10 sm:pt-14 pb-12 lg:py-20 max-w-2xl lg:max-w-none mx-auto lg:mx-0 w-full">
+            <div className="inline-flex items-center gap-2 rounded-full bg-cream border border-cocoa/15 text-cocoa px-3.5 py-1.5 text-xs sm:text-[13px] font-semibold mb-6 sm:mb-7 shadow-sm animate-fade-in">
+              <Sparkles className="w-3.5 h-3.5 text-turmeric" />
+              <span>Home-made food, delivered with love</span>
             </div>
 
-            <h1 className="font-black tracking-tight leading-[0.95] text-[2.75rem] xs:text-5xl sm:text-6xl lg:text-7xl xl:text-[5.5rem]">
+            <h1 className="font-black tracking-tight leading-[0.98] text-[2.6rem] xs:text-5xl sm:text-6xl lg:text-[4.5rem] xl:text-[5.25rem] text-cocoa">
               <span
-                className="block bg-gradient-to-r from-turmeric via-mango to-turmeric bg-clip-text text-transparent animate-name-jump origin-bottom drop-shadow-[0_4px_12px_rgba(212,138,30,0.35)]"
-                style={{ display: "inline-block" }}
+                className="wavy-text bg-gradient-to-br from-[oklch(0.55_0.16_55)] via-[oklch(0.62_0.18_60)] to-[oklch(0.5_0.15_45)] bg-clip-text text-transparent"
+                aria-label="GhorerRanna"
               >
-                GhorerRanna
+                {"GhorerRanna".split("").map((ch, i) => (
+                  <span key={i} style={{ ["--i" as never]: i }}>{ch}</span>
+                ))}
               </span>
-              <span className="block text-cocoa">thakte bahirer</span>
-              <span className="block text-cocoa">khabar keno?</span>
+              <span className="block mt-1">thakte bahirer</span>
+              <span className="block">khabar keno?</span>
             </h1>
 
-            <p className="mt-5 sm:mt-6 text-base sm:text-lg lg:text-xl text-cocoa/75 max-w-xl leading-relaxed">
-              Order real <span className="font-bold text-cocoa">ghorer ranna</span> from talented home chefs across Dhaka — biriyani, ilish, bhorta, khichuri, mishti — cooked with love, delivered fresh.
+            <p className="mt-6 sm:mt-7 text-base sm:text-lg text-cocoa/70 max-w-xl leading-relaxed">
+              Order real <span className="font-semibold text-cocoa">ghorer ranna</span> from home chefs across Dhaka — biriyani, ilish, bhorta, khichuri, mishti — cooked with love, delivered warm.
             </p>
 
-            {/* Location search bar (visual) */}
-            <div className="mt-7 sm:mt-8 flex items-stretch gap-2 max-w-xl bg-card rounded-full p-1.5 sm:p-2 shadow-xl border border-cocoa/10">
+            {/* Location search bar */}
+            <div className="mt-7 sm:mt-8 flex items-stretch gap-2 max-w-xl bg-card rounded-full p-1.5 sm:p-2 shadow-lg border border-cocoa/10">
               <div className="flex items-center flex-1 gap-2 pl-3 sm:pl-4 min-w-0">
                 <MapPin className="w-4 h-4 text-turmeric shrink-0" />
                 <input
@@ -159,40 +161,42 @@ export function WelcomeLanding() {
             </div>
           </div>
 
-          {/* Hero image — fills the column, no dead space */}
-          <div className="relative w-full">
-            <div className="relative w-full aspect-[4/5] sm:aspect-square lg:aspect-[5/6] max-w-[640px] mx-auto">
-              <div className="absolute -inset-6 bg-gradient-to-br from-mango/40 via-turmeric/30 to-leaf/20 rounded-[3rem] blur-3xl" />
-              <div className="relative w-full h-full rounded-[2.5rem] overflow-hidden shadow-2xl ring-1 ring-cocoa/10 animate-float">
-                <img
-                  src={welcomeHero}
-                  alt="Home chef serving freshly cooked Bangladeshi food"
-                  className="w-full h-full object-cover"
-                  width={1024}
-                  height={1024}
-                />
-              </div>
-              {/* Floating cards — placed in corners to avoid covering the chef's face */}
-              <div className="absolute -left-2 sm:-left-4 bottom-24 bg-card rounded-2xl shadow-xl px-3 py-2 border border-cocoa/5 animate-float-slow">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-leaf/15 grid place-items-center">
-                    <ShieldCheck className="w-4 h-4 text-leaf" />
-                  </div>
-                  <div>
-                    <div className="text-[10px] text-cocoa/60 font-semibold">Made with love</div>
-                    <div className="text-xs font-bold">Home-made Food cooked for you</div>
-                  </div>
+          {/* Hero image — full-bleed on the right, no dead space */}
+          <div className="relative w-full lg:h-full min-h-[420px] sm:min-h-[520px] lg:min-h-0">
+            <div className="absolute inset-0 lg:rounded-l-[3rem] overflow-hidden shadow-[0_20px_60px_-20px_rgba(60,30,10,0.25)]">
+              <img
+                src={welcomeHero}
+                alt="Home chef serving freshly cooked Bangladeshi food"
+                className="w-full h-full object-cover"
+                width={1400}
+                height={1600}
+              />
+              {/* Soft warm overlay for cohesion */}
+              <div className="absolute inset-0 bg-gradient-to-tr from-cocoa/25 via-transparent to-mango/10" />
+              {/* Left-edge fade into cream on desktop for a seamless join */}
+              <div className="hidden lg:block absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-cream to-transparent" />
+            </div>
+
+            {/* Floating cards */}
+            <div className="absolute left-4 sm:left-6 bottom-6 sm:bottom-10 bg-card/95 backdrop-blur rounded-2xl shadow-xl px-3.5 py-2.5 border border-cocoa/5 animate-float-slow">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-full bg-leaf/15 grid place-items-center">
+                  <ShieldCheck className="w-4.5 h-4.5 text-leaf" />
+                </div>
+                <div>
+                  <div className="text-[10px] text-cocoa/60 font-semibold uppercase tracking-wide">Made with love</div>
+                  <div className="text-xs font-bold">Cooked fresh, just for you</div>
                 </div>
               </div>
-              <div className="absolute -right-2 sm:-right-4 top-10 bg-card rounded-2xl shadow-xl px-3 py-2 border border-cocoa/5 animate-float">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-mango/30 grid place-items-center">
-                    <Clock className="w-4 h-4 text-cocoa" />
-                  </div>
-                  <div>
-                    <div className="text-[10px] text-cocoa/60 font-semibold">To your door</div>
-                    <div className="text-xs font-bold">Delivered seamlessly</div>
-                  </div>
+            </div>
+            <div className="absolute right-4 sm:right-6 top-6 sm:top-10 bg-card/95 backdrop-blur rounded-2xl shadow-xl px-3.5 py-2.5 border border-cocoa/5 animate-float">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-full bg-mango/30 grid place-items-center">
+                  <Clock className="w-4.5 h-4.5 text-cocoa" />
+                </div>
+                <div>
+                  <div className="text-[10px] text-cocoa/60 font-semibold uppercase tracking-wide">To your door</div>
+                  <div className="text-xs font-bold">Delivered warm & fast</div>
                 </div>
               </div>
             </div>

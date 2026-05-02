@@ -173,6 +173,25 @@
   --animate-marquee: marquee 22s linear infinite;
   --animate-float-slow: float-slow 8s ease-in-out infinite;
   --animate-name-jump: name-jump 4.5s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+  --animate-name-wave: name-wave 6s ease-in-out infinite;
+}
+
+/* Gentle, warm wavy motion — letters undulate like a calm breeze */
+.wavy-text {
+  display: inline-flex;
+  white-space: nowrap;
+}
+.wavy-text > span {
+  display: inline-block;
+  animation: name-wave 3.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 110ms);
+  will-change: transform;
+}
+@keyframes name-wave {
+  0%, 60%, 100% { transform: translateY(0); }
+  70% { transform: translateY(-6px); }
+  80% { transform: translateY(2px); }
+  90% { transform: translateY(-2px); }
 }
 
 @keyframes float-slow {
