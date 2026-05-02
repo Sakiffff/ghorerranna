@@ -36,6 +36,7 @@ import {
   Pencil,
   ChevronRight,
   ChevronLeft,
+  ArrowLeft,
   Clock,
   Utensils,
   Phone,
@@ -1484,7 +1485,7 @@ function FeaturedKitchensRow({
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="w-full h-full grid place-items-center text-5xl">👩‍🍳</div>
+                    <div className="w-full h-full grid place-items-center"><Utensils className="w-12 h-12 text-turmeric/70" strokeWidth={1.8} /></div>
                   )}
                   <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent" />
                   <div className="absolute top-2 left-2">
@@ -1882,9 +1883,18 @@ function DishDialog({
               <div className="relative aspect-[4/3] sm:aspect-[16/10] bg-cocoa">
                 <img src={dish.photo_url ?? FALLBACK_DISH_IMG} alt={dish.name} className="w-full h-full object-cover" />
                 <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                {/* Mobile back button */}
+                <button
+                  onClick={onClose}
+                  className="sm:hidden absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur px-3 py-2 text-xs font-bold text-cocoa shadow-lg hover:scale-105 transition"
+                  aria-label="Back"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2.5} />
+                  Back
+                </button>
                 <button
                   onClick={() => toggleFav(dish.id)}
-                  className="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/95 backdrop-blur grid place-items-center shadow-lg hover:scale-105 transition"
+                  className="absolute top-4 right-14 sm:right-4 w-11 h-11 rounded-full bg-white/95 backdrop-blur grid place-items-center shadow-lg hover:scale-105 transition"
                   aria-label="Save"
                 >
                   <Heart className={`w-5 h-5 ${isFav ? "fill-red-500 text-red-500" : "text-cocoa"}`} />
@@ -1896,7 +1906,7 @@ function DishDialog({
                 </div>
               </div>
 
-              <div className="p-6 sm:p-7">
+              <div className="p-5 sm:p-7">
                 <DialogHeader className="text-left">
                   <DialogTitle className="font-display text-2xl sm:text-3xl text-cocoa leading-tight">{dish.name}</DialogTitle>
                   <DialogDescription asChild>

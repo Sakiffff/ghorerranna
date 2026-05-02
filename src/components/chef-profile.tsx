@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Heart, Star, MapPin, BadgeCheck, Phone } from "lucide-react";
+import { Heart, Star, MapPin, BadgeCheck, Phone, ArrowLeft, X, Utensils, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fetchReviewsForChef, type ReviewRow } from "@/lib/data";
 import type { ChefRow, DishWithChef } from "@/lib/types";
@@ -41,23 +41,41 @@ export function ChefProfileSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
+      <SheetContent className="w-full sm:max-w-xl overflow-y-auto p-4 sm:p-6 glow-scroll">
         <SheetHeader>
           <SheetTitle className="sr-only">{chef.name}</SheetTitle>
         </SheetHeader>
 
-        <div className="relative -mx-6 -mt-6 h-40 bg-gradient-to-br from-mango via-primary to-leaf">
+        {/* Mobile-friendly back / close bar */}
+        <div className="sticky top-0 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2 mb-2 flex items-center justify-between bg-background/85 backdrop-blur border-b border-border/50">
+          <button
+            onClick={() => onOpenChange(false)}
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-cocoa bg-cream hover:bg-cocoa hover:text-cream transition border border-border"
+            aria-label="Back"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2.5} /> Back
+          </button>
+          <button
+            onClick={() => onOpenChange(false)}
+            className="grid place-items-center w-8 h-8 rounded-full bg-cream hover:bg-cocoa hover:text-cream text-cocoa transition border border-border"
+            aria-label="Close"
+          >
+            <X className="w-4 h-4" strokeWidth={2.5} />
+          </button>
+        </div>
+
+        <div className="relative -mx-4 sm:-mx-6 h-36 sm:h-40 bg-gradient-to-br from-mango via-primary to-leaf overflow-hidden">
           {chef.photo_url && (
             <img src={chef.photo_url} alt={chef.name} className="w-full h-full object-cover opacity-80" />
           )}
         </div>
 
         <div className="-mt-12 relative">
-          <div className="w-24 h-24 rounded-3xl bg-background border-4 border-background overflow-hidden shadow-xl grid place-items-center text-5xl">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-background border-4 border-background overflow-hidden shadow-xl grid place-items-center">
             {chef.photo_url ? (
               <img src={chef.photo_url} alt={chef.name} className="w-full h-full object-cover" />
             ) : (
-              "👩‍🍳"
+              <Utensils className="w-10 h-10 text-turmeric" strokeWidth={2} />
             )}
           </div>
           <div className="mt-3 flex items-start justify-between gap-2">
@@ -142,10 +160,14 @@ export function ChefProfileSheet({
                         <button onClick={() => onSelectDish(d)} className="text-left min-w-0">
                           <div className="font-bold text-cocoa truncate">{d.name}</div>
                           {d.serving_size && (
-                            <div className="text-[10px] font-semibold text-leaf truncate">🍽️ {d.serving_size}</div>
+                            <div className="text-[10px] font-semibold text-leaf truncate flex items-center gap-1">
+                              <Utensils className="w-2.5 h-2.5 text-turmeric" strokeWidth={2.5} /> {d.serving_size}
+                            </div>
                           )}
                           {d.prep_time_minutes ? (
-                            <div className="text-[10px] font-semibold text-cocoa/70 truncate">⏱️ Ready in ~{d.prep_time_minutes} min</div>
+                            <div className="text-[10px] font-semibold text-cocoa/70 truncate flex items-center gap-1">
+                              <Clock className="w-2.5 h-2.5 text-turmeric" strokeWidth={2.5} /> Ready in ~{d.prep_time_minutes} min
+                            </div>
                           ) : null}
                           <div className="text-xs text-muted-foreground line-clamp-1">{d.description}</div>
                         </button>
