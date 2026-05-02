@@ -1471,7 +1471,13 @@ function ChefsGrid({
   onAdd: (d: DishWithChef) => void;
   onClearFilters: () => void;
 }) {
-  const filters: Filter[] = ["All", "Lunch", "Dinner", "Under ৳200", "Top rated"];
+  const filters: Filter[] = ["All", "Breakfast", "Lunch", "Dinner", "Snack", "Under ৳200", "Top rated"];
+  const filterIcons: Partial<Record<Filter, React.ComponentType<{ className?: string }>>> = {
+    Breakfast: Sunrise,
+    Lunch: Sun,
+    Dinner: Moon,
+    Snack: Cookie,
+  };
   const displayItems = items.length === 0 ? DEMO_DISHES : items;
   const showingDemoFallback = items.length === 0;
   const toggleDietary = (t: string) => {
