@@ -1233,7 +1233,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
       <div className="absolute inset-0 -z-10 bg-gradient-to-br from-mango/40 via-cream to-background" />
       <div className="absolute -top-20 -right-20 w-96 h-96 rounded-full bg-primary/30 blur-3xl -z-10" />
       <div className="absolute bottom-0 -left-20 w-96 h-96 rounded-full bg-leaf/20 blur-3xl -z-10" />
-      <div className="max-w-7xl mx-auto px-5 pt-5 pb-14 md:pt-10 md:pb-20 grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+      <div className="max-w-7xl mx-auto px-5 pt-5 pb-14 md:pt-10 md:pb-20 grid md:grid-cols-[1.08fr_0.92fr] gap-8 md:gap-10 items-center">
         {/* Photo + status pill first on mobile, second on desktop */}
         <div className="relative order-1 md:order-2">
           <div className="flex justify-center md:justify-start mb-3 md:mb-4">
@@ -1275,7 +1275,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
         </div>
 
         <div className="order-2 md:order-1 text-center md:text-left">
-          <h1 className="font-display font-black text-[2.35rem] xs:text-5xl sm:text-6xl md:text-7xl leading-[0.95] text-cocoa" translate="no">
+          <h1 className="font-display font-black text-[2.35rem] xs:text-5xl sm:text-6xl md:text-[4.35rem] lg:text-7xl leading-[0.95] text-cocoa" translate="no">
             <span className="wavy-text hero-brand-name block not-italic">
               {"GhorerRanna".split("").map((ch, i) => (
                 <span key={i} style={{ ["--i" as never]: i }}>{ch}</span>
