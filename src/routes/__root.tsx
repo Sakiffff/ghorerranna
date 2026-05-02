@@ -90,6 +90,7 @@ function RootComponent() {
     <AuthProvider>
       <Outlet />
       <Toaster position="top-center" richColors />
+      <ExitConfirmDialog />
     </AuthProvider>
   );
 }
