@@ -1828,7 +1828,7 @@ function DishDialog({
                     {dish.dietary_tags.length > 0 && (
                       <div>
                         <div className="text-[10px] uppercase tracking-wide font-bold text-muted-foreground mb-1.5 flex items-center gap-1">
-                          <Leaf className="w-3 h-3 text-turmeric" strokeWidth={2.5} /> Diet
+                          <Leaf className="w-3 h-3 text-leaf" strokeWidth={2.5} /> Diet
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {dish.dietary_tags.map((t) => (
@@ -1842,7 +1842,7 @@ function DishDialog({
                     {dish.allergens.length > 0 && (
                       <div>
                         <div className="text-[10px] uppercase tracking-wide font-bold text-muted-foreground mb-1.5 flex items-center gap-1">
-                          <AlertTriangle className="w-3 h-3 text-turmeric" strokeWidth={2.5} /> Contains
+                          <AlertTriangle className="w-3 h-3 text-destructive" strokeWidth={2.5} /> Contains
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {dish.allergens.map((t) => (
