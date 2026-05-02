@@ -127,6 +127,7 @@ export type DishRow = {
   daily_stock: number | null;
   is_available: boolean;
   prep_time_minutes?: number | null;
+  meal_type?: string | null;
 };
 
 // Joined dish + chef for display

@@ -42,6 +42,10 @@ import {
   AlertTriangle,
   Leaf,
   CircleDot,
+  Sunrise,
+  Sun,
+  Moon,
+  Cookie,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
@@ -185,7 +189,10 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Filter = "All" | "Lunch" | "Dinner" | "Under ৳200" | "Top rated";
+type Filter = "All" | "Breakfast" | "Lunch" | "Dinner" | "Snack" | "Under ৳200" | "Top rated";
+
+export const MEAL_TYPES = ["Breakfast", "Lunch", "Dinner", "Snack"] as const;
+export type MealType = (typeof MEAL_TYPES)[number];
 
 const DEMO_CHEF: ChefRow = {
   id: "00000000-0000-4000-8000-000000000101",
@@ -341,6 +348,10 @@ function Index() {
       if (cuisine !== "All" && d.cuisine !== cuisine) return false;
       if (filter === "Under ৳200" && d.price >= 200) return false;
       if (filter === "Top rated" && Number(d.chef.rating) < 4.5) return false;
+      if ((filter === "Breakfast" || filter === "Lunch" || filter === "Dinner" || filter === "Snack")) {
+        const mt = (d as DishWithChef & { meal_type?: string | null }).meal_type;
+        if (mt !== filter) return false;
+      }
       if (dietary.size > 0) {
         for (const t of dietary) if (!d.dietary_tags.includes(t)) return false;
       }
@@ -1460,7 +1471,13 @@ function ChefsGrid({
   onAdd: (d: DishWithChef) => void;
   onClearFilters: () => void;
 }) {
-  const filters: Filter[] = ["All", "Lunch", "Dinner", "Under ৳200", "Top rated"];
+  const filters: Filter[] = ["All", "Breakfast", "Lunch", "Dinner", "Snack", "Under ৳200", "Top rated"];
+  const filterIcons: Partial<Record<Filter, React.ComponentType<{ className?: string }>>> = {
+    Breakfast: Sunrise,
+    Lunch: Sun,
+    Dinner: Moon,
+    Snack: Cookie,
+  };
   const displayItems = items.length === 0 ? DEMO_DISHES : items;
   const showingDemoFallback = items.length === 0;
   const toggleDietary = (t: string) => {
@@ -1512,17 +1529,24 @@ function ChefsGrid({
 
         <div className="filter-rail mb-3">
           <div className="filter-rail__scroll">
-            {filters.map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`shrink-0 text-sm font-semibold px-4 py-2 rounded-full border transition ${
-                  filter === f ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border text-cocoa hover:border-primary"
-                }`}
-              >
-                {f}
-              </button>
-            ))}
+            {filters.map((f) => {
+              const Icon = filterIcons[f];
+              const active = filter === f;
+              return (
+                <button
+                  key={f}
+                  onClick={() => setFilter(f)}
+                  className={`shrink-0 text-sm font-semibold px-4 py-2 rounded-full border transition flex items-center gap-1.5 ${
+                    active ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border text-cocoa hover:border-primary"
+                  }`}
+                >
+                  {Icon && (
+                    <Icon className={`w-4 h-4 ${active ? "text-turmeric" : "text-turmeric"}`} />
+                  )}
+                  {f}
+                </button>
+              );
+            })}
             <button
               onClick={() => setShowFavsOnly(!showFavsOnly)}
               className={`shrink-0 text-sm font-semibold px-4 py-2 rounded-full border transition flex items-center gap-1.5 ${
@@ -2264,6 +2288,7 @@ type MenuDraft = {
   name: string;
   price: string;
   cuisine: Cuisine;
+  mealType: MealType | "";
   description: string;
   photoFile: File | null;
   photoPreview: string;
@@ -2278,6 +2303,7 @@ const emptyMenuItem = (): MenuDraft => ({
   name: "",
   price: "",
   cuisine: "Biriyani",
+  mealType: "",
   description: "",
   photoFile: null,
   photoPreview: "",
@@ -2406,6 +2432,7 @@ function ChefSignupDialog({
           description: m.description.trim() || null,
           price: Number(m.price),
           cuisine: m.cuisine,
+          meal_type: m.mealType || null,
           photo_url: dish_photo,
           serving_size,
           prep_time_minutes: Number.isFinite(prepTime) && prepTime > 0 ? Math.round(prepTime) : null,
@@ -2671,6 +2698,30 @@ function ChefSignupDialog({
                       placeholder='e.g. "1 full chicken, 4 rotis", "750g", "serves 2 hungry adults"'
                     />
                   )}
+
+                  <div>
+                    <Label className="text-xs">Meal type</Label>
+                    <div className="flex flex-wrap gap-1.5 mt-1">
+                      {MEAL_TYPES.map((mt) => {
+                        const Icon = mt === "Breakfast" ? Sunrise : mt === "Lunch" ? Sun : mt === "Dinner" ? Moon : Cookie;
+                        const on = m.mealType === mt;
+                        return (
+                          <button
+                            key={mt}
+                            type="button"
+                            onClick={() => updateMenu(i, { mealType: on ? "" : mt })}
+                            className={`text-xs font-bold px-3 py-1.5 rounded-full border transition flex items-center gap-1.5 ${
+                              on ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border text-cocoa hover:border-turmeric"
+                            }`}
+                          >
+                            <Icon className={`w-3.5 h-3.5 ${on ? "text-turmeric" : "text-turmeric"}`} />
+                            {mt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-[11px] text-muted-foreground mt-1">When is this dish best served? Helps customers find it.</p>
+                  </div>
 
                   <div>
                     <Label className="text-xs">Usual time to prepare (minutes)</Label>
