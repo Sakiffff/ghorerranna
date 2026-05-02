@@ -282,7 +282,7 @@ const isDemoChef = (chefId: string) => chefId === DEMO_CHEF.id;
 function Index() {
   const { user, loading: authLoading, signOut } = useAuth();
   const navigate = useNavigate();
-  const { dishes, loading: catalogLoading } = useCatalog();
+  const { dishes, chefs: allChefs, loading: catalogLoading } = useCatalog();
   const { orders: myOrders } = useMyOrders();
   const { myChefs, orders: chefOrders } = useChefOrders();
   const { favorites, toggle: toggleFavDB } = useFavorites();
