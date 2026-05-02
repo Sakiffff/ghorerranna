@@ -1276,7 +1276,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
 
         <div className="order-2 md:order-1 text-center md:text-left">
           <h1 className="font-display font-black text-[2.35rem] xs:text-5xl sm:text-6xl md:text-[4.35rem] lg:text-7xl leading-[0.95] text-cocoa" translate="no">
-            Maa-er hate'r ranna, <em className="text-turmeric not-italic">ekhon</em> door-step e.
+            Maa-er hate'r <em className="text-leaf">ranna</em>, ekhon <span className="inline-block bg-mango text-cocoa rounded-xl px-3 py-0.5 not-italic">door-step e.</span>
           </h1>
           <p className="mt-5 sm:mt-6 text-base sm:text-lg text-muted-foreground max-w-md mx-auto md:mx-0">
             Real home-cooked Bangladeshi food from talented home chefs across Dhaka. No restaurants. No shortcuts. Just <em>ghorer khabar</em>.
