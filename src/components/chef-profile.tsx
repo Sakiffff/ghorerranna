@@ -41,12 +41,30 @@ export function ChefProfileSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
+      <SheetContent className="w-full sm:max-w-xl overflow-y-auto p-4 sm:p-6 glow-scroll">
         <SheetHeader>
           <SheetTitle className="sr-only">{chef.name}</SheetTitle>
         </SheetHeader>
 
-        <div className="relative -mx-6 -mt-6 h-40 bg-gradient-to-br from-mango via-primary to-leaf">
+        {/* Mobile-friendly back / close bar */}
+        <div className="sticky top-0 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2 mb-2 flex items-center justify-between bg-background/85 backdrop-blur border-b border-border/50">
+          <button
+            onClick={() => onOpenChange(false)}
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-cocoa bg-cream hover:bg-cocoa hover:text-cream transition border border-border"
+            aria-label="Back"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2.5} /> Back
+          </button>
+          <button
+            onClick={() => onOpenChange(false)}
+            className="grid place-items-center w-8 h-8 rounded-full bg-cream hover:bg-cocoa hover:text-cream text-cocoa transition border border-border"
+            aria-label="Close"
+          >
+            <X className="w-4 h-4" strokeWidth={2.5} />
+          </button>
+        </div>
+
+        <div className="relative -mx-4 sm:-mx-6 h-36 sm:h-40 bg-gradient-to-br from-mango via-primary to-leaf overflow-hidden">
           {chef.photo_url && (
             <img src={chef.photo_url} alt={chef.name} className="w-full h-full object-cover opacity-80" />
           )}
