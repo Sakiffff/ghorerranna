@@ -183,10 +183,10 @@
   white-space: nowrap;
 }
 .hero-brand-name {
-  color: var(--cocoa);
+  color: oklch(0.62 0.19 45);
   width: max-content;
   font-size: clamp(2.15rem, 5.45vw, 4.65rem);
-  text-shadow: 0 2px 0 color-mix(in oklab, var(--mango) 42%, transparent);
+  text-shadow: 0 2px 0 color-mix(in oklab, var(--cocoa) 22%, transparent);
 }
 .wavy-text > span {
   display: inline-block;
