@@ -2700,6 +2700,30 @@ function ChefSignupDialog({
                   )}
 
                   <div>
+                    <Label className="text-xs">Meal type</Label>
+                    <div className="flex flex-wrap gap-1.5 mt-1">
+                      {MEAL_TYPES.map((mt) => {
+                        const Icon = mt === "Breakfast" ? Sunrise : mt === "Lunch" ? Sun : mt === "Dinner" ? Moon : Cookie;
+                        const on = m.mealType === mt;
+                        return (
+                          <button
+                            key={mt}
+                            type="button"
+                            onClick={() => updateMenu(i, { mealType: on ? "" : mt })}
+                            className={`text-xs font-bold px-3 py-1.5 rounded-full border transition flex items-center gap-1.5 ${
+                              on ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border text-cocoa hover:border-turmeric"
+                            }`}
+                          >
+                            <Icon className={`w-3.5 h-3.5 ${on ? "text-turmeric" : "text-turmeric"}`} />
+                            {mt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-[11px] text-muted-foreground mt-1">When is this dish best served? Helps customers find it.</p>
+                  </div>
+
+                  <div>
                     <Label className="text-xs">Usual time to prepare (minutes)</Label>
                     <Input
                       type="number"
