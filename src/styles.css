@@ -205,6 +205,13 @@
   0%, 100% { opacity: 0.5; transform: scale(1); }
   50% { opacity: 0.8; transform: scale(1.04); }
 }
+@keyframes name-jump {
+  0%, 70%, 100% { transform: translateY(0) scale(1); }
+  78% { transform: translateY(-14px) scale(1.04); }
+  85% { transform: translateY(0) scale(0.98); }
+  90% { transform: translateY(-6px) scale(1.02); }
+  95% { transform: translateY(0) scale(1); }
+}
 
 /* Modern slim scrollbar */
 .fancy-scroll {
