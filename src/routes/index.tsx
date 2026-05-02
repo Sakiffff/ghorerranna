@@ -1529,17 +1529,24 @@ function ChefsGrid({
 
         <div className="filter-rail mb-3">
           <div className="filter-rail__scroll">
-            {filters.map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`shrink-0 text-sm font-semibold px-4 py-2 rounded-full border transition ${
-                  filter === f ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border text-cocoa hover:border-primary"
-                }`}
-              >
-                {f}
-              </button>
-            ))}
+            {filters.map((f) => {
+              const Icon = filterIcons[f];
+              const active = filter === f;
+              return (
+                <button
+                  key={f}
+                  onClick={() => setFilter(f)}
+                  className={`shrink-0 text-sm font-semibold px-4 py-2 rounded-full border transition flex items-center gap-1.5 ${
+                    active ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border text-cocoa hover:border-primary"
+                  }`}
+                >
+                  {Icon && (
+                    <Icon className={`w-4 h-4 ${active ? "text-turmeric" : "text-turmeric"}`} />
+                  )}
+                  {f}
+                </button>
+              );
+            })}
             <button
               onClick={() => setShowFavsOnly(!showFavsOnly)}
               className={`shrink-0 text-sm font-semibold px-4 py-2 rounded-full border transition flex items-center gap-1.5 ${
