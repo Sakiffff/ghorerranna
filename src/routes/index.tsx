@@ -344,6 +344,10 @@ function Index() {
       if (cuisine !== "All" && d.cuisine !== cuisine) return false;
       if (filter === "Under ৳200" && d.price >= 200) return false;
       if (filter === "Top rated" && Number(d.chef.rating) < 4.5) return false;
+      if ((filter === "Breakfast" || filter === "Lunch" || filter === "Dinner" || filter === "Snack")) {
+        const mt = (d as DishWithChef & { meal_type?: string | null }).meal_type;
+        if (mt !== filter) return false;
+      }
       if (dietary.size > 0) {
         for (const t of dietary) if (!d.dietary_tags.includes(t)) return false;
       }
