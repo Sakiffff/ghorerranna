@@ -440,7 +440,10 @@ export function ChefDashboardSheet({
                 </div>
               </div>
             )}
+
+            {selectedChefId && <MyDishesManager chefId={selectedChefId} />}
           </>
+
         )}
       </SheetContent>
     </Sheet>
