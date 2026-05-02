@@ -1276,13 +1276,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
 
         <div className="order-2 md:order-1 text-center md:text-left">
           <h1 className="font-display font-black text-[2.35rem] xs:text-5xl sm:text-6xl md:text-[4.35rem] lg:text-7xl leading-[0.95] text-cocoa" translate="no">
-            <span className="wavy-text hero-brand-name not-italic">
-              {"GhorerRanna".split("").map((ch, i) => (
-                <span key={i} style={{ ["--i" as never]: i }}>{ch}</span>
-              ))}
-            </span>
-            <span className="block mt-2 text-[0.62em] leading-[1.02]">Food Delivery App</span>
-            <span className="block text-[0.62em] leading-[1.02]">for Home-Made Food</span>
+            Maa-er hate'r ranna, <em className="text-turmeric not-italic">ekhon</em> door-step e.
           </h1>
           <p className="mt-5 sm:mt-6 text-base sm:text-lg text-muted-foreground max-w-md mx-auto md:mx-0">
             Real home-cooked Bangladeshi food from talented home chefs across Dhaka. No restaurants. No shortcuts. Just <em>ghorer khabar</em>.
