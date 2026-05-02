@@ -1484,7 +1484,7 @@ function FeaturedKitchensRow({
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="w-full h-full grid place-items-center text-5xl">👩‍🍳</div>
+                    <div className="w-full h-full grid place-items-center"><Utensils className="w-12 h-12 text-turmeric/70" strokeWidth={1.8} /></div>
                   )}
                   <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent" />
                   <div className="absolute top-2 left-2">
