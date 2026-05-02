@@ -103,23 +103,26 @@ export function WelcomeLanding() {
           style={{ transform: `translate3d(0, ${scrollY * -0.08}px, 0)` }}
         />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-16 sm:pb-24 grid lg:grid-cols-[1.1fr_1fr] gap-8 sm:gap-12 items-center relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-16 sm:pb-24 grid lg:grid-cols-2 gap-8 sm:gap-10 lg:gap-14 items-center relative">
           {/* Copy */}
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 rounded-full bg-cocoa/5 border border-cocoa/10 px-3.5 py-1.5 text-xs font-bold text-cocoa mb-5 sm:mb-6 animate-fade-in">
-              <Sparkles className="w-3.5 h-3.5 text-turmeric" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-cocoa text-cream px-4 py-2 text-xs sm:text-sm font-bold mb-5 sm:mb-6 shadow-lg animate-fade-in">
+              <Sparkles className="w-4 h-4 text-mango" />
               <span>Food Delivery App for Home-Made Food</span>
             </div>
 
-            <h1 className="font-black tracking-tight leading-[1.05] text-[2rem] sm:text-5xl lg:text-6xl">
-              <span className="block bg-gradient-to-r from-turmeric via-mango to-turmeric bg-clip-text text-transparent">
+            <h1 className="font-black tracking-tight leading-[0.95] text-[2.75rem] xs:text-5xl sm:text-6xl lg:text-7xl xl:text-[5.5rem]">
+              <span
+                className="block bg-gradient-to-r from-turmeric via-mango to-turmeric bg-clip-text text-transparent animate-name-jump origin-bottom drop-shadow-[0_4px_12px_rgba(212,138,30,0.35)]"
+                style={{ display: "inline-block" }}
+              >
                 GhorerRanna
               </span>
               <span className="block text-cocoa">thakte bahirer</span>
               <span className="block text-cocoa">khabar keno?</span>
             </h1>
 
-            <p className="mt-5 sm:mt-6 text-base sm:text-lg text-cocoa/70 max-w-xl leading-relaxed">
+            <p className="mt-5 sm:mt-6 text-base sm:text-lg lg:text-xl text-cocoa/75 max-w-xl leading-relaxed">
               Order real <span className="font-bold text-cocoa">ghorer ranna</span> from talented home chefs across Dhaka — biriyani, ilish, bhorta, khichuri, mishti — cooked with love, delivered fresh.
             </p>
 
@@ -156,10 +159,10 @@ export function WelcomeLanding() {
             </div>
           </div>
 
-          {/* Hero image */}
-          <div className="relative">
-            <div className="relative aspect-square max-w-[520px] mx-auto">
-              <div className="absolute -inset-4 bg-gradient-to-br from-mango/40 via-turmeric/30 to-transparent rounded-[3rem] blur-2xl" />
+          {/* Hero image — fills the column, no dead space */}
+          <div className="relative w-full">
+            <div className="relative w-full aspect-[4/5] sm:aspect-square lg:aspect-[5/6] max-w-[640px] mx-auto">
+              <div className="absolute -inset-6 bg-gradient-to-br from-mango/40 via-turmeric/30 to-leaf/20 rounded-[3rem] blur-3xl" />
               <div className="relative w-full h-full rounded-[2.5rem] overflow-hidden shadow-2xl ring-1 ring-cocoa/10 animate-float">
                 <img
                   src={welcomeHero}
