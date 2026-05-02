@@ -185,7 +185,10 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Filter = "All" | "Lunch" | "Dinner" | "Under ৳200" | "Top rated";
+type Filter = "All" | "Breakfast" | "Lunch" | "Dinner" | "Snack" | "Under ৳200" | "Top rated";
+
+export const MEAL_TYPES = ["Breakfast", "Lunch", "Dinner", "Snack"] as const;
+export type MealType = (typeof MEAL_TYPES)[number];
 
 const DEMO_CHEF: ChefRow = {
   id: "00000000-0000-4000-8000-000000000101",
