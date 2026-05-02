@@ -108,7 +108,7 @@ export function WelcomeLanding() {
           <div className="relative z-10">
             <div className="inline-flex items-center gap-2 rounded-full bg-cocoa/5 border border-cocoa/10 px-3.5 py-1.5 text-xs font-bold text-cocoa mb-5 sm:mb-6 animate-fade-in">
               <Sparkles className="w-3.5 h-3.5 text-turmeric" />
-              <span>Real ammar haath, real Bangladeshi flavor</span>
+              <span>Food Delivery App for Home-Made Food</span>
             </div>
 
             <h1 className="font-black tracking-tight leading-[1.05] text-[2rem] sm:text-5xl lg:text-6xl">
