@@ -110,9 +110,11 @@ export function ChefProfileSheet({
             <div className="mt-4">
               <a
                 href={`tel:${chef.bkash_number}`}
-                className="w-full flex items-center justify-center gap-2 bg-leaf hover:bg-cocoa text-cream font-bold py-4 rounded-full text-base transition-colors shadow-lg"
+                className="group/call w-full flex items-center justify-center gap-2.5 bg-gradient-to-r from-mango via-turmeric to-mango bg-[length:200%_100%] hover:bg-[position:100%_0] text-cocoa font-black py-4 rounded-full text-base transition-all shadow-[0_10px_30px_-10px_rgba(212,160,23,0.6)] ring-1 ring-turmeric/40"
               >
-                📞 Call {chef.name} ({chef.bkash_number})
+                <Phone className="w-5 h-5" strokeWidth={2.5} />
+                <span>Call {chef.name}</span>
+                <span className="opacity-80 font-bold">({chef.bkash_number})</span>
               </a>
             </div>
           )}
