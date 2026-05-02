@@ -1437,6 +1437,105 @@ function CuisineStrip({ selected, onSelect }: { selected: Cuisine | "All"; onSel
   );
 }
 
+function FeaturedKitchensRow({
+  chefs,
+  onSelectChef,
+}: {
+  chefs: ChefRow[];
+  onSelectChef: (c: ChefRow) => void;
+}) {
+  const realChefs = chefs.filter((c) => !String(c.name).toUpperCase().startsWith("DEMO"));
+  if (realChefs.length === 0) return null;
+  const withAvail = realChefs.map((c) => ({ chef: c, av: getAvailability(c) }));
+  const openOnes = withAvail.filter((x) => x.av.state === "open");
+  const list = (openOnes.length > 0 ? openOnes : withAvail).slice(0, 20);
+
+  return (
+    <div className="mb-8">
+      <div className="flex items-end justify-between mb-3 gap-3">
+        <div>
+          <div className="text-leaf font-semibold text-xs uppercase tracking-widest">
+            Featured kitchens
+          </div>
+          <h3 className="font-display font-black text-2xl text-cocoa leading-tight">
+            Meet the home chefs
+          </h3>
+        </div>
+        <span className="text-xs text-muted-foreground hidden sm:block">
+          {openOnes.length > 0 ? `${openOnes.length} open now` : "All kitchens"}
+        </span>
+      </div>
+      <div className="filter-rail">
+        <div className="filter-rail__scroll !gap-3">
+          {list.map(({ chef, av }) => {
+            const isOpen = av.state === "open";
+            return (
+              <button
+                key={chef.id}
+                onClick={() => onSelectChef(chef)}
+                className="group relative shrink-0 w-44 sm:w-48 rounded-2xl overflow-hidden border border-border bg-card hover:border-turmeric hover:shadow-lg hover:shadow-turmeric/20 hover:-translate-y-0.5 transition text-left"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-mango/30 to-turmeric/20">
+                  {chef.photo_url ? (
+                    <img
+                      src={chef.photo_url}
+                      alt={chef.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div className="w-full h-full grid place-items-center text-5xl">👩‍🍳</div>
+                  )}
+                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent" />
+                  <div className="absolute top-2 left-2">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                        isOpen
+                          ? "bg-leaf text-cream border-leaf"
+                          : "bg-background/90 text-cocoa border-border"
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${isOpen ? "bg-cream animate-pulse" : "bg-cocoa/50"}`}
+                      />
+                      {isOpen ? "Open" : "Closed"}
+                    </span>
+                  </div>
+                  {chef.founding_rank && (
+                    <div className="absolute top-2 right-2">
+                      <FoundingChefBadge chef={chef} size="sm" />
+                    </div>
+                  )}
+                </div>
+                <div className="p-3">
+                  <div className="flex items-center gap-1 min-w-0">
+                    <h4 className="font-display font-black text-sm text-cocoa truncate">
+                      {chef.name}
+                    </h4>
+                    {chef.verified && (
+                      <BadgeCheck className="w-3.5 h-3.5 text-leaf shrink-0" />
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between mt-1 text-[11px] text-muted-foreground">
+                    <span className="flex items-center gap-1 min-w-0 truncate">
+                      <MapPin className="w-3 h-3 text-turmeric shrink-0" />
+                      <span className="truncate">{chef.area}</span>
+                    </span>
+                    <span className="flex items-center gap-0.5 shrink-0">
+                      <Star className="w-3 h-3 fill-turmeric text-turmeric" />
+                      <b className="text-cocoa">{Number(chef.rating).toFixed(1)}</b>
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ChefsGrid({
   items,
   allChefs,
