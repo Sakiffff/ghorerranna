@@ -1798,9 +1798,9 @@ function DishDialog({
                 {(dish.serving_size || dish.prep_time_minutes) && (
                   <div className="mt-5 grid grid-cols-2 gap-3">
                     {dish.serving_size && (
-                      <div className="flex items-center gap-3 bg-cream rounded-2xl p-3 border border-border">
-                        <div className="w-10 h-10 rounded-xl bg-turmeric/20 grid place-items-center shrink-0">
-                          <Utensils className="w-5 h-5 text-turmeric" strokeWidth={2.5} />
+                      <div className="flex items-center gap-3 bg-gradient-to-br from-cream to-mango/20 rounded-2xl p-3 border border-turmeric/30">
+                        <div className="w-10 h-10 rounded-xl bg-leaf/15 grid place-items-center shrink-0 ring-1 ring-leaf/30">
+                          <Utensils className="w-5 h-5 text-leaf" strokeWidth={2.5} />
                         </div>
                         <div className="min-w-0">
                           <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Serves</div>
@@ -1809,9 +1809,9 @@ function DishDialog({
                       </div>
                     )}
                     {dish.prep_time_minutes ? (
-                      <div className="flex items-center gap-3 bg-cream rounded-2xl p-3 border border-border">
-                        <div className="w-10 h-10 rounded-xl bg-turmeric/20 grid place-items-center shrink-0">
-                          <Clock className="w-5 h-5 text-turmeric" strokeWidth={2.5} />
+                      <div className="flex items-center gap-3 bg-gradient-to-br from-cream to-mango/20 rounded-2xl p-3 border border-turmeric/30">
+                        <div className="w-10 h-10 rounded-xl bg-turmeric/25 grid place-items-center shrink-0 ring-1 ring-turmeric/40">
+                          <Clock className="w-5 h-5 text-cocoa" strokeWidth={2.5} />
                         </div>
                         <div className="min-w-0">
                           <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Ready in</div>
