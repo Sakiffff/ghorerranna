@@ -2432,6 +2432,7 @@ function ChefSignupDialog({
           description: m.description.trim() || null,
           price: Number(m.price),
           cuisine: m.cuisine,
+          meal_type: m.mealType || null,
           photo_url: dish_photo,
           serving_size,
           prep_time_minutes: Number.isFinite(prepTime) && prepTime > 0 ? Math.round(prepTime) : null,
