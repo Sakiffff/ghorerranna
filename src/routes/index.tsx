@@ -1744,7 +1744,7 @@ function DishDialog({
         if (!o) onClose();
       }}
     >
-      <DialogContent className="max-w-xl p-0 overflow-hidden max-h-[92vh] overflow-y-auto fancy-scroll rounded-3xl border-0 shadow-2xl bg-background">
+      <DialogContent className="max-w-xl p-0 overflow-hidden max-h-[92vh] overflow-y-auto glow-scroll rounded-3xl border-0 shadow-2xl bg-background">
         {dish && (() => {
           const av = getAvailability(dish.chef);
           const closed = av.state === "closed" || av.state === "cutoff_passed";
