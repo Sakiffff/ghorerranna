@@ -1276,7 +1276,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
 
         <div className="order-2 md:order-1 text-center md:text-left">
           <h1 className="font-display font-black text-[2.35rem] xs:text-5xl sm:text-6xl md:text-[4.35rem] lg:text-7xl leading-[0.95] text-cocoa" translate="no">
-            <span className="wavy-text hero-brand-name block not-italic">
+            <span className="wavy-text hero-brand-name not-italic">
               {"GhorerRanna".split("").map((ch, i) => (
                 <span key={i} style={{ ["--i" as never]: i }}>{ch}</span>
               ))}
