@@ -1818,14 +1818,14 @@ function DishDialog({
                 <div className="font-display font-black text-3xl text-cocoa">৳{dish.price * qty}</div>
               </div>
 
-              <DialogFooter className="mt-6 flex-col gap-2">
+              <DialogFooter className="mt-6 !flex-col !space-x-0 gap-2.5 sm:!justify-stretch">
                 {(() => {
                   const av = getAvailability(dish.chef);
                   const closed = av.state === "closed" || av.state === "cutoff_passed";
                   return (
                     <>
                       {av.state !== "unset" && (
-                        <div className={`w-full text-center text-xs font-bold px-2.5 py-1.5 rounded-full ${
+                        <div className={`self-center inline-flex items-center justify-center text-xs font-bold px-3 py-1.5 rounded-full ${
                           av.state === "open"
                             ? "bg-leaf/10 text-leaf"
                             : av.state === "cutoff_passed"
