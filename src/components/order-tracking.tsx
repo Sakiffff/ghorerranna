@@ -39,6 +39,7 @@ import { Pencil, Trash2, Plus, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { OrderChat } from "@/components/order-chat";
 
 export const STATUS_META: Record<
   OrderStatus,
@@ -157,9 +158,19 @@ export function OrdersSheet({
                         <div key={g.id} className="rounded-xl bg-background border border-border p-3">
                           <div className="flex items-center justify-between gap-2">
                             <div className="font-semibold text-cocoa text-sm">{g.chef.name}</div>
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_META[g.status].tone}`}>
-                              {g.status}
-                            </span>
+                            <div className="flex items-center gap-1.5">
+                              {g.status !== "Delivered" && user && (
+                                <OrderChat
+                                  groupId={g.id}
+                                  meId={user.id}
+                                  meRole="customer"
+                                  title={`${g.chef.name} · ${g.status}`}
+                                />
+                              )}
+                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_META[g.status].tone}`}>
+                                {g.status}
+                              </span>
+                            </div>
                           </div>
                           <ul className="text-xs text-muted-foreground mt-1 space-y-0.5">
                             {g.order_items.map((i) => (

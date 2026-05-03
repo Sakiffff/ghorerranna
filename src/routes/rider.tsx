@@ -37,6 +37,7 @@ import { ZONES } from "@/lib/zones";
 import { supabase } from "@/integrations/supabase/client";
 import { RiderWallet } from "@/components/rider-wallet";
 import { RiderVerification } from "@/components/rider-verification";
+import { OrderChat } from "@/components/order-chat";
 import logo from "@/assets/logo.png";
 import riderHero from "@/assets/rider-hero.jpg";
 
@@ -569,7 +570,15 @@ function RiderJobsView({ rider, onChange }: { rider: RiderRow; onChange: () => v
                       <MapPin className="w-3 h-3" /> Pickup: {j.chef.area}
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-leaf text-cream">{j.status}</span>
+                  <div className="flex items-center gap-1.5">
+                    <OrderChat
+                      groupId={j.id}
+                      meId={rider.user_id}
+                      meRole="rider"
+                      title={`${j.order.customer_name} · ${j.status}`}
+                    />
+                    <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-leaf text-cream">{j.status}</span>
+                  </div>
                 </div>
                 <ul className="text-xs text-cocoa mt-2 space-y-0.5">
                   {j.order_items.map((i) => (
