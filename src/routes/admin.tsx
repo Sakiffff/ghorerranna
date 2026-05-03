@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { ShieldCheck, Loader2, ArrowLeft } from "lucide-react";
 import { LiveRiderMap } from "@/components/live-rider-map";
 import { RiderPayoutsCard } from "@/components/rider-payouts-card";
+import { DemandHeatmap } from "@/components/demand-heatmap";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -135,11 +136,12 @@ function AdminPage() {
       <main className="max-w-7xl mx-auto p-4">
         <Tabs defaultValue="payouts">
           <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
-            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-6 sm:w-full sm:max-w-4xl">
+            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-7 sm:w-full sm:max-w-5xl">
               <TabsTrigger value="payouts">Payouts</TabsTrigger>
               <TabsTrigger value="chefs">Chefs</TabsTrigger>
               <TabsTrigger value="dishes">Dishes</TabsTrigger>
               <TabsTrigger value="riders">Riders</TabsTrigger>
+              <TabsTrigger value="demand">Demand</TabsTrigger>
               <TabsTrigger value="users">Users</TabsTrigger>
               <TabsTrigger value="disputes">Disputes</TabsTrigger>
             </TabsList>
@@ -156,6 +158,9 @@ function AdminPage() {
           </TabsContent>
           <TabsContent value="riders" className="mt-4">
             <RidersTab />
+          </TabsContent>
+          <TabsContent value="demand" className="mt-4">
+            <DemandHeatmap />
           </TabsContent>
           <TabsContent value="users" className="mt-4">
             <UsersTab />
