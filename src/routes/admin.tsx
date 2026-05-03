@@ -935,6 +935,7 @@ type RiderAdmin = {
   deliveries_done: number;
   gear_fund_collected: number;
   gear_unlocked: boolean;
+  tier: string | null;
   created_at: string;
 };
 
