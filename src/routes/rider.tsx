@@ -100,7 +100,9 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [vehicle, setVehicle] = useState("bike");
-  const [area, setArea] = useState("");
+  const [bikeType, setBikeType] = useState("");
+  const [nid, setNid] = useState("");
+  const [zone, setZone] = useState<string>("");
   const [busy, setBusy] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
@@ -110,13 +112,24 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
       toast.error("Please enter your name and phone");
       return;
     }
+    if (!zone) {
+      toast.error("Please pick the zone you'll deliver in");
+      return;
+    }
+    if (!nid.trim() || nid.trim().length < 10) {
+      toast.error("Please enter a valid NID number");
+      return;
+    }
     setBusy(true);
     try {
       await upsertRider(user.id, {
         name: name.trim(),
         phone: phone.trim(),
         vehicle,
-        current_area: area.trim() || null,
+        bike_type: bikeType.trim() || vehicle,
+        nid_number: nid.trim(),
+        zone,
+        current_area: zone,
         is_online: true,
       });
       toast.success("You're online! 🛵");
