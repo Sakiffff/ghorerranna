@@ -77,7 +77,19 @@ function SignInForm() {
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
     if (error) {
-      toast.error(error.message);
+      const msg = error.message?.toLowerCase() ?? "";
+      if (msg.includes("email not confirmed") || msg.includes("not confirmed")) {
+        toast.error("Please check your email to confirm your address", {
+          description: "We sent you a confirmation link when you signed up. Click it, then sign in again.",
+          duration: 8000,
+        });
+      } else if (msg.includes("invalid login")) {
+        toast.error("Wrong email or password", {
+          description: "Double-check your details and try again.",
+        });
+      } else {
+        toast.error(error.message);
+      }
       return;
     }
     toast.success("Welcome back! 🍲");
