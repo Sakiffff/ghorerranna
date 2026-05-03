@@ -720,8 +720,7 @@ async function notifyCustomerForGroup(groupId: string, title: string, body: stri
     .select("order_id, orders!inner(customer_id)")
     .eq("id", groupId)
     .maybeSingle();
-  // @ts-expect-error nested join
-  const customerId = g?.orders?.customer_id as string | undefined;
+  const customerId = (g as { orders?: { customer_id?: string } } | null)?.orders?.customer_id;
   if (customerId) {
     await supabase.from("notifications").insert({ user_id: customerId, title, body });
   }
