@@ -609,64 +609,126 @@ function RiderJobsView({ rider, onChange }: { rider: RiderRow; onChange: () => v
           </div>
         ) : (
           <div className="space-y-3">
-            {active.map((j) => (
-              <div key={j.id} className="bg-background rounded-2xl border border-border p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                      ORD-{j.order.id.slice(0, 6).toUpperCase()}
+            {active.map((j) => {
+              const pickupCoords = coordsForArea(j.chef.area);
+              const dropCoords = coordsForArea(j.order.address_area || j.order.location);
+              const phase: "pickup" | "dropoff" = j.status === "On the way" ? "dropoff" : "pickup";
+              const dest = phase === "pickup" ? pickupCoords : dropCoords;
+              const destLabel =
+                phase === "pickup"
+                  ? `${j.chef.name} · ${j.chef.area}`
+                  : `${j.order.customer_name} · ${[j.order.address_house, j.order.address_road, j.order.address_area || j.order.location].filter(Boolean).join(", ")}`;
+
+              return (
+                <div key={j.id} className="bg-background rounded-2xl border border-border p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                        ORD-{j.order.id.slice(0, 6).toUpperCase()}
+                      </div>
+                      <div className="font-display font-bold text-cocoa">
+                        {phase === "pickup" ? `Pick up from ${j.chef.name}` : `Deliver to ${j.order.customer_name}`}
+                      </div>
+                      <div className="text-xs text-muted-foreground flex items-center gap-1">
+                        <MapPin className="w-3 h-3" />
+                        {phase === "pickup" ? j.chef.area : (j.order.address_area || j.order.location)}
+                      </div>
                     </div>
-                    <div className="font-display font-bold text-cocoa">{j.chef.name}</div>
-                    <div className="text-xs text-muted-foreground flex items-center gap-1">
-                      <MapPin className="w-3 h-3" /> Pickup: {j.chef.area}
+                    <div className="flex items-center gap-1.5">
+                      <OrderChat
+                        groupId={j.id}
+                        meId={rider.user_id}
+                        meRole="rider"
+                        title={`${j.order.customer_name} · ${j.status}`}
+                      />
+                      <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-leaf text-cream">{j.status}</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <OrderChat
-                      groupId={j.id}
-                      meId={rider.user_id}
-                      meRole="rider"
-                      title={`${j.order.customer_name} · ${j.status}`}
-                    />
-                    <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-leaf text-cream">{j.status}</span>
-                  </div>
-                </div>
-                <ul className="text-xs text-cocoa mt-2 space-y-0.5">
-                  {j.order_items.map((i) => (
-                    <li key={i.id}>{i.qty}× {i.dish_name}</li>
-                  ))}
-                </ul>
-                <div className="mt-3 rounded-xl bg-cream p-3 text-sm">
-                  <div className="font-semibold text-cocoa">Drop to: {j.order.customer_name}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {[j.order.address_house, j.order.address_road, j.order.address_area || j.order.location].filter(Boolean).join(", ")}
-                    {j.order.address_landmark ? ` (${j.order.address_landmark})` : ""}
-                  </div>
-                  {j.order.phone && (
-                    <a href={`tel:${j.order.phone}`} className="mt-2 inline-flex items-center gap-1 text-leaf font-semibold text-xs">
-                      <Phone className="w-3 h-3" /> {j.order.phone}
-                    </a>
+
+                  <ul className="text-xs text-cocoa mt-2 space-y-0.5">
+                    {j.order_items.map((i) => (
+                      <li key={i.id}>{i.qty}× {i.dish_name}</li>
+                    ))}
+                  </ul>
+
+                  {dest ? (
+                    <div className="mt-3">
+                      <DeliveryRouteMap
+                        destination={dest}
+                        destinationLabel={destLabel}
+                        destinationKind={phase === "pickup" ? "chef" : "customer"}
+                        riderPos={
+                          rider.current_lat != null && rider.current_lng != null
+                            ? [Number(rider.current_lat), Number(rider.current_lng)]
+                            : null
+                        }
+                      />
+                    </div>
+                  ) : (
+                    <div className="mt-3 rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
+                      Map unavailable for this area — follow the address below.
+                    </div>
                   )}
-                  {j.order.delivery_method === "cod" && (
-                    <div className="mt-2 text-xs font-bold text-cocoa bg-mango/40 inline-block px-2 py-0.5 rounded-full">
-                      Collect cash: ৳{j.order.total + j.order.delivery_fee}
+
+                  <div className="mt-3 rounded-xl bg-cream p-3 text-sm">
+                    {phase === "pickup" ? (
+                      <>
+                        <div className="font-semibold text-cocoa">Pickup address</div>
+                        <div className="text-xs text-muted-foreground">{j.chef.area}</div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="font-semibold text-cocoa">Drop to: {j.order.customer_name}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {[j.order.address_house, j.order.address_road, j.order.address_area || j.order.location].filter(Boolean).join(", ")}
+                          {j.order.address_landmark ? ` (${j.order.address_landmark})` : ""}
+                        </div>
+                        {j.order.phone && (
+                          <a href={`tel:${j.order.phone}`} className="mt-2 inline-flex items-center gap-1 text-leaf font-semibold text-xs">
+                            <Phone className="w-3 h-3" /> {j.order.phone}
+                          </a>
+                        )}
+                        {j.order.delivery_method === "cod" && (
+                          <div className="mt-2 text-xs font-bold text-cocoa bg-mango/40 inline-block px-2 py-0.5 rounded-full">
+                            Collect cash: ৳{j.order.total + j.order.delivery_fee}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  {phase === "pickup" ? (
+                    <Button
+                      onClick={async () => {
+                        try {
+                          await markPickedUp(j.id);
+                          toast.success("Picked up — heading to customer 🛵");
+                          onChange();
+                        } catch (e) {
+                          toast.error((e as Error).message);
+                        }
+                      }}
+                      className="w-full mt-3 bg-leaf hover:bg-cocoa text-cream rounded-full"
+                    >
+                      <Package className="w-4 h-4 mr-1" /> I have picked up the food
+                    </Button>
+                  ) : (
+                    <div className="mt-3 flex gap-2">
+                      <Input
+                        value={otp[j.id] ?? ""}
+                        onChange={(e) => setOtp((p) => ({ ...p, [j.id]: e.target.value }))}
+                        placeholder="4-digit OTP from customer"
+                        maxLength={4}
+                        className="font-mono tracking-widest"
+                      />
+                      <Button onClick={() => deliver(j)} className="bg-cocoa text-cream hover:bg-leaf rounded-full whitespace-nowrap">
+                        <CheckCircle2 className="w-4 h-4 mr-1" /> Delivered & paid
+                      </Button>
                     </div>
                   )}
                 </div>
-                <div className="mt-3 flex gap-2">
-                  <Input
-                    value={otp[j.id] ?? ""}
-                    onChange={(e) => setOtp((p) => ({ ...p, [j.id]: e.target.value }))}
-                    placeholder="4-digit OTP from customer"
-                    maxLength={4}
-                    className="font-mono tracking-widest"
-                  />
-                  <Button onClick={() => deliver(j)} className="bg-cocoa text-cream hover:bg-leaf rounded-full whitespace-nowrap">
-                    <CheckCircle2 className="w-4 h-4 mr-1" /> Delivered
-                  </Button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
