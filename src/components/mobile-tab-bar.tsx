@@ -28,8 +28,11 @@ export function MobileTabBar({
       {/* Spacer so page content isn't covered */}
       <div className="md:hidden h-[88px]" aria-hidden />
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-card border-t border-border shadow-[0_-4px_20px_-8px_rgba(0,0,0,0.12)]"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        className="md:hidden fixed inset-x-0 z-40 bg-card border-t border-border shadow-[0_-4px_20px_-8px_rgba(0,0,0,0.12)]"
+        style={{
+          bottom: "calc(env(safe-area-inset-bottom, 0px) * -1)",
+          paddingBottom: "env(safe-area-inset-bottom, 0px)",
+        }}
         aria-label="Primary"
       >
         <div className="relative max-w-md mx-auto h-16 px-2 grid grid-cols-5 items-center">
