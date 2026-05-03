@@ -22,6 +22,8 @@ export type RiderRow = {
   photo_url: string | null;
   is_online: boolean;
   current_area: string | null;
+  current_lat?: number | null;
+  current_lng?: number | null;
   rating: number;
   nid_number?: string | null;
   bike_type?: string | null;
@@ -29,6 +31,7 @@ export type RiderRow = {
   deliveries_done?: number;
   gear_fund_collected?: number;
   gear_unlocked?: boolean;
+  tier?: string;
 };
 export type DBOrderGroup = {
   id: string;
