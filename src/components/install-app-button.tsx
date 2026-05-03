@@ -69,10 +69,6 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
   }, []);
 
   if (installed) return null;
-  if (!show && !deferred && !isIOS()) return null;
-
-  const handleClick = async () => {
-  if (installed) return null;
   if (!alwaysShow && !show && !deferred && !isIOS()) return null;
 
   const handleClick = async () => {
