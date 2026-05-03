@@ -1022,6 +1022,11 @@ function RidersTab() {
                 </TableCell>
                 <TableCell className="text-xs font-semibold">{r.zone ?? "—"}</TableCell>
                 <TableCell>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cream border border-border">
+                    {r.tier ?? "Bronze"}
+                  </span>
+                </TableCell>
+                <TableCell>
                   <Badge variant={r.is_online ? "default" : "outline"} className={r.is_online ? "bg-leaf text-cream" : ""}>
                     {r.is_online ? "Online" : "Offline"}
                   </Badge>
