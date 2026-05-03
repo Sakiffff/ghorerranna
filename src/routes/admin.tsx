@@ -1068,3 +1068,105 @@ function RidersTab() {
     </div>
   );
 }
+
+type UnassignedRow = {
+  id: string;
+  status: string;
+  offer_round: number;
+  offer_expires_at: string | null;
+  offered_to: string[];
+  chef: { name: string; area: string | null } | null;
+  order: { customer_name: string; address_area: string | null } | null;
+};
+
+function UnassignedJobsCard() {
+  const [jobs, setJobs] = useState<UnassignedRow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = async () => {
+    const { data } = await supabase
+      .from("order_groups")
+      .select("id, status, offer_round, offer_expires_at, offered_to, chef:chefs(name, area), order:orders(customer_name, address_area)")
+      .is("rider_id", null)
+      .eq("status", "Cooking")
+      .order("offer_round", { ascending: false });
+    setJobs((data ?? []) as unknown as UnassignedRow[]);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    load();
+    const ch = supabase
+      .channel("admin-unassigned")
+      .on("postgres_changes", { event: "*", schema: "public", table: "order_groups" }, () => load())
+      .subscribe();
+    const t = setInterval(load, 15_000);
+    return () => {
+      supabase.removeChannel(ch);
+      clearInterval(t);
+    };
+  }, []);
+
+  if (loading) return null;
+
+  const stuck = jobs.filter((j) => j.offer_round >= 99 || (j.offer_expires_at && new Date(j.offer_expires_at) < new Date()));
+  const active = jobs.filter((j) => !stuck.includes(j));
+
+  return (
+    <Card className={`p-4 ${stuck.length > 0 ? "border-destructive bg-destructive/5" : ""}`}>
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="font-bold text-cocoa">
+          {stuck.length > 0 ? `🚨 ${stuck.length} job${stuck.length > 1 ? "s" : ""} need attention` : "Live job assignment"}
+        </h3>
+        <span className="text-xs text-muted-foreground">{jobs.length} total awaiting rider</span>
+      </div>
+      {jobs.length === 0 ? (
+        <div className="text-xs text-muted-foreground">All cooking jobs are claimed by riders. ✓</div>
+      ) : (
+        <div className="space-y-2">
+          {[...stuck, ...active].map((j) => (
+            <div key={j.id} className="flex items-center gap-2 text-xs bg-background border border-border rounded-lg px-3 py-2">
+              <div className="flex-1 min-w-0">
+                <div className="font-bold text-cocoa truncate">
+                  {j.chef?.name ?? "?"} → {j.order?.customer_name ?? "?"}
+                </div>
+                <div className="text-muted-foreground truncate">
+                  {j.chef?.area ?? "?"} → {j.order?.address_area ?? "?"} · Round {j.offer_round} · Offered to {j.offered_to.length}
+                </div>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={async () => {
+                  try {
+                    await adminReassignJob(j.id);
+                    toast.success("Re-broadcasting to riders");
+                  } catch (e) {
+                    toast.error((e as Error).message);
+                  }
+                }}
+              >
+                Reassign
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={async () => {
+                  try {
+                    await broadcastJobToRiders(j.id, 3);
+                    toast.success("Opened to all riders");
+                  } catch (e) {
+                    toast.error((e as Error).message);
+                  }
+                }}
+              >
+                Open globally
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+    </Card>
+  );
+}
+
