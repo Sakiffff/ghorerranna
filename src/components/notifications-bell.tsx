@@ -67,11 +67,11 @@ export function NotificationsBell() {
       <DropdownMenuTrigger asChild>
         <button
           aria-label="Notifications"
-          className="relative inline-flex items-center justify-center h-9 w-9 rounded-full bg-cream/10 hover:bg-cream/20 border border-cream/20 transition-colors"
+          className="relative inline-flex items-center justify-center h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-cream border border-border text-cocoa hover:border-primary transition-colors"
         >
           <Bell className="w-4 h-4" />
           {unread > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] rounded-full bg-mango text-cocoa text-[10px] font-bold grid place-items-center px-1">
+            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] rounded-full bg-leaf text-cream text-[10px] font-black grid place-items-center px-1">
               {unread}
             </span>
           )}
