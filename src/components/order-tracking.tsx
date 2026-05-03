@@ -226,34 +226,80 @@ export function OrdersSheet({
 
 function ReviewDialog({ group, onClose }: { group: DBOrderGroup; onClose: (done: boolean) => void }) {
   const { user } = useAuth();
-  const [rating, setRating] = useState(5);
-  const [comment, setComment] = useState("");
+  const [step, setStep] = useState<"chef" | "rider">("chef");
+  const [chefRating, setChefRating] = useState(5);
+  const [chefComment, setChefComment] = useState("");
+  const [riderRating, setRiderRating] = useState(5);
+  const [riderComment, setRiderComment] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const submit = async () => {
+  const hasRider = !!group.rider_id && !!group.rider;
+
+  const submitChef = async () => {
     if (!user) return;
     setBusy(true);
     const { error } = await supabase.from("reviews").insert({
       group_id: group.id,
       customer_id: user.id,
       chef_id: group.chef_id,
-      rating,
-      comment: comment.trim() || null,
+      rating: chefRating,
+      comment: chefComment.trim() || null,
     });
     setBusy(false);
     if (error) {
       toast.error(error.message);
       return;
     }
+    if (hasRider) {
+      setStep("rider");
+    } else {
+      toast.success("Thanks for the review! ⭐");
+      onClose(true);
+    }
+  };
+
+  const submitRider = async () => {
+    if (!user || !group.rider_id) return;
+    setBusy(true);
+    const { error } = await supabase.from("rider_reviews").insert({
+      group_id: group.id,
+      customer_id: user.id,
+      rider_id: group.rider_id,
+      rating: riderRating,
+      comment: riderComment.trim() || null,
+    });
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Thanks for both reviews! ⭐");
+    onClose(true);
+  };
+
+  const skipRider = () => {
     toast.success("Thanks for the review! ⭐");
     onClose(true);
   };
 
+  const isChef = step === "chef";
+  const title = isChef ? `Rate ${group.chef.name}` : `Rate your rider ${group.rider?.name ?? ""}`;
+  const subtitle = isChef ? "How was your meal?" : "How was the delivery?";
+  const rating = isChef ? chefRating : riderRating;
+  const setRating = isChef ? setChefRating : setRiderRating;
+  const comment = isChef ? chefComment : riderComment;
+  const setComment = isChef ? setChefComment : setRiderComment;
+
   return (
     <div className="fixed inset-0 z-[60] bg-black/60 grid place-items-center p-4" onClick={() => onClose(false)}>
       <div className="bg-background rounded-3xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
-        <h3 className="font-display font-bold text-xl text-cocoa">Rate {group.chef.name}</h3>
-        <p className="text-sm text-muted-foreground mt-1">How was your meal?</p>
+        <div className="flex items-center justify-between">
+          <h3 className="font-display font-bold text-xl text-cocoa">{title}</h3>
+          {hasRider && (
+            <span className="text-[10px] font-bold text-muted-foreground">{isChef ? "1 / 2" : "2 / 2"}</span>
+          )}
+        </div>
+        <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>
         <div className="flex gap-2 my-4 justify-center">
           {[1, 2, 3, 4, 5].map((n) => (
             <button key={n} onClick={() => setRating(n)} className="transition hover:scale-110">
@@ -264,16 +310,20 @@ function ReviewDialog({ group, onClose }: { group: DBOrderGroup; onClose: (done:
         <textarea
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          placeholder="Tell others how it was (optional)…"
+          placeholder={isChef ? "Tell others how it was (optional)…" : "Was the rider quick & friendly? (optional)"}
           className="w-full rounded-xl border border-border bg-cream p-3 text-sm min-h-[80px] outline-none focus:border-primary"
           maxLength={500}
         />
         <div className="flex gap-2 mt-4">
-          <Button variant="outline" className="flex-1 rounded-full" onClick={() => onClose(false)}>
-            Cancel
+          <Button variant="outline" className="flex-1 rounded-full" onClick={isChef ? () => onClose(false) : skipRider}>
+            {isChef ? "Cancel" : "Skip"}
           </Button>
-          <Button onClick={submit} disabled={busy} className="flex-1 bg-cocoa hover:bg-leaf text-cream rounded-full">
-            {busy ? "Submitting…" : "Submit review"}
+          <Button
+            onClick={isChef ? submitChef : submitRider}
+            disabled={busy}
+            className="flex-1 bg-cocoa hover:bg-leaf text-cream rounded-full"
+          >
+            {busy ? "Submitting…" : isChef ? (hasRider ? "Next →" : "Submit") : "Submit reviews"}
           </Button>
         </div>
       </div>
