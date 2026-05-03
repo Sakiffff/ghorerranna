@@ -66,6 +66,7 @@ import { getAvailability, availabilityLabel } from "@/lib/availability";
 import { FoundingChefBadge } from "@/components/founding-badge";
 import { LanguageToggle } from "@/components/language-toggle";
 import { NotificationsBell } from "@/components/notifications-bell";
+import { InstallAppButton } from "@/components/install-app-button";
 import { supabase } from "@/integrations/supabase/client";
 import heroThali from "@/assets/hero-thali.jpg";
 import demoBiriyani from "@/assets/demo-biriyani.jpg";
@@ -700,6 +701,7 @@ function Nav({
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <InstallAppButton />
             <LanguageToggle />
             {user && <NotificationsBell />}
             {user ? (
