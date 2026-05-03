@@ -29,18 +29,18 @@ import {
   upsertRider,
   useRiderJobs,
   claimJob,
+  markPickedUp,
   completeDelivery,
   type RiderJob,
   type RiderRow,
 } from "@/lib/data";
-import { ZONES } from "@/lib/zones";
+import { ZONES, coordsForArea } from "@/lib/zones";
 import { supabase } from "@/integrations/supabase/client";
 import { RiderWallet } from "@/components/rider-wallet";
 import { RiderVerification } from "@/components/rider-verification";
-import { RiderShifts } from "@/components/rider-shifts";
-import { RiderDocExpiry } from "@/components/rider-doc-expiry";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { OrderChat } from "@/components/order-chat";
+import { DeliveryRouteMap } from "@/components/delivery-route-map";
 import logo from "@/assets/logo.png";
 import riderHero from "@/assets/rider-hero.jpg";
 
