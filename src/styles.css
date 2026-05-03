@@ -158,7 +158,10 @@
     min-height: 100%;
     margin: 0;
     overflow-x: hidden;
-    overscroll-behavior-y: none;
+    overflow-y: auto;
+    touch-action: pan-y;
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   body {
