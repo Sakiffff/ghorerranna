@@ -72,6 +72,10 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
   if (!show && !deferred && !isIOS()) return null;
 
   const handleClick = async () => {
+  if (installed) return null;
+  if (!alwaysShow && !show && !deferred && !isIOS()) return null;
+
+  const handleClick = async () => {
     if (deferred) {
       await deferred.prompt();
       const choice = await deferred.userChoice;
@@ -80,7 +84,7 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
         setShow(false);
       }
       setDeferred(null);
-    } else if (isIOS()) {
+    } else {
       setIosOpen(true);
     }
   };
