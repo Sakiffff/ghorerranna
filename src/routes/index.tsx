@@ -712,6 +712,8 @@ function Index() {
     </div>
   );
 }
+
+function Nav({
   location,
   setLocation,
   search,
