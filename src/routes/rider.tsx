@@ -268,29 +268,6 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
                   className="mt-1.5 h-12 rounded-xl bg-cream/60 border-cocoa/15 focus-visible:ring-turmeric"
                 />
               </div>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-cocoa font-bold">Vehicle</Label>
-                  <select
-                    value={vehicle}
-                    onChange={(e) => setVehicle(e.target.value)}
-                    className="mt-1.5 w-full h-12 rounded-xl border border-cocoa/15 bg-cream/60 px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-turmeric"
-                  >
-                    <option value="bike">Motorbike</option>
-                    <option value="bicycle">Bicycle</option>
-                    <option value="cng">CNG / Auto</option>
-                  </select>
-                </div>
-                <div>
-                  <Label className="text-cocoa font-bold">Working area</Label>
-                  <Input
-                    value={area}
-                    onChange={(e) => setArea(e.target.value)}
-                    placeholder="e.g. Dhanmondi"
-                    className="mt-1.5 h-12 rounded-xl bg-cream/60 border-cocoa/15 focus-visible:ring-turmeric"
-                  />
-                </div>
-              </div>
               <Button
                 disabled={busy}
                 className="group w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-7 text-base shadow-xl shadow-cocoa/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
