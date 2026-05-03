@@ -74,6 +74,7 @@ export function WelcomeLanding() {
             </div>
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">
+            <InstallAppButton variant="header" />
             <Link
               to="/auth"
               className="hidden sm:inline-flex items-center rounded-full border-2 border-cocoa/15 hover:border-cocoa px-4 py-2 text-sm font-bold transition-colors"
