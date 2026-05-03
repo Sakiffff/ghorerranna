@@ -700,6 +700,7 @@ function Nav({
 
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <LanguageToggle />
+            {user && <NotificationsBell />}
             {user ? (
               <button
                 onClick={onOpenOrders}
