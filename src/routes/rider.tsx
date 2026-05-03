@@ -69,25 +69,29 @@ function RiderPage() {
 
   return (
     <div className="min-h-screen bg-cream">
-      <header className="sticky top-0 z-30 bg-cocoa/95 backdrop-blur text-cream px-5 py-3 flex items-center justify-between gap-3 border-b border-cream/10">
-        <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 bg-cocoa/95 backdrop-blur text-cream px-3 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2 border-b border-cream/10">
+        <div className="flex items-center gap-2 min-w-0">
           <Link
             to="/"
             aria-label="Back to home"
-            className="group inline-flex items-center gap-1.5 rounded-full bg-cream/10 hover:bg-cream/20 border border-cream/20 px-3 py-1.5 text-xs font-semibold transition-colors"
+            className="group inline-flex items-center gap-1 rounded-full bg-cream/10 hover:bg-cream/20 border border-cream/20 px-2 sm:px-3 py-1.5 text-xs font-semibold transition-colors shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" strokeWidth={2.5} />
-            <span>Back</span>
+            <span className="hidden xs:inline">Back</span>
           </Link>
-          <div className="flex items-center gap-2 pl-1">
-            <img src={logo} alt="Ghorer Ranna" className="h-7 w-7 rounded-md object-contain" />
-            <span className="font-display font-black tracking-tight">Ghorer Ranna · Riders</span>
+          <div className="flex items-center gap-2 min-w-0">
+            <img src={logo} alt="Ghorer Ranna" className="h-6 w-6 sm:h-7 sm:w-7 rounded-md object-contain shrink-0" />
+            <span className="font-display font-black tracking-tight text-sm sm:text-base truncate">
+              <span className="sm:hidden">Riders</span>
+              <span className="hidden sm:inline">Ghorer Ranna · Riders</span>
+            </span>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <NotificationsBell />
-          <button onClick={signOut} className="text-xs flex items-center gap-1 opacity-80 hover:opacity-100">
-            <LogOut className="w-4 h-4" /> Sign out
+          <button onClick={signOut} aria-label="Sign out" className="text-xs flex items-center gap-1 opacity-80 hover:opacity-100 px-2 py-1.5">
+            <LogOut className="w-4 h-4" />
+            <span className="hidden sm:inline">Sign out</span>
           </button>
         </div>
       </header>
