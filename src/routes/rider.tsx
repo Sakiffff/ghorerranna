@@ -35,6 +35,8 @@ import {
 } from "@/lib/data";
 import { ZONES } from "@/lib/zones";
 import { supabase } from "@/integrations/supabase/client";
+import { RiderWallet } from "@/components/rider-wallet";
+import { RiderVerification } from "@/components/rider-verification";
 import logo from "@/assets/logo.png";
 import riderHero from "@/assets/rider-hero.jpg";
 
@@ -88,6 +90,8 @@ function RiderPage() {
         <RiderOnboard onSaved={reload} />
       ) : (
         <main className="max-w-2xl mx-auto px-4 py-6">
+          <RiderVerification rider={rider} userId={user.id} onChange={reload} />
+          <RiderWallet rider={rider} />
           <RiderJobsView rider={rider} onChange={reload} />
         </main>
       )}

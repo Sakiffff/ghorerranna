@@ -32,6 +32,11 @@ export type RiderRow = {
   gear_fund_collected?: number;
   gear_unlocked?: boolean;
   tier?: string;
+  verified?: boolean;
+  verified_at?: string | null;
+  nid_front_url?: string | null;
+  nid_back_url?: string | null;
+  selfie_url?: string | null;
 };
 export type DBOrderGroup = {
   id: string;

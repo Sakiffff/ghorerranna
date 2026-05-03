@@ -575,6 +575,45 @@ export type Database = {
           },
         ]
       }
+      rider_payouts: {
+        Row: {
+          admin_notes: string | null
+          amount: number
+          bkash_number: string
+          bkash_trx_id: string | null
+          id: string
+          paid_at: string | null
+          paid_by: string | null
+          requested_at: string
+          rider_id: string
+          status: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          amount: number
+          bkash_number: string
+          bkash_trx_id?: string | null
+          id?: string
+          paid_at?: string | null
+          paid_by?: string | null
+          requested_at?: string
+          rider_id: string
+          status?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          amount?: number
+          bkash_number?: string
+          bkash_trx_id?: string | null
+          id?: string
+          paid_at?: string | null
+          paid_by?: string | null
+          requested_at?: string
+          rider_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
       rider_reviews: {
         Row: {
           comment: string | null
@@ -618,14 +657,19 @@ export type Database = {
           id: string
           is_online: boolean
           name: string
+          nid_back_url: string | null
+          nid_front_url: string | null
           nid_number: string | null
           phone: string
           photo_url: string | null
           rating: number
+          selfie_url: string | null
           tier: string
           updated_at: string
           user_id: string
           vehicle: string
+          verified: boolean
+          verified_at: string | null
           zone: string | null
         }
         Insert: {
@@ -640,14 +684,19 @@ export type Database = {
           id?: string
           is_online?: boolean
           name: string
+          nid_back_url?: string | null
+          nid_front_url?: string | null
           nid_number?: string | null
           phone: string
           photo_url?: string | null
           rating?: number
+          selfie_url?: string | null
           tier?: string
           updated_at?: string
           user_id: string
           vehicle?: string
+          verified?: boolean
+          verified_at?: string | null
           zone?: string | null
         }
         Update: {
@@ -662,14 +711,19 @@ export type Database = {
           id?: string
           is_online?: boolean
           name?: string
+          nid_back_url?: string | null
+          nid_front_url?: string | null
           nid_number?: string | null
           phone?: string
           photo_url?: string | null
           rating?: number
+          selfie_url?: string | null
           tier?: string
           updated_at?: string
           user_id?: string
           vehicle?: string
+          verified?: boolean
+          verified_at?: string | null
           zone?: string | null
         }
         Relationships: []
