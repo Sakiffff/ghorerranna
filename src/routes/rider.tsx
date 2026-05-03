@@ -286,6 +286,51 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
                   className="mt-1.5 h-12 rounded-xl bg-cream/60 border-cocoa/15 focus-visible:ring-turmeric"
                 />
               </div>
+              <div>
+                <Label className="text-cocoa font-bold">Delivery zone</Label>
+                <select
+                  value={zone}
+                  onChange={(e) => setZone(e.target.value)}
+                  className="mt-1.5 h-12 w-full rounded-xl bg-cream/60 border border-cocoa/15 px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-turmeric"
+                >
+                  <option value="">Pick a zone…</option>
+                  {ZONES.map((z) => (
+                    <option key={z} value={z}>{z}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-cocoa font-bold">Vehicle</Label>
+                  <select
+                    value={vehicle}
+                    onChange={(e) => setVehicle(e.target.value)}
+                    className="mt-1.5 h-12 w-full rounded-xl bg-cream/60 border border-cocoa/15 px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-turmeric"
+                  >
+                    <option value="bike">Motorbike</option>
+                    <option value="bicycle">Bicycle</option>
+                    <option value="scooter">Scooter</option>
+                  </select>
+                </div>
+                <div>
+                  <Label className="text-cocoa font-bold">Bike model</Label>
+                  <Input
+                    value={bikeType}
+                    onChange={(e) => setBikeType(e.target.value)}
+                    placeholder="e.g. Pulsar 150"
+                    className="mt-1.5 h-12 rounded-xl bg-cream/60 border-cocoa/15 focus-visible:ring-turmeric"
+                  />
+                </div>
+              </div>
+              <div>
+                <Label className="text-cocoa font-bold">NID number</Label>
+                <Input
+                  value={nid}
+                  onChange={(e) => setNid(e.target.value)}
+                  placeholder="10–17 digit NID"
+                  className="mt-1.5 h-12 rounded-xl bg-cream/60 border-cocoa/15 focus-visible:ring-turmeric"
+                />
+              </div>
               <Button
                 disabled={busy}
                 className="group w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-7 text-base shadow-xl shadow-cocoa/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
