@@ -40,6 +40,11 @@ export const Route = createRootRoute({
       { title: "Ghorer Ranna — Home-cooked food in Dhaka" },
       { name: "description", content: "Order real home-cooked Bangladeshi food from talented home chefs across Dhaka." },
       { name: "author", content: "Ghorer Ranna" },
+      { name: "theme-color", content: "#e07a3c" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      { name: "apple-mobile-web-app-title", content: "Ghorer Ranna" },
+      { name: "mobile-web-app-capable", content: "yes" },
       { property: "og:title", content: "Ghorer Ranna — Home-cooked food in Dhaka" },
       { property: "og:description", content: "Order real home-cooked Bangladeshi food from talented home chefs across Dhaka." },
       { property: "og:type", content: "website" },
@@ -59,6 +64,10 @@ export const Route = createRootRoute({
       {
         rel: "apple-touch-icon",
         href: "/favicon.png",
+      },
+      {
+        rel: "manifest",
+        href: "/manifest.webmanifest",
       },
       {
         rel: "stylesheet",
