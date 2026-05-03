@@ -639,11 +639,79 @@ function Index() {
           setSelected(d);
         }}
       />
+      <ChefProfileSheet
+        chef={profileChef}
+        open={!!profileChef}
+        onOpenChange={(o) => !o && setProfileChef(null)}
+        dishes={isDemoChef(profileChef?.id ?? "") ? DEMO_DISHES : dishes}
+        favorites={favorites}
+        onToggleFav={handleToggleFav}
+        onAdd={addToCart}
+        onSelectDish={(d) => {
+          setProfileChef(null);
+          setSelected(d);
+        }}
+      />
+
+      {user && (
+        <>
+          <OffersSheet open={offersOpen} onOpenChange={setOffersOpen} />
+          <AccountSheet
+            open={accountOpen}
+            onOpenChange={setAccountOpen}
+            user={user}
+            isChef={myChefs.length > 0}
+            onEditName={openEditName}
+            onOpenChefDash={() => setChefDashOpen(true)}
+            onBecomeChef={() => setChefSignupOpenGlobal(true)}
+            onSignOut={async () => {
+              await signOut();
+              toast("Signed out");
+            }}
+          />
+          <Dialog open={editNameOpen} onOpenChange={setEditNameOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Edit your name</DialogTitle>
+                <DialogDescription>This is how chefs and riders will see you.</DialogDescription>
+              </DialogHeader>
+              <div className="space-y-2">
+                <Label htmlFor="edit-name-mobile">Display name</Label>
+                <Input
+                  id="edit-name-mobile"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  placeholder="e.g. Rafiq Ahmed"
+                  autoFocus
+                />
+              </div>
+              <DialogFooter>
+                <Button variant="ghost" onClick={() => setEditNameOpen(false)}>Cancel</Button>
+                <Button onClick={saveDisplayName} disabled={savingName} className="bg-cocoa hover:bg-leaf text-cream">
+                  {savingName ? "Saving…" : "Save"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </>
+      )}
+
+      {user && (
+        <MobileTabBar
+          active="home"
+          cartCount={cartCount}
+          ordersBadge={myOrders.length}
+          unreadCount={unreadNotifs}
+          onHome={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          onOffers={() => setOffersOpen(true)}
+          onCart={() => setCartOpen(true)}
+          onOrders={() => setOrdersOpen(true)}
+          onAccount={() => setAccountOpen(true)}
+        />
+      )}
     </div>
   );
 }
-
-function Nav({
   location,
   setLocation,
   search,
