@@ -37,6 +37,9 @@ import { ZONES } from "@/lib/zones";
 import { supabase } from "@/integrations/supabase/client";
 import { RiderWallet } from "@/components/rider-wallet";
 import { RiderVerification } from "@/components/rider-verification";
+import { RiderShifts } from "@/components/rider-shifts";
+import { RiderDocExpiry } from "@/components/rider-doc-expiry";
+import { NotificationsBell } from "@/components/notifications-bell";
 import { OrderChat } from "@/components/order-chat";
 import logo from "@/assets/logo.png";
 import riderHero from "@/assets/rider-hero.jpg";
@@ -82,9 +85,12 @@ function RiderPage() {
             <span className="font-display font-black tracking-tight">Ghorer Ranna · Riders</span>
           </div>
         </div>
-        <button onClick={signOut} className="text-xs flex items-center gap-1 opacity-80 hover:opacity-100">
-          <LogOut className="w-4 h-4" /> Sign out
-        </button>
+        <div className="flex items-center gap-2">
+          <NotificationsBell />
+          <button onClick={signOut} className="text-xs flex items-center gap-1 opacity-80 hover:opacity-100">
+            <LogOut className="w-4 h-4" /> Sign out
+          </button>
+        </div>
       </header>
 
       {!rider ? (
@@ -92,6 +98,13 @@ function RiderPage() {
       ) : (
         <main className="max-w-2xl mx-auto px-4 py-6">
           <RiderVerification rider={rider} userId={user.id} onChange={reload} />
+          <RiderDocExpiry
+            riderId={rider.id}
+            licenseExpiry={(rider as RiderRow & { license_expiry?: string | null }).license_expiry ?? null}
+            nidExpiry={(rider as RiderRow & { nid_expiry?: string | null }).nid_expiry ?? null}
+            onChange={reload}
+          />
+          <RiderShifts riderId={rider.id} defaultZone={rider.zone} />
           <RiderWallet rider={rider} />
           <RiderJobsView rider={rider} onChange={reload} />
         </main>

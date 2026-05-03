@@ -308,6 +308,36 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          link: string | null
+          read: boolean
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read?: boolean
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read?: boolean
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       order_groups: {
         Row: {
           chef_id: string
@@ -671,6 +701,36 @@ export type Database = {
         }
         Relationships: []
       }
+      rider_shifts: {
+        Row: {
+          created_at: string
+          end_at: string
+          id: string
+          rider_id: string
+          start_at: string
+          status: string
+          zone: string
+        }
+        Insert: {
+          created_at?: string
+          end_at: string
+          id?: string
+          rider_id: string
+          start_at: string
+          status?: string
+          zone: string
+        }
+        Update: {
+          created_at?: string
+          end_at?: string
+          id?: string
+          rider_id?: string
+          start_at?: string
+          status?: string
+          zone?: string
+        }
+        Relationships: []
+      }
       riders: {
         Row: {
           bike_type: string | null
@@ -683,8 +743,10 @@ export type Database = {
           gear_unlocked: boolean
           id: string
           is_online: boolean
+          license_expiry: string | null
           name: string
           nid_back_url: string | null
+          nid_expiry: string | null
           nid_front_url: string | null
           nid_number: string | null
           phone: string
@@ -710,8 +772,10 @@ export type Database = {
           gear_unlocked?: boolean
           id?: string
           is_online?: boolean
+          license_expiry?: string | null
           name: string
           nid_back_url?: string | null
+          nid_expiry?: string | null
           nid_front_url?: string | null
           nid_number?: string | null
           phone: string
@@ -737,8 +801,10 @@ export type Database = {
           gear_unlocked?: boolean
           id?: string
           is_online?: boolean
+          license_expiry?: string | null
           name?: string
           nid_back_url?: string | null
+          nid_expiry?: string | null
           nid_front_url?: string | null
           nid_number?: string | null
           phone?: string

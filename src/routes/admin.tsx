@@ -23,6 +23,8 @@ import { ShieldCheck, Loader2, ArrowLeft } from "lucide-react";
 import { LiveRiderMap } from "@/components/live-rider-map";
 import { RiderPayoutsCard } from "@/components/rider-payouts-card";
 import { DemandHeatmap } from "@/components/demand-heatmap";
+import { NotificationsBell } from "@/components/notifications-bell";
+import { AdminShiftsCard } from "@/components/admin-shifts-card";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -125,22 +127,26 @@ function AdminPage() {
               <p className="text-xs text-muted-foreground">Ghorer Ranna platform controls</p>
             </div>
           </div>
-          <Link to="/">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="h-4 w-4 mr-2" /> Back to app
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            <NotificationsBell />
+            <Link to="/">
+              <Button variant="outline" size="sm">
+                <ArrowLeft className="h-4 w-4 mr-2" /> Back to app
+              </Button>
+            </Link>
+          </div>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto p-4">
         <Tabs defaultValue="payouts">
           <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
-            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-7 sm:w-full sm:max-w-5xl">
+            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-8 sm:w-full sm:max-w-6xl">
               <TabsTrigger value="payouts">Payouts</TabsTrigger>
               <TabsTrigger value="chefs">Chefs</TabsTrigger>
               <TabsTrigger value="dishes">Dishes</TabsTrigger>
               <TabsTrigger value="riders">Riders</TabsTrigger>
+              <TabsTrigger value="shifts">Shifts</TabsTrigger>
               <TabsTrigger value="demand">Demand</TabsTrigger>
               <TabsTrigger value="users">Users</TabsTrigger>
               <TabsTrigger value="disputes">Disputes</TabsTrigger>
@@ -158,6 +164,9 @@ function AdminPage() {
           </TabsContent>
           <TabsContent value="riders" className="mt-4">
             <RidersTab />
+          </TabsContent>
+          <TabsContent value="shifts" className="mt-4">
+            <AdminShiftsCard />
           </TabsContent>
           <TabsContent value="demand" className="mt-4">
             <DemandHeatmap />
