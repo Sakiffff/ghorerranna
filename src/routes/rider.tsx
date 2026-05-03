@@ -19,6 +19,9 @@ import {
   Heart,
   Sparkles,
   ArrowRight,
+  Shirt,
+  Trophy,
+  IdCard,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -28,7 +31,9 @@ import {
   claimJob,
   completeDelivery,
   type RiderJob,
+  type RiderRow,
 } from "@/lib/data";
+import { ZONES } from "@/lib/zones";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo.png";
 import riderHero from "@/assets/rider-hero.jpg";
