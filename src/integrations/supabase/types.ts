@@ -568,49 +568,67 @@ export type Database = {
       }
       riders: {
         Row: {
+          bike_type: string | null
           created_at: string
           current_area: string | null
           current_lat: number | null
           current_lng: number | null
+          deliveries_done: number
+          gear_fund_collected: number
+          gear_unlocked: boolean
           id: string
           is_online: boolean
           name: string
+          nid_number: string | null
           phone: string
           photo_url: string | null
           rating: number
           updated_at: string
           user_id: string
           vehicle: string
+          zone: string | null
         }
         Insert: {
+          bike_type?: string | null
           created_at?: string
           current_area?: string | null
           current_lat?: number | null
           current_lng?: number | null
+          deliveries_done?: number
+          gear_fund_collected?: number
+          gear_unlocked?: boolean
           id?: string
           is_online?: boolean
           name: string
+          nid_number?: string | null
           phone: string
           photo_url?: string | null
           rating?: number
           updated_at?: string
           user_id: string
           vehicle?: string
+          zone?: string | null
         }
         Update: {
+          bike_type?: string | null
           created_at?: string
           current_area?: string | null
           current_lat?: number | null
           current_lng?: number | null
+          deliveries_done?: number
+          gear_fund_collected?: number
+          gear_unlocked?: boolean
           id?: string
           is_online?: boolean
           name?: string
+          nid_number?: string | null
           phone?: string
           photo_url?: string | null
           rating?: number
           updated_at?: string
           user_id?: string
           vehicle?: string
+          zone?: string | null
         }
         Relationships: []
       }

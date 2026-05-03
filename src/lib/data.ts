@@ -23,6 +23,12 @@ export type RiderRow = {
   is_online: boolean;
   current_area: string | null;
   rating: number;
+  nid_number?: string | null;
+  bike_type?: string | null;
+  zone?: string | null;
+  deliveries_done?: number;
+  gear_fund_collected?: number;
+  gear_unlocked?: boolean;
 };
 export type DBOrderGroup = {
   id: string;
@@ -610,7 +616,13 @@ export function useRiderJobs(rider: RiderRow | null) {
         .eq("rider_id", rider.id)
         .order("updated_at", { ascending: false }),
     ]);
-    setAvailable((avail ?? []) as unknown as RiderJob[]);
+    // Zone-lock: only show available jobs whose chef area OR delivery area matches rider zone.
+    const { areaMatchesZone } = await import("./zones");
+    const filteredAvail = ((avail ?? []) as unknown as RiderJob[]).filter((j) => {
+      if (!rider.zone) return true; // no zone set yet -> show all (legacy)
+      return areaMatchesZone(j.chef?.area, rider.zone) || areaMatchesZone(j.order?.address_area, rider.zone);
+    });
+    setAvailable(filteredAvail);
     setMine((own ?? []) as unknown as RiderJob[]);
   }, [rider]);
 

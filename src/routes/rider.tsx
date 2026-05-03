@@ -19,6 +19,9 @@ import {
   Heart,
   Sparkles,
   ArrowRight,
+  Shirt,
+  Trophy,
+  IdCard,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -28,7 +31,9 @@ import {
   claimJob,
   completeDelivery,
   type RiderJob,
+  type RiderRow,
 } from "@/lib/data";
+import { ZONES } from "@/lib/zones";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo.png";
 import riderHero from "@/assets/rider-hero.jpg";
@@ -95,7 +100,9 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [vehicle, setVehicle] = useState("bike");
-  const [area, setArea] = useState("");
+  const [bikeType, setBikeType] = useState("");
+  const [nid, setNid] = useState("");
+  const [zone, setZone] = useState<string>("");
   const [busy, setBusy] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
@@ -105,13 +112,24 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
       toast.error("Please enter your name and phone");
       return;
     }
+    if (!zone) {
+      toast.error("Please pick the zone you'll deliver in");
+      return;
+    }
+    if (!nid.trim() || nid.trim().length < 10) {
+      toast.error("Please enter a valid NID number");
+      return;
+    }
     setBusy(true);
     try {
       await upsertRider(user.id, {
         name: name.trim(),
         phone: phone.trim(),
         vehicle,
-        current_area: area.trim() || null,
+        bike_type: bikeType.trim() || vehicle,
+        nid_number: nid.trim(),
+        zone,
+        current_area: zone,
         is_online: true,
       });
       toast.success("You're online! 🛵");
@@ -250,29 +268,6 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
                   className="mt-1.5 h-12 rounded-xl bg-cream/60 border-cocoa/15 focus-visible:ring-turmeric"
                 />
               </div>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-cocoa font-bold">Vehicle</Label>
-                  <select
-                    value={vehicle}
-                    onChange={(e) => setVehicle(e.target.value)}
-                    className="mt-1.5 w-full h-12 rounded-xl border border-cocoa/15 bg-cream/60 px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-turmeric"
-                  >
-                    <option value="bike">Motorbike</option>
-                    <option value="bicycle">Bicycle</option>
-                    <option value="cng">CNG / Auto</option>
-                  </select>
-                </div>
-                <div>
-                  <Label className="text-cocoa font-bold">Working area</Label>
-                  <Input
-                    value={area}
-                    onChange={(e) => setArea(e.target.value)}
-                    placeholder="e.g. Dhanmondi"
-                    className="mt-1.5 h-12 rounded-xl bg-cream/60 border-cocoa/15 focus-visible:ring-turmeric"
-                  />
-                </div>
-              </div>
               <Button
                 disabled={busy}
                 className="group w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-7 text-base shadow-xl shadow-cocoa/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
@@ -323,11 +318,17 @@ function Perk({ Icon, title, desc }: { Icon: React.ComponentType<{ className?: s
   );
 }
 
-function RiderJobsView({ rider, onChange }: { rider: { id: string; user_id: string; is_online: boolean; name: string }; onChange: () => void }) {
-  const { available, mine } = useRiderJobs(rider as never);
+function RiderJobsView({ rider, onChange }: { rider: RiderRow; onChange: () => void }) {
+  const { available, mine } = useRiderJobs(rider);
   const [otp, setOtp] = useState<Record<string, string>>({});
   const active = mine.filter((j) => j.status !== "Delivered");
   const done = mine.filter((j) => j.status === "Delivered");
+
+  const gearFund = rider.gear_fund_collected ?? 0;
+  const gearTarget = 300;
+  const gearPct = Math.min(100, Math.round((gearFund / gearTarget) * 100));
+  const deliveriesDone = rider.deliveries_done ?? 0;
+  const todayEarnings = done.reduce((s, j) => s + j.order.delivery_fee, 0);
 
   const toggleOnline = async () => {
     await supabase.from("riders").update({ is_online: !rider.is_online }).eq("id", rider.id);
@@ -351,6 +352,7 @@ function RiderJobsView({ rider, onChange }: { rider: { id: string; user_id: stri
       await completeDelivery(j.id, code, j.delivery_otp ?? "");
       toast.success("Delivered! Great work 🎉");
       setOtp((p) => ({ ...p, [j.id]: "" }));
+      onChange();
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -358,19 +360,78 @@ function RiderJobsView({ rider, onChange }: { rider: { id: string; user_id: stri
 
   return (
     <>
-      <div className="flex items-center justify-between mb-4 bg-background rounded-2xl border border-border p-4">
-        <div>
-          <div className="font-display font-bold text-cocoa">Hi, {rider.name}</div>
-          <div className="text-xs text-muted-foreground">{rider.is_online ? "Online and accepting jobs" : "Offline"}</div>
+      {/* Header card */}
+      <div className="mb-4 bg-background rounded-2xl border border-border p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="font-display font-bold text-cocoa truncate">Hi, {rider.name}</div>
+            <div className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5 flex-wrap">
+              <span className={`inline-block w-2 h-2 rounded-full ${rider.is_online ? "bg-leaf animate-pulse" : "bg-muted-foreground/40"}`} />
+              {rider.is_online ? "Online" : "Offline"}
+              {rider.zone && (
+                <>
+                  <span className="opacity-40">·</span>
+                  <MapPin className="w-3 h-3 text-turmeric" />
+                  <span className="font-semibold text-cocoa">{rider.zone}</span>
+                </>
+              )}
+            </div>
+          </div>
+          <Button
+            onClick={toggleOnline}
+            variant={rider.is_online ? "default" : "outline"}
+            className={rider.is_online ? "bg-leaf text-cream hover:bg-leaf/90 rounded-full" : "rounded-full"}
+          >
+            {rider.is_online ? <Power className="w-4 h-4 mr-1.5" /> : <PowerOff className="w-4 h-4 mr-1.5" />}
+            {rider.is_online ? "Online" : "Go online"}
+          </Button>
         </div>
-        <Button
-          onClick={toggleOnline}
-          variant={rider.is_online ? "default" : "outline"}
-          className={rider.is_online ? "bg-leaf text-cream hover:bg-leaf/90 rounded-full" : "rounded-full"}
-        >
-          {rider.is_online ? <Power className="w-4 h-4 mr-1.5" /> : <PowerOff className="w-4 h-4 mr-1.5" />}
-          {rider.is_online ? "Online" : "Go online"}
-        </Button>
+
+        {/* Stats row */}
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          <div className="rounded-xl bg-cream/60 p-2.5 text-center">
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Today</div>
+            <div className="font-display font-black text-cocoa text-lg leading-none mt-1">৳{todayEarnings}</div>
+          </div>
+          <div className="rounded-xl bg-cream/60 p-2.5 text-center">
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Drops</div>
+            <div className="font-display font-black text-cocoa text-lg leading-none mt-1">{deliveriesDone}</div>
+          </div>
+          <div className="rounded-xl bg-cream/60 p-2.5 text-center">
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold flex items-center justify-center gap-0.5">
+              <Trophy className="w-3 h-3 text-turmeric" /> Rating
+            </div>
+            <div className="font-display font-black text-cocoa text-lg leading-none mt-1">{Number(rider.rating ?? 5).toFixed(1)}</div>
+          </div>
+        </div>
+
+        {/* Gear unlock progress */}
+        <div className="mt-4 rounded-xl border border-cocoa/10 bg-gradient-to-br from-mango/15 via-turmeric/10 to-cream p-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className={`w-8 h-8 grid place-items-center rounded-full shrink-0 ${rider.gear_unlocked ? "bg-leaf text-cream" : "bg-cocoa text-mango"}`}>
+                <Shirt className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] uppercase tracking-widest font-bold text-cocoa/70 truncate">
+                  {rider.gear_unlocked ? "Official gear unlocked" : "Jersey + bag fund"}
+                </div>
+                <div className="text-sm font-display font-black text-cocoa">
+                  {rider.gear_unlocked ? "Ready to collect at the office" : `৳${gearFund} / ৳${gearTarget}`}
+                </div>
+              </div>
+            </div>
+            {!rider.gear_unlocked && (
+              <span className="text-[10px] font-bold text-cocoa/60 shrink-0">৳10 / drop</span>
+            )}
+          </div>
+          <div className="mt-2 h-2 rounded-full bg-cocoa/10 overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-mango via-turmeric to-mango transition-all"
+              style={{ width: `${gearPct}%` }}
+            />
+          </div>
+        </div>
       </div>
 
       <section className="mb-6">
