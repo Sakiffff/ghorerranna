@@ -18,6 +18,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import logo from "@/assets/logo.png";
+import { InstallAppButton } from "@/components/install-app-button";
 import welcomeHero from "@/assets/welcome-hero.jpg";
 import cookHero from "@/assets/cook-hero.jpg";
 import riderHero from "@/assets/rider-hero.jpg";
