@@ -31,7 +31,7 @@ function isIOS() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
 }
 
-export function InstallAppButton({ variant = "header" }: { variant?: "header" | "inline" }) {
+export function InstallAppButton({ variant = "header", alwaysShow = false }: { variant?: "header" | "inline"; alwaysShow?: boolean }) {
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [iosOpen, setIosOpen] = useState(false);
