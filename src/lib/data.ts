@@ -727,14 +727,25 @@ async function notifyCustomerForGroup(groupId: string, title: string, body: stri
 }
 
 export async function claimJob(groupId: string, riderId: string) {
+  // Rider accepts the job — status stays "Cooking" while they head to the chef.
+  // picked_up_at is set later via markPickedUp.
   const { error } = await supabase
     .from("order_groups")
     .update({
       rider_id: riderId,
-      status: "On the way" as OrderStatus,
-      picked_up_at: new Date().toISOString(),
       offered_to: [],
       offer_expires_at: null,
+    })
+    .eq("id", groupId);
+  if (error) throw error;
+}
+
+export async function markPickedUp(groupId: string) {
+  const { error } = await supabase
+    .from("order_groups")
+    .update({
+      status: "On the way" as OrderStatus,
+      picked_up_at: new Date().toISOString(),
     })
     .eq("id", groupId);
   if (error) throw error;
