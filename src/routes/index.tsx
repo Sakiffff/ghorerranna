@@ -307,6 +307,63 @@ function Index() {
   const [ordersOpen, setOrdersOpen] = useState(false);
   const [chefDashOpen, setChefDashOpen] = useState(false);
   const [chefSignupOpenGlobal, setChefSignupOpenGlobal] = useState(false);
+  const [offersOpen, setOffersOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [editNameOpen, setEditNameOpen] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [savingName, setSavingName] = useState(false);
+  const [unreadNotifs, setUnreadNotifs] = useState(0);
+
+  // Track unread notifications for mobile tab badge
+  useEffect(() => {
+    if (!user?.id) {
+      setUnreadNotifs(0);
+      return;
+    }
+    let active = true;
+    const refresh = async () => {
+      const { count } = await supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("read", false);
+      if (active) setUnreadNotifs(count ?? 0);
+    };
+    refresh();
+    const ch = supabase
+      .channel(`notif-tabbar-${user.id}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, refresh)
+      .subscribe();
+    return () => {
+      active = false;
+      supabase.removeChannel(ch);
+    };
+  }, [user?.id]);
+
+  const saveDisplayName = async () => {
+    if (!user?.id) return;
+    const trimmed = editName.trim();
+    if (!trimmed) {
+      toast.error("Name can't be empty");
+      return;
+    }
+    setSavingName(true);
+    const { error } = await supabase.from("profiles").update({ display_name: trimmed }).eq("id", user.id);
+    setSavingName(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Name updated");
+    setEditNameOpen(false);
+  };
+
+  const openEditName = async () => {
+    if (!user?.id) return;
+    const { data } = await supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle();
+    setEditName(data?.display_name ?? "");
+    setEditNameOpen(true);
+  };
 
   // Open chef signup if URL has ?signup=chef (from /cooks CTAs)
   useEffect(() => {
