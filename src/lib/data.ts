@@ -712,9 +712,23 @@ export function useRiderJobs(rider: RiderRow | null) {
 export async function claimJob(groupId: string, riderId: string) {
   const { error } = await supabase
     .from("order_groups")
-    .update({ rider_id: riderId, status: "On the way" as OrderStatus, picked_up_at: new Date().toISOString() })
+    .update({
+      rider_id: riderId,
+      status: "On the way" as OrderStatus,
+      picked_up_at: new Date().toISOString(),
+      offered_to: [],
+      offer_expires_at: null,
+    })
     .eq("id", groupId);
   if (error) throw error;
+}
+
+export async function adminReassignJob(groupId: string) {
+  await supabase
+    .from("order_groups")
+    .update({ rider_id: null, status: "Cooking" as OrderStatus, offered_to: [], offer_round: 0, offer_expires_at: null })
+    .eq("id", groupId);
+  await broadcastJobToRiders(groupId, 1);
 }
 
 export async function completeDelivery(groupId: string, otpInput: string, expectedOtp: string) {
