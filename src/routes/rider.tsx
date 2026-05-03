@@ -444,6 +444,8 @@ function RiderJobsView({ rider, onChange }: { rider: RiderRow; onChange: () => v
                   <span className="font-semibold text-cocoa">{rider.zone}</span>
                 </>
               )}
+              <span className="opacity-40">·</span>
+              <TierBadge tier={rider.tier ?? "Bronze"} />
             </div>
           </div>
           <Button
