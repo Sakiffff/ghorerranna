@@ -18,6 +18,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import logo from "@/assets/logo.png";
+import { InstallAppButton } from "@/components/install-app-button";
 import welcomeHero from "@/assets/welcome-hero.jpg";
 import cookHero from "@/assets/cook-hero.jpg";
 import riderHero from "@/assets/rider-hero.jpg";
@@ -73,6 +74,7 @@ export function WelcomeLanding() {
             </div>
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">
+            <InstallAppButton variant="header" alwaysShow />
             <Link
               to="/auth"
               className="hidden sm:inline-flex items-center rounded-full border-2 border-cocoa/15 hover:border-cocoa px-4 py-2 text-sm font-bold transition-colors"

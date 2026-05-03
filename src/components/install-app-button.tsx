@@ -31,7 +31,7 @@ function isIOS() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
 }
 
-export function InstallAppButton({ variant = "header" }: { variant?: "header" | "inline" }) {
+export function InstallAppButton({ variant = "header", alwaysShow = false }: { variant?: "header" | "inline"; alwaysShow?: boolean }) {
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [iosOpen, setIosOpen] = useState(false);
@@ -69,7 +69,7 @@ export function InstallAppButton({ variant = "header" }: { variant?: "header" | 
   }, []);
 
   if (installed) return null;
-  if (!show && !deferred && !isIOS()) return null;
+  if (!alwaysShow && !show && !deferred && !isIOS()) return null;
 
   const handleClick = async () => {
     if (deferred) {
@@ -80,7 +80,7 @@ export function InstallAppButton({ variant = "header" }: { variant?: "header" | 
         setShow(false);
       }
       setDeferred(null);
-    } else if (isIOS()) {
+    } else {
       setIosOpen(true);
     }
   };
