@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/table";
 import { toast } from "sonner";
 import { ShieldCheck, Loader2, ArrowLeft } from "lucide-react";
+import { LiveRiderMap } from "@/components/live-rider-map";
+import { RiderPayoutsCard } from "@/components/rider-payouts-card";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -936,6 +938,10 @@ type RiderAdmin = {
   gear_fund_collected: number;
   gear_unlocked: boolean;
   tier: string | null;
+  verified: boolean;
+  nid_front_url: string | null;
+  nid_back_url: string | null;
+  selfie_url: string | null;
   created_at: string;
 };
 
