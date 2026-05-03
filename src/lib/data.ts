@@ -714,6 +714,19 @@ export function useRiderJobs(rider: RiderRow | null) {
   return { available, mine, reload: load };
 }
 
+async function notifyCustomerForGroup(groupId: string, title: string, body: string) {
+  const { data: g } = await supabase
+    .from("order_groups")
+    .select("order_id, orders!inner(customer_id)")
+    .eq("id", groupId)
+    .maybeSingle();
+  // @ts-expect-error nested join
+  const customerId = g?.orders?.customer_id as string | undefined;
+  if (customerId) {
+    await supabase.from("notifications").insert({ user_id: customerId, title, body });
+  }
+}
+
 export async function claimJob(groupId: string, riderId: string) {
   const { error } = await supabase
     .from("order_groups")
@@ -726,6 +739,7 @@ export async function claimJob(groupId: string, riderId: string) {
     })
     .eq("id", groupId);
   if (error) throw error;
+  notifyCustomerForGroup(groupId, "Rider on the way 🛵", "Your order has been picked up and is heading to you.").catch(() => {});
 }
 
 export async function adminReassignJob(groupId: string) {
@@ -743,5 +757,5 @@ export async function completeDelivery(groupId: string, otpInput: string, expect
     .update({ status: "Delivered" as OrderStatus, delivered_at: new Date().toISOString() })
     .eq("id", groupId);
   if (error) throw error;
+  notifyCustomerForGroup(groupId, "Order delivered ✅", "Enjoy your home-cooked meal! Tap to rate your experience.").catch(() => {});
 }
-
