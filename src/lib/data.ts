@@ -22,6 +22,8 @@ export type RiderRow = {
   photo_url: string | null;
   is_online: boolean;
   current_area: string | null;
+  current_lat?: number | null;
+  current_lng?: number | null;
   rating: number;
   nid_number?: string | null;
   bike_type?: string | null;
@@ -29,6 +31,7 @@ export type RiderRow = {
   deliveries_done?: number;
   gear_fund_collected?: number;
   gear_unlocked?: boolean;
+  tier?: string;
 };
 export type DBOrderGroup = {
   id: string;
@@ -276,8 +279,73 @@ export async function advanceGroupStatus(groupId: string, current: OrderStatus) 
   const next = ORDER_FLOW[idx + 1];
   const { error } = await supabase.from("order_groups").update({ status: next }).eq("id", groupId);
   if (error) throw error;
+  if (next === "Cooking") {
+    // Fire-and-forget auto-broadcast to nearby riders
+    broadcastJobToRiders(groupId).catch(console.error);
+  }
   return next;
 }
+
+// ---- Auto-assignment ----
+const OFFER_WINDOW_SECONDS = 30;
+
+export async function broadcastJobToRiders(groupId: string, round = 1): Promise<void> {
+  const { areaMatchesZone } = await import("./zones");
+  const { data: group } = await supabase
+    .from("order_groups")
+    .select("id, rider_id, status, chef:chefs(area), order:orders(address_area)")
+    .eq("id", groupId)
+    .maybeSingle();
+  if (!group || group.rider_id || group.status !== "Cooking") return;
+
+  const chefArea = (group.chef as { area?: string } | null)?.area ?? "";
+  const orderArea = (group.order as { address_area?: string } | null)?.address_area ?? "";
+
+  const { data: riders } = await supabase
+    .from("riders")
+    .select("id, zone, is_online, deliveries_done, rating")
+    .eq("is_online", true);
+
+  let pool = (riders ?? []) as { id: string; zone: string | null; deliveries_done: number; rating: number }[];
+
+  if (round === 1) {
+    pool = pool.filter((r) => r.zone && (areaMatchesZone(chefArea, r.zone) || areaMatchesZone(orderArea, r.zone)));
+  } else if (round === 2) {
+    pool = pool.filter((r) => r.zone && (areaMatchesZone(chefArea, r.zone) || areaMatchesZone(orderArea, r.zone)));
+  }
+  // Round 3+: all online riders
+
+  // Rank: higher rating, then more deliveries
+  pool.sort((a, b) => (Number(b.rating) - Number(a.rating)) || ((b.deliveries_done ?? 0) - (a.deliveries_done ?? 0)));
+
+  const offered = pool.slice(0, round === 1 ? 3 : pool.length).map((r) => r.id);
+
+  const expires = new Date(Date.now() + OFFER_WINDOW_SECONDS * 1000).toISOString();
+  await supabase
+    .from("order_groups")
+    .update({ offered_to: offered, offer_round: round, offer_expires_at: expires })
+    .eq("id", groupId);
+
+  // Schedule fallback
+  setTimeout(async () => {
+    const { data: still } = await supabase
+      .from("order_groups")
+      .select("id, rider_id, status, offer_round")
+      .eq("id", groupId)
+      .maybeSingle();
+    if (!still || still.rider_id || still.status !== "Cooking") return;
+    if (round < 3) {
+      await broadcastJobToRiders(groupId, round + 1);
+    } else {
+      // Final fallback: open to anyone, flag for admin
+      await supabase
+        .from("order_groups")
+        .update({ offered_to: [], offer_round: 99, offer_expires_at: null })
+        .eq("id", groupId);
+    }
+  }, OFFER_WINDOW_SECONDS * 1000 + 500);
+}
+
 
 // ---- Favorites ----
 export function useFavorites() {
@@ -644,9 +712,23 @@ export function useRiderJobs(rider: RiderRow | null) {
 export async function claimJob(groupId: string, riderId: string) {
   const { error } = await supabase
     .from("order_groups")
-    .update({ rider_id: riderId, status: "On the way" as OrderStatus, picked_up_at: new Date().toISOString() })
+    .update({
+      rider_id: riderId,
+      status: "On the way" as OrderStatus,
+      picked_up_at: new Date().toISOString(),
+      offered_to: [],
+      offer_expires_at: null,
+    })
     .eq("id", groupId);
   if (error) throw error;
+}
+
+export async function adminReassignJob(groupId: string) {
+  await supabase
+    .from("order_groups")
+    .update({ rider_id: null, status: "Cooking" as OrderStatus, offered_to: [], offer_round: 0, offer_expires_at: null })
+    .eq("id", groupId);
+  await broadcastJobToRiders(groupId, 1);
 }
 
 export async function completeDelivery(groupId: string, otpInput: string, expectedOtp: string) {

@@ -292,6 +292,22 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
   );
 }
 
+const TIER_META: Record<string, { color: string; next?: string; threshold: number }> = {
+  Bronze: { color: "bg-amber-700 text-cream", next: "Silver", threshold: 50 },
+  Silver: { color: "bg-slate-400 text-cocoa", next: "Gold", threshold: 200 },
+  Gold: { color: "bg-turmeric text-cocoa", next: "Platinum", threshold: 500 },
+  Platinum: { color: "bg-gradient-to-r from-cocoa to-leaf text-cream", threshold: 500 },
+};
+
+function TierBadge({ tier }: { tier: string }) {
+  const meta = TIER_META[tier] ?? TIER_META.Bronze;
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${meta.color}`}>
+      <Trophy className="w-3 h-3" /> {tier}
+    </span>
+  );
+}
+
 function StatPill({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
   return (
     <div className="rounded-2xl bg-cream/80 backdrop-blur border border-cocoa/10 px-3 py-2.5 shadow-sm">
@@ -444,6 +460,8 @@ function RiderJobsView({ rider, onChange }: { rider: RiderRow; onChange: () => v
                   <span className="font-semibold text-cocoa">{rider.zone}</span>
                 </>
               )}
+              <span className="opacity-40">·</span>
+              <TierBadge tier={rider.tier ?? "Bronze"} />
             </div>
           </div>
           <Button

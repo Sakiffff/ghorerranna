@@ -314,6 +314,9 @@ export type Database = {
           delivered_at: string | null
           delivery_otp: string
           id: string
+          offer_expires_at: string | null
+          offer_round: number
+          offered_to: string[]
           order_id: string
           picked_up_at: string | null
           rider_id: string | null
@@ -326,6 +329,9 @@ export type Database = {
           delivered_at?: string | null
           delivery_otp?: string
           id?: string
+          offer_expires_at?: string | null
+          offer_round?: number
+          offered_to?: string[]
           order_id: string
           picked_up_at?: string | null
           rider_id?: string | null
@@ -338,6 +344,9 @@ export type Database = {
           delivered_at?: string | null
           delivery_otp?: string
           id?: string
+          offer_expires_at?: string | null
+          offer_round?: number
+          offered_to?: string[]
           order_id?: string
           picked_up_at?: string | null
           rider_id?: string | null
@@ -566,6 +575,36 @@ export type Database = {
           },
         ]
       }
+      rider_reviews: {
+        Row: {
+          comment: string | null
+          created_at: string
+          customer_id: string
+          group_id: string
+          id: string
+          rating: number
+          rider_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          customer_id: string
+          group_id: string
+          id?: string
+          rating: number
+          rider_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          customer_id?: string
+          group_id?: string
+          id?: string
+          rating?: number
+          rider_id?: string
+        }
+        Relationships: []
+      }
       riders: {
         Row: {
           bike_type: string | null
@@ -583,6 +622,7 @@ export type Database = {
           phone: string
           photo_url: string | null
           rating: number
+          tier: string
           updated_at: string
           user_id: string
           vehicle: string
@@ -604,6 +644,7 @@ export type Database = {
           phone: string
           photo_url?: string | null
           rating?: number
+          tier?: string
           updated_at?: string
           user_id: string
           vehicle?: string
@@ -625,6 +666,7 @@ export type Database = {
           phone?: string
           photo_url?: string | null
           rating?: number
+          tier?: string
           updated_at?: string
           user_id?: string
           vehicle?: string
