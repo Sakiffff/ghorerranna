@@ -67,6 +67,9 @@ import { FoundingChefBadge } from "@/components/founding-badge";
 import { LanguageToggle } from "@/components/language-toggle";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { InstallAppButton } from "@/components/install-app-button";
+import { MobileTabBar } from "@/components/mobile-tab-bar";
+import { OffersSheet } from "@/components/offers-sheet";
+import { AccountSheet } from "@/components/account-sheet";
 import { supabase } from "@/integrations/supabase/client";
 import heroThali from "@/assets/hero-thali.jpg";
 import demoBiriyani from "@/assets/demo-biriyani.jpg";
@@ -304,6 +307,63 @@ function Index() {
   const [ordersOpen, setOrdersOpen] = useState(false);
   const [chefDashOpen, setChefDashOpen] = useState(false);
   const [chefSignupOpenGlobal, setChefSignupOpenGlobal] = useState(false);
+  const [offersOpen, setOffersOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [editNameOpen, setEditNameOpen] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [savingName, setSavingName] = useState(false);
+  const [unreadNotifs, setUnreadNotifs] = useState(0);
+
+  // Track unread notifications for mobile tab badge
+  useEffect(() => {
+    if (!user?.id) {
+      setUnreadNotifs(0);
+      return;
+    }
+    let active = true;
+    const refresh = async () => {
+      const { count } = await supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("read", false);
+      if (active) setUnreadNotifs(count ?? 0);
+    };
+    refresh();
+    const ch = supabase
+      .channel(`notif-tabbar-${user.id}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, refresh)
+      .subscribe();
+    return () => {
+      active = false;
+      supabase.removeChannel(ch);
+    };
+  }, [user?.id]);
+
+  const saveDisplayName = async () => {
+    if (!user?.id) return;
+    const trimmed = editName.trim();
+    if (!trimmed) {
+      toast.error("Name can't be empty");
+      return;
+    }
+    setSavingName(true);
+    const { error } = await supabase.from("profiles").update({ display_name: trimmed }).eq("id", user.id);
+    setSavingName(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Name updated");
+    setEditNameOpen(false);
+  };
+
+  const openEditName = async () => {
+    if (!user?.id) return;
+    const { data } = await supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle();
+    setEditName(data?.display_name ?? "");
+    setEditNameOpen(true);
+  };
 
   // Open chef signup if URL has ?signup=chef (from /cooks CTAs)
   useEffect(() => {
@@ -579,6 +639,74 @@ function Index() {
           setSelected(d);
         }}
       />
+      <ChefProfileSheet
+        chef={profileChef}
+        open={!!profileChef}
+        onOpenChange={(o) => !o && setProfileChef(null)}
+        dishes={isDemoChef(profileChef?.id ?? "") ? DEMO_DISHES : dishes}
+        favorites={favorites}
+        onToggleFav={handleToggleFav}
+        onAdd={addToCart}
+        onSelectDish={(d) => {
+          setProfileChef(null);
+          setSelected(d);
+        }}
+      />
+
+      {user && (
+        <>
+          <OffersSheet open={offersOpen} onOpenChange={setOffersOpen} />
+          <AccountSheet
+            open={accountOpen}
+            onOpenChange={setAccountOpen}
+            user={user}
+            isChef={myChefs.length > 0}
+            onEditName={openEditName}
+            onOpenChefDash={() => setChefDashOpen(true)}
+            onBecomeChef={() => setChefSignupOpenGlobal(true)}
+            onSignOut={async () => {
+              await signOut();
+              toast("Signed out");
+            }}
+          />
+          <Dialog open={editNameOpen} onOpenChange={setEditNameOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Edit your name</DialogTitle>
+                <DialogDescription>This is how chefs and riders will see you.</DialogDescription>
+              </DialogHeader>
+              <div className="space-y-2">
+                <Label htmlFor="edit-name-mobile">Display name</Label>
+                <Input
+                  id="edit-name-mobile"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  placeholder="e.g. Rafiq Ahmed"
+                  autoFocus
+                />
+              </div>
+              <DialogFooter>
+                <Button variant="ghost" onClick={() => setEditNameOpen(false)}>Cancel</Button>
+                <Button onClick={saveDisplayName} disabled={savingName} className="bg-cocoa hover:bg-leaf text-cream">
+                  {savingName ? "Saving…" : "Save"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </>
+      )}
+
+      <MobileTabBar
+        active="home"
+        cartCount={cartCount}
+        ordersBadge={user ? myOrders.length : 0}
+        unreadCount={user ? unreadNotifs : 0}
+        onHome={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        onOffers={() => setOffersOpen(true)}
+        onCart={() => setCartOpen(true)}
+        onOrders={() => (requireAuth() ? setOrdersOpen(true) : null)}
+        onAccount={() => (requireAuth() ? setAccountOpen(true) : null)}
+      />
     </div>
   );
 }
@@ -700,53 +828,55 @@ function Nav({
             />
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0 min-w-0">
             <InstallAppButton />
             <LanguageToggle />
-            {user && <NotificationsBell />}
-            {user ? (
+            {/* Desktop-only icons; on mobile these live in the bottom tab bar */}
+            <div className="hidden md:flex items-center gap-2">
+              {user && <NotificationsBell />}
+              {user ? (
+                <button
+                  onClick={onOpenOrders}
+                  className="relative w-10 h-10 grid place-items-center bg-cream border border-border text-cocoa rounded-full hover:border-primary transition"
+                  title="My orders"
+                  aria-label="My orders"
+                >
+                  <ClipboardList className="w-4 h-4" />
+                  {ordersCount > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-leaf text-cream text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
+                      {ordersCount}
+                    </span>
+                  )}
+                </button>
+              ) : null}
               <button
-                onClick={onOpenOrders}
-                className="relative w-9 h-9 sm:w-10 sm:h-10 grid place-items-center bg-cream border border-border text-cocoa rounded-full hover:border-primary transition"
-                title="My orders"
-                aria-label="My orders"
+                onClick={onOpenCart}
+                className="relative bg-cocoa text-cream rounded-full px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2"
+                aria-label="Cart"
               >
-                <ClipboardList className="w-4 h-4" />
-                {ordersCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-leaf text-cream text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
-                    {ordersCount}
+                <ShoppingBag className="w-4 h-4" />
+                <span>Cart</span>
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
+                    {cartCount}
                   </span>
                 )}
               </button>
-            ) : (
-              !authLoading && (
-                <Link to="/auth" className="text-xs sm:text-sm font-semibold text-cocoa hover:text-leaf transition px-2 sm:px-3 py-2">
-                  Sign in
-                </Link>
-              )
-            )}
-            <button
-              onClick={onOpenCart}
-              className="hidden sm:flex relative bg-cocoa text-cream rounded-full px-3 sm:px-4 py-2 text-sm font-semibold hover:bg-leaf transition items-center gap-2"
-              aria-label="Cart"
-            >
-              <ShoppingBag className="w-4 h-4" />
-              <span className="hidden sm:inline">Cart</span>
-              {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
-                  {cartCount}
-                </span>
+              {user && (
+                <ProfileMenu
+                  user={user}
+                  isChef={isChef}
+                  onOpenChefDash={onOpenChefDash}
+                  onSignOut={onSignOut}
+                  cartCount={cartCount}
+                  onOpenCart={onOpenCart}
+                />
               )}
-            </button>
-            {user && (
-              <ProfileMenu
-                user={user}
-                isChef={isChef}
-                onOpenChefDash={onOpenChefDash}
-                onSignOut={onSignOut}
-                cartCount={cartCount}
-                onOpenCart={onOpenCart}
-              />
+            </div>
+            {!user && !authLoading && (
+              <Link to="/auth" className="text-xs sm:text-sm font-semibold text-cocoa hover:text-leaf transition px-2 sm:px-3 py-2">
+                Sign in
+              </Link>
             )}
           </div>
         </div>
