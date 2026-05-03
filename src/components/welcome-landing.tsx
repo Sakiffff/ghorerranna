@@ -420,8 +420,8 @@ export function WelcomeLanding() {
 
       {/* FINAL CTA */}
       <section className="relative py-16 sm:py-24 px-4 sm:px-6 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-turmeric via-mango to-turmeric" />
-        <div aria-hidden className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 30%, rgba(255,255,255,0.4) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(255,255,255,0.3) 0%, transparent 40%)" }} />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-turmeric via-mango to-turmeric" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 30%, rgba(255,255,255,0.4) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(255,255,255,0.3) 0%, transparent 40%)" }} />
         <div className="relative max-w-4xl mx-auto text-center">
           <img src={logo} alt="" className="w-16 h-16 mx-auto mb-5 rounded-2xl shadow-xl animate-float" />
           <h2 className="font-black text-4xl sm:text-6xl tracking-tight text-cocoa leading-[0.95]">
