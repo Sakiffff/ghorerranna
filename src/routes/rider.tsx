@@ -21,7 +21,6 @@ import {
   ArrowRight,
   Shirt,
   Trophy,
-  IdCard,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import {
