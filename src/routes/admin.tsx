@@ -974,6 +974,8 @@ function RidersTab() {
 
   return (
     <div className="space-y-4">
+      <UnassignedJobsCard />
+
       <div className="flex items-center gap-2 flex-wrap">
         <button
           onClick={() => setFilter("")}
