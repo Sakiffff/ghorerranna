@@ -133,10 +133,11 @@ function AdminPage() {
       <main className="max-w-7xl mx-auto p-4">
         <Tabs defaultValue="payouts">
           <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
-            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-5 sm:w-full sm:max-w-3xl">
+            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-6 sm:w-full sm:max-w-4xl">
               <TabsTrigger value="payouts">Payouts</TabsTrigger>
               <TabsTrigger value="chefs">Chefs</TabsTrigger>
               <TabsTrigger value="dishes">Dishes</TabsTrigger>
+              <TabsTrigger value="riders">Riders</TabsTrigger>
               <TabsTrigger value="users">Users</TabsTrigger>
               <TabsTrigger value="disputes">Disputes</TabsTrigger>
             </TabsList>
@@ -150,6 +151,9 @@ function AdminPage() {
           </TabsContent>
           <TabsContent value="dishes" className="mt-4">
             <DishesTab />
+          </TabsContent>
+          <TabsContent value="riders" className="mt-4">
+            <RidersTab />
           </TabsContent>
           <TabsContent value="users" className="mt-4">
             <UsersTab />
@@ -906,6 +910,146 @@ function PayoutsTab({ adminId }: { adminId: string }) {
               <TableRow>
                 <TableCell colSpan={3} className="text-center text-muted-foreground py-6">
                   No payouts recorded yet.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </Card>
+    </div>
+  );
+}
+
+/* ---------------- Riders ---------------- */
+type RiderAdmin = {
+  id: string;
+  user_id: string;
+  name: string;
+  phone: string;
+  vehicle: string;
+  bike_type: string | null;
+  nid_number: string | null;
+  zone: string | null;
+  is_online: boolean;
+  rating: number;
+  deliveries_done: number;
+  gear_fund_collected: number;
+  gear_unlocked: boolean;
+  created_at: string;
+};
+
+function RidersTab() {
+  const [riders, setRiders] = useState<RiderAdmin[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<string>("");
+
+  const load = async () => {
+    setLoading(true);
+    const { data } = await supabase
+      .from("riders")
+      .select("*")
+      .order("is_online", { ascending: false })
+      .order("deliveries_done", { ascending: false });
+    setRiders((data ?? []) as RiderAdmin[]);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    load();
+    const ch = supabase
+      .channel("admin-riders")
+      .on("postgres_changes", { event: "*", schema: "public", table: "riders" }, () => load())
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, []);
+
+  if (loading) return <div className="text-center text-muted-foreground py-10">Loading riders…</div>;
+
+  const zones = Array.from(new Set(riders.map((r) => r.zone).filter(Boolean))) as string[];
+  const visible = filter ? riders.filter((r) => r.zone === filter) : riders;
+  const onlineCount = visible.filter((r) => r.is_online).length;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2 flex-wrap">
+        <button
+          onClick={() => setFilter("")}
+          className={`text-xs font-bold px-3 py-1.5 rounded-full border ${filter === "" ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border"}`}
+        >
+          All ({riders.length})
+        </button>
+        {zones.map((z) => (
+          <button
+            key={z}
+            onClick={() => setFilter(z)}
+            className={`text-xs font-bold px-3 py-1.5 rounded-full border ${filter === z ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border"}`}
+          >
+            {z} ({riders.filter((r) => r.zone === z).length})
+          </button>
+        ))}
+        <span className="ml-auto text-xs text-muted-foreground">
+          <span className="inline-block w-2 h-2 rounded-full bg-leaf mr-1.5 align-middle" />
+          {onlineCount} online now
+        </span>
+      </div>
+
+      <Card className="p-0 overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Rider</TableHead>
+              <TableHead>Zone</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Drops</TableHead>
+              <TableHead className="text-right">Rating</TableHead>
+              <TableHead>Gear</TableHead>
+              <TableHead>NID</TableHead>
+              <TableHead></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {visible.map((r) => (
+              <TableRow key={r.id}>
+                <TableCell>
+                  <div className="font-bold text-cocoa">{r.name}</div>
+                  <div className="text-xs text-muted-foreground">{r.phone} · {r.bike_type ?? r.vehicle}</div>
+                </TableCell>
+                <TableCell className="text-xs font-semibold">{r.zone ?? "—"}</TableCell>
+                <TableCell>
+                  <Badge variant={r.is_online ? "default" : "outline"} className={r.is_online ? "bg-leaf text-cream" : ""}>
+                    {r.is_online ? "Online" : "Offline"}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-right font-bold">{r.deliveries_done}</TableCell>
+                <TableCell className="text-right">{Number(r.rating).toFixed(1)}★</TableCell>
+                <TableCell className="text-xs">
+                  {r.gear_unlocked ? (
+                    <span className="text-leaf font-bold">Unlocked</span>
+                  ) : (
+                    <span className="text-muted-foreground">৳{r.gear_fund_collected}/300</span>
+                  )}
+                </TableCell>
+                <TableCell className="font-mono text-[10px]">{r.nid_number ?? "—"}</TableCell>
+                <TableCell>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={async () => {
+                      await supabase.from("riders").update({ is_online: !r.is_online }).eq("id", r.id);
+                      load();
+                    }}
+                  >
+                    {r.is_online ? "Force offline" : "Set online"}
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+            {visible.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
+                  No riders yet in this zone.
                 </TableCell>
               </TableRow>
             )}
