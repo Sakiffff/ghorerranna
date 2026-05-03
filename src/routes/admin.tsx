@@ -946,9 +946,23 @@ type RiderAdmin = {
 };
 
 function RidersTab() {
+  const { user } = useAuth();
   const [riders, setRiders] = useState<RiderAdmin[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<string>("");
+  const [docs, setDocs] = useState<RiderAdmin | null>(null);
+
+  const verify = async (id: string, verified: boolean) => {
+    const { error } = await supabase
+      .from("riders")
+      .update({ verified, verified_at: verified ? new Date().toISOString() : null })
+      .eq("id", id);
+    if (error) toast.error(error.message);
+    else {
+      toast.success(verified ? "Rider verified" : "Verification revoked");
+      load();
+    }
+  };
 
   const load = async () => {
     setLoading(true);
@@ -980,6 +994,8 @@ function RidersTab() {
 
   return (
     <div className="space-y-4">
+      <LiveRiderMap />
+      {user && <RiderPayoutsCard adminId={user.id} />}
       <UnassignedJobsCard />
 
       <div className="flex items-center gap-2 flex-wrap">
@@ -1046,8 +1062,22 @@ function RidersTab() {
                     <span className="text-muted-foreground">৳{r.gear_fund_collected}/300</span>
                   )}
                 </TableCell>
-                <TableCell className="font-mono text-[10px]">{r.nid_number ?? "—"}</TableCell>
-                <TableCell>
+                <TableCell className="font-mono text-[10px]">
+                  <div>{r.nid_number ?? "—"}</div>
+                  {r.verified ? (
+                    <span className="text-[9px] font-bold text-leaf">VERIFIED</span>
+                  ) : r.nid_front_url || r.nid_back_url || r.selfie_url ? (
+                    <button
+                      onClick={() => setDocs(r)}
+                      className="text-[9px] font-bold text-mango underline"
+                    >
+                      Review docs
+                    </button>
+                  ) : (
+                    <span className="text-[9px] text-muted-foreground">No docs</span>
+                  )}
+                </TableCell>
+                <TableCell className="space-x-1 whitespace-nowrap">
                   <Button
                     size="sm"
                     variant="outline"
@@ -1056,7 +1086,7 @@ function RidersTab() {
                       load();
                     }}
                   >
-                    {r.is_online ? "Force offline" : "Set online"}
+                    {r.is_online ? "Offline" : "Online"}
                   </Button>
                 </TableCell>
               </TableRow>
