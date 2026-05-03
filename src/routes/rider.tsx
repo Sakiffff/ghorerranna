@@ -503,6 +503,28 @@ function RiderJobsView({ rider, onChange }: { rider: RiderRow; onChange: () => v
         </div>
       </div>
 
+      {/* Peak hour bonus + GPS status */}
+      <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div className={`rounded-xl border p-3 flex items-center gap-2 ${isPeak ? "bg-mango/30 border-mango" : "bg-background border-border"}`}>
+          <Sparkles className={`w-4 h-4 ${isPeak ? "text-cocoa" : "text-muted-foreground"}`} />
+          <div className="text-xs">
+            <div className="font-bold text-cocoa">{isPeak ? "Peak hour active · +৳20 bonus/drop" : "Peak hours: 12–2pm & 7–10pm"}</div>
+            <div className="text-muted-foreground text-[11px]">Earn extra during the rush</div>
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-background p-3 flex items-center gap-2">
+          <MapPin className={`w-4 h-4 ${rider.is_online && !gpsErr ? "text-leaf" : "text-muted-foreground"}`} />
+          <div className="text-xs">
+            <div className="font-bold text-cocoa">
+              {rider.is_online ? (gpsErr ? "GPS off" : "Live location on") : "Offline"}
+            </div>
+            <div className="text-muted-foreground text-[11px] truncate">
+              {gpsErr ? gpsErr : rider.is_online ? "Updates every 10s" : "Go online to share GPS"}
+            </div>
+          </div>
+        </div>
+      </div>
+
       <section className="mb-6">
         <h2 className="font-display font-bold text-lg text-cocoa mb-2 flex items-center gap-2">
           <Package className="w-4 h-4" /> Active jobs ({active.length})
