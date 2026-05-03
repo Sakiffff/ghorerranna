@@ -23,6 +23,8 @@ import { ShieldCheck, Loader2, ArrowLeft } from "lucide-react";
 import { LiveRiderMap } from "@/components/live-rider-map";
 import { RiderPayoutsCard } from "@/components/rider-payouts-card";
 import { DemandHeatmap } from "@/components/demand-heatmap";
+import { NotificationsBell } from "@/components/notifications-bell";
+import { AdminShiftsCard } from "@/components/admin-shifts-card";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
