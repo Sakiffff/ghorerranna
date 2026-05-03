@@ -127,11 +127,14 @@ function AdminPage() {
               <p className="text-xs text-muted-foreground">Ghorer Ranna platform controls</p>
             </div>
           </div>
-          <Link to="/">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="h-4 w-4 mr-2" /> Back to app
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            <NotificationsBell />
+            <Link to="/">
+              <Button variant="outline" size="sm">
+                <ArrowLeft className="h-4 w-4 mr-2" /> Back to app
+              </Button>
+            </Link>
+          </div>
         </div>
       </header>
 
