@@ -330,6 +330,75 @@ function RiderJobsView({ rider, onChange }: { rider: RiderRow; onChange: () => v
   const deliveriesDone = rider.deliveries_done ?? 0;
   const todayEarnings = done.reduce((s, j) => s + j.order.delivery_fee, 0);
 
+  // Peak hour bonus: 12-2pm lunch, 7-10pm dinner give +20 ৳/drop bonus
+  const hour = new Date().getHours();
+  const isPeak = (hour >= 12 && hour < 14) || (hour >= 19 && hour < 22);
+
+  // Live GPS tracking every 10s while online
+  const [gpsErr, setGpsErr] = useState<string | null>(null);
+  useEffect(() => {
+    if (!rider.is_online) return;
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setGpsErr("GPS unavailable on this device");
+      return;
+    }
+    let cancelled = false;
+    const push = () => {
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          if (cancelled) return;
+          setGpsErr(null);
+          await supabase
+            .from("riders")
+            .update({
+              current_lat: pos.coords.latitude,
+              current_lng: pos.coords.longitude,
+            })
+            .eq("id", rider.id);
+        },
+        (e) => setGpsErr(e.message),
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 8000 }
+      );
+    };
+    push();
+    const t = setInterval(push, 10_000);
+    return () => {
+      cancelled = true;
+      clearInterval(t);
+    };
+  }, [rider.id, rider.is_online]);
+
+  // New-job sound alert when a fresh job appears in available list
+  const seenIds = useRef<Set<string>>(new Set());
+  const firstLoad = useRef(true);
+  useEffect(() => {
+    if (firstLoad.current) {
+      available.forEach((j) => seenIds.current.add(j.id));
+      firstLoad.current = false;
+      return;
+    }
+    const fresh = available.filter((j) => !seenIds.current.has(j.id));
+    if (fresh.length > 0 && rider.is_online) {
+      fresh.forEach((j) => seenIds.current.add(j.id));
+      try {
+        const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(880, ctx.currentTime);
+        o.frequency.setValueAtTime(1320, ctx.currentTime + 0.15);
+        g.gain.setValueAtTime(0.18, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        o.connect(g).connect(ctx.destination);
+        o.start();
+        o.stop(ctx.currentTime + 0.5);
+      } catch {
+        /* ignore */
+      }
+      toast.success(`🛵 ${fresh.length} new job${fresh.length > 1 ? "s" : ""} nearby!`);
+    }
+  }, [available, rider.is_online]);
+
   const toggleOnline = async () => {
     await supabase.from("riders").update({ is_online: !rider.is_online }).eq("id", rider.id);
     onChange();
