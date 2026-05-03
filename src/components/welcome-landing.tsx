@@ -96,12 +96,12 @@ export function WelcomeLanding() {
         {/* Floating bg blobs */}
         <div
           aria-hidden
-          className="absolute -top-32 -right-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-br from-mango/40 to-turmeric/30 blur-3xl"
+          className="pointer-events-none absolute -top-32 -right-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-br from-mango/40 to-turmeric/30 blur-3xl"
           style={{ transform: `translate3d(0, ${scrollY * 0.15}px, 0)` }}
         />
         <div
           aria-hidden
-          className="absolute top-40 -left-40 w-[28rem] h-[28rem] rounded-full bg-gradient-to-tr from-leaf/20 to-mango/20 blur-3xl"
+          className="pointer-events-none absolute top-40 -left-40 w-[28rem] h-[28rem] rounded-full bg-gradient-to-tr from-leaf/20 to-mango/20 blur-3xl"
           style={{ transform: `translate3d(0, ${scrollY * -0.08}px, 0)` }}
         />
 
