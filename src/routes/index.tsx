@@ -700,53 +700,55 @@ function Nav({
             />
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0 min-w-0">
             <InstallAppButton />
             <LanguageToggle />
-            {user && <NotificationsBell />}
-            {user ? (
+            {/* Desktop-only icons; on mobile these live in the bottom tab bar */}
+            <div className="hidden md:flex items-center gap-2">
+              {user && <NotificationsBell />}
+              {user ? (
+                <button
+                  onClick={onOpenOrders}
+                  className="relative w-10 h-10 grid place-items-center bg-cream border border-border text-cocoa rounded-full hover:border-primary transition"
+                  title="My orders"
+                  aria-label="My orders"
+                >
+                  <ClipboardList className="w-4 h-4" />
+                  {ordersCount > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-leaf text-cream text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
+                      {ordersCount}
+                    </span>
+                  )}
+                </button>
+              ) : null}
               <button
-                onClick={onOpenOrders}
-                className="relative w-9 h-9 sm:w-10 sm:h-10 grid place-items-center bg-cream border border-border text-cocoa rounded-full hover:border-primary transition"
-                title="My orders"
-                aria-label="My orders"
+                onClick={onOpenCart}
+                className="relative bg-cocoa text-cream rounded-full px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2"
+                aria-label="Cart"
               >
-                <ClipboardList className="w-4 h-4" />
-                {ordersCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-leaf text-cream text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
-                    {ordersCount}
+                <ShoppingBag className="w-4 h-4" />
+                <span>Cart</span>
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
+                    {cartCount}
                   </span>
                 )}
               </button>
-            ) : (
-              !authLoading && (
-                <Link to="/auth" className="text-xs sm:text-sm font-semibold text-cocoa hover:text-leaf transition px-2 sm:px-3 py-2">
-                  Sign in
-                </Link>
-              )
-            )}
-            <button
-              onClick={onOpenCart}
-              className="hidden sm:flex relative bg-cocoa text-cream rounded-full px-3 sm:px-4 py-2 text-sm font-semibold hover:bg-leaf transition items-center gap-2"
-              aria-label="Cart"
-            >
-              <ShoppingBag className="w-4 h-4" />
-              <span className="hidden sm:inline">Cart</span>
-              {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
-                  {cartCount}
-                </span>
+              {user && (
+                <ProfileMenu
+                  user={user}
+                  isChef={isChef}
+                  onOpenChefDash={onOpenChefDash}
+                  onSignOut={onSignOut}
+                  cartCount={cartCount}
+                  onOpenCart={onOpenCart}
+                />
               )}
-            </button>
-            {user && (
-              <ProfileMenu
-                user={user}
-                isChef={isChef}
-                onOpenChefDash={onOpenChefDash}
-                onSignOut={onSignOut}
-                cartCount={cartCount}
-                onOpenCart={onOpenCart}
-              />
+            </div>
+            {!user && !authLoading && (
+              <Link to="/auth" className="text-xs sm:text-sm font-semibold text-cocoa hover:text-leaf transition px-2 sm:px-3 py-2">
+                Sign in
+              </Link>
             )}
           </div>
         </div>
