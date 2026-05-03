@@ -36,7 +36,8 @@ export function RiderVerification({
       return toast.error(upErr.message);
     }
     const { data: pub } = supabase.storage.from("rider-docs").getPublicUrl(path);
-    const { error } = await supabase.from("riders").update({ [slot]: pub.publicUrl }).eq("id", rider.id);
+    const patch: Record<string, string> = { [slot]: pub.publicUrl };
+    const { error } = await supabase.from("riders").update(patch as never).eq("id", rider.id);
     setBusy(null);
     if (error) return toast.error(error.message);
     toast.success("Uploaded · admin will review");
