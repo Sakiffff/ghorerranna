@@ -1004,6 +1004,7 @@ function RidersTab() {
             <TableRow>
               <TableHead>Rider</TableHead>
               <TableHead>Zone</TableHead>
+              <TableHead>Tier</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Drops</TableHead>
               <TableHead className="text-right">Rating</TableHead>
