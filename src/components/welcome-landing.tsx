@@ -131,20 +131,21 @@ export function WelcomeLanding() {
             </p>
 
             {/* Location search bar */}
-            <div className="mt-7 sm:mt-8 flex items-stretch gap-2 max-w-xl bg-card rounded-full p-1.5 sm:p-2 shadow-lg border border-cocoa/10">
-              <div className="flex items-center flex-1 gap-2 pl-3 sm:pl-4 min-w-0">
+            <div className="mt-7 sm:mt-8 flex items-stretch gap-1.5 sm:gap-2 w-full max-w-xl bg-card rounded-full p-1.5 sm:p-2 shadow-lg border border-cocoa/10">
+              <div className="flex items-center flex-1 gap-2 pl-2.5 sm:pl-4 min-w-0">
                 <MapPin className="w-4 h-4 text-turmeric shrink-0" />
                 <input
                   type="text"
-                  placeholder="Enter your area in Dhaka"
-                  className="flex-1 bg-transparent outline-none text-sm font-medium placeholder:text-cocoa/40 min-w-0"
+                  placeholder="Enter your area"
+                  className="w-full flex-1 bg-transparent outline-none text-sm font-medium placeholder:text-cocoa/40 min-w-0"
                 />
               </div>
               <Link
                 to="/auth"
-                className="inline-flex items-center gap-1.5 rounded-full bg-cocoa text-cream px-4 sm:px-6 py-2.5 text-sm font-bold whitespace-nowrap shadow-md hover:bg-cocoa/90 transition-all hover:scale-[1.02]"
+                aria-label="Find food"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-cocoa text-cream px-3.5 sm:px-6 py-2.5 text-sm font-bold whitespace-nowrap shadow-md hover:bg-cocoa/90 transition-all hover:scale-[1.02]"
               >
-                <Search className="w-4 h-4" /> Find food
+                <Search className="w-4 h-4" /> <span>Find</span><span className="hidden sm:inline">&nbsp;food</span>
               </Link>
             </div>
 
