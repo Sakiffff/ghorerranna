@@ -145,7 +145,7 @@ export function WelcomeLanding() {
                 aria-label="Find food"
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-cocoa text-cream px-3.5 sm:px-6 py-2.5 text-sm font-bold whitespace-nowrap shadow-md hover:bg-cocoa/90 transition-all hover:scale-[1.02]"
               >
-                <Search className="w-4 h-4" /> <span className="hidden xs:inline">Find food</span><span className="xs:hidden">Find</span>
+                <Search className="w-4 h-4" /> <span>Find</span><span className="hidden sm:inline">&nbsp;food</span>
               </Link>
             </div>
 
