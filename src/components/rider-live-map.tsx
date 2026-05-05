@@ -122,6 +122,19 @@ export function RiderLiveMap({
               pathOptions={{ color: "#b45309", weight: 4, dashArray: "8 8" }}
             />
           )}
+          {chefs.map((c) => (
+            <Marker key={c.id} position={c.pos} icon={chefIcon}>
+              <Popup>
+                <div className="text-xs">
+                  <div className="font-bold">🧑‍🍳 {c.name}</div>
+                  {c.area && <div className="text-muted-foreground">{c.area}</div>}
+                  {livePos && (
+                    <div className="font-mono mt-1">{haversineKm(livePos, c.pos).toFixed(2)} km away</div>
+                  )}
+                </div>
+              </Popup>
+            </Marker>
+          ))}
           <Recenter pos={livePos} dest={destination ?? null} />
         </MapContainer>
         {!livePos && (
