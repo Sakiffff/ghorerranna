@@ -42,6 +42,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { RiderWallet } from "@/components/rider-wallet";
 import { OrderChat } from "@/components/order-chat";
 import { DeliveryRouteMap } from "@/components/delivery-route-map";
+import { RiderLiveMap } from "@/components/rider-live-map";
 import { RiderTabBar, type RiderTab } from "@/components/rider-tab-bar";
 import logo from "@/assets/logo.png";
 import riderHero from "@/assets/rider-hero.jpg";
