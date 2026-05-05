@@ -292,6 +292,8 @@ function Index() {
   const { orders: myOrders } = useMyOrders();
   const { myChefs, orders: chefOrders } = useChefOrders();
   const { favorites, toggle: toggleFavDB } = useFavorites();
+  const { cart, addToCart: ctxAddToCart, updateQty, removeItem, clear: clearCart } = useCart();
+  const setCart = (_: CartItem[] | ((p: CartItem[]) => CartItem[])) => clearCart();
 
   const [location, setLocation] = useState("Dhanmondi, Dhaka");
   const [search, setSearch] = useState("");
@@ -299,7 +301,6 @@ function Index() {
   const [filter, setFilter] = useState<Filter>("All");
   const [dietary, setDietary] = useState<Set<string>>(new Set());
   const [showFavsOnly, setShowFavsOnly] = useState(false);
-  const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [selected, setSelected] = useState<DishWithChef | null>(null);
   const [profileChef, setProfileChef] = useState<ChefRow | null>(null);
