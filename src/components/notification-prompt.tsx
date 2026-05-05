@@ -351,11 +351,14 @@ export function NotificationPrompt() {
                     {platformLabel}
                   </span>
                   <h2 className="text-lg font-bold text-cocoa tracking-tight">
-                    Allow notifications in 6 quick taps
+                    {iosNeedsInstall
+                      ? "Add Ghorer Ranna to your Home Screen"
+                      : "Allow notifications in a few quick taps"}
                   </h2>
                   <p className="text-xs text-muted-foreground mt-1 px-2">
-                    Browsers don't let apps change this for you — follow these steps once and you're
-                    set.
+                    {iosNeedsInstall
+                      ? "On iPhone, notifications only work after adding the app to your Home Screen. It takes 10 seconds."
+                      : "Browsers don't let apps change this for you — follow these steps once and you're set."}
                   </p>
                 </div>
 
