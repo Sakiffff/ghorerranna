@@ -126,6 +126,7 @@ export function NotificationPrompt() {
   const dismiss = useCallback(() => {
     sessionStorage.setItem(SESSION_DISMISS_KEY, "1");
     setOpen(false);
+    setShowHow(false);
   }, []);
 
   const allow = async () => {
@@ -137,10 +138,14 @@ export function NotificationPrompt() {
         return;
       }
       let perm = Notification.permission;
+      if (perm === "denied") {
+        setShowHow(true);
+        return;
+      }
       if (perm === "default") perm = await Notification.requestPermission();
       setPermission(perm);
       if (perm !== "granted") {
-        toast.error(permissionHelpText());
+        setShowHow(true);
         return;
       }
       if (!user) {
