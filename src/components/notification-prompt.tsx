@@ -100,15 +100,16 @@ export function NotificationPrompt() {
     let cancelled = false;
     const showIfNeeded = async () => {
       setPermission(Notification.permission);
-      if (sessionStorage.getItem(SESSION_DISMISS_KEY) === "1") return;
       try {
         const reg = await navigator.serviceWorker.getRegistration("/");
         const existing = await reg?.pushManager.getSubscription();
-        if (existing && Notification.permission === "granted") {
+        if (Notification.permission === "granted" && user) {
           if (user) await ensurePushSubscriptionSaved().catch(() => {});
           return;
         }
+        if (existing && Notification.permission === "granted") return;
       } catch {}
+      if (sessionStorage.getItem(SESSION_DISMISS_KEY) === "1") return;
       if (!cancelled) setOpen(true);
     };
     const t = setTimeout(showIfNeeded, 1600);
