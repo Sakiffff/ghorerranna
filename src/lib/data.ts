@@ -2,6 +2,11 @@ import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { ChefRow, DishRow, DishWithChef } from "./types";
 import { useAuth } from "./auth";
+import {
+  notifyChefsNewOrder,
+  notifyChefRiderAssigned,
+  notifyChefPickedUp,
+} from "@/server/notify.functions";
 
 export type OrderStatus = "Placed" | "Cooking" | "On the way" | "Delivered";
 export const ORDER_FLOW: OrderStatus[] = ["Placed", "Cooking", "On the way", "Delivered"];
