@@ -578,7 +578,7 @@ function Index() {
               addressLandmark: data.addressLandmark,
               items: cart.map((c) => ({ dish: c.dish, chef: c.chef, qty: c.qty })),
             });
-            setCart([]);
+            clearCart();
             setCheckoutOpen(false);
             setOrdersOpen(true);
             toast.success("Order placed! 🎉");
