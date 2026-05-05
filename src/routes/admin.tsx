@@ -19,7 +19,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { toast } from "sonner";
-import { ShieldCheck, Loader2, ArrowLeft } from "lucide-react";
+import { ShieldCheck, Loader2, ArrowLeft, Send } from "lucide-react";
+import { sendPushToUsers } from "@/server/push.functions";
 import { LiveRiderMap } from "@/components/live-rider-map";
 import { RiderPayoutsCard } from "@/components/rider-payouts-card";
 import { DemandHeatmap } from "@/components/demand-heatmap";
@@ -141,7 +142,7 @@ function AdminPage() {
       <main className="max-w-7xl mx-auto p-4">
         <Tabs defaultValue="payouts">
           <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
-            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-8 sm:w-full sm:max-w-6xl">
+            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-9 sm:w-full sm:max-w-6xl">
               <TabsTrigger value="payouts">Payouts</TabsTrigger>
               <TabsTrigger value="chefs">Chefs</TabsTrigger>
               <TabsTrigger value="dishes">Dishes</TabsTrigger>
@@ -150,6 +151,7 @@ function AdminPage() {
               <TabsTrigger value="demand">Demand</TabsTrigger>
               <TabsTrigger value="users">Users</TabsTrigger>
               <TabsTrigger value="disputes">Disputes</TabsTrigger>
+              <TabsTrigger value="broadcast">Broadcast</TabsTrigger>
             </TabsList>
           </div>
 
@@ -176,6 +178,9 @@ function AdminPage() {
           </TabsContent>
           <TabsContent value="disputes" className="mt-4">
             <DisputesTab />
+          </TabsContent>
+          <TabsContent value="broadcast" className="mt-4">
+            <BroadcastTab />
           </TabsContent>
         </Tabs>
       </main>
@@ -1268,3 +1273,64 @@ function UnassignedJobsCard() {
   );
 }
 
+
+/* ---------------- Broadcast ---------------- */
+function BroadcastTab() {
+  const [title, setTitle] = useState("Are you hungry for some GhorerKhabar?");
+  const [body, setBody] = useState("Tap to explore today's home-cooked meals 🍛");
+  const [url, setUrl] = useState("/");
+  const [sending, setSending] = useState(false);
+  const [result, setResult] = useState<{ sent: number; failed: number } | null>(null);
+
+  const send = async () => {
+    if (!title.trim()) return toast.error("Title is required");
+    setSending(true);
+    setResult(null);
+    try {
+      const res = await sendPushToUsers({
+        data: { to_all: true, title, body, url, also_save: true },
+      });
+      setResult(res);
+      toast.success(`Sent to ${res.sent} device${res.sent === 1 ? "" : "s"}`);
+    } catch (e: any) {
+      toast.error(e?.message || "Failed to send broadcast");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <Card className="p-5 max-w-2xl">
+      <div className="flex items-center gap-2 mb-4">
+        <Send className="w-5 h-5 text-primary" />
+        <h2 className="font-bold text-lg">Broadcast push notification</h2>
+      </div>
+      <p className="text-sm text-muted-foreground mb-4">
+        Sends a push to every user who has enabled notifications, and also saves it as an in-app notification.
+      </p>
+      <div className="space-y-3">
+        <div>
+          <label className="text-xs font-semibold text-muted-foreground">Title</label>
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
+        </div>
+        <div>
+          <label className="text-xs font-semibold text-muted-foreground">Body</label>
+          <Textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={400} rows={3} />
+        </div>
+        <div>
+          <label className="text-xs font-semibold text-muted-foreground">Open URL on tap</label>
+          <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="/" />
+        </div>
+        <Button onClick={send} disabled={sending} className="w-full sm:w-auto">
+          {sending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
+          Send to all users
+        </Button>
+        {result && (
+          <p className="text-sm text-muted-foreground">
+            Delivered to {result.sent} device(s); {result.failed} failed.
+          </p>
+        )}
+      </div>
+    </Card>
+  );
+}
