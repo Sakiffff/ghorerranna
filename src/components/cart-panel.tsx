@@ -7,32 +7,12 @@ import { FALLBACK_DISH_IMG } from "@/components/chef-profile";
 
 function EmptyCartIllustration() {
   return (
-    <svg viewBox="0 0 200 160" className="w-40 h-32 mx-auto" aria-hidden>
-      <defs>
-        <linearGradient id="basketGrad" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#FFD27A" />
-          <stop offset="100%" stopColor="#E8A14B" />
-        </linearGradient>
-      </defs>
-      <g fill="#E8A14B" opacity="0.85">
-        <circle cx="36" cy="40" r="3" />
-        <circle cx="170" cy="36" r="2.5" />
-        <circle cx="160" cy="80" r="2" />
-      </g>
-      <g fill="#C98B3D">
-        <circle cx="60" cy="135" r="3" />
-        <circle cx="78" cy="140" r="2" />
-        <circle cx="130" cy="138" r="2.5" />
-      </g>
-      <g transform="rotate(-12 100 95)">
-        <path d="M40 70 L160 70 L148 130 Q100 142 52 130 Z" fill="url(#basketGrad)" stroke="#7A4A1E" strokeWidth="3" strokeLinejoin="round" />
-        <path d="M55 85 H145 M58 100 H142 M62 115 H138" stroke="#7A4A1E" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
-        <path d="M55 70 Q100 20 145 70" fill="none" stroke="#7A4A1E" strokeWidth="4" strokeLinecap="round" />
-        <circle cx="85" cy="98" r="3.5" fill="#3B2412" />
-        <circle cx="115" cy="98" r="3.5" fill="#3B2412" />
-        <path d="M88 116 Q100 108 112 116" fill="none" stroke="#3B2412" strokeWidth="2.5" strokeLinecap="round" />
-      </g>
-    </svg>
+    <div className="relative w-24 h-24 mx-auto">
+      <div className="absolute inset-0 rounded-full bg-gradient-to-br from-mango/30 to-primary/20 blur-xl" />
+      <div className="relative w-full h-full rounded-full bg-gradient-to-br from-cream to-mango/20 border border-mango/40 grid place-items-center shadow-sm">
+        <ShoppingBag className="w-10 h-10 text-cocoa/80" strokeWidth={1.75} />
+      </div>
+    </div>
   );
 }
 
