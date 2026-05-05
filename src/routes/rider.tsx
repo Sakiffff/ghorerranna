@@ -42,6 +42,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { RiderWallet } from "@/components/rider-wallet";
 import { OrderChat } from "@/components/order-chat";
 import { DeliveryRouteMap } from "@/components/delivery-route-map";
+import { RiderLiveMap } from "@/components/rider-live-map";
 import { RiderTabBar, type RiderTab } from "@/components/rider-tab-bar";
 import logo from "@/assets/logo.png";
 import riderHero from "@/assets/rider-hero.jpg";
@@ -753,6 +754,21 @@ function RiderJobsView({
     }
   };
 
+  // Pick the most relevant destination for the top live map: current active delivery's next stop
+  const primary = active[0];
+  const primaryDest: [number, number] | null = primary
+    ? (primary.status === "On the way"
+        ? coordsForArea(primary.order.address_area || primary.order.location)
+        : coordsForArea(primary.chef.area))
+    : null;
+  const primaryLabel = primary
+    ? (primary.status === "On the way" ? primary.order.customer_name : primary.chef.name)
+    : undefined;
+  const riderPos: [number, number] | null =
+    rider.current_lat != null && rider.current_lng != null
+      ? [Number(rider.current_lat), Number(rider.current_lng)]
+      : null;
+
   return (
     <>
       {gpsErr && (
@@ -760,6 +776,10 @@ function RiderJobsView({
           <MapPin className="w-3.5 h-3.5" /> {gpsErr}
         </div>
       )}
+
+      <section className="mb-5">
+        <RiderLiveMap riderPos={riderPos} destination={primaryDest} destinationLabel={primaryLabel} />
+      </section>
 
       <section className="mb-6">
         <h2 className="font-display font-bold text-lg text-cocoa mb-2 flex items-center gap-2">
@@ -857,6 +877,19 @@ function RiderJobsView({
                         )}
                       </>
                     )}
+                  </div>
+
+                  <div className="mt-3 rounded-xl border border-border bg-background p-2.5 flex items-center justify-between gap-2">
+                    <div className="text-xs text-cocoa min-w-0">
+                      <div className="font-semibold truncate">Chat with {j.order.customer_name}</div>
+                      <div className="text-muted-foreground truncate">Send updates or ask for directions</div>
+                    </div>
+                    <OrderChat
+                      groupId={j.id}
+                      meId={rider.user_id}
+                      meRole="rider"
+                      title={`${j.order.customer_name} · ${j.status}`}
+                    />
                   </div>
 
                   {phase === "pickup" ? (
