@@ -17,11 +17,19 @@ self.addEventListener("push", (event) => {
   const title = data.title || "Ghorer Ranna";
   const options = {
     body: data.body || "",
-    icon: "/favicon.png",
-    badge: "/favicon.png",
-    tag: data.tag || undefined,
+    icon: data.icon || "/notification-icon.png",
+    badge: "/notification-badge.png",
+    image: data.image || undefined,
+    tag: data.tag || "ghorer-ranna",
+    renotify: !!data.tag,
+    requireInteraction: false,
+    silent: false,
     data: { url: data.url || "/" },
-    vibrate: [80, 40, 80],
+    vibrate: [80, 40, 80, 40, 80],
+    actions: [
+      { action: "open", title: "Open app" },
+      { action: "dismiss", title: "Dismiss" },
+    ],
   };
   const tasks = [self.registration.showNotification(title, options)];
   if (self.navigator && "setAppBadge" in self.navigator) {
