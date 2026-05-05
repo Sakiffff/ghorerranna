@@ -36,6 +36,29 @@ function pushSupported() {
   return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 }
 
+function isStandalonePWA() {
+  if (typeof window === "undefined") return false;
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  return window.matchMedia?.("(display-mode: standalone)").matches || nav.standalone === true;
+}
+
+function iosVersion(): number | null {
+  if (typeof navigator === "undefined") return null;
+  const m = navigator.userAgent.match(/OS (\d+)_(\d+)(?:_(\d+))? like Mac OS X/);
+  if (!m) return null;
+  return parseFloat(`${m[1]}.${m[2]}`);
+}
+
+/**
+ * iOS only supports Web Push from iOS 16.4+ AND only when the site is
+ * installed to the Home Screen (running in standalone display mode).
+ */
+function iosNeedsInstallFirst(platform: Platform) {
+  if (platform !== "ios") return false;
+  if (isStandalonePWA()) return false;
+  return true;
+}
+
 async function getPushRegistration() {
   const existing = await navigator.serviceWorker.getRegistration("/");
   if (existing) return existing;
