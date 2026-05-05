@@ -1,0 +1,142 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import webpush from "web-push";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+export const VAPID_PUBLIC_KEY =
+  "BNeli31VAmmpKxUErAY0WTMloG1oZo6MifbNgqFu5gCtNKOmGEQB7R8rkQaYic-Hix49VCcDjMWnvvjT-iGMigQ";
+
+function configureWebPush() {
+  const subject = process.env.VAPID_SUBJECT || "mailto:hello@ghorerranna.app";
+  const privateKey = process.env.VAPID_PRIVATE_KEY!;
+  webpush.setVapidDetails(subject, VAPID_PUBLIC_KEY, privateKey);
+}
+
+export const getVapidPublicKey = createServerFn({ method: "GET" }).handler(async () => {
+  return { publicKey: VAPID_PUBLIC_KEY };
+});
+
+const SubscribeInput = z.object({
+  endpoint: z.string().url().max(2000),
+  p256dh: z.string().min(10).max(500),
+  auth: z.string().min(10).max(500),
+  user_agent: z.string().max(500).optional(),
+});
+
+export const savePushSubscription = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => SubscribeInput.parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { error } = await supabase
+      .from("push_subscriptions")
+      .upsert(
+        {
+          user_id: userId,
+          endpoint: data.endpoint,
+          p256dh: data.p256dh,
+          auth: data.auth,
+          user_agent: data.user_agent ?? null,
+        },
+        { onConflict: "endpoint" },
+      );
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const removePushSubscription = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { endpoint: string }) => z.object({ endpoint: z.string().url() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await supabase
+      .from("push_subscriptions")
+      .delete()
+      .eq("user_id", userId)
+      .eq("endpoint", data.endpoint);
+    return { ok: true };
+  });
+
+const SendInput = z.object({
+  user_ids: z.array(z.string().uuid()).optional(),
+  to_all: z.boolean().optional(),
+  title: z.string().min(1).max(120),
+  body: z.string().max(400).optional(),
+  url: z.string().max(500).optional(),
+  tag: z.string().max(80).optional(),
+  also_save: z.boolean().optional(),
+});
+
+/**
+ * Send a push notification (admin only).
+ * Optionally also saves an in-app notification row per user.
+ */
+export const sendPushToUsers = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => SendInput.parse(d))
+  .handler(async ({ data, context }) => {
+    const { userId } = context;
+    const { data: roleRow } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!roleRow) throw new Error("Admin only");
+
+    configureWebPush();
+
+    let userIds: string[] = data.user_ids ?? [];
+    if (data.to_all) {
+      const { data: rows } = await supabaseAdmin
+        .from("push_subscriptions")
+        .select("user_id");
+      userIds = Array.from(new Set((rows ?? []).map((r: any) => r.user_id)));
+    }
+    if (userIds.length === 0) return { sent: 0, failed: 0 };
+
+    const { data: subs } = await supabaseAdmin
+      .from("push_subscriptions")
+      .select("id, user_id, endpoint, p256dh, auth")
+      .in("user_id", userIds);
+
+    if (data.also_save) {
+      const rows = userIds.map((uid) => ({
+        user_id: uid,
+        title: data.title,
+        body: data.body ?? null,
+        link: data.url ?? null,
+      }));
+      await supabaseAdmin.from("notifications").insert(rows);
+    }
+
+    const payload = JSON.stringify({
+      title: data.title,
+      body: data.body ?? "",
+      url: data.url ?? "/",
+      tag: data.tag,
+    });
+
+    let sent = 0;
+    let failed = 0;
+    const stale: string[] = [];
+    await Promise.all(
+      (subs ?? []).map(async (s: any) => {
+        try {
+          await webpush.sendNotification(
+            { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+            payload,
+          );
+          sent++;
+        } catch (err: any) {
+          failed++;
+          if (err?.statusCode === 404 || err?.statusCode === 410) stale.push(s.endpoint);
+        }
+      }),
+    );
+    if (stale.length) {
+      await supabaseAdmin.from("push_subscriptions").delete().in("endpoint", stale);
+    }
+    return { sent, failed };
+  });
