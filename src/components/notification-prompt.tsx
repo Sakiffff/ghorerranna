@@ -1,11 +1,10 @@
-import { useEffect, useState } from "react";
-import { Bell, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Bell, Settings, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { getVapidPublicKey, savePushSubscription } from "@/server/push.functions";
 
-const DISMISS_KEY = "gr_push_prompt_dismissed_at";
-const DISMISS_HOURS = 24;
+const SESSION_DISMISS_KEY = "gr_push_prompt_dismissed_session";
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -14,6 +13,52 @@ function urlBase64ToUint8Array(base64String: string) {
   const arr = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
   return arr;
+}
+
+function pushSupported() {
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+
+async function getPushRegistration() {
+  const existing = await navigator.serviceWorker.getRegistration("/");
+  if (existing) return existing;
+  const registered = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+  return navigator.serviceWorker.ready.then(() => registered, () => registered);
+}
+
+async function ensurePushSubscriptionSaved() {
+  const reg = await getPushRegistration();
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    const { publicKey } = await getVapidPublicKey();
+    sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(publicKey),
+    });
+  }
+  const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+  if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) {
+    throw new Error("Notification subscription is missing browser keys");
+  }
+  await savePushSubscription({
+    data: {
+      endpoint: json.endpoint,
+      p256dh: json.keys.p256dh,
+      auth: json.keys.auth,
+      user_agent: navigator.userAgent.slice(0, 400),
+    },
+  });
+}
+
+function permissionHelpText() {
+  const ua = navigator.userAgent.toLowerCase();
+  if (/iphone|ipad|ipod/.test(ua)) {
+    return "Notifications are blocked on this device. Open iPhone Settings, choose this app or Safari, then allow notifications.";
+  }
+  if (/android/.test(ua)) {
+    return "Notifications are blocked on this device. Open browser site settings for Ghorer Ranna, then set notifications to Allow.";
+  }
+  return "Notifications are blocked in this browser. Open site settings for Ghorer Ranna, then set notifications to Allow.";
 }
 
 export function NotificationPrompt() {
