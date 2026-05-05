@@ -145,5 +145,5 @@ export const sendPushToUsers = createServerFn({ method: "POST" })
     if (stale.length) {
       await supabaseAdmin.from("push_subscriptions").delete().in("endpoint", stale);
     }
-    return { sent, failed };
+    return { sent, failed, saved, subscribers: subs?.length ?? 0 };
   });
