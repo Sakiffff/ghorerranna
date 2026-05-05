@@ -59,10 +59,12 @@ export function RiderLiveMap({
   riderPos,
   destination,
   destinationLabel,
+  chefs = [],
 }: {
   riderPos: [number, number] | null;
   destination?: [number, number] | null;
   destinationLabel?: string;
+  chefs?: Array<{ id: string; name: string; area?: string | null; pos: [number, number] }>;
 }) {
   const [livePos, setLivePos] = useState<[number, number] | null>(riderPos);
 
