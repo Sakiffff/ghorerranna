@@ -2,6 +2,7 @@ import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/r
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
 import { ExitConfirmDialog } from "@/components/exit-confirm";
+import { NotificationPrompt } from "@/components/notification-prompt";
 import logo from "@/assets/logo.png";
 
 import appCss from "../styles.css?url";
@@ -100,6 +101,7 @@ function RootComponent() {
       <Outlet />
       <Toaster position="top-center" richColors />
       <ExitConfirmDialog />
+      <NotificationPrompt />
     </AuthProvider>
   );
 }
