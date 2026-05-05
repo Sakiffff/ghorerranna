@@ -72,6 +72,7 @@ function detectPlatform(): Platform {
 
 export function NotificationPrompt() {
   const { user } = useAuth();
+  const userId = user?.id;
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [showHow, setShowHow] = useState(false);
@@ -103,12 +104,14 @@ export function NotificationPrompt() {
       try {
         const reg = await navigator.serviceWorker.getRegistration("/");
         const existing = await reg?.pushManager.getSubscription();
-        if (Notification.permission === "granted" && user) {
-          if (user) await ensurePushSubscriptionSaved().catch(() => {});
+        if (Notification.permission === "granted" && userId) {
+          await ensurePushSubscriptionSaved().catch(() => {});
           return;
         }
         if (existing && Notification.permission === "granted") return;
-      } catch {}
+      } catch {
+        setPermission(Notification.permission);
+      }
       if (sessionStorage.getItem(SESSION_DISMISS_KEY) === "1") return;
       if (!cancelled) setOpen(true);
     };
@@ -122,7 +125,7 @@ export function NotificationPrompt() {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onFocus);
     };
-  }, [user?.id]);
+  }, [userId]);
 
   const dismiss = useCallback(() => {
     sessionStorage.setItem(SESSION_DISMISS_KEY, "1");
