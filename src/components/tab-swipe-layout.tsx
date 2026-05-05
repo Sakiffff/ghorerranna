@@ -3,6 +3,21 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 
 const TAB_ORDER = ["/", "/offers", "/cart", "/orders", "/account"] as const;
 
+// Tunable gesture settings — adjust here to make swipes feel consistent across devices.
+export const SWIPE_CONFIG = {
+  // Minimum horizontal travel (px) before we commit to navigating to the next/prev tab.
+  commitDistance: 60,
+  // Minimum horizontal travel (px) before we even start considering it a swipe.
+  activationDistance: 12,
+  // Vertical travel (px) above which we treat the gesture as a vertical scroll instead.
+  verticalCancelDistance: 12,
+  // |dx| must exceed |dy| * angleRatio for the gesture to count as horizontal.
+  // 1.0 = 45°, higher = stricter (more horizontal required). 1.4 ≈ 35°.
+  angleRatio: 1.4,
+  // Minimum velocity (px/ms) that lets a short swipe still commit (flick).
+  flickVelocity: 0.5,
+};
+
 function tabIndex(pathname: string): number {
   if (pathname === "/") return 0;
   return TAB_ORDER.findIndex((t) => t !== "/" && pathname.startsWith(t));
@@ -20,8 +35,6 @@ function isInsideHorizontalScroller(el: EventTarget | null, dx: number): boolean
       if (ox === "auto" || ox === "scroll") {
         const atStart = node.scrollLeft <= 0;
         const atEnd = node.scrollLeft + node.clientWidth >= node.scrollWidth - 1;
-        // Swiping right (dx>0) would scroll content left; allow tab swipe only at start
-        // Swiping left (dx<0) would scroll content right; allow tab swipe only at end
         if (dx > 0 && !atStart) return true;
         if (dx < 0 && !atEnd) return true;
       }
@@ -39,6 +52,7 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
 
   const startX = useRef<number | null>(null);
   const startY = useRef<number | null>(null);
+  const startTime = useRef<number>(0);
   const startTarget = useRef<EventTarget | null>(null);
   const swiping = useRef(false);
   const cancelled = useRef(false);
@@ -48,6 +62,7 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     const t = e.touches[0];
     startX.current = t.clientX;
     startY.current = t.clientY;
+    startTime.current = Date.now();
     startTarget.current = e.target;
     swiping.current = false;
     cancelled.current = false;
@@ -59,12 +74,14 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     const dx = t.clientX - startX.current;
     const dy = t.clientY - startY.current;
     if (!swiping.current) {
-      // Vertical scroll wins
-      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+      if (Math.abs(dy) > SWIPE_CONFIG.verticalCancelDistance && Math.abs(dy) > Math.abs(dx)) {
         cancelled.current = true;
         return;
       }
-      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (
+        Math.abs(dx) > SWIPE_CONFIG.activationDistance &&
+        Math.abs(dx) > Math.abs(dy) * SWIPE_CONFIG.angleRatio
+      ) {
         if (isInsideHorizontalScroller(startTarget.current, dx)) {
           cancelled.current = true;
           return;
@@ -78,14 +95,18 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     if (startX.current == null) return;
     const endX = e.changedTouches[0].clientX;
     const dx = endX - startX.current;
+    const dt = Math.max(1, Date.now() - startTime.current);
+    const velocity = Math.abs(dx) / dt;
     const wasSwiping = swiping.current;
     startX.current = null;
     startY.current = null;
     startTarget.current = null;
     swiping.current = false;
     if (cancelled.current || !wasSwiping) return;
-    const threshold = 60;
-    if (Math.abs(dx) < threshold) return;
+    const passed =
+      Math.abs(dx) >= SWIPE_CONFIG.commitDistance ||
+      velocity >= SWIPE_CONFIG.flickVelocity;
+    if (!passed) return;
     const idx = currentIdx;
     if (dx < 0 && idx < TAB_ORDER.length - 1) {
       navigate({ to: TAB_ORDER[idx + 1] });
