@@ -20,11 +20,15 @@ export function OrderChat({
   meId,
   meRole,
   title,
+  callPhone,
+  callLabel,
 }: {
   groupId: string;
   meId: string;
   meRole: "customer" | "rider" | "admin";
   title: string;
+  callPhone?: string | null;
+  callLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
