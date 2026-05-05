@@ -165,6 +165,15 @@
   body {
     min-height: 100vh;
     min-height: 100dvh;
+    /* iOS notch / home-indicator safe areas */
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  /* Disable iOS tap-zoom on inputs (iOS zooms in when font-size < 16px) */
+  input, select, textarea {
+    font-size: max(16px, 1rem);
   }
 
   h1, h2, h3, h4, .font-display {
