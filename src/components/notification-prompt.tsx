@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { getVapidPublicKey, savePushSubscription } from "@/server/push.functions";
 
 const DISMISS_KEY = "gr_push_prompt_dismissed_at";
-const DISMISS_DAYS = 7;
+const DISMISS_HOURS = 24;
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -42,11 +42,21 @@ export function NotificationPrompt() {
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
     if (Notification.permission !== "default") return;
 
-    const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);
-    if (dismissedAt && Date.now() - dismissedAt < DISMISS_DAYS * 86400_000) return;
-
-    const t = setTimeout(() => setOpen(true), 2500);
-    return () => clearTimeout(t);
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration("/sw.js");
+        const existing = await reg?.pushManager.getSubscription();
+        if (existing) return; // already subscribed on this device
+      } catch {}
+      const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);
+      if (dismissedAt && Date.now() - dismissedAt < DISMISS_HOURS * 3600_000) return;
+      if (!cancelled) setOpen(true);
+    }, 2500);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [user?.id]);
 
   const dismiss = () => {
