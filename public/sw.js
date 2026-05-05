@@ -43,6 +43,7 @@ self.addEventListener("notificationclick", (event) => {
     self.navigator.clearAppBadge().catch(() => {});
   }
   event.notification.close();
+  if (event.action === "dismiss") return;
   const url = (event.notification.data && event.notification.data.url) || "/";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
