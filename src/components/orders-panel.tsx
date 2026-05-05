@@ -78,7 +78,14 @@ export function OrdersPanel() {
                       <div className="font-semibold text-cocoa text-sm">{g.chef.name}</div>
                       <div className="flex items-center gap-1.5">
                         {g.status !== "Delivered" && user && (
-                          <OrderChat groupId={g.id} meId={user.id} meRole="customer" title={`${g.chef.name} · ${g.status}`} />
+                          <OrderChat
+                            groupId={g.id}
+                            meId={user.id}
+                            meRole="customer"
+                            title={`${g.rider?.name ? g.rider.name + " · " : ""}${g.status}`}
+                            callPhone={g.rider?.phone ?? null}
+                            callLabel={g.rider?.name ?? "rider"}
+                          />
                         )}
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_META[g.status].tone}`}>
                           {g.status}

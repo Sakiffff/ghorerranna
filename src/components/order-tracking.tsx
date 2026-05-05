@@ -164,7 +164,9 @@ export function OrdersSheet({
                                   groupId={g.id}
                                   meId={user.id}
                                   meRole="customer"
-                                  title={`${g.chef.name} · ${g.status}`}
+                                  title={`${g.rider?.name ? g.rider.name + " · " : ""}${g.status}`}
+                                  callPhone={g.rider?.phone ?? null}
+                                  callLabel={g.rider?.name ?? "rider"}
                                 />
                               )}
                               <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_META[g.status].tone}`}>

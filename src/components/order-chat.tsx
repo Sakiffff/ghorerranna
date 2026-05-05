@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MessageCircle, Send, X } from "lucide-react";
+import { MessageCircle, Send, X, Phone } from "lucide-react";
 import { toast } from "sonner";
+import { notifyChatMessage } from "@/server/chat.functions";
 
 type Msg = {
   id: string;
@@ -19,11 +20,15 @@ export function OrderChat({
   meId,
   meRole,
   title,
+  callPhone,
+  callLabel,
 }: {
   groupId: string;
   meId: string;
   meRole: "customer" | "rider" | "admin";
   title: string;
+  callPhone?: string | null;
+  callLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -85,6 +90,10 @@ export function OrderChat({
     setSending(false);
     if (error) return toast.error(error.message);
     setText("");
+    // Best-effort push notification to the other party
+    notifyChatMessage({ data: { group_id: groupId, preview: body.slice(0, 140) } }).catch(
+      () => { /* silent — don't block the UX */ },
+    );
   };
 
   return (
@@ -110,13 +119,24 @@ export function OrderChat({
             className="bg-background w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl border border-border flex flex-col h-[80vh] sm:h-[600px] overflow-hidden"
           >
             <div className="flex items-center justify-between px-4 py-3 border-b bg-cocoa text-cream">
-              <div>
+              <div className="min-w-0">
                 <div className="text-[10px] uppercase tracking-widest opacity-70 font-bold">Chat</div>
                 <div className="font-bold truncate">{title}</div>
               </div>
-              <button onClick={() => setOpen(false)} aria-label="Close" className="opacity-80 hover:opacity-100">
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                {callPhone && (
+                  <a
+                    href={`tel:${callPhone}`}
+                    aria-label={callLabel ? `Call ${callLabel}` : "Call"}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-leaf hover:bg-mango hover:text-cocoa text-cream px-3 py-1.5 text-xs font-bold transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5" /> Call
+                  </a>
+                )}
+                <button onClick={() => setOpen(false)} aria-label="Close" className="opacity-80 hover:opacity-100">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-2 bg-cream/40">
