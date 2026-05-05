@@ -5,6 +5,7 @@ import { CartProvider } from "@/lib/cart";
 import { ExitConfirmDialog } from "@/components/exit-confirm";
 import { NotificationPrompt } from "@/components/notification-prompt";
 import { GlobalTabBar } from "@/components/global-tab-bar";
+import { TabSwipeLayout } from "@/components/tab-swipe-layout";
 import logo from "@/assets/logo.png";
 
 import appCss from "../styles.css?url";
@@ -107,7 +108,9 @@ function RootComponent() {
   return (
     <AuthProvider>
       <CartProvider>
-        <Outlet />
+        <TabSwipeLayout>
+          <Outlet />
+        </TabSwipeLayout>
         <GlobalTabBar />
         <Toaster position="top-center" richColors />
         <ExitConfirmDialog />
