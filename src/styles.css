@@ -632,3 +632,23 @@ html[data-lang="bn"] .wordmark-stack .wordmark-en {
   0%, 100% { transform: rotate(-8deg); }
   50% { transform: rotate(8deg); }
 }
+
+/* Tab swipe transitions — native-feeling slide between tab routes */
+@keyframes tab-slide-in-right {
+  0% { transform: translate3d(24%, 0, 0); opacity: 0.4; }
+  100% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+@keyframes tab-slide-in-left {
+  0% { transform: translate3d(-24%, 0, 0); opacity: 0.4; }
+  100% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+.animate-tab-slide-in-right {
+  animation: tab-slide-in-right 280ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.animate-tab-slide-in-left {
+  animation: tab-slide-in-left 280ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-tab-slide-in-right,
+  .animate-tab-slide-in-left { animation: none; }
+}
