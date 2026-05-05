@@ -61,10 +61,20 @@ function permissionHelpText() {
   return "Notifications are blocked in this browser. Open site settings for Ghorer Ranna, then set notifications to Allow.";
 }
 
+type Platform = "ios" | "android" | "desktop";
+function detectPlatform(): Platform {
+  if (typeof navigator === "undefined") return "desktop";
+  const ua = navigator.userAgent.toLowerCase();
+  if (/iphone|ipad|ipod/.test(ua)) return "ios";
+  if (/android/.test(ua)) return "android";
+  return "desktop";
+}
+
 export function NotificationPrompt() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [showHow, setShowHow] = useState(false);
   const [permission, setPermission] = useState<NotificationPermission>("default");
 
   useEffect(() => {
