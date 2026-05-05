@@ -165,13 +165,19 @@ export function NotificationPrompt() {
 
         <div className="px-6 pt-8 pb-2 text-center">
           <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary/70 grid place-items-center shadow-lg shadow-primary/30 mb-4">
-            <Bell className="w-8 h-8 text-primary-foreground" />
+            {permission === "denied" ? (
+              <Settings className="w-8 h-8 text-primary-foreground" />
+            ) : (
+              <Bell className="w-8 h-8 text-primary-foreground" />
+            )}
           </div>
           <h2 className="text-xl font-bold text-cocoa mb-1.5 tracking-tight">
-            Turn on notifications
+            {permission === "denied" ? "Allow notifications" : "Turn on notifications"}
           </h2>
           <p className="text-sm text-muted-foreground leading-relaxed px-2">
-            Never miss out on fresh deals, new home chefs, and your order updates.
+            {permission === "denied"
+              ? permissionHelpText()
+              : "Never miss out on fresh deals, new home chefs, and your order updates."}
           </p>
         </div>
 
@@ -181,7 +187,7 @@ export function NotificationPrompt() {
             disabled={busy}
             className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-semibold text-sm shadow-md shadow-primary/30 hover:bg-primary/90 active:scale-[0.98] transition disabled:opacity-60"
           >
-            {busy ? "Enabling…" : "Yes, notify me"}
+            {busy ? "Checking…" : permission === "denied" ? "Show me how" : "Yes, notify me"}
           </button>
           <button
             onClick={dismiss}
