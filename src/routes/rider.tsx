@@ -822,6 +822,8 @@ function RiderJobsView({
                         meId={rider.user_id}
                         meRole="rider"
                         title={`${j.order.customer_name} · ${j.status}`}
+                        callPhone={j.order.phone ?? null}
+                        callLabel={j.order.customer_name}
                       />
                       <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-leaf text-cream">{j.status}</span>
                     </div>
