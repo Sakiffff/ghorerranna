@@ -652,3 +652,15 @@ html[data-lang="bn"] .wordmark-stack .wordmark-en {
   .animate-tab-slide-in-right,
   .animate-tab-slide-in-left { animation: none; }
 }
+
+/* Top progress bar shown only on first tab visit */
+@keyframes tab-progress {
+  0%   { transform: translate3d(-100%, 0, 0); }
+  100% { transform: translate3d(400%, 0, 0); }
+}
+.animate-tab-progress {
+  animation: tab-progress 1100ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-tab-progress { animation: none; }
+}
