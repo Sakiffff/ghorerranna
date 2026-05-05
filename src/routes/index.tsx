@@ -723,6 +723,13 @@ function Nav({
   const [showSuggest, setShowSuggest] = useState(false);
   // Extract just the area (first segment) for the compact pill
   const shortLocation = location.split(",")[0]?.trim() || location;
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 80);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Build autocomplete suggestions: dishes, chefs, areas
   type Suggestion = { kind: "dish" | "chef" | "area"; label: string; sub?: string };
