@@ -1,20 +1,14 @@
-import { useRef, ReactNode } from "react";
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useRef, useEffect, useState, ReactNode } from "react";
+import { useLocation, useNavigate, useRouterState } from "@tanstack/react-router";
 
 const TAB_ORDER = ["/", "/offers", "/cart", "/orders", "/account"] as const;
 
 // Tunable gesture settings — adjust here to make swipes feel consistent across devices.
 export const SWIPE_CONFIG = {
-  // Minimum horizontal travel (px) before we commit to navigating to the next/prev tab.
   commitDistance: 60,
-  // Minimum horizontal travel (px) before we even start considering it a swipe.
   activationDistance: 12,
-  // Vertical travel (px) above which we treat the gesture as a vertical scroll instead.
   verticalCancelDistance: 12,
-  // |dx| must exceed |dy| * angleRatio for the gesture to count as horizontal.
-  // 1.0 = 45°, higher = stricter (more horizontal required). 1.4 ≈ 35°.
   angleRatio: 1.4,
-  // Minimum velocity (px/ms) that lets a short swipe still commit (flick).
   flickVelocity: 0.5,
 };
 
@@ -23,9 +17,6 @@ function tabIndex(pathname: string): number {
   return TAB_ORDER.findIndex((t) => t !== "/" && pathname.startsWith(t));
 }
 
-// Walk up from the touch target; if any ancestor is horizontally scrollable
-// AND not already at its scroll edge in the swipe direction, treat the gesture
-// as content scrolling, not a tab swipe.
 function isInsideHorizontalScroller(el: EventTarget | null, dx: number): boolean {
   let node = el as HTMLElement | null;
   while (node && node !== document.body) {
@@ -49,6 +40,36 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const currentIdx = tabIndex(location.pathname);
   const isTabRoute = currentIdx !== -1;
+
+  // Track which tab paths have been loaded at least once.
+  const visited = useRef<Set<string>>(new Set());
+  // Show a delayed skeleton only if pending lasts long enough.
+  const [showSkeleton, setShowSkeleton] = useState(false);
+
+  const routerState = useRouterState();
+  const pendingPath = routerState.location.pathname;
+  const isPending = routerState.status === "pending";
+  const targetIsTab = tabIndex(pendingPath) !== -1;
+  const targetVisited = visited.current.has(pendingPath);
+  // Only show indicators on the first ever load of a tab.
+  const showIndicator = isPending && targetIsTab && !targetVisited;
+
+  // Mark a tab as visited once it has actually rendered.
+  useEffect(() => {
+    if (isTabRoute && routerState.status === "idle") {
+      visited.current.add(location.pathname);
+    }
+  }, [location.pathname, routerState.status, isTabRoute]);
+
+  // Delay the skeleton overlay so fast loads never flash it.
+  useEffect(() => {
+    if (!showIndicator) {
+      setShowSkeleton(false);
+      return;
+    }
+    const t = window.setTimeout(() => setShowSkeleton(true), 220);
+    return () => window.clearTimeout(t);
+  }, [showIndicator, pendingPath]);
 
   const startX = useRef<number | null>(null);
   const startY = useRef<number | null>(null);
@@ -115,7 +136,14 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     }
   };
 
-  if (!isTabRoute) return <>{children}</>;
+  if (!isTabRoute) {
+    return (
+      <>
+        {showIndicator && <TabTopProgress />}
+        {children}
+      </>
+    );
+  }
 
   return (
     <div
@@ -124,7 +152,48 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
       onTouchEnd={onTouchEnd}
       className="min-h-screen"
     >
+      {showIndicator && <TabTopProgress />}
       {children}
+      {showIndicator && showSkeleton && <TabPendingSkeleton path={pendingPath} />}
     </div>
   );
+}
+
+/** Slim animated progress bar at the very top — feels snappy, never blocks UI. */
+function TabTopProgress() {
+  return (
+    <div
+      className="fixed inset-x-0 top-0 z-[60] h-0.5 overflow-hidden bg-transparent pointer-events-none"
+      aria-hidden
+    >
+      <div className="h-full w-1/3 bg-gradient-to-r from-transparent via-primary to-transparent animate-tab-progress" />
+    </div>
+  );
+}
+
+/** Soft, branded skeleton that only appears if the load takes >220ms. */
+function TabPendingSkeleton({ path }: { path: string }) {
+  return (
+    <div className="fixed inset-0 z-50 bg-background/70 backdrop-blur-sm pointer-events-none animate-fade-in flex flex-col px-5 pt-6 pb-24">
+      <div className="h-7 w-40 rounded-lg bg-primary/15 animate-pulse" />
+      <div className="mt-2 h-4 w-56 rounded-md bg-primary/10 animate-pulse" />
+      <div className="mt-6 grid gap-3">
+        {Array.from({ length: skeletonRowCount(path) }).map((_, i) => (
+          <div
+            key={i}
+            className="h-24 rounded-2xl bg-primary/10 animate-pulse"
+            style={{ animationDelay: `${i * 80}ms` }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function skeletonRowCount(path: string) {
+  if (path.startsWith("/orders")) return 3;
+  if (path.startsWith("/account")) return 4;
+  if (path.startsWith("/cart")) return 2;
+  if (path.startsWith("/offers")) return 2;
+  return 3;
 }
