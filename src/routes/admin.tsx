@@ -1281,6 +1281,18 @@ function BroadcastTab() {
   const [url, setUrl] = useState("/");
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<{ sent: number; failed: number } | null>(null);
+  const [subCount, setSubCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { count } = await supabase
+        .from("push_subscriptions")
+        .select("*", { count: "exact", head: true });
+      if (!cancelled) setSubCount(count ?? 0);
+    })();
+    return () => { cancelled = true; };
+  }, [result]);
 
   const send = async () => {
     if (!title.trim()) return toast.error("Title is required");
