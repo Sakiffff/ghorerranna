@@ -208,7 +208,7 @@ function HomeTab({
           <div>
             <div className="font-display font-bold text-cocoa text-base">Status: {rider.is_online ? "Online" : "Offline"}</div>
             <div className="text-xs text-muted-foreground mt-0.5">
-              {rider.is_online ? "Open to any delivery." : "Tap to start receiving jobs."}
+              {rider.is_online ? "Open to any delivery." : "Tap to start receiving deliveries."}
             </div>
           </div>
           <button
@@ -241,7 +241,7 @@ function HomeTab({
                 ? `${available.length} delivery order${available.length > 1 ? "s" : ""} found!`
                 : pendingCount > 0
                   ? `${pendingCount} active delivery in progress`
-                  : "No jobs nearby — stay online"}
+                  : "No deliveries nearby — stay online"}
             </div>
             <div className="text-xs text-leaf font-semibold mt-0.5 flex items-center gap-1">
               View details <ChevronRight className="w-3 h-3" />
@@ -727,14 +727,14 @@ function RiderJobsView({
         o.start();
         o.stop(ctx.currentTime + 0.5);
       } catch { /* ignore */ }
-      toast.success(`🛵 ${fresh.length} new job${fresh.length > 1 ? "s" : ""} nearby!`);
+      toast.success(`🛵 ${fresh.length} new ride${fresh.length > 1 ? "s" : ""} nearby!`);
     }
   }, [available, rider.is_online]);
 
   const accept = async (groupId: string) => {
     try {
       await claimJob(groupId, rider.id);
-      toast.success("Job accepted — head to the kitchen 🛵");
+      toast.success("Ride accepted — head to the kitchen 🛵");
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -763,11 +763,11 @@ function RiderJobsView({
 
       <section className="mb-6">
         <h2 className="font-display font-bold text-lg text-cocoa mb-2 flex items-center gap-2">
-          <Package className="w-4 h-4" /> Active jobs ({active.length})
+          <Package className="w-4 h-4" /> Active deliveries ({active.length})
         </h2>
         {active.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground bg-background">
-            No active deliveries. Accept a job below.
+            No active deliveries. Accept a ride below.
           </div>
         ) : (
           <div className="space-y-3">
@@ -897,7 +897,7 @@ function RiderJobsView({
 
       <section>
         <h2 className="font-display font-bold text-lg text-cocoa mb-2">
-          Available jobs ({available.length})
+          Available rides ({available.length})
         </h2>
         {available.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground bg-background">
@@ -925,7 +925,7 @@ function RiderJobsView({
                   ))}
                 </ul>
                 <Button onClick={() => accept(j.id)} className="w-full mt-3 bg-cocoa hover:bg-leaf text-cream rounded-full">
-                  Accept job
+                  Accept ride
                 </Button>
               </div>
             ))}
