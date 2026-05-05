@@ -753,6 +753,21 @@ function RiderJobsView({
     }
   };
 
+  // Pick the most relevant destination for the top live map: current active delivery's next stop
+  const primary = active[0];
+  const primaryDest: [number, number] | null = primary
+    ? (primary.status === "On the way"
+        ? coordsForArea(primary.order.address_area || primary.order.location)
+        : coordsForArea(primary.chef.area))
+    : null;
+  const primaryLabel = primary
+    ? (primary.status === "On the way" ? primary.order.customer_name : primary.chef.name)
+    : undefined;
+  const riderPos: [number, number] | null =
+    rider.current_lat != null && rider.current_lng != null
+      ? [Number(rider.current_lat), Number(rider.current_lng)]
+      : null;
+
   return (
     <>
       {gpsErr && (
@@ -760,6 +775,10 @@ function RiderJobsView({
           <MapPin className="w-3.5 h-3.5" /> {gpsErr}
         </div>
       )}
+
+      <section className="mb-5">
+        <RiderLiveMap riderPos={riderPos} destination={primaryDest} destinationLabel={primaryLabel} />
+      </section>
 
       <section className="mb-6">
         <h2 className="font-display font-bold text-lg text-cocoa mb-2 flex items-center gap-2">
