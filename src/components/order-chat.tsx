@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MessageCircle, Send, X } from "lucide-react";
+import { MessageCircle, Send, X, Phone } from "lucide-react";
 import { toast } from "sonner";
+import { notifyChatMessage } from "@/server/chat.functions";
 
 type Msg = {
   id: string;
