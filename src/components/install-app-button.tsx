@@ -114,9 +114,14 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
               Install Ghorer Ranna
             </DialogTitle>
             <DialogDescription className="text-center">
-              Add the app to your iPhone home screen for the full experience.
+              Add the app to your iPhone home screen for the full experience — including push notifications.
             </DialogDescription>
           </DialogHeader>
+          {isIOS() && !isIOSSafari() && (
+            <div className="rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs p-3 mt-2">
+              You're using a different browser. Open this page in <span className="font-semibold">Safari</span> first — only Safari can add the app to your Home Screen on iPhone.
+            </div>
+          )}
           <ol className="space-y-3 mt-2">
             <li className="flex items-start gap-3 rounded-xl border bg-cream/40 p-3">
               <span className="grid place-items-center w-7 h-7 rounded-full bg-primary text-cream text-xs font-black shrink-0">1</span>
