@@ -32,8 +32,33 @@ function urlBase64ToUint8Array(base64String: string) {
   return arr;
 }
 
+type Platform = "ios" | "android" | "desktop";
+
 function pushSupported() {
   return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+
+function isStandalonePWA() {
+  if (typeof window === "undefined") return false;
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  return window.matchMedia?.("(display-mode: standalone)").matches || nav.standalone === true;
+}
+
+function iosVersion(): number | null {
+  if (typeof navigator === "undefined") return null;
+  const m = navigator.userAgent.match(/OS (\d+)_(\d+)(?:_(\d+))? like Mac OS X/);
+  if (!m) return null;
+  return parseFloat(`${m[1]}.${m[2]}`);
+}
+
+/**
+ * iOS only supports Web Push from iOS 16.4+ AND only when the site is
+ * installed to the Home Screen (running in standalone display mode).
+ */
+function iosNeedsInstallFirst(platform: Platform) {
+  if (platform !== "ios") return false;
+  if (isStandalonePWA()) return false;
+  return true;
 }
 
 async function getPushRegistration() {
@@ -70,7 +95,6 @@ async function ensurePushSubscriptionSaved() {
   });
 }
 
-type Platform = "ios" | "android" | "desktop";
 function detectPlatform(): Platform {
   if (typeof navigator === "undefined") return "desktop";
   const ua = navigator.userAgent.toLowerCase();
@@ -170,6 +194,23 @@ export function NotificationPrompt() {
   const allow = async () => {
     setBusy(true);
     try {
+      const platformNow = detectPlatform();
+
+      // iOS Safari can't subscribe to push until the app is added to the
+      // Home Screen. Show the install-first walkthrough instead of failing.
+      if (platformNow === "ios") {
+        const ver = iosVersion();
+        if (ver !== null && ver < 16.4) {
+          toast.error("iOS 16.4 or newer is required for notifications. Please update iOS.");
+          dismiss();
+          return;
+        }
+        if (!isStandalonePWA()) {
+          setShowHow(true);
+          return;
+        }
+      }
+
       if (!pushSupported()) {
         toast.error("Push notifications are not supported on this browser.");
         dismiss();
@@ -220,19 +261,43 @@ export function NotificationPrompt() {
       label: 'Tap it, then switch "Notifications" to Allow',
     },
   ];
-  const iosSteps = [
-    { icon: <Settings className="w-4 h-4" />, label: "Open the iPhone Settings app" },
-    {
-      icon: <ChevronRight className="w-4 h-4" />,
-      label: 'Scroll down and tap "Safari" (or this app if installed)',
-    },
-    { icon: <ChevronRight className="w-4 h-4" />, label: 'Tap "Notifications"' },
-    { icon: <ToggleRight className="w-4 h-4" />, label: 'Turn "Allow Notifications" on' },
-    {
-      icon: <BellRing className="w-4 h-4" />,
-      label: "Come back here and tap the bell to subscribe",
-    },
-  ];
+  const iosNeedsInstall = iosNeedsInstallFirst(platform);
+  const iosSteps = iosNeedsInstall
+    ? [
+        {
+          icon: <ChevronRight className="w-4 h-4" />,
+          label: "Open this site in Safari (not Chrome or in-app browsers)",
+        },
+        {
+          icon: <ChevronRight className="w-4 h-4" />,
+          label: 'Tap the Share button (square with ↑) in the bottom toolbar',
+        },
+        {
+          icon: <ChevronRight className="w-4 h-4" />,
+          label: 'Scroll and tap "Add to Home Screen"',
+        },
+        {
+          icon: <ChevronRight className="w-4 h-4" />,
+          label: 'Tap "Add" — Ghorer Ranna now lives on your Home Screen',
+        },
+        {
+          icon: <BellRing className="w-4 h-4" />,
+          label: "Open the app from your Home Screen and tap the bell again",
+        },
+      ]
+    : [
+        { icon: <Settings className="w-4 h-4" />, label: "Open the iPhone Settings app" },
+        {
+          icon: <ChevronRight className="w-4 h-4" />,
+          label: 'Scroll down and tap "Ghorer Ranna"',
+        },
+        { icon: <ChevronRight className="w-4 h-4" />, label: 'Tap "Notifications"' },
+        { icon: <ToggleRight className="w-4 h-4" />, label: 'Turn "Allow Notifications" on' },
+        {
+          icon: <BellRing className="w-4 h-4" />,
+          label: "Come back here and tap the bell to subscribe",
+        },
+      ];
   const desktopSteps = [
     { icon: <Lock className="w-4 h-4" />, label: "Tap the 🔒 lock icon in the address bar" },
     { icon: <Bell className="w-4 h-4" />, label: 'Find "Notifications" in the list' },
@@ -286,11 +351,14 @@ export function NotificationPrompt() {
                     {platformLabel}
                   </span>
                   <h2 className="text-lg font-bold text-cocoa tracking-tight">
-                    Allow notifications in 6 quick taps
+                    {iosNeedsInstall
+                      ? "Add Ghorer Ranna to your Home Screen"
+                      : "Allow notifications in a few quick taps"}
                   </h2>
                   <p className="text-xs text-muted-foreground mt-1 px-2">
-                    Browsers don't let apps change this for you — follow these steps once and you're
-                    set.
+                    {iosNeedsInstall
+                      ? "On iPhone, notifications only work after adding the app to your Home Screen. It takes 10 seconds."
+                      : "Browsers don't let apps change this for you — follow these steps once and you're set."}
                   </p>
                 </div>
 

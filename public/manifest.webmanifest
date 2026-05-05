@@ -8,6 +8,7 @@
   "orientation": "portrait",
   "background_color": "#fff8ee",
   "theme_color": "#e07a3c",
+  "categories": ["food", "lifestyle", "shopping"],
   "icons": [
     {
       "src": "/favicon.png",
@@ -19,7 +20,13 @@
       "src": "/favicon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/notification-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
