@@ -106,10 +106,13 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   return (
     <AuthProvider>
-      <Outlet />
-      <Toaster position="top-center" richColors />
-      <ExitConfirmDialog />
-      <NotificationPrompt />
+      <CartProvider>
+        <Outlet />
+        <GlobalTabBar />
+        <Toaster position="top-center" richColors />
+        <ExitConfirmDialog />
+        <NotificationPrompt />
+      </CartProvider>
     </AuthProvider>
   );
 }
