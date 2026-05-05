@@ -1280,7 +1280,12 @@ function BroadcastTab() {
   const [body, setBody] = useState("Tap to explore today's home-cooked meals 🍛");
   const [url, setUrl] = useState("/");
   const [sending, setSending] = useState(false);
-  const [result, setResult] = useState<{ sent: number; failed: number; saved?: number; subscribers?: number } | null>(null);
+  const [result, setResult] = useState<{
+    sent: number;
+    failed: number;
+    saved?: number;
+    subscribers?: number;
+  } | null>(null);
   const [subCount, setSubCount] = useState<number | null>(null);
 
   useEffect(() => {
@@ -1291,7 +1296,9 @@ function BroadcastTab() {
         .select("*", { count: "exact", head: true });
       if (!cancelled) setSubCount(count ?? 0);
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [result]);
 
   const send = async () => {
@@ -1303,9 +1310,11 @@ function BroadcastTab() {
         data: { to_all: true, title, body, url, also_save: true },
       });
       setResult(res);
-      toast.success(`Saved for ${res.saved ?? 0} user${res.saved === 1 ? "" : "s"}; sent to ${res.sent} device${res.sent === 1 ? "" : "s"}`);
-    } catch (e: any) {
-      toast.error(e?.message || "Failed to send broadcast");
+      toast.success(
+        `Saved for ${res.saved ?? 0} user${res.saved === 1 ? "" : "s"}; sent to ${res.sent} device${res.sent === 1 ? "" : "s"}`,
+      );
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed to send broadcast");
     } finally {
       setSending(false);
     }
@@ -1349,7 +1358,8 @@ function BroadcastTab() {
         </Button>
         {result && (
           <p className="text-sm text-muted-foreground">
-            Saved to {result.saved ?? 0} notification inbox(es). Delivered to {result.sent} of {result.subscribers ?? subCount ?? 0} subscribed device(s); {result.failed} failed.
+            Saved to {result.saved ?? 0} notification inbox(es). Delivered to {result.sent} of{" "}
+            {result.subscribers ?? subCount ?? 0} subscribed device(s); {result.failed} failed.
           </p>
         )}
       </div>
