@@ -618,3 +618,8 @@ html[data-lang="bn"] .wordmark-stack .wordmark-en {
     0 0 16px color-mix(in oklab, var(--turmeric) 65%, transparent),
     0 0 24px color-mix(in oklab, var(--mango) 45%, transparent);
 }
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
