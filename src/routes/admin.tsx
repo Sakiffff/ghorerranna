@@ -1317,9 +1317,19 @@ function BroadcastTab() {
         <Send className="w-5 h-5 text-primary" />
         <h2 className="font-bold text-lg">Broadcast push notification</h2>
       </div>
-      <p className="text-sm text-muted-foreground mb-4">
+      <p className="text-sm text-muted-foreground mb-2">
         Sends a push to every user who has enabled notifications, and also saves it as an in-app notification.
       </p>
+      <div className={`mb-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold ${
+        subCount === 0 ? "bg-destructive/10 text-destructive" : "bg-leaf/10 text-leaf"
+      }`}>
+        {subCount === null ? "Loading subscribers…" : `${subCount} device${subCount === 1 ? "" : "s"} subscribed`}
+      </div>
+      {subCount === 0 && (
+        <p className="text-xs text-muted-foreground mb-4">
+          No users have enabled push notifications yet. Ask them to tap "Yes, notify me" on the prompt or use the bell icon in the account menu, then try again.
+        </p>
+      )}
       <div className="space-y-3">
         <div>
           <label className="text-xs font-semibold text-muted-foreground">Title</label>
