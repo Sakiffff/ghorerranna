@@ -40,7 +40,9 @@ export function OrdersPanel() {
 
       {orders.length === 0 ? (
         <div className="mt-10 text-center text-muted-foreground rounded-3xl bg-cream border border-border py-16 px-4">
-          <div className="text-5xl mb-3">🍽️</div>
+          <div className="mx-auto mb-3 w-16 h-16 rounded-2xl bg-gradient-to-br from-mango/30 to-turmeric/20 grid place-items-center">
+            <ClipboardList className="w-8 h-8 text-primary" strokeWidth={2.2} />
+          </div>
           <div className="font-semibold text-cocoa">No orders yet</div>
           <p className="text-sm mt-1">Place your first order to track it live here.</p>
           <Button onClick={() => navigate({ to: "/" })} className="mt-5 rounded-full bg-cocoa text-cream hover:bg-leaf">
