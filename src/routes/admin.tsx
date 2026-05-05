@@ -654,7 +654,7 @@ type DeliveredGroup = {
   delivered_at: string | null;
   updated_at: string;
   order_id: string;
-  chef: { name: string; bkash_number: string } | null;
+  chef: { name: string; bkash_number: string; user_id: string } | null;
   order: { id: string; customer_name: string; phone: string | null } | null;
 };
 
