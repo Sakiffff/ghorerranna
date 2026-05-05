@@ -29,18 +29,16 @@ export const savePushSubscription = createServerFn({ method: "POST" })
   .inputValidator((d) => SubscribeInput.parse(d))
   .handler(async ({ data, context }) => {
     const { userId } = context;
-    const { error } = await supabaseAdmin
-      .from("push_subscriptions")
-      .upsert(
-        {
-          user_id: userId,
-          endpoint: data.endpoint,
-          p256dh: data.p256dh,
-          auth: data.auth,
-          user_agent: data.user_agent ?? null,
-        },
-        { onConflict: "endpoint" },
-      );
+    const { error } = await supabaseAdmin.from("push_subscriptions").upsert(
+      {
+        user_id: userId,
+        endpoint: data.endpoint,
+        p256dh: data.p256dh,
+        auth: data.auth,
+        user_agent: data.user_agent ?? null,
+      },
+      { onConflict: "endpoint" },
+    );
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -92,10 +90,7 @@ export const sendPushToUsers = createServerFn({ method: "POST" })
 
     let userIds: string[] = data.user_ids ?? [];
     if (data.to_all) {
-      const { data: rows, error } = await supabaseAdmin
-        .from("profiles")
-        .select("id")
-        .limit(10000);
+      const { data: rows, error } = await supabaseAdmin.from("profiles").select("id").limit(10000);
       if (error) throw new Error(error.message);
       userIds = Array.from(new Set((rows ?? []).map((r: { id: string }) => r.id)));
     }
