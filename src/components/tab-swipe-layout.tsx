@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState, ReactNode } from "react";
 import { useLocation, useNavigate, useRouterState } from "@tanstack/react-router";
-import { FryingLoader } from "@/components/branded-loader";
+import { Loader2 } from "lucide-react";
 
 const TAB_ORDER = ["/", "/offers", "/cart", "/orders", "/account"] as const;
 
@@ -172,33 +172,15 @@ function TabTopProgress() {
   );
 }
 
-/** Branded animated loading screen — only appears if the load takes >220ms. */
-function TabPendingSkeleton({ path }: { path: string }) {
+/** Minimal loading overlay — only appears if the load takes >220ms. */
+function TabPendingSkeleton({ path: _path }: { path: string }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/85 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur-sm animate-fade-in"
       aria-live="polite"
       aria-busy="true"
     >
-      <div className="scale-90">
-        <FryingLoader size={160} />
-      </div>
-      <p className="mt-6 font-display text-base font-semibold text-cocoa/80">
-        {loadingLabel(path)}
-      </p>
-      <div className="mt-4 flex gap-1.5">
-        <span className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "0ms" }} />
-        <span className="w-2 h-2 rounded-full bg-mango animate-bounce" style={{ animationDelay: "120ms" }} />
-        <span className="w-2 h-2 rounded-full bg-turmeric animate-bounce" style={{ animationDelay: "240ms" }} />
-      </div>
+      <Loader2 className="h-9 w-9 animate-spin text-primary" strokeWidth={2.25} />
     </div>
   );
-}
-
-function loadingLabel(path: string) {
-  if (path.startsWith("/orders")) return "Plating up your orders…";
-  if (path.startsWith("/account")) return "Setting your table…";
-  if (path.startsWith("/cart")) return "Wrapping your cart…";
-  if (path.startsWith("/offers")) return "Picking today's deals…";
-  return "Warming the karai…";
 }
