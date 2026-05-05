@@ -430,22 +430,8 @@ function Index() {
       return;
     }
     if (!requireAuth()) return;
-    const av = getAvailability(d.chef);
-    if (av.state === "closed" || av.state === "cutoff_passed") {
-      toast.error(`${d.chef.name} is not accepting orders right now`, { description: availabilityLabel(av) });
-      return;
-    }
-    setCart((prev) => {
-      const ex = prev.find((p) => p.dish.id === d.id);
-      if (ex) return prev.map((p) => (p.dish.id === d.id ? { ...p, qty: p.qty + qty } : p));
-      return [...prev, { dish: d, chef: d.chef, qty }];
-    });
-    toast.success(`${d.name} added to cart`, { description: `by ${d.chef.name}` });
+    ctxAddToCart(d, qty);
   };
-
-  const updateQty = (id: string, delta: number) =>
-    setCart((prev) => prev.map((p) => (p.dish.id === id ? { ...p, qty: p.qty + delta } : p)).filter((p) => p.qty > 0));
-  const removeItem = (id: string) => setCart((prev) => prev.filter((p) => p.dish.id !== id));
 
   const handleToggleFav = async (dishId: string) => {
     if (isDemoDish(dishId)) {
