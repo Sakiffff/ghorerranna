@@ -769,6 +769,29 @@ function RiderJobsView({
       ? [Number(rider.current_lat), Number(rider.current_lng)]
       : null;
 
+  // Load nearby home chefs to show on the map
+  const [nearbyChefs, setNearbyChefs] = useState<Array<{ id: string; name: string; area: string | null; pos: [number, number] }>>([]);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase.from("chefs").select("id, name, area").limit(100);
+      if (cancelled || !data) return;
+      const out: Array<{ id: string; name: string; area: string | null; pos: [number, number] }> = [];
+      for (const c of data) {
+        if (!c.name || c.name.startsWith("DEMO")) continue;
+        const base = coordsForArea(c.area);
+        if (!base) continue;
+        // Small deterministic jitter so chefs in same zone don't fully overlap
+        let h = 0;
+        for (let i = 0; i < c.id.length; i++) h = (h * 31 + c.id.charCodeAt(i)) | 0;
+        const jLat = ((h & 0xff) / 255 - 0.5) * 0.012;
+        const jLng = (((h >> 8) & 0xff) / 255 - 0.5) * 0.012;
+        out.push({ id: c.id, name: c.name, area: c.area, pos: [base[0] + jLat, base[1] + jLng] });
+      }
+      setNearbyChefs(out);
+    })();
+  }, []);
+
   return (
     <>
       {gpsErr && (
