@@ -32,6 +32,8 @@ function urlBase64ToUint8Array(base64String: string) {
   return arr;
 }
 
+type Platform = "ios" | "android" | "desktop";
+
 function pushSupported() {
   return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 }
