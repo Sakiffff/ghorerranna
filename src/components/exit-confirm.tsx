@@ -19,9 +19,12 @@ import logo from "@/assets/logo.png";
 export function ExitConfirmDialog() {
   const [open, setOpen] = useState(false);
   const skipNext = useRef(false);
+  const location = useLocation();
+  const isHome = location.pathname === "/";
 
-  // Native browser warning for tab close / refresh
+  // Native browser warning for tab close / refresh — only on home
   useEffect(() => {
+    if (!isHome) return;
     const handler = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = "";
@@ -29,12 +32,12 @@ export function ExitConfirmDialog() {
     };
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
-  }, []);
+  }, [isHome]);
 
-  // Intercept browser back button with a sentinel history entry
+  // Intercept browser back button only on the home page
   useEffect(() => {
     if (typeof window === "undefined") return;
-    // Push a sentinel state so the first back press triggers popstate without leaving.
+    if (!isHome) return;
     window.history.pushState({ __exitGuard: true }, "");
 
     const onPop = () => {
@@ -42,13 +45,13 @@ export function ExitConfirmDialog() {
         skipNext.current = false;
         return;
       }
-      // Re-add the sentinel so we keep guarding
       window.history.pushState({ __exitGuard: true }, "");
       setOpen(true);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  }, [isHome]);
+
 
   const stay = () => setOpen(false);
   const leave = () => {
