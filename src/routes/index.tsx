@@ -696,17 +696,6 @@ function Index() {
         </>
       )}
 
-      <MobileTabBar
-        active="home"
-        cartCount={cartCount}
-        ordersBadge={user ? myOrders.length : 0}
-        unreadCount={user ? unreadNotifs : 0}
-        onHome={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        onOffers={() => setOffersOpen(true)}
-        onCart={() => setCartOpen(true)}
-        onOrders={() => (requireAuth() ? setOrdersOpen(true) : null)}
-        onAccount={() => (requireAuth() ? setAccountOpen(true) : null)}
-      />
     </div>
   );
 }
