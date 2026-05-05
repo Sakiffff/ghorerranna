@@ -782,21 +782,23 @@ function Nav({
   };
 
   return (
-    <header className={`backdrop-blur-md bg-background/85 border-b border-border/60 transition-all duration-300 ${scrolled ? "shadow-sm" : ""}`}>
-      <div className={`max-w-7xl mx-auto px-3 sm:px-5 transition-all duration-300 ${scrolled ? "py-2" : "py-2.5 sm:py-3"}`}>
+    <header className={`backdrop-blur-md bg-background/85 border-b border-border/60 transition-shadow duration-300 ${scrolled ? "shadow-sm" : ""}`}>
+      <div className={`max-w-7xl mx-auto px-3 sm:px-5 transition-[padding] duration-300 ease-out ${scrolled ? "py-2" : "py-2.5 sm:py-3"}`}>
         {/* Top row: logo + actions (or logo + inline search when scrolled on mobile) */}
         <div className="flex items-center justify-between gap-2 sm:gap-3">
-          <Link to="/" className="flex items-center gap-2 shrink-0 transition-all duration-300" translate="no">
+          <Link to="/" className="flex items-center gap-2 shrink-0" translate="no">
             <img
               src={logoUrl}
               alt="Ghorer Ranna logo"
               width={44}
               height={44}
-              className={`rounded-2xl shadow-md object-contain transition-all duration-300 ${scrolled ? "w-9 h-9" : "w-9 h-9 sm:w-11 sm:h-11"}`}
+              className={`rounded-2xl shadow-md object-contain transition-all duration-300 ease-out ${scrolled ? "w-9 h-9" : "w-9 h-9 sm:w-11 sm:h-11"}`}
             />
             <div
-              className={`leading-tight flex flex-col wordmark-stack overflow-hidden transition-all duration-300 ${
-                scrolled ? "md:flex hidden max-w-0 md:max-w-none opacity-0 md:opacity-100" : "max-w-[200px] opacity-100"
+              className={`leading-tight flex flex-col wordmark-stack overflow-hidden transition-all duration-300 ease-out ${
+                scrolled
+                  ? "max-w-0 opacity-0 md:max-w-[200px] md:opacity-100"
+                  : "max-w-[200px] opacity-100"
               }`}
               translate="no"
             >
@@ -805,24 +807,27 @@ function Nav({
             </div>
           </Link>
 
-          {/* Inline search beside logo when scrolled (mobile) */}
-          {scrolled && (
-            <div className="md:hidden flex-1 animate-fade-in">
-              <SearchField
-                search={search}
-                setSearch={setSearch}
-                searchFocused={searchFocused}
-                setSearchFocused={setSearchFocused}
-                showSuggest={showSuggest}
-                setShowSuggest={setShowSuggest}
-                suggestions={suggestions}
-                pickSuggestion={pickSuggestion}
-              />
-            </div>
-          )}
+          {/* Inline search beside logo when scrolled (mobile) — always mounted, animates */}
+          <div
+            className={`md:hidden overflow-hidden transition-all duration-300 ease-out ${
+              scrolled ? "flex-1 max-w-full opacity-100 ml-1" : "flex-[0] max-w-0 opacity-0 ml-0"
+            }`}
+            aria-hidden={!scrolled}
+          >
+            <SearchField
+              search={search}
+              setSearch={setSearch}
+              searchFocused={searchFocused}
+              setSearchFocused={setSearchFocused}
+              showSuggest={showSuggest && scrolled}
+              setShowSuggest={setShowSuggest}
+              suggestions={suggestions}
+              pickSuggestion={pickSuggestion}
+            />
+          </div>
 
           {/* Desktop search inline */}
-          <div className="hidden md:flex flex-1 max-w-2xl items-center gap-2 animate-fade-in">
+          <div className="hidden md:flex flex-1 max-w-2xl items-center gap-2">
             <SearchField
               search={search}
               setSearch={setSearch}
@@ -844,7 +849,13 @@ function Nav({
             />
           </div>
 
-          <div className={`flex items-center gap-1 sm:gap-2 shrink-0 min-w-0 transition-all duration-300 ${scrolled ? "md:flex hidden" : ""}`}>
+          {/* Right-side actions — fade out on mobile when scrolled */}
+          <div
+            className={`flex items-center gap-1 sm:gap-2 shrink-0 min-w-0 overflow-hidden transition-all duration-300 ease-out ${
+              scrolled ? "max-w-0 opacity-0 md:max-w-none md:opacity-100" : "max-w-[260px] opacity-100"
+            }`}
+            aria-hidden={scrolled}
+          >
             <InstallAppButton />
             <LanguageToggle />
             {/* Desktop-only icons; on mobile these live in the bottom tab bar */}
@@ -900,15 +911,16 @@ function Nav({
         {/* Mobile search row — collapses on scroll */}
         <div
           className={`md:hidden flex items-center gap-2 overflow-hidden transition-all duration-300 ease-out ${
-            scrolled ? "max-h-0 mt-0 opacity-0" : "max-h-20 mt-2.5 opacity-100"
+            scrolled ? "max-h-0 mt-0 opacity-0 pointer-events-none" : "max-h-20 mt-2.5 opacity-100"
           }`}
+          aria-hidden={scrolled}
         >
           <SearchField
             search={search}
             setSearch={setSearch}
             searchFocused={searchFocused}
             setSearchFocused={setSearchFocused}
-            showSuggest={showSuggest}
+            showSuggest={showSuggest && !scrolled}
             setShowSuggest={setShowSuggest}
             suggestions={suggestions}
             pickSuggestion={pickSuggestion}
