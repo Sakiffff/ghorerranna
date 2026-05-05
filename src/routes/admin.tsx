@@ -178,6 +178,9 @@ function AdminPage() {
           <TabsContent value="disputes" className="mt-4">
             <DisputesTab />
           </TabsContent>
+          <TabsContent value="broadcast" className="mt-4">
+            <BroadcastTab />
+          </TabsContent>
         </Tabs>
       </main>
     </div>
