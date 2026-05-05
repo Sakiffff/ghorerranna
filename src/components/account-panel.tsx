@@ -1,0 +1,207 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useAuth } from "@/lib/auth";
+import { useChefOrders } from "@/lib/data";
+import { supabase } from "@/integrations/supabase/client";
+import { Bell, ChefHat, LogOut, Pencil, ChevronRight, BadgeCheck } from "lucide-react";
+import { EnablePushButton } from "@/components/enable-push-button";
+import { toast } from "sonner";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+
+type Notif = {
+  id: string;
+  title: string;
+  body: string | null;
+  link: string | null;
+  read: boolean;
+  created_at: string;
+};
+
+export function AccountPanel({
+  onOpenChefDash,
+  onBecomeChef,
+}: {
+  onOpenChefDash?: () => void;
+  onBecomeChef?: () => void;
+}) {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const { myChefs } = useChefOrders();
+  const isChef = myChefs.length > 0;
+  const [displayName, setDisplayName] = useState<string | null>(null);
+  const [notifs, setNotifs] = useState<Notif[]>([]);
+  const [tab, setTab] = useState<"account" | "notifications">("account");
+  const [editOpen, setEditOpen] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle().then(({ data }) => {
+      setDisplayName(data?.display_name ?? null);
+    });
+    supabase
+      .from("notifications")
+      .select("id, title, body, link, read, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(30)
+      .then(({ data }) => setNotifs((data ?? []) as Notif[]));
+  }, [user?.id]);
+
+  if (!user) {
+    return (
+      <div className="px-5 pt-12 pb-24 text-center">
+        <h1 className="font-display text-3xl font-black text-cocoa">Sign in</h1>
+        <p className="text-sm text-muted-foreground mt-1">Sign in to view your account.</p>
+        <Button onClick={() => navigate({ to: "/auth" })} className="mt-5 rounded-full bg-cocoa text-cream hover:bg-leaf">
+          Sign in
+        </Button>
+      </div>
+    );
+  }
+
+  const unread = notifs.filter((n) => !n.read).length;
+  const initial = (displayName || user?.email || "?").trim().charAt(0).toUpperCase();
+  const shownName = displayName || user?.email?.split("@")[0] || "Your profile";
+
+  const markAllRead = async () => {
+    if (!user?.id || unread === 0) return;
+    await supabase.from("notifications").update({ read: true }).eq("user_id", user.id).eq("read", false);
+    setNotifs((p) => p.map((n) => ({ ...n, read: true })));
+  };
+
+  const openEdit = async () => {
+    const { data } = await supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle();
+    setEditName(data?.display_name ?? "");
+    setEditOpen(true);
+  };
+
+  const save = async () => {
+    const trimmed = editName.trim();
+    if (!trimmed) return toast.error("Name can't be empty");
+    setSaving(true);
+    const { error } = await supabase.from("profiles").update({ display_name: trimmed }).eq("id", user.id);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    setDisplayName(trimmed);
+    toast.success("Name updated");
+    setEditOpen(false);
+  };
+
+  return (
+    <div className="pt-6 pb-24">
+      <div className="px-5">
+        <div className="flex items-center gap-3">
+          <div className="w-14 h-14 rounded-full bg-gradient-to-br from-mango via-primary to-turmeric text-cocoa font-display font-black text-2xl grid place-items-center shadow-md">
+            {initial}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="font-display font-bold text-cocoa text-lg truncate">{shownName}</div>
+            <div className="text-xs text-muted-foreground truncate">{user?.email}</div>
+            {isChef && (
+              <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold bg-leaf/15 text-leaf border border-leaf/30 rounded-full px-2 py-0.5">
+                <ChefHat className="w-3 h-3" /> Home Chef
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="px-5 pt-4">
+        <div className="grid grid-cols-2 bg-cream rounded-full p-1 border border-border">
+          <button
+            onClick={() => setTab("account")}
+            className={`text-xs font-bold py-2 rounded-full transition ${tab === "account" ? "bg-card text-cocoa shadow-sm" : "text-muted-foreground"}`}
+          >
+            Account
+          </button>
+          <button
+            onClick={() => { setTab("notifications"); markAllRead(); }}
+            className={`relative text-xs font-bold py-2 rounded-full transition ${tab === "notifications" ? "bg-card text-cocoa shadow-sm" : "text-muted-foreground"}`}
+          >
+            Notifications
+            {unread > 0 && (
+              <span className="ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-leaf text-cream text-[10px] font-black">
+                {unread}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+
+      <div className="px-3 pt-3">
+        {tab === "account" ? (
+          <div className="space-y-1">
+            <Row icon={<Pencil className="w-4 h-4" />} label="Edit name" onClick={openEdit} />
+            {isChef ? (
+              onOpenChefDash && <Row icon={<ChefHat className="w-4 h-4" />} label="Chef dashboard" sub="Manage your kitchen & orders" onClick={onOpenChefDash} />
+            ) : (
+              onBecomeChef && <Row icon={<ChefHat className="w-4 h-4" />} label="Become a Home Chef" sub="List your kitchen on Ghorer Ranna" highlight onClick={onBecomeChef} />
+            )}
+            <Row icon={<BadgeCheck className="w-4 h-4" />} label="Notifications" sub={unread > 0 ? `${unread} unread` : "All caught up"} onClick={() => { setTab("notifications"); markAllRead(); }} />
+            <div className="pt-1 px-2"><EnablePushButton /></div>
+            <button
+              onClick={async () => { await signOut(); toast("Signed out"); }}
+              className="mt-3 w-full flex items-center gap-2 px-4 py-2.5 text-sm text-muted-foreground hover:text-destructive hover:bg-cream/60 rounded-xl transition"
+            >
+              <LogOut className="w-4 h-4" /> Log out
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-2 px-2">
+            {notifs.length === 0 ? (
+              <div className="px-3 py-12 text-center text-sm text-muted-foreground">No notifications yet</div>
+            ) : notifs.map((n) => (
+              <div key={n.id} className={`px-3 py-2.5 rounded-xl border ${n.read ? "border-border bg-card" : "border-mango/40 bg-mango/10"}`}>
+                <div className="font-semibold text-sm text-cocoa">{n.title}</div>
+                {n.body && <div className="text-xs text-muted-foreground mt-0.5">{n.body}</div>}
+                <div className="text-[10px] text-muted-foreground mt-1">{new Date(n.created_at).toLocaleString()}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit your name</DialogTitle>
+            <DialogDescription>This is how chefs and riders will see you.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="edit-name-acct">Display name</Label>
+            <Input id="edit-name-acct" value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="e.g. Rafiq Ahmed" autoFocus />
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setEditOpen(false)}>Cancel</Button>
+            <Button onClick={save} disabled={saving} className="bg-cocoa hover:bg-leaf text-cream">
+              {saving ? "Saving…" : "Save"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function Row({ icon, label, sub, onClick, highlight }: { icon: React.ReactNode; label: string; sub?: string; onClick: () => void; highlight?: boolean }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`w-full flex items-center gap-3 px-3 py-3 text-left rounded-xl hover:bg-cream transition group ${highlight ? "text-leaf" : "text-cocoa"}`}
+    >
+      <span className={`w-9 h-9 rounded-full grid place-items-center shrink-0 ${highlight ? "bg-leaf/15 text-leaf" : "bg-cream text-cocoa border border-border"}`}>
+        {icon}
+      </span>
+      <span className="flex-1 min-w-0">
+        <span className="block text-sm font-semibold truncate">{label}</span>
+        {sub && <span className="block text-[11px] text-muted-foreground truncate">{sub}</span>}
+      </span>
+      <ChevronRight className="w-4 h-4 text-muted-foreground opacity-60 group-hover:translate-x-0.5 transition" />
+    </button>
+  );
+}
