@@ -90,6 +90,10 @@ export function OrderChat({
     setSending(false);
     if (error) return toast.error(error.message);
     setText("");
+    // Best-effort push notification to the other party
+    notifyChatMessage({ data: { group_id: groupId, preview: body.slice(0, 140) } }).catch(
+      () => { /* silent — don't block the UX */ },
+    );
   };
 
   return (
