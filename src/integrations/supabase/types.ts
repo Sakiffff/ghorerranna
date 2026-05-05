@@ -881,6 +881,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_chef_for_order: {
+        Args: { _order_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_customer_of_order: {
+        Args: { _order_id: string; _user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "customer" | "chef" | "admin" | "rider"
