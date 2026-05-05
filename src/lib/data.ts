@@ -548,6 +548,9 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string> {
       .eq("code", input.promoCode);
   }
 
+  // Notify chefs (housewives) — fire and forget
+  notifyChefsNewOrder({ data: { orderId: ord.id } }).catch(() => {});
+
   return ord.id;
 }
 
