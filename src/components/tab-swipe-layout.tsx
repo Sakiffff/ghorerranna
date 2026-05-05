@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState, ReactNode } from "react";
 import { useLocation, useNavigate, useRouterState } from "@tanstack/react-router";
+import { FryingLoader } from "@/components/branded-loader";
 
 const TAB_ORDER = ["/", "/offers", "/cart", "/orders", "/account"] as const;
 
