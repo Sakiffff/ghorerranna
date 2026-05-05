@@ -4,6 +4,13 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapPin, Navigation } from "lucide-react";
 
+const chefIcon = L.divIcon({
+  className: "",
+  html: `<div style="width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:oklch(0.55 0.14 145);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);display:grid;place-items:center"><span style="transform:rotate(45deg);font-size:14px">🧑‍🍳</span></div>`,
+  iconSize: [30, 30],
+  iconAnchor: [15, 30],
+});
+
 const meIcon = L.divIcon({
   className: "",
   html: `<div style="position:relative;width:22px;height:22px">
