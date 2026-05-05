@@ -1,6 +1,6 @@
 import { Home, Tag, ShoppingBag, ClipboardList, User as UserIcon } from "lucide-react";
 
-type Tab = "home" | "offers" | "orders" | "account";
+type Tab = "home" | "offers" | "orders" | "account" | "cart" | null;
 
 export function MobileTabBar({
   active = "home",
