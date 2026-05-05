@@ -743,6 +743,11 @@ function PayoutsTab({ adminId }: { adminId: string }) {
     if (error) toast.error(error.message);
     else {
       toast.success(`Marked paid: ৳${net} → ${g.chef?.name}`);
+      if (g.chef?.user_id) {
+        notifyChefPayoutPaid({
+          data: { chef_user_ids: [g.chef.user_id], net_amount: net, order_count: 1 },
+        }).catch(() => {});
+      }
       load();
     }
   };
