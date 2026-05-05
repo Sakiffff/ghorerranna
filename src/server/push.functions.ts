@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export const VAPID_PUBLIC_KEY =
-  "BNeli31VAmmpKxUErAY0WTMloG1oZo6MifbNgqFu5gCtNKOmGEQB7R8rkQaYic-Hix49VCcDjMWnvvjT-iGMigQ";
+  "BM_hWUvQ_iAIQntra-LBIuzPQ2fEoIjsUKjVMnBS2m6FRUINZ2kgL_u2ytTWggkomOVVNDm-xjRcFunbqKi7D_8";
 
 function configureWebPush() {
   const subject = process.env.VAPID_SUBJECT || "mailto:hello@ghorerranna.app";
