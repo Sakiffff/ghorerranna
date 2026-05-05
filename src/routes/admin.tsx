@@ -683,7 +683,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
       supabase
         .from("order_groups")
         .select(
-          "id, chef_id, subtotal, delivered_at, updated_at, order_id, chef:chefs(name, bkash_number), order:orders(id, customer_name, phone)",
+          "id, chef_id, subtotal, delivered_at, updated_at, order_id, chef:chefs(name, bkash_number, user_id), order:orders(id, customer_name, phone)",
         )
         .eq("status", "Delivered")
         .order("delivered_at", { ascending: false }),
