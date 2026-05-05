@@ -746,6 +746,8 @@ export async function claimJob(groupId: string, riderId: string) {
     })
     .eq("id", groupId);
   if (error) throw error;
+  const { data: r } = await supabase.from("riders").select("name").eq("id", riderId).maybeSingle();
+  notifyChefRiderAssigned({ data: { groupId, riderName: r?.name ?? undefined } }).catch(() => {});
 }
 
 export async function markPickedUp(groupId: string) {
