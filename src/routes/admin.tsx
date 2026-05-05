@@ -141,7 +141,7 @@ function AdminPage() {
       <main className="max-w-7xl mx-auto p-4">
         <Tabs defaultValue="payouts">
           <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
-            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-8 sm:w-full sm:max-w-6xl">
+            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-9 sm:w-full sm:max-w-6xl">
               <TabsTrigger value="payouts">Payouts</TabsTrigger>
               <TabsTrigger value="chefs">Chefs</TabsTrigger>
               <TabsTrigger value="dishes">Dishes</TabsTrigger>
@@ -150,6 +150,7 @@ function AdminPage() {
               <TabsTrigger value="demand">Demand</TabsTrigger>
               <TabsTrigger value="users">Users</TabsTrigger>
               <TabsTrigger value="disputes">Disputes</TabsTrigger>
+              <TabsTrigger value="broadcast">Broadcast</TabsTrigger>
             </TabsList>
           </div>
 
