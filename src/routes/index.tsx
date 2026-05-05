@@ -293,7 +293,6 @@ function Index() {
   const { myChefs, orders: chefOrders } = useChefOrders();
   const { favorites, toggle: toggleFavDB } = useFavorites();
   const { cart, addToCart: ctxAddToCart, updateQty, removeItem, clear: clearCart } = useCart();
-  const setCart = (_: CartItem[] | ((p: CartItem[]) => CartItem[])) => clearCart();
 
   const [location, setLocation] = useState("Dhanmondi, Dhaka");
   const [search, setSearch] = useState("");
