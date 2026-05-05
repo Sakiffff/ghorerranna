@@ -760,6 +760,7 @@ export async function markPickedUp(groupId: string) {
     .eq("id", groupId);
   if (error) throw error;
   notifyCustomerForGroup(groupId, "Rider on the way 🛵", "Your order has been picked up and is heading to you.").catch(() => {});
+  notifyChefPickedUp({ data: { groupId } }).catch(() => {});
 }
 
 export async function adminReassignJob(groupId: string) {
