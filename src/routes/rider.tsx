@@ -801,7 +801,13 @@ function RiderJobsView({
       )}
 
       <section className="mb-5">
-        <RiderLiveMap riderPos={riderPos} destination={primaryDest} destinationLabel={primaryLabel} />
+        <RiderLiveMap riderPos={riderPos} destination={primaryDest} destinationLabel={primaryLabel} chefs={nearbyChefs} />
+        {nearbyChefs.length > 0 && (
+          <p className="mt-1.5 px-1 text-[11px] text-muted-foreground flex items-center gap-1.5">
+            <span className="inline-block w-2 h-2 rounded-full bg-leaf" />
+            {nearbyChefs.length} home chef{nearbyChefs.length > 1 ? "s" : ""} near you
+          </p>
+        )}
       </section>
 
       <section className="mb-6">
