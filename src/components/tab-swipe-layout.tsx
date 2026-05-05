@@ -172,29 +172,33 @@ function TabTopProgress() {
   );
 }
 
-/** Soft, branded skeleton that only appears if the load takes >220ms. */
+/** Branded animated loading screen — only appears if the load takes >220ms. */
 function TabPendingSkeleton({ path }: { path: string }) {
   return (
-    <div className="fixed inset-0 z-50 bg-background/70 backdrop-blur-sm pointer-events-none animate-fade-in flex flex-col px-5 pt-6 pb-24">
-      <div className="h-7 w-40 rounded-lg bg-primary/15 animate-pulse" />
-      <div className="mt-2 h-4 w-56 rounded-md bg-primary/10 animate-pulse" />
-      <div className="mt-6 grid gap-3">
-        {Array.from({ length: skeletonRowCount(path) }).map((_, i) => (
-          <div
-            key={i}
-            className="h-24 rounded-2xl bg-primary/10 animate-pulse"
-            style={{ animationDelay: `${i * 80}ms` }}
-          />
-        ))}
+    <div
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/85 backdrop-blur-md animate-fade-in"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      <div className="scale-90">
+        <FryingLoader size={160} />
+      </div>
+      <p className="mt-6 font-display text-base font-semibold text-cocoa/80">
+        {loadingLabel(path)}
+      </p>
+      <div className="mt-4 flex gap-1.5">
+        <span className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "0ms" }} />
+        <span className="w-2 h-2 rounded-full bg-mango animate-bounce" style={{ animationDelay: "120ms" }} />
+        <span className="w-2 h-2 rounded-full bg-turmeric animate-bounce" style={{ animationDelay: "240ms" }} />
       </div>
     </div>
   );
 }
 
-function skeletonRowCount(path: string) {
-  if (path.startsWith("/orders")) return 3;
-  if (path.startsWith("/account")) return 4;
-  if (path.startsWith("/cart")) return 2;
-  if (path.startsWith("/offers")) return 2;
-  return 3;
+function loadingLabel(path: string) {
+  if (path.startsWith("/orders")) return "Plating up your orders…";
+  if (path.startsWith("/account")) return "Setting your table…";
+  if (path.startsWith("/cart")) return "Wrapping your cart…";
+  if (path.startsWith("/offers")) return "Picking today's deals…";
+  return "Warming the karai…";
 }
