@@ -18,7 +18,7 @@ export function OffersPanel() {
         </div>
         <h3 className="font-display font-black text-lg text-cocoa">No offers yet</h3>
         <p className="text-sm text-muted-foreground mt-1.5 max-w-xs">
-          Tasty deals and surprise discounts are simmering. Check back soon — your next meal might come with a treat 🎁
+          Tasty deals and surprise discounts are simmering. Check back soon — your next meal might come with a treat.
         </p>
       </div>
     </div>
