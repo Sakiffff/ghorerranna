@@ -194,6 +194,23 @@ export function NotificationPrompt() {
   const allow = async () => {
     setBusy(true);
     try {
+      const platformNow = detectPlatform();
+
+      // iOS Safari can't subscribe to push until the app is added to the
+      // Home Screen. Show the install-first walkthrough instead of failing.
+      if (platformNow === "ios") {
+        const ver = iosVersion();
+        if (ver !== null && ver < 16.4) {
+          toast.error("iOS 16.4 or newer is required for notifications. Please update iOS.");
+          dismiss();
+          return;
+        }
+        if (!isStandalonePWA()) {
+          setShowHow(true);
+          return;
+        }
+      }
+
       if (!pushSupported()) {
         toast.error("Push notifications are not supported on this browser.");
         dismiss();
