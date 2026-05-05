@@ -22,6 +22,22 @@ export function NotificationPrompt() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (typeof navigator === "undefined") return;
+    const clear = () => {
+      const n = navigator as Navigator & { clearAppBadge?: () => Promise<void> };
+      n.clearAppBadge?.().catch(() => {});
+    };
+    clear();
+    const onVis = () => { if (document.visibilityState === "visible") clear(); };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("focus", clear);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("focus", clear);
+    };
+  }, []);
+
+  useEffect(() => {
     if (typeof window === "undefined") return;
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
     if (Notification.permission !== "default") return;
