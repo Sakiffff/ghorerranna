@@ -775,13 +775,6 @@ function Nav({
   };
 
   return (
-    <header className="backdrop-blur-md bg-background/85 border-b border-border/60">
-      <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 sm:py-3">
-        {/* Top row: logo + actions */}
-        <div className="flex items-center justify-between gap-2 sm:gap-3">
-          <Link to="/" className="flex items-center gap-2 shrink-0" translate="no">
-            <img src={logoUrl} alt="Ghorer Ranna logo" width={44} height={44} className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl shadow-md object-contain" />
-  return (
     <header className={`backdrop-blur-md bg-background/85 border-b border-border/60 transition-all duration-300 ${scrolled ? "shadow-sm" : ""}`}>
       <div className={`max-w-7xl mx-auto px-3 sm:px-5 transition-all duration-300 ${scrolled ? "py-2" : "py-2.5 sm:py-3"}`}>
         {/* Top row: logo + actions (or logo + inline search when scrolled on mobile) */}
