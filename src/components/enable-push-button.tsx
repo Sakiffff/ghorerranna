@@ -36,7 +36,7 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
         return;
       }
       try {
-        const reg = await navigator.serviceWorker.getRegistration("/sw.js");
+        const reg = await navigator.serviceWorker.getRegistration("/");
         const sub = await reg?.pushManager.getSubscription();
         if (sub && user) {
           const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
@@ -69,8 +69,8 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
     setStatus("loading");
     try {
       const reg =
-        (await navigator.serviceWorker.getRegistration("/sw.js")) ||
-        (await navigator.serviceWorker.register("/sw.js"));
+        (await navigator.serviceWorker.getRegistration("/")) ||
+        (await navigator.serviceWorker.register("/sw.js", { scope: "/" }));
       const perm = await Notification.requestPermission();
       if (perm !== "granted") {
         setStatus(perm === "denied" ? "denied" : "off");
@@ -103,7 +103,7 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
   const disable = async () => {
     setStatus("loading");
     try {
-      const reg = await navigator.serviceWorker.getRegistration("/sw.js");
+      const reg = await navigator.serviceWorker.getRegistration("/");
       const sub = await reg?.pushManager.getSubscription();
       if (sub) {
         const endpoint = sub.endpoint;
