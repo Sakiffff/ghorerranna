@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,8 +19,12 @@ import {
   Heart,
   Sparkles,
   ArrowRight,
-  Shirt,
   Trophy,
+  Loader2,
+  Bell,
+  ChevronRight,
+  Star,
+  Menu,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -36,12 +40,12 @@ import {
 import { ZONES, coordsForArea } from "@/lib/zones";
 import { supabase } from "@/integrations/supabase/client";
 import { RiderWallet } from "@/components/rider-wallet";
-import { RiderVerification } from "@/components/rider-verification";
-import { NotificationsBell } from "@/components/notifications-bell";
 import { OrderChat } from "@/components/order-chat";
 import { DeliveryRouteMap } from "@/components/delivery-route-map";
+import { RiderTabBar, type RiderTab } from "@/components/rider-tab-bar";
 import logo from "@/assets/logo.png";
 import riderHero from "@/assets/rider-hero.jpg";
+import riderScooter from "@/assets/rider-scooter.png";
 
 export const Route = createFileRoute("/rider")({
   head: () => ({
