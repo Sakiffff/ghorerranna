@@ -21,6 +21,7 @@ import {
 import { toast } from "sonner";
 import { ShieldCheck, Loader2, ArrowLeft, Send } from "lucide-react";
 import { sendPushToUsers } from "@/server/push.functions";
+import { notifyChefPayoutPaid } from "@/server/notify.functions";
 import { LiveRiderMap } from "@/components/live-rider-map";
 import { RiderPayoutsCard } from "@/components/rider-payouts-card";
 import { DemandHeatmap } from "@/components/demand-heatmap";
