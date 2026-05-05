@@ -773,6 +773,13 @@ function PayoutsTab({ adminId }: { adminId: string }) {
     if (error) toast.error(error.message);
     else {
       toast.success(`Paid ${groups.length} orders`);
+      const userId = groups[0]?.chef?.user_id;
+      const totalNet = rows.reduce((s, r) => s + r.net_amount, 0);
+      if (userId) {
+        notifyChefPayoutPaid({
+          data: { chef_user_ids: [userId], net_amount: totalNet, order_count: groups.length },
+        }).catch(() => {});
+      }
       load();
     }
   };
