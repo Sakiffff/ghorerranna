@@ -69,6 +69,8 @@ const SendInput = z.object({
   also_save: z.boolean().optional(),
 });
 
+type PushSubRow = { endpoint: string; p256dh: string; auth: string };
+
 /**
  * Send a push notification (admin only).
  * Optionally also saves an in-app notification row per user.
@@ -95,7 +97,7 @@ export const sendPushToUsers = createServerFn({ method: "POST" })
         .select("id")
         .limit(10000);
       if (error) throw new Error(error.message);
-      userIds = Array.from(new Set((rows ?? []).map((r: any) => r.id)));
+      userIds = Array.from(new Set((rows ?? []).map((r: { id: string }) => r.id)));
     }
     if (userIds.length === 0) return { sent: 0, failed: 0, saved: 0, subscribers: 0 };
 
@@ -129,16 +131,20 @@ export const sendPushToUsers = createServerFn({ method: "POST" })
     let failed = 0;
     const stale: string[] = [];
     await Promise.all(
-      (subs ?? []).map(async (s: any) => {
+      ((subs ?? []) as PushSubRow[]).map(async (s) => {
         try {
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
             payload,
           );
           sent++;
-        } catch (err: any) {
+        } catch (err: unknown) {
           failed++;
-          if (err?.statusCode === 404 || err?.statusCode === 410) stale.push(s.endpoint);
+          const statusCode =
+            typeof err === "object" && err !== null && "statusCode" in err
+              ? Number((err as { statusCode?: unknown }).statusCode)
+              : undefined;
+          if (statusCode === 404 || statusCode === 410) stale.push(s.endpoint);
         }
       }),
     );
