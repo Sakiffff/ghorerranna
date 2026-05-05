@@ -3,6 +3,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Bell, ChefHat, LogOut, Pencil, ChevronRight, BadgeCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { EnablePushButton } from "@/components/enable-push-button";
 
 type Notif = {
   id: string;
@@ -120,6 +121,7 @@ export function AccountSheet({
                 <Row icon={<ChefHat className="w-4 h-4" />} label="Become a Home Chef" sub="List your kitchen on Ghorer Ranna" highlight onClick={() => { onOpenChange(false); setTimeout(onBecomeChef, 50); }} />
               )}
               <Row icon={<BadgeCheck className="w-4 h-4" />} label="Notifications" sub={unread > 0 ? `${unread} unread` : "All caught up"} onClick={() => { setTab("notifications"); markAllRead(); }} />
+              <div className="pt-1"><EnablePushButton /></div>
               <button
                 onClick={() => { onOpenChange(false); setTimeout(onSignOut, 50); }}
                 className="mt-3 w-full flex items-center gap-2 px-4 py-2.5 text-sm text-muted-foreground hover:text-destructive hover:bg-cream/60 rounded-xl transition"
