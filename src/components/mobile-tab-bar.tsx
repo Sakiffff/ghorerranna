@@ -1,6 +1,6 @@
 import { Home, Tag, ShoppingBag, ClipboardList, User as UserIcon } from "lucide-react";
 
-type Tab = "home" | "offers" | "orders" | "account";
+type Tab = "home" | "offers" | "orders" | "account" | "cart" | null;
 
 export function MobileTabBar({
   active = "home",
@@ -44,9 +44,18 @@ export function MobileTabBar({
             <button
               onClick={onCart}
               aria-label="Cart"
-              className="relative -mt-7 w-16 h-16 rounded-full bg-card border border-border shadow-lg grid place-items-center active:scale-95 transition"
+              aria-current={active === "cart" ? "page" : undefined}
+              className={`relative -mt-7 w-16 h-16 rounded-full bg-card border shadow-lg grid place-items-center active:scale-95 transition-all duration-200 ${
+                active === "cart" ? "border-cocoa scale-105 shadow-xl ring-2 ring-cocoa/20" : "border-border"
+              }`}
             >
-              <span className="absolute inset-1 rounded-full bg-gradient-to-br from-primary via-mango to-turmeric grid place-items-center text-cocoa">
+              <span
+                className={`absolute inset-1 rounded-full grid place-items-center transition-all duration-200 ${
+                  active === "cart"
+                    ? "bg-gradient-to-br from-turmeric via-primary to-cocoa text-cream brightness-95"
+                    : "bg-gradient-to-br from-primary via-mango to-turmeric text-cocoa"
+                }`}
+              >
                 <ShoppingBag className="w-6 h-6" strokeWidth={2.5} />
               </span>
               {cartCount > 0 && (

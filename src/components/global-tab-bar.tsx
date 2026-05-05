@@ -39,11 +39,14 @@ export function GlobalTabBar() {
   if (hidden) return null;
 
   const path = loc.pathname;
-  const active: "home" | "offers" | "orders" | "account" =
+  const isCart = path.startsWith("/cart");
+  const active: "home" | "offers" | "orders" | "account" | "cart" | null =
     path.startsWith("/offers") ? "offers"
     : path.startsWith("/orders") ? "orders"
     : path.startsWith("/account") ? "account"
-    : "home";
+    : isCart ? "cart"
+    : path === "/" ? "home"
+    : null;
 
   const requireAuth = () => {
     if (!user) {
