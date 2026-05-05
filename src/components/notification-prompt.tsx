@@ -276,9 +276,35 @@ export function NotificationPrompt() {
             </ol>
 
             <div className="p-5 pt-2 flex flex-col gap-2">
+              {platform === "android" && (
+                <button
+                  onClick={() => {
+                    const host = window.location.host;
+                    const url = `chrome://settings/content/siteDetails?site=https://${host}`;
+                    navigator.clipboard?.writeText(url).catch(() => {});
+                    toast.success("Link copied — paste in Chrome's address bar", { duration: 5000 });
+                    try {
+                      window.location.href = url;
+                    } catch {
+                      /* chrome:// blocked from JS — clipboard fallback */
+                    }
+                  }}
+                  className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-semibold text-sm shadow-md shadow-primary/30 hover:bg-primary/90 active:scale-[0.98] transition"
+                >
+                  Copy shortcut to site settings
+                </button>
+              )}
+              {platform === "ios" && (
+                <a
+                  href="app-settings:"
+                  className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-semibold text-sm shadow-md shadow-primary/30 hover:bg-primary/90 active:scale-[0.98] transition grid place-items-center"
+                >
+                  Open iPhone Settings
+                </a>
+              )}
               <button
                 onClick={dismiss}
-                className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-semibold text-sm shadow-md shadow-primary/30 hover:bg-primary/90 active:scale-[0.98] transition"
+                className={`w-full h-12 rounded-2xl ${platform === "desktop" ? "bg-primary text-primary-foreground shadow-md shadow-primary/30 hover:bg-primary/90" : "bg-black/5 text-cocoa hover:bg-black/10"} font-semibold text-sm active:scale-[0.98] transition`}
               >
                 Got it
               </button>
