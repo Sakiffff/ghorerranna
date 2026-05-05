@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { Bell, BellRing, ChevronRight, Lock, MoreVertical, Settings, ToggleRight, X } from "lucide-react";
+import {
+  Bell,
+  BellRing,
+  ChevronRight,
+  Lock,
+  MoreVertical,
+  Settings,
+  ToggleRight,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { getVapidPublicKey, savePushSubscription } from "@/server/push.functions";
@@ -23,7 +32,10 @@ async function getPushRegistration() {
   const existing = await navigator.serviceWorker.getRegistration("/");
   if (existing) return existing;
   const registered = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-  return navigator.serviceWorker.ready.then(() => registered, () => registered);
+  return navigator.serviceWorker.ready.then(
+    () => registered,
+    () => registered,
+  );
 }
 
 async function ensurePushSubscriptionSaved() {
@@ -72,6 +84,7 @@ function detectPlatform(): Platform {
 
 export function NotificationPrompt() {
   const { user } = useAuth();
+  const userId = user?.id;
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [showHow, setShowHow] = useState(false);
@@ -84,7 +97,9 @@ export function NotificationPrompt() {
       n.clearAppBadge?.().catch(() => {});
     };
     clear();
-    const onVis = () => { if (document.visibilityState === "visible") clear(); };
+    const onVis = () => {
+      if (document.visibilityState === "visible") clear();
+    };
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("focus", clear);
     return () => {
@@ -100,15 +115,18 @@ export function NotificationPrompt() {
     let cancelled = false;
     const showIfNeeded = async () => {
       setPermission(Notification.permission);
-      if (sessionStorage.getItem(SESSION_DISMISS_KEY) === "1") return;
       try {
         const reg = await navigator.serviceWorker.getRegistration("/");
         const existing = await reg?.pushManager.getSubscription();
-        if (existing && Notification.permission === "granted") {
-          if (user) await ensurePushSubscriptionSaved().catch(() => {});
+        if (Notification.permission === "granted" && userId) {
+          await ensurePushSubscriptionSaved().catch(() => {});
           return;
         }
-      } catch {}
+        if (existing && Notification.permission === "granted") return;
+      } catch {
+        setPermission(Notification.permission);
+      }
+      if (sessionStorage.getItem(SESSION_DISMISS_KEY) === "1") return;
       if (!cancelled) setOpen(true);
     };
     const t = setTimeout(showIfNeeded, 1600);
@@ -121,7 +139,7 @@ export function NotificationPrompt() {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onFocus);
     };
-  }, [user?.id]);
+  }, [userId]);
 
   const dismiss = useCallback(() => {
     sessionStorage.setItem(SESSION_DISMISS_KEY, "1");
@@ -156,9 +174,9 @@ export function NotificationPrompt() {
       await ensurePushSubscriptionSaved();
       toast.success("You're in! 🔔 We'll send you the tasty stuff.");
       dismiss();
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(e);
-      toast.error(e?.message || "Couldn't enable notifications");
+      toast.error(e instanceof Error ? e.message : "Couldn't enable notifications");
       dismiss();
     } finally {
       setBusy(false);
@@ -174,15 +192,27 @@ export function NotificationPrompt() {
     { icon: <Settings className="w-4 h-4" />, label: 'Tap "Settings"' },
     { icon: <ChevronRight className="w-4 h-4" />, label: 'Choose "Site settings"' },
     { icon: <Bell className="w-4 h-4" />, label: 'Tap "Notifications"' },
-    { icon: <ChevronRight className="w-4 h-4" />, label: "Find ghorerranna.lovable.app in the Blocked list" },
-    { icon: <ToggleRight className="w-4 h-4" />, label: 'Tap it, then switch "Notifications" to Allow' },
+    {
+      icon: <ChevronRight className="w-4 h-4" />,
+      label: "Find ghorerranna.lovable.app in the Blocked list",
+    },
+    {
+      icon: <ToggleRight className="w-4 h-4" />,
+      label: 'Tap it, then switch "Notifications" to Allow',
+    },
   ];
   const iosSteps = [
     { icon: <Settings className="w-4 h-4" />, label: "Open the iPhone Settings app" },
-    { icon: <ChevronRight className="w-4 h-4" />, label: 'Scroll down and tap "Safari" (or this app if installed)' },
+    {
+      icon: <ChevronRight className="w-4 h-4" />,
+      label: 'Scroll down and tap "Safari" (or this app if installed)',
+    },
     { icon: <ChevronRight className="w-4 h-4" />, label: 'Tap "Notifications"' },
     { icon: <ToggleRight className="w-4 h-4" />, label: 'Turn "Allow Notifications" on' },
-    { icon: <BellRing className="w-4 h-4" />, label: "Come back here and tap the bell to subscribe" },
+    {
+      icon: <BellRing className="w-4 h-4" />,
+      label: "Come back here and tap the bell to subscribe",
+    },
   ];
   const desktopSteps = [
     { icon: <Lock className="w-4 h-4" />, label: "Tap the 🔒 lock icon in the address bar" },
@@ -190,8 +220,14 @@ export function NotificationPrompt() {
     { icon: <ToggleRight className="w-4 h-4" />, label: "Change it from Block to Allow" },
     { icon: <ChevronRight className="w-4 h-4" />, label: "Reload this page" },
   ];
-  const steps = platform === "android" ? androidSteps : platform === "ios" ? iosSteps : desktopSteps;
-  const platformLabel = platform === "android" ? "Android · Chrome" : platform === "ios" ? "iPhone · Safari" : "Browser settings";
+  const steps =
+    platform === "android" ? androidSteps : platform === "ios" ? iosSteps : desktopSteps;
+  const platformLabel =
+    platform === "android"
+      ? "Android · Chrome"
+      : platform === "ios"
+        ? "iPhone · Safari"
+        : "Browser settings";
 
   return (
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
@@ -213,9 +249,12 @@ export function NotificationPrompt() {
               <span className="inline-block text-[10px] font-bold tracking-widest uppercase text-primary bg-primary/10 px-2 py-1 rounded-full mb-2">
                 {platformLabel}
               </span>
-              <h2 className="text-lg font-bold text-cocoa tracking-tight">Allow notifications in 6 quick taps</h2>
+              <h2 className="text-lg font-bold text-cocoa tracking-tight">
+                Allow notifications in 6 quick taps
+              </h2>
               <p className="text-xs text-muted-foreground mt-1 px-2">
-                Browsers don't let apps change this for you — follow these steps once and you're set.
+                Browsers don't let apps change this for you — follow these steps once and you're
+                set.
               </p>
             </div>
 

@@ -28,19 +28,17 @@ export const savePushSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => SubscribeInput.parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { error } = await supabase
-      .from("push_subscriptions")
-      .upsert(
-        {
-          user_id: userId,
-          endpoint: data.endpoint,
-          p256dh: data.p256dh,
-          auth: data.auth,
-          user_agent: data.user_agent ?? null,
-        },
-        { onConflict: "endpoint" },
-      );
+    const { userId } = context;
+    const { error } = await supabaseAdmin.from("push_subscriptions").upsert(
+      {
+        user_id: userId,
+        endpoint: data.endpoint,
+        p256dh: data.p256dh,
+        auth: data.auth,
+        user_agent: data.user_agent ?? null,
+      },
+      { onConflict: "endpoint" },
+    );
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -49,12 +47,13 @@ export const removePushSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { endpoint: string }) => z.object({ endpoint: z.string().url() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    await supabase
+    const { userId } = context;
+    const { error } = await supabaseAdmin
       .from("push_subscriptions")
       .delete()
       .eq("user_id", userId)
       .eq("endpoint", data.endpoint);
+    if (error) throw new Error(error.message);
     return { ok: true };
   });
 
@@ -67,6 +66,8 @@ const SendInput = z.object({
   tag: z.string().max(80).optional(),
   also_save: z.boolean().optional(),
 });
+
+type PushSubRow = { endpoint: string; p256dh: string; auth: string };
 
 /**
  * Send a push notification (admin only).
@@ -89,18 +90,19 @@ export const sendPushToUsers = createServerFn({ method: "POST" })
 
     let userIds: string[] = data.user_ids ?? [];
     if (data.to_all) {
-      const { data: rows } = await supabaseAdmin
-        .from("push_subscriptions")
-        .select("user_id");
-      userIds = Array.from(new Set((rows ?? []).map((r: any) => r.user_id)));
+      const { data: rows, error } = await supabaseAdmin.from("profiles").select("id").limit(10000);
+      if (error) throw new Error(error.message);
+      userIds = Array.from(new Set((rows ?? []).map((r: { id: string }) => r.id)));
     }
-    if (userIds.length === 0) return { sent: 0, failed: 0 };
+    if (userIds.length === 0) return { sent: 0, failed: 0, saved: 0, subscribers: 0 };
 
-    const { data: subs } = await supabaseAdmin
+    const { data: subs, error: subsError } = await supabaseAdmin
       .from("push_subscriptions")
       .select("id, user_id, endpoint, p256dh, auth")
       .in("user_id", userIds);
+    if (subsError) throw new Error(subsError.message);
 
+    let saved = 0;
     if (data.also_save) {
       const rows = userIds.map((uid) => ({
         user_id: uid,
@@ -108,7 +110,9 @@ export const sendPushToUsers = createServerFn({ method: "POST" })
         body: data.body ?? null,
         link: data.url ?? null,
       }));
-      await supabaseAdmin.from("notifications").insert(rows);
+      const { error } = await supabaseAdmin.from("notifications").insert(rows);
+      if (error) throw new Error(error.message);
+      saved = rows.length;
     }
 
     const payload = JSON.stringify({
@@ -122,21 +126,25 @@ export const sendPushToUsers = createServerFn({ method: "POST" })
     let failed = 0;
     const stale: string[] = [];
     await Promise.all(
-      (subs ?? []).map(async (s: any) => {
+      ((subs ?? []) as PushSubRow[]).map(async (s) => {
         try {
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
             payload,
           );
           sent++;
-        } catch (err: any) {
+        } catch (err: unknown) {
           failed++;
-          if (err?.statusCode === 404 || err?.statusCode === 410) stale.push(s.endpoint);
+          const statusCode =
+            typeof err === "object" && err !== null && "statusCode" in err
+              ? Number((err as { statusCode?: unknown }).statusCode)
+              : undefined;
+          if (statusCode === 404 || statusCode === 410) stale.push(s.endpoint);
         }
       }),
     );
     if (stale.length) {
       await supabaseAdmin.from("push_subscriptions").delete().in("endpoint", stale);
     }
-    return { sent, failed };
+    return { sent, failed, saved, subscribers: subs?.length ?? 0 };
   });
