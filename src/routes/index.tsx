@@ -725,14 +725,23 @@ function Nav({
   const shortLocation = location.split(",")[0]?.trim() || location;
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => {
+    let raf = 0;
+    const ENTER = 80; // scroll past this to collapse
+    const EXIT = 20;  // scroll above this to expand (hysteresis prevents flicker)
+    const update = () => {
+      raf = 0;
       const y = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-      setScrolled(y > 40);
+      setScrolled((prev) => (prev ? y > EXIT : y > ENTER));
     };
-    onScroll();
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("scroll", onScroll, { passive: true, capture: true });
     return () => {
+      if (raf) cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("scroll", onScroll, { capture: true } as any);
     };
