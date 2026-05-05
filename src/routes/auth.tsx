@@ -83,9 +83,11 @@ function SignInForm() {
           description: "We sent you a confirmation link when you signed up. Click it, then sign in again.",
           duration: 8000,
         });
-      } else if (msg.includes("invalid login")) {
-        toast.error("Wrong email or password", {
-          description: "Double-check your details and try again.",
+      } else if (msg.includes("invalid login") || msg.includes("invalid credentials")) {
+        toast.error("We couldn't sign you in", {
+          description:
+            "Either your email/password is incorrect — or you don't have an account yet. New here? Tap \"Create account\" first, then come back to sign in.",
+          duration: 9000,
         });
       } else {
         toast.error(error.message);
