@@ -1,8 +1,10 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
+import { CartProvider } from "@/lib/cart";
 import { ExitConfirmDialog } from "@/components/exit-confirm";
 import { NotificationPrompt } from "@/components/notification-prompt";
+import { GlobalTabBar } from "@/components/global-tab-bar";
 import logo from "@/assets/logo.png";
 
 import appCss from "../styles.css?url";
@@ -104,10 +106,13 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   return (
     <AuthProvider>
-      <Outlet />
-      <Toaster position="top-center" richColors />
-      <ExitConfirmDialog />
-      <NotificationPrompt />
+      <CartProvider>
+        <Outlet />
+        <GlobalTabBar />
+        <Toaster position="top-center" richColors />
+        <ExitConfirmDialog />
+        <NotificationPrompt />
+      </CartProvider>
     </AuthProvider>
   );
 }

@@ -67,9 +67,9 @@ import { FoundingChefBadge } from "@/components/founding-badge";
 import { LanguageToggle } from "@/components/language-toggle";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { InstallAppButton } from "@/components/install-app-button";
-import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { OffersSheet } from "@/components/offers-sheet";
 import { AccountSheet } from "@/components/account-sheet";
+import { useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import heroThali from "@/assets/hero-thali.jpg";
 import demoBiriyani from "@/assets/demo-biriyani.jpg";
@@ -292,6 +292,7 @@ function Index() {
   const { orders: myOrders } = useMyOrders();
   const { myChefs, orders: chefOrders } = useChefOrders();
   const { favorites, toggle: toggleFavDB } = useFavorites();
+  const { cart, addToCart: ctxAddToCart, updateQty, removeItem, clear: clearCart } = useCart();
 
   const [location, setLocation] = useState("Dhanmondi, Dhaka");
   const [search, setSearch] = useState("");
@@ -299,7 +300,6 @@ function Index() {
   const [filter, setFilter] = useState<Filter>("All");
   const [dietary, setDietary] = useState<Set<string>>(new Set());
   const [showFavsOnly, setShowFavsOnly] = useState(false);
-  const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [selected, setSelected] = useState<DishWithChef | null>(null);
   const [profileChef, setProfileChef] = useState<ChefRow | null>(null);
@@ -429,22 +429,8 @@ function Index() {
       return;
     }
     if (!requireAuth()) return;
-    const av = getAvailability(d.chef);
-    if (av.state === "closed" || av.state === "cutoff_passed") {
-      toast.error(`${d.chef.name} is not accepting orders right now`, { description: availabilityLabel(av) });
-      return;
-    }
-    setCart((prev) => {
-      const ex = prev.find((p) => p.dish.id === d.id);
-      if (ex) return prev.map((p) => (p.dish.id === d.id ? { ...p, qty: p.qty + qty } : p));
-      return [...prev, { dish: d, chef: d.chef, qty }];
-    });
-    toast.success(`${d.name} added to cart`, { description: `by ${d.chef.name}` });
+    ctxAddToCart(d, qty);
   };
-
-  const updateQty = (id: string, delta: number) =>
-    setCart((prev) => prev.map((p) => (p.dish.id === id ? { ...p, qty: p.qty + delta } : p)).filter((p) => p.qty > 0));
-  const removeItem = (id: string) => setCart((prev) => prev.filter((p) => p.dish.id !== id));
 
   const handleToggleFav = async (dishId: string) => {
     if (isDemoDish(dishId)) {
@@ -592,7 +578,7 @@ function Index() {
               addressLandmark: data.addressLandmark,
               items: cart.map((c) => ({ dish: c.dish, chef: c.chef, qty: c.qty })),
             });
-            setCart([]);
+            clearCart();
             setCheckoutOpen(false);
             setOrdersOpen(true);
             toast.success("Order placed! 🎉");
@@ -696,17 +682,6 @@ function Index() {
         </>
       )}
 
-      <MobileTabBar
-        active="home"
-        cartCount={cartCount}
-        ordersBadge={user ? myOrders.length : 0}
-        unreadCount={user ? unreadNotifs : 0}
-        onHome={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        onOffers={() => setOffersOpen(true)}
-        onCart={() => setCartOpen(true)}
-        onOrders={() => (requireAuth() ? setOrdersOpen(true) : null)}
-        onAccount={() => (requireAuth() ? setAccountOpen(true) : null)}
-      />
     </div>
   );
 }

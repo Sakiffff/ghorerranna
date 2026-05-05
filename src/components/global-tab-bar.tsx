@@ -1,0 +1,72 @@
+import { useNavigate, useLocation } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/lib/auth";
+import { useCart } from "@/lib/cart";
+import { supabase } from "@/integrations/supabase/client";
+import { MobileTabBar } from "@/components/mobile-tab-bar";
+
+export function GlobalTabBar() {
+  const navigate = useNavigate();
+  const loc = useLocation();
+  const { user } = useAuth();
+  const { cartCount } = useCart();
+  const [unread, setUnread] = useState(0);
+  const [ordersCount, setOrdersCount] = useState(0);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setUnread(0);
+      setOrdersCount(0);
+      return;
+    }
+    let active = true;
+    const refresh = async () => {
+      const [{ count: u }, { count: o }] = await Promise.all([
+        supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("read", false),
+        supabase.from("orders").select("id", { count: "exact", head: true }).eq("customer_id", user.id),
+      ]);
+      if (active) {
+        setUnread(u ?? 0);
+        setOrdersCount(o ?? 0);
+      }
+    };
+    refresh();
+    return () => { active = false; };
+  }, [user?.id, loc.pathname]);
+
+  // Hide on auth & admin & rider routes
+  const hidden = ["/auth", "/admin", "/rider"].some((p) => loc.pathname.startsWith(p));
+  if (hidden) return null;
+
+  const path = loc.pathname;
+  const active: "home" | "offers" | "orders" | "account" =
+    path.startsWith("/offers") ? "offers"
+    : path.startsWith("/orders") ? "orders"
+    : path.startsWith("/account") ? "account"
+    : "home";
+
+  const requireAuth = () => {
+    if (!user) {
+      navigate({ to: "/auth" });
+      return false;
+    }
+    return true;
+  };
+
+  return (
+    <MobileTabBar
+      active={active}
+      cartCount={cartCount}
+      ordersBadge={user ? ordersCount : 0}
+      unreadCount={user ? unread : 0}
+      onHome={() => {
+        if (path === "/") window.scrollTo({ top: 0, behavior: "smooth" });
+        else navigate({ to: "/" });
+      }}
+      onOffers={() => navigate({ to: "/offers" })}
+      onCart={() => navigate({ to: "/cart" })}
+      onOrders={() => requireAuth() && navigate({ to: "/orders" })}
+      onAccount={() => requireAuth() && navigate({ to: "/account" })}
+    />
+  );
+}
