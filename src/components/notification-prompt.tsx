@@ -95,7 +95,6 @@ async function ensurePushSubscriptionSaved() {
   });
 }
 
-type Platform = "ios" | "android" | "desktop";
 function detectPlatform(): Platform {
   if (typeof navigator === "undefined") return "desktop";
   const ua = navigator.userAgent.toLowerCase();
