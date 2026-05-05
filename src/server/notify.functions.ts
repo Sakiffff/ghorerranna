@@ -1,0 +1,200 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import webpush from "web-push";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { VAPID_PUBLIC_KEY } from "./push.functions";
+
+function configureWebPush() {
+  const subject = process.env.VAPID_SUBJECT || "mailto:hello@ghorerranna.app";
+  const privateKey = process.env.VAPID_PRIVATE_KEY!;
+  webpush.setVapidDetails(subject, VAPID_PUBLIC_KEY, privateKey);
+}
+
+type PushSubRow = { endpoint: string; p256dh: string; auth: string };
+
+async function deliver(userIds: string[], title: string, body: string, url: string, tag?: string) {
+  if (userIds.length === 0) return;
+  // 1) In-app notifications
+  await supabaseAdmin.from("notifications").insert(
+    userIds.map((uid) => ({ user_id: uid, title, body, link: url })),
+  );
+  // 2) Push
+  configureWebPush();
+  const { data: subs } = await supabaseAdmin
+    .from("push_subscriptions")
+    .select("endpoint, p256dh, auth")
+    .in("user_id", userIds);
+  const payload = JSON.stringify({ title, body, url, tag });
+  const stale: string[] = [];
+  await Promise.all(
+    ((subs ?? []) as PushSubRow[]).map(async (s) => {
+      try {
+        await webpush.sendNotification(
+          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+          payload,
+        );
+      } catch (err: unknown) {
+        const code =
+          typeof err === "object" && err !== null && "statusCode" in err
+            ? Number((err as { statusCode?: unknown }).statusCode)
+            : undefined;
+        if (code === 404 || code === 410) stale.push(s.endpoint);
+      }
+    }),
+  );
+  if (stale.length) {
+    await supabaseAdmin.from("push_subscriptions").delete().in("endpoint", stale);
+  }
+}
+
+async function chefUserIdsForGroup(groupId: string): Promise<{ userId: string | null; chefName: string | null }> {
+  const { data } = await supabaseAdmin
+    .from("order_groups")
+    .select("chef_id, chefs!inner(user_id, name)")
+    .eq("id", groupId)
+    .maybeSingle();
+  const chef = (data as { chefs?: { user_id?: string; name?: string } } | null)?.chefs;
+  return { userId: chef?.user_id ?? null, chefName: chef?.name ?? null };
+}
+
+async function isAdmin(userId: string) {
+  const { data } = await supabaseAdmin
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "admin")
+    .maybeSingle();
+  return !!data;
+}
+
+/** Customer placed an order — notify all chefs whose dishes are in that order. */
+export const notifyChefsNewOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    // Verify caller owns this order
+    const { data: order } = await supabaseAdmin
+      .from("orders")
+      .select("id, customer_id, customer_name")
+      .eq("id", data.orderId)
+      .maybeSingle();
+    if (!order || order.customer_id !== context.userId) {
+      throw new Error("Not your order");
+    }
+    const { data: groups } = await supabaseAdmin
+      .from("order_groups")
+      .select("id, subtotal, chefs!inner(user_id, name)")
+      .eq("order_id", data.orderId);
+    const rows =
+      (groups as Array<{ id: string; subtotal: number; chefs: { user_id: string; name: string } }> | null) ??
+      [];
+    await Promise.all(
+      rows.map((g) =>
+        deliver(
+          [g.chefs.user_id],
+          "New order received! 🍽️",
+          `${order.customer_name ?? "A customer"} ordered from you (৳${g.subtotal}). Tap to start cooking.`,
+          "/",
+          `order-${g.id}`,
+        ),
+      ),
+    );
+    return { notified: rows.length };
+  });
+
+/** Rider claimed a job — notify the chef. */
+export const notifyChefRiderAssigned = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ groupId: z.string().uuid(), riderName: z.string().max(120).optional() }).parse(d))
+  .handler(async ({ data }) => {
+    const { userId } = await chefUserIdsForGroup(data.groupId);
+    if (!userId) return { notified: 0 };
+    await deliver(
+      [userId],
+      "Rider assigned 🛵",
+      `${data.riderName ?? "A rider"} is on the way to pick up your order.`,
+      "/",
+      `assign-${data.groupId}`,
+    );
+    return { notified: 1 };
+  });
+
+/** Rider picked up an order — notify the chef. */
+export const notifyChefPickedUp = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ groupId: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    const { userId } = await chefUserIdsForGroup(data.groupId);
+    if (!userId) return { notified: 0 };
+    await deliver(
+      [userId],
+      "Order picked up ✅",
+      "The rider has collected the order. Thanks for cooking!",
+      "/",
+      `pickup-${data.groupId}`,
+    );
+    return { notified: 1 };
+  });
+
+/** Admin marked a chef payout as paid — notify the chef. */
+export const notifyChefPayoutPaid = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        chef_user_ids: z.array(z.string().uuid()).min(1),
+        net_amount: z.number().int().nonnegative(),
+        order_count: z.number().int().positive().optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context.userId))) throw new Error("Admin only");
+    await Promise.all(
+      data.chef_user_ids.map((uid) =>
+        deliver(
+          [uid],
+          "Payout sent 💸",
+          data.order_count
+            ? `৳${data.net_amount} for ${data.order_count} order${data.order_count > 1 ? "s" : ""} has been sent to your bKash.`
+            : `৳${data.net_amount} has been sent to your bKash.`,
+          "/",
+          `payout-${Date.now()}`,
+        ),
+      ),
+    );
+    return { notified: data.chef_user_ids.length };
+  });
+
+/** Admin updated a rider payout request status (paid / rejected). */
+export const notifyRiderPayoutUpdate = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({ payoutId: z.string().uuid(), status: z.enum(["paid", "rejected", "pending"]) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context.userId))) throw new Error("Admin only");
+    const { data: payout } = await supabaseAdmin
+      .from("rider_payouts")
+      .select("amount, riders!inner(user_id, name)")
+      .eq("id", data.payoutId)
+      .maybeSingle();
+    const rider = (payout as { amount: number; riders?: { user_id?: string } } | null);
+    const userId = rider?.riders?.user_id;
+    if (!userId) return { notified: 0 };
+    const title =
+      data.status === "paid"
+        ? "Withdrawal paid 💸"
+        : data.status === "rejected"
+          ? "Withdrawal rejected"
+          : "Withdrawal updated";
+    const body =
+      data.status === "paid"
+        ? `৳${rider?.amount ?? 0} has been sent to your bKash.`
+        : data.status === "rejected"
+          ? `Your withdrawal request was rejected. Tap to see details.`
+          : `Status updated for your withdrawal request.`;
+    await deliver([userId], title, body, "/rider", `rpayout-${data.payoutId}`);
+    return { notified: 1 };
+  });
