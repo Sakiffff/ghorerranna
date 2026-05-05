@@ -891,6 +891,8 @@ function RiderJobsView({
                       meId={rider.user_id}
                       meRole="rider"
                       title={`${j.order.customer_name} · ${j.status}`}
+                      callPhone={j.order.phone ?? null}
+                      callLabel={j.order.customer_name}
                     />
                   </div>
 
