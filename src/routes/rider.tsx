@@ -656,21 +656,20 @@ function Perk({ Icon, title, desc }: { Icon: React.ComponentType<{ className?: s
   );
 }
 
-function RiderJobsView({ rider, onChange }: { rider: RiderRow; onChange: () => void }) {
-  const { available, mine } = useRiderJobs(rider);
+function RiderJobsView({
+  rider,
+  available,
+  mine,
+  onChange,
+}: {
+  rider: RiderRow;
+  available: RiderJob[];
+  mine: RiderJob[];
+  onChange: () => void;
+}) {
   const [otp, setOtp] = useState<Record<string, string>>({});
   const active = mine.filter((j) => j.status !== "Delivered");
   const done = mine.filter((j) => j.status === "Delivered");
-
-  const gearFund = rider.gear_fund_collected ?? 0;
-  const gearTarget = 300;
-  const gearPct = Math.min(100, Math.round((gearFund / gearTarget) * 100));
-  const deliveriesDone = rider.deliveries_done ?? 0;
-  const todayEarnings = done.reduce((s, j) => s + j.order.delivery_fee, 0);
-
-  // Peak hour bonus: 12-2pm lunch, 7-10pm dinner give +20 ৳/drop bonus
-  const hour = new Date().getHours();
-  const isPeak = (hour >= 12 && hour < 14) || (hour >= 19 && hour < 22);
 
   // Live GPS tracking every 10s while online
   const [gpsErr, setGpsErr] = useState<string | null>(null);
@@ -688,10 +687,7 @@ function RiderJobsView({ rider, onChange }: { rider: RiderRow; onChange: () => v
           setGpsErr(null);
           await supabase
             .from("riders")
-            .update({
-              current_lat: pos.coords.latitude,
-              current_lng: pos.coords.longitude,
-            })
+            .update({ current_lat: pos.coords.latitude, current_lng: pos.coords.longitude })
             .eq("id", rider.id);
         },
         (e) => setGpsErr(e.message),
@@ -706,7 +702,7 @@ function RiderJobsView({ rider, onChange }: { rider: RiderRow; onChange: () => v
     };
   }, [rider.id, rider.is_online]);
 
-  // New-job sound alert when a fresh job appears in available list
+  // New-job sound alert
   const seenIds = useRef<Set<string>>(new Set());
   const firstLoad = useRef(true);
   useEffect(() => {
@@ -730,18 +726,10 @@ function RiderJobsView({ rider, onChange }: { rider: RiderRow; onChange: () => v
         o.connect(g).connect(ctx.destination);
         o.start();
         o.stop(ctx.currentTime + 0.5);
-      } catch {
-        /* ignore */
-      }
+      } catch { /* ignore */ }
       toast.success(`🛵 ${fresh.length} new job${fresh.length > 1 ? "s" : ""} nearby!`);
     }
   }, [available, rider.is_online]);
-
-  const toggleOnline = async () => {
-    await supabase.from("riders").update({ is_online: !rider.is_online }).eq("id", rider.id);
-    onChange();
-    toast(!rider.is_online ? "You're online ✅" : "You're offline");
-  };
 
   const accept = async (groupId: string) => {
     try {
@@ -767,103 +755,11 @@ function RiderJobsView({ rider, onChange }: { rider: RiderRow; onChange: () => v
 
   return (
     <>
-      {/* Header card */}
-      <div className="mb-4 bg-background rounded-2xl border border-border p-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="font-display font-bold text-cocoa truncate">Hi, {rider.name}</div>
-            <div className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5 flex-wrap">
-              <span className={`inline-block w-2 h-2 rounded-full ${rider.is_online ? "bg-leaf animate-pulse" : "bg-muted-foreground/40"}`} />
-              {rider.is_online ? "Online" : "Offline"}
-              {rider.zone && (
-                <>
-                  <span className="opacity-40">·</span>
-                  <MapPin className="w-3 h-3 text-turmeric" />
-                  <span className="font-semibold text-cocoa">{rider.zone}</span>
-                </>
-              )}
-              <span className="opacity-40">·</span>
-              <TierBadge tier={rider.tier ?? "Bronze"} />
-            </div>
-          </div>
-          <Button
-            onClick={toggleOnline}
-            variant={rider.is_online ? "default" : "outline"}
-            className={rider.is_online ? "bg-leaf text-cream hover:bg-leaf/90 rounded-full" : "rounded-full"}
-          >
-            {rider.is_online ? <Power className="w-4 h-4 mr-1.5" /> : <PowerOff className="w-4 h-4 mr-1.5" />}
-            {rider.is_online ? "Online" : "Go online"}
-          </Button>
+      {gpsErr && (
+        <div className="mb-3 rounded-xl border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive flex items-center gap-2">
+          <MapPin className="w-3.5 h-3.5" /> {gpsErr}
         </div>
-
-        {/* Stats row */}
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          <div className="rounded-xl bg-cream/60 p-2.5 text-center">
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Today</div>
-            <div className="font-display font-black text-cocoa text-lg leading-none mt-1">৳{todayEarnings}</div>
-          </div>
-          <div className="rounded-xl bg-cream/60 p-2.5 text-center">
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Drops</div>
-            <div className="font-display font-black text-cocoa text-lg leading-none mt-1">{deliveriesDone}</div>
-          </div>
-          <div className="rounded-xl bg-cream/60 p-2.5 text-center">
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold flex items-center justify-center gap-0.5">
-              <Trophy className="w-3 h-3 text-turmeric" /> Rating
-            </div>
-            <div className="font-display font-black text-cocoa text-lg leading-none mt-1">{Number(rider.rating ?? 5).toFixed(1)}</div>
-          </div>
-        </div>
-
-        {/* Gear unlock progress */}
-        <div className="mt-4 rounded-xl border border-cocoa/10 bg-gradient-to-br from-mango/15 via-turmeric/10 to-cream p-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className={`w-8 h-8 grid place-items-center rounded-full shrink-0 ${rider.gear_unlocked ? "bg-leaf text-cream" : "bg-cocoa text-mango"}`}>
-                <Shirt className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[11px] uppercase tracking-widest font-bold text-cocoa/70 truncate">
-                  {rider.gear_unlocked ? "Official gear unlocked" : "Jersey + bag fund"}
-                </div>
-                <div className="text-sm font-display font-black text-cocoa">
-                  {rider.gear_unlocked ? "Ready to collect at the office" : `৳${gearFund} / ৳${gearTarget}`}
-                </div>
-              </div>
-            </div>
-            {!rider.gear_unlocked && (
-              <span className="text-[10px] font-bold text-cocoa/60 shrink-0">৳10 / drop</span>
-            )}
-          </div>
-          <div className="mt-2 h-2 rounded-full bg-cocoa/10 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-mango via-turmeric to-mango transition-all"
-              style={{ width: `${gearPct}%` }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Peak hour bonus + GPS status */}
-      <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <div className={`rounded-xl border p-3 flex items-center gap-2 ${isPeak ? "bg-mango/30 border-mango" : "bg-background border-border"}`}>
-          <Sparkles className={`w-4 h-4 ${isPeak ? "text-cocoa" : "text-muted-foreground"}`} />
-          <div className="text-xs">
-            <div className="font-bold text-cocoa">{isPeak ? "Peak hour active · +৳20 bonus/drop" : "Peak hours: 12–2pm & 7–10pm"}</div>
-            <div className="text-muted-foreground text-[11px]">Earn extra during the rush</div>
-          </div>
-        </div>
-        <div className="rounded-xl border border-border bg-background p-3 flex items-center gap-2">
-          <MapPin className={`w-4 h-4 ${rider.is_online && !gpsErr ? "text-leaf" : "text-muted-foreground"}`} />
-          <div className="text-xs">
-            <div className="font-bold text-cocoa">
-              {rider.is_online ? (gpsErr ? "GPS off" : "Live location on") : "Offline"}
-            </div>
-            <div className="text-muted-foreground text-[11px] truncate">
-              {gpsErr ? gpsErr : rider.is_online ? "Updates every 10s" : "Go online to share GPS"}
-            </div>
-          </div>
-        </div>
-      </div>
+      )}
 
       <section className="mb-6">
         <h2 className="font-display font-bold text-lg text-cocoa mb-2 flex items-center gap-2">
