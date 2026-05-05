@@ -879,6 +879,19 @@ function RiderJobsView({
                     )}
                   </div>
 
+                  <div className="mt-3 rounded-xl border border-border bg-background p-2.5 flex items-center justify-between gap-2">
+                    <div className="text-xs text-cocoa min-w-0">
+                      <div className="font-semibold truncate">Chat with {j.order.customer_name}</div>
+                      <div className="text-muted-foreground truncate">Send updates or ask for directions</div>
+                    </div>
+                    <OrderChat
+                      groupId={j.id}
+                      meId={rider.user_id}
+                      meRole="rider"
+                      title={`${j.order.customer_name} · ${j.status}`}
+                    />
+                  </div>
+
                   {phase === "pickup" ? (
                     <Button
                       onClick={async () => {
