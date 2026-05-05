@@ -65,6 +65,7 @@ export function NotificationPrompt() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [permission, setPermission] = useState<NotificationPermission>("default");
 
   useEffect(() => {
     if (typeof navigator === "undefined") return;
@@ -84,43 +85,52 @@ export function NotificationPrompt() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
-    if (Notification.permission !== "default") return;
+    if (!pushSupported()) return;
 
     let cancelled = false;
-    const t = setTimeout(async () => {
+    const showIfNeeded = async () => {
+      setPermission(Notification.permission);
+      if (sessionStorage.getItem(SESSION_DISMISS_KEY) === "1") return;
       try {
-        const reg = await navigator.serviceWorker.getRegistration("/sw.js");
+        const reg = await navigator.serviceWorker.getRegistration("/");
         const existing = await reg?.pushManager.getSubscription();
-        if (existing) return; // already subscribed on this device
+        if (existing && Notification.permission === "granted") {
+          if (user) await ensurePushSubscriptionSaved().catch(() => {});
+          return;
+        }
       } catch {}
-      const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);
-      if (dismissedAt && Date.now() - dismissedAt < DISMISS_HOURS * 3600_000) return;
       if (!cancelled) setOpen(true);
-    }, 2500);
+    };
+    const t = setTimeout(showIfNeeded, 1600);
+    const onFocus = () => showIfNeeded();
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
     return () => {
       cancelled = true;
       clearTimeout(t);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
     };
   }, [user?.id]);
 
-  const dismiss = () => {
-    localStorage.setItem(DISMISS_KEY, String(Date.now()));
+  const dismiss = useCallback(() => {
+    sessionStorage.setItem(SESSION_DISMISS_KEY, "1");
     setOpen(false);
-  };
+  }, []);
 
   const allow = async () => {
     setBusy(true);
     try {
-      const reg =
-        (await navigator.serviceWorker.getRegistration("/sw.js")) ||
-        (await navigator.serviceWorker.register("/sw.js"));
-      const perm = await Notification.requestPermission();
-      if (perm !== "granted") {
-        if (perm === "denied") {
-          toast.error("Notifications blocked. Enable them in your browser settings.");
-        }
+      if (!pushSupported()) {
+        toast.error("Push notifications are not supported on this browser.");
         dismiss();
+        return;
+      }
+      let perm = Notification.permission;
+      if (perm === "default") perm = await Notification.requestPermission();
+      setPermission(perm);
+      if (perm !== "granted") {
+        toast.error(permissionHelpText());
         return;
       }
       if (!user) {
@@ -128,20 +138,7 @@ export function NotificationPrompt() {
         dismiss();
         return;
       }
-      const { publicKey } = await getVapidPublicKey();
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(publicKey),
-      });
-      const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
-      await savePushSubscription({
-        data: {
-          endpoint: json.endpoint!,
-          p256dh: json.keys!.p256dh!,
-          auth: json.keys!.auth!,
-          user_agent: navigator.userAgent.slice(0, 400),
-        },
-      });
+      await ensurePushSubscriptionSaved();
       toast.success("You're in! 🔔 We'll send you the tasty stuff.");
       dismiss();
     } catch (e: any) {
