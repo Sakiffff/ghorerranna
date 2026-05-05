@@ -174,9 +174,9 @@ export function NotificationPrompt() {
       await ensurePushSubscriptionSaved();
       toast.success("You're in! 🔔 We'll send you the tasty stuff.");
       dismiss();
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(e);
-      toast.error(e?.message || "Couldn't enable notifications");
+      toast.error(e instanceof Error ? e.message : "Couldn't enable notifications");
       dismiss();
     } finally {
       setBusy(false);
