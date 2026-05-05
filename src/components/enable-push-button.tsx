@@ -38,6 +38,19 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
       try {
         const reg = await navigator.serviceWorker.getRegistration("/sw.js");
         const sub = await reg?.pushManager.getSubscription();
+        if (sub && user) {
+          const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+          if (json.endpoint && json.keys?.p256dh && json.keys?.auth) {
+            await savePushSubscription({
+              data: {
+                endpoint: json.endpoint,
+                p256dh: json.keys.p256dh,
+                auth: json.keys.auth,
+                user_agent: navigator.userAgent.slice(0, 400),
+              },
+            });
+          }
+        }
         if (!cancelled) setStatus(sub ? "on" : "off");
       } catch {
         if (!cancelled) setStatus("off");
