@@ -23,10 +23,17 @@ self.addEventListener("push", (event) => {
     data: { url: data.url || "/" },
     vibrate: [80, 40, 80],
   };
-  event.waitUntil(self.registration.showNotification(title, options));
+  const tasks = [self.registration.showNotification(title, options)];
+  if (self.navigator && "setAppBadge" in self.navigator) {
+    tasks.push(self.navigator.setAppBadge(typeof data.badgeCount === "number" ? data.badgeCount : 1).catch(() => {}));
+  }
+  event.waitUntil(Promise.all(tasks));
 });
 
 self.addEventListener("notificationclick", (event) => {
+  if (self.navigator && "clearAppBadge" in self.navigator) {
+    self.navigator.clearAppBadge().catch(() => {});
+  }
   event.notification.close();
   const url = (event.notification.data && event.notification.data.url) || "/";
   event.waitUntil(
