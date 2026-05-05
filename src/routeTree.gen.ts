@@ -13,6 +13,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as RiderRouteImport } from './routes/rider'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as OffersRouteImport } from './routes/offers'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as CooksRouteImport } from './routes/cooks'
@@ -38,6 +39,11 @@ const RefundPolicyRoute = RefundPolicyRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrdersRoute = OrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OffersRoute = OffersRouteImport.update({
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/cooks': typeof CooksRoute
   '/faq': typeof FaqRoute
   '/offers': typeof OffersRoute
+  '/orders': typeof OrdersRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/rider': typeof RiderRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/cooks': typeof CooksRoute
   '/faq': typeof FaqRoute
   '/offers': typeof OffersRoute
+  '/orders': typeof OrdersRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/rider': typeof RiderRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/cooks': typeof CooksRoute
   '/faq': typeof FaqRoute
   '/offers': typeof OffersRoute
+  '/orders': typeof OrdersRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/rider': typeof RiderRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/cooks'
     | '/faq'
     | '/offers'
+    | '/orders'
     | '/privacy'
     | '/refund-policy'
     | '/rider'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/cooks'
     | '/faq'
     | '/offers'
+    | '/orders'
     | '/privacy'
     | '/refund-policy'
     | '/rider'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/cooks'
     | '/faq'
     | '/offers'
+    | '/orders'
     | '/privacy'
     | '/refund-policy'
     | '/rider'
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   CooksRoute: typeof CooksRoute
   FaqRoute: typeof FaqRoute
   OffersRoute: typeof OffersRoute
+  OrdersRoute: typeof OrdersRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
   RiderRoute: typeof RiderRoute
@@ -188,6 +201,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders': {
+      id: '/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof OrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/offers': {
@@ -242,6 +262,7 @@ const rootRouteChildren: RootRouteChildren = {
   CooksRoute: CooksRoute,
   FaqRoute: FaqRoute,
   OffersRoute: OffersRoute,
+  OrdersRoute: OrdersRoute,
   PrivacyRoute: PrivacyRoute,
   RefundPolicyRoute: RefundPolicyRoute,
   RiderRoute: RiderRoute,
