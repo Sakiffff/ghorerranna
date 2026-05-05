@@ -25,7 +25,7 @@ export function RiderTabBar({
         <div className="relative max-w-md mx-auto h-16 px-2 grid grid-cols-4 items-center">
           <Btn label="Home" icon={<Home className="w-5 h-5" />} active={active === "home"} onClick={() => onChange("home")} />
           <Btn label="Wallet" icon={<Wallet className="w-5 h-5" />} active={active === "wallet"} onClick={() => onChange("wallet")} />
-          <Btn label="Jobs" icon={<Bike className="w-5 h-5" />} active={active === "jobs"} onClick={() => onChange("jobs")} badge={jobsBadge} />
+          <Btn label="Deliveries" icon={<Bike className="w-5 h-5" />} active={active === "jobs"} onClick={() => onChange("jobs")} badge={jobsBadge} />
           <Btn label="Profile" icon={<UserIcon className="w-5 h-5" />} active={active === "profile"} onClick={() => onChange("profile")} />
         </div>
       </nav>
