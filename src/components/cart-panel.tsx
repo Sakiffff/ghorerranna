@@ -10,7 +10,7 @@ function EmptyCartIllustration() {
     <svg viewBox="0 0 200 160" className="w-44 h-36 mx-auto" aria-hidden>
       <defs>
         <linearGradient id="basketGrad" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="hsl(var(--mango, 38 95% 60%))" stopColor="#FFD27A" />
+          <stop offset="0%" stopColor="#FFD27A" />
           <stop offset="100%" stopColor="#E8A14B" />
         </linearGradient>
       </defs>
