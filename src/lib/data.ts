@@ -2,6 +2,11 @@ import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { ChefRow, DishRow, DishWithChef } from "./types";
 import { useAuth } from "./auth";
+import {
+  notifyChefsNewOrder,
+  notifyChefRiderAssigned,
+  notifyChefPickedUp,
+} from "@/server/notify.functions";
 
 export type OrderStatus = "Placed" | "Cooking" | "On the way" | "Delivered";
 export const ORDER_FLOW: OrderStatus[] = ["Placed", "Cooking", "On the way", "Delivered"];
@@ -543,6 +548,9 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string> {
       .eq("code", input.promoCode);
   }
 
+  // Notify chefs (housewives) — fire and forget
+  notifyChefsNewOrder({ data: { orderId: ord.id } }).catch(() => {});
+
   return ord.id;
 }
 
@@ -738,6 +746,8 @@ export async function claimJob(groupId: string, riderId: string) {
     })
     .eq("id", groupId);
   if (error) throw error;
+  const { data: r } = await supabase.from("riders").select("name").eq("id", riderId).maybeSingle();
+  notifyChefRiderAssigned({ data: { groupId, riderName: r?.name ?? undefined } }).catch(() => {});
 }
 
 export async function markPickedUp(groupId: string) {
@@ -750,6 +760,7 @@ export async function markPickedUp(groupId: string) {
     .eq("id", groupId);
   if (error) throw error;
   notifyCustomerForGroup(groupId, "Rider on the way 🛵", "Your order has been picked up and is heading to you.").catch(() => {});
+  notifyChefPickedUp({ data: { groupId } }).catch(() => {});
 }
 
 export async function adminReassignJob(groupId: string) {

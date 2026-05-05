@@ -21,6 +21,7 @@ import {
 import { toast } from "sonner";
 import { ShieldCheck, Loader2, ArrowLeft, Send } from "lucide-react";
 import { sendPushToUsers } from "@/server/push.functions";
+import { notifyChefPayoutPaid } from "@/server/notify.functions";
 import { LiveRiderMap } from "@/components/live-rider-map";
 import { RiderPayoutsCard } from "@/components/rider-payouts-card";
 import { DemandHeatmap } from "@/components/demand-heatmap";
@@ -653,7 +654,7 @@ type DeliveredGroup = {
   delivered_at: string | null;
   updated_at: string;
   order_id: string;
-  chef: { name: string; bkash_number: string } | null;
+  chef: { name: string; bkash_number: string; user_id: string } | null;
   order: { id: string; customer_name: string; phone: string | null } | null;
 };
 
@@ -682,7 +683,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
       supabase
         .from("order_groups")
         .select(
-          "id, chef_id, subtotal, delivered_at, updated_at, order_id, chef:chefs(name, bkash_number), order:orders(id, customer_name, phone)",
+          "id, chef_id, subtotal, delivered_at, updated_at, order_id, chef:chefs(name, bkash_number, user_id), order:orders(id, customer_name, phone)",
         )
         .eq("status", "Delivered")
         .order("delivered_at", { ascending: false }),
@@ -742,6 +743,11 @@ function PayoutsTab({ adminId }: { adminId: string }) {
     if (error) toast.error(error.message);
     else {
       toast.success(`Marked paid: ৳${net} → ${g.chef?.name}`);
+      if (g.chef?.user_id) {
+        notifyChefPayoutPaid({
+          data: { chef_user_ids: [g.chef.user_id], net_amount: net, order_count: 1 },
+        }).catch(() => {});
+      }
       load();
     }
   };
@@ -767,6 +773,13 @@ function PayoutsTab({ adminId }: { adminId: string }) {
     if (error) toast.error(error.message);
     else {
       toast.success(`Paid ${groups.length} orders`);
+      const userId = groups[0]?.chef?.user_id;
+      const totalNet = rows.reduce((s, r) => s + r.net_amount, 0);
+      if (userId) {
+        notifyChefPayoutPaid({
+          data: { chef_user_ids: [userId], net_amount: totalNet, order_count: groups.length },
+        }).catch(() => {});
+      }
       load();
     }
   };
