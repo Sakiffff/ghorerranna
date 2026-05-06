@@ -674,3 +674,39 @@ html[data-lang="bn"] .wordmark-stack .wordmark-en {
 @media (prefers-reduced-motion: reduce) {
   .animate-tab-progress { animation: none; }
 }
+
+/* Foodpanda-style overlay transitions */
+@keyframes overlay-fade-in {
+  0%   { opacity: 0; backdrop-filter: blur(0px); }
+  100% { opacity: 1; backdrop-filter: blur(6px); }
+}
+@keyframes overlay-fade-out {
+  0%   { opacity: 1; backdrop-filter: blur(6px); }
+  100% { opacity: 0; backdrop-filter: blur(0px); }
+}
+@keyframes overlay-content-rise {
+  0%   { opacity: 0; transform: translateY(8px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes overlay-content-fall {
+  0%   { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(6px) scale(0.97); }
+}
+.animate-overlay-in {
+  animation: overlay-fade-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-overlay-out {
+  animation: overlay-fade-out 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.animate-overlay-content-in {
+  animation: overlay-content-rise 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-overlay-content-out {
+  animation: overlay-content-fall 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-overlay-in,
+  .animate-overlay-out,
+  .animate-overlay-content-in,
+  .animate-overlay-content-out { animation: none; }
+}

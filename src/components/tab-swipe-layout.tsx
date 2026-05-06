@@ -183,7 +183,7 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     <>
       {showSkeleton && <TabTopProgress />}
       {children}
-      {showSkeleton && <TabPendingSkeleton />}
+      <TabPendingSkeleton show={showSkeleton} />
     </>
   );
 
@@ -212,14 +212,37 @@ function TabTopProgress() {
   );
 }
 
-function TabPendingSkeleton() {
+function TabPendingSkeleton({ show }: { show: boolean }) {
+  const [mounted, setMounted] = useState(show);
+  const [exiting, setExiting] = useState(false);
+
+  useEffect(() => {
+    if (show) {
+      setMounted(true);
+      setExiting(false);
+      return;
+    }
+    if (mounted) {
+      setExiting(true);
+      const t = window.setTimeout(() => {
+        setMounted(false);
+        setExiting(false);
+      }, 200);
+      return () => window.clearTimeout(t);
+    }
+  }, [show, mounted]);
+
+  if (!mounted) return null;
+
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-background/80 backdrop-blur-sm animate-fade-in"
+      className={`fixed inset-0 z-[70] flex items-center justify-center bg-background/70 ${exiting ? "animate-overlay-out" : "animate-overlay-in"}`}
       aria-live="polite"
-      aria-busy="true"
+      aria-busy={!exiting}
     >
-      <span className="h-8 w-8 rounded-full border-2 border-foreground/15 border-t-primary animate-spin" />
+      <div className={exiting ? "animate-overlay-content-out" : "animate-overlay-content-in"}>
+        <span className="block h-9 w-9 rounded-full border-2 border-foreground/15 border-t-primary animate-spin" />
+      </div>
     </div>
   );
 }
