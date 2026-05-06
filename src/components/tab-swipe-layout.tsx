@@ -183,7 +183,7 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     <>
       {showSkeleton && <TabTopProgress />}
       {children}
-      <TabPendingSkeleton show={showSkeleton} />
+      <TabPendingSkeleton show={showSkeleton} target={navLoader.target} />
     </>
   );
 
