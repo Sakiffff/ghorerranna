@@ -1862,7 +1862,7 @@ function ChefsGrid({
           <div className="min-w-0">
             <div className="text-leaf font-semibold text-sm uppercase tracking-widest mb-2">Cooking near you</div>
             <h2 className="font-display font-black text-4xl md:text-5xl text-cocoa leading-tight">
-              {showingDemoFallback ? "Preview kitchen" : "Today's home kitchens"}
+              {isEmpty ? "No kitchens yet" : "Today's home kitchens"}
             </h2>
           </div>
           {search && (
