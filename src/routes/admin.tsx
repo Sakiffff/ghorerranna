@@ -24,6 +24,7 @@ import { sendPushToUsers } from "@/server/push.functions";
 import { notifyChefPayoutPaid } from "@/server/notify.functions";
 import { LiveRiderMap } from "@/components/live-rider-map";
 import { RiderPayoutsCard } from "@/components/rider-payouts-card";
+import { ChefPayoutsCard } from "@/components/chef-payouts-card";
 import { DemandHeatmap } from "@/components/demand-heatmap";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { AdminShiftsCard } from "@/components/admin-shifts-card";
