@@ -292,8 +292,18 @@ export async function advanceGroupStatus(groupId: string, current: OrderStatus) 
   const { error } = await supabase.from("order_groups").update({ status: next }).eq("id", groupId);
   if (error) throw error;
   if (next === "Cooking") {
-    // Fire-and-forget auto-broadcast to nearby riders
     broadcastJobToRiders(groupId).catch(console.error);
+  }
+  // Notify customer of status change
+  if (next === "Cooking" || next === "On the way" || next === "Delivered") {
+    const { data: g } = await supabase
+      .from("order_groups")
+      .select("chef:chefs(name), rider:riders(name)")
+      .eq("id", groupId)
+      .maybeSingle();
+    const chefName = (g as { chef?: { name?: string } } | null)?.chef?.name;
+    const riderName = (g as { rider?: { name?: string } } | null)?.rider?.name;
+    notifyCustomerStatusChange({ data: { groupId, status: next, chefName, riderName } }).catch(() => {});
   }
   return next;
 }
