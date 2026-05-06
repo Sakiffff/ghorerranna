@@ -1817,6 +1817,7 @@ function ChefsGrid({
   onSelectChef,
   onAdd,
   onClearFilters,
+  cuisine,
 }: {
   items: DishWithChef[];
   allChefs: ChefRow[];
@@ -1835,6 +1836,7 @@ function ChefsGrid({
   onSelectChef: (c: ChefRow) => void;
   onAdd: (d: DishWithChef) => void;
   onClearFilters: () => void;
+  cuisine: Cuisine | "All";
 }) {
   const filters: Filter[] = ["All", "Breakfast", "Lunch", "Dinner", "Snack", "Under ৳200", "Top rated"];
   const filterIcons: Partial<Record<Filter, React.ComponentType<{ className?: string }>>> = {
@@ -1843,8 +1845,9 @@ function ChefsGrid({
     Dinner: Moon,
     Snack: Cookie,
   };
-  const displayItems = items.length === 0 ? DEMO_DISHES : items;
-  const showingDemoFallback = items.length === 0;
+  const displayItems = items;
+  const isEmpty = items.length === 0;
+  const emptyLabel = cuisine !== "All" ? cuisine : search ? `"${search}"` : "your filters";
   const toggleDietary = (t: string) => {
     const n = new Set(dietary);
     if (n.has(t)) n.delete(t);
