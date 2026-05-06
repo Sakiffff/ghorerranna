@@ -21,6 +21,7 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
   const navigate = useNavigate();
   const [promo, setPromo] = useState("");
   const delivery = cart.length > 0 ? 60 : 0;
+  const platformFee = cart.length > 0 ? 9 : 0;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-primary via-mango to-turmeric">
@@ -123,9 +124,13 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
                 <span>Delivery</span>
                 <span className="text-cocoa font-semibold">৳{delivery}</span>
               </div>
+              <div className="flex justify-between text-sm text-muted-foreground">
+                <span>Platform fee</span>
+                <span className="text-cocoa font-semibold">৳{platformFee}</span>
+              </div>
               <div className="border-t border-dashed border-border pt-3 flex justify-between items-center">
                 <span className="font-display font-black text-lg text-cocoa">Total</span>
-                <span className="font-display font-black text-2xl text-primary">৳{cartTotal + delivery}</span>
+                <span className="font-display font-black text-2xl text-primary">৳{cartTotal + delivery + platformFee}</span>
               </div>
             </div>
 
@@ -133,7 +138,7 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
               onClick={onCheckout}
               className="w-full bg-cocoa hover:bg-cocoa/90 text-cream font-bold py-6 rounded-full text-base mt-5 shadow-lg flex items-center gap-2 justify-center"
             >
-              <Smartphone className="w-5 h-5" /> Checkout · ৳{cartTotal + delivery}
+              <Smartphone className="w-5 h-5" /> Checkout · ৳{cartTotal + delivery + platformFee}
             </Button>
           </div>
         )}

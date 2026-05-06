@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      chef_payout_requests: {
+        Row: {
+          admin_notes: string | null
+          amount: number
+          bkash_number: string
+          bkash_trx_id: string | null
+          chef_id: string
+          id: string
+          paid_at: string | null
+          paid_by: string | null
+          requested_at: string
+          status: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          amount: number
+          bkash_number: string
+          bkash_trx_id?: string | null
+          chef_id: string
+          id?: string
+          paid_at?: string | null
+          paid_by?: string | null
+          requested_at?: string
+          status?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          amount?: number
+          bkash_number?: string
+          bkash_trx_id?: string | null
+          chef_id?: string
+          id?: string
+          paid_at?: string | null
+          paid_by?: string | null
+          requested_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
       chef_payouts: {
         Row: {
           bkash_trx_id: string | null
@@ -485,6 +524,7 @@ export type Database = {
           id: string
           location: string
           phone: string | null
+          platform_fee: number
           promo_code: string | null
           total: number
           trx_id: string
@@ -503,6 +543,7 @@ export type Database = {
           id?: string
           location: string
           phone?: string | null
+          platform_fee?: number
           promo_code?: string | null
           total: number
           trx_id: string
@@ -521,6 +562,7 @@ export type Database = {
           id?: string
           location?: string
           phone?: string | null
+          platform_fee?: number
           promo_code?: string | null
           total?: number
           trx_id?: string

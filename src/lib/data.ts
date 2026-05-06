@@ -518,6 +518,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string> {
       trx_id: input.trxId,
       total,
       delivery_fee: input.deliveryFee,
+      platform_fee: 9,
       delivery_method: input.deliveryMethod,
       phone: input.phone,
       address_area: input.addressArea,

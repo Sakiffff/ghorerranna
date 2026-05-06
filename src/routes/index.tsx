@@ -75,6 +75,7 @@ import { OffersSheet } from "@/components/offers-sheet";
 import { AccountSheet } from "@/components/account-sheet";
 import { useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
+import { getAdminBkash } from "@/server/config.functions";
 import heroThali from "@/assets/hero-thali.jpg";
 import demoBiriyani from "@/assets/demo-biriyani.jpg";
 import demoIlish from "@/assets/demo-ilish.jpg";
@@ -2480,6 +2481,7 @@ function CartSheet({
   onCheckout: () => void;
 }) {
   const delivery = cart.length > 0 ? 60 : 0;
+  const platformFee = cart.length > 0 ? 9 : 0;
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full sm:max-w-md flex flex-col">
@@ -2539,15 +2541,19 @@ function CartSheet({
                 <span>Delivery</span>
                 <span>৳{delivery}</span>
               </div>
+              <div className="flex justify-between text-sm text-muted-foreground">
+                <span>Platform fee</span>
+                <span>৳{platformFee}</span>
+              </div>
               <div className="flex justify-between font-display font-black text-xl text-cocoa pt-2 border-t border-border">
                 <span>Total</span>
-                <span>৳{total + delivery}</span>
+                <span>৳{total + delivery + platformFee}</span>
               </div>
               <Button
                 onClick={onCheckout}
-                className="w-full bg-[#E2136E] hover:bg-[#c5105f] text-white font-bold py-6 rounded-full text-base mt-2 flex items-center gap-2 justify-center"
+                className="w-full bg-cocoa hover:bg-cocoa/90 text-cream font-bold py-6 rounded-full text-base mt-2 flex items-center gap-2 justify-center"
               >
-                <Smartphone className="w-5 h-5" /> Pay with bKash · ৳{total + delivery}
+                <Smartphone className="w-5 h-5" /> Checkout · ৳{total + delivery + platformFee}
               </Button>
             </div>
           </SheetFooter>
@@ -2591,28 +2597,23 @@ function CheckoutDialog({
   const [road, setRoad] = useState("");
   const [house, setHouse] = useState("");
   const [landmark, setLandmark] = useState("");
-  const [copied, setCopied] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [adminBkash, setAdminBkash] = useState<string>("");
   const delivery = cart.length > 0 ? 60 : 0;
-  const grand = total + delivery;
+  const platformFee = cart.length > 0 ? 9 : 0;
+  const grand = total + delivery + platformFee;
 
-  const groups = useMemo(() => {
-    const map = new Map<string, { chef: string; bkash: string; items: CartItem[]; subtotal: number }>();
-    for (const item of cart) {
-      const key = `${item.chef.name}|${item.chef.bkash_number}`;
-      const g = map.get(key) ?? { chef: item.chef.name, bkash: item.chef.bkash_number, items: [], subtotal: 0 };
-      g.items.push(item);
-      g.subtotal += item.dish.price * item.qty;
-      map.set(key, g);
-    }
-    return Array.from(map.values());
-  }, [cart]);
+  useEffect(() => {
+    if (!open) return;
+    getAdminBkash().then((r) => setAdminBkash(r.number)).catch(() => {});
+  }, [open]);
 
-  const copy = async (n: string) => {
+  const copy = async () => {
     try {
-      await navigator.clipboard.writeText(n.replace(/[^0-9]/g, ""));
-      setCopied(n);
+      await navigator.clipboard.writeText(adminBkash.replace(/[^0-9]/g, ""));
+      setCopied(true);
       toast.success("bKash number copied");
-      setTimeout(() => setCopied(null), 1500);
+      setTimeout(() => setCopied(false), 1500);
     } catch {
       toast.error("Could not copy");
     }
@@ -2673,7 +2674,7 @@ function CheckoutDialog({
                 }`}
               >
                 <div className="font-display font-bold text-[#E2136E]">bKash</div>
-                <div className="text-xs text-muted-foreground">Pay each chef directly now</div>
+                <div className="text-xs text-muted-foreground">Pay now via bKash</div>
               </button>
             </div>
           </div>
@@ -2718,34 +2719,33 @@ function CheckoutDialog({
             </div>
           </div>
 
-          {/* bKash payment instructions */}
+          {/* bKash payment instructions — single admin number */}
           {method === "bkash" && (
             <div className="space-y-2">
-              <div className="text-xs text-muted-foreground">Send to each chef's bKash, then enter the Transaction ID below.</div>
-              {groups.map((g) => (
-                <div key={g.bkash} className="rounded-2xl border border-border bg-cream p-3">
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <div>
-                      <div className="text-xs text-muted-foreground">Pay to</div>
-                      <div className="font-display font-bold text-cocoa">{g.chef}</div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-xs text-muted-foreground">Subtotal</div>
-                      <div className="font-display font-black text-cocoa">৳{g.subtotal}</div>
-                    </div>
+              <div className="rounded-2xl border border-border bg-cream p-3">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <div>
+                    <div className="text-xs text-muted-foreground">Send payment to</div>
+                    <div className="font-display font-bold text-cocoa">Ghorer Ranna</div>
                   </div>
-                  <button
-                    onClick={() => copy(g.bkash)}
-                    className="w-full flex items-center justify-between gap-2 bg-background border border-dashed border-[#E2136E] rounded-xl px-3 py-2 hover:bg-[#E2136E]/5"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Smartphone className="w-4 h-4 text-[#E2136E]" />
-                      <span className="font-mono font-bold text-cocoa tracking-wide">{g.bkash}</span>
-                    </div>
-                    {copied === g.bkash ? <Check className="w-4 h-4 text-leaf" /> : <Copy className="w-4 h-4 text-muted-foreground" />}
-                  </button>
+                  <div className="text-right">
+                    <div className="text-xs text-muted-foreground">Amount</div>
+                    <div className="font-display font-black text-cocoa">৳{grand}</div>
+                  </div>
                 </div>
-              ))}
+                <button
+                  onClick={copy}
+                  disabled={!adminBkash}
+                  className="w-full flex items-center justify-between gap-2 bg-background border border-dashed border-[#E2136E] rounded-xl px-3 py-2 hover:bg-[#E2136E]/5 disabled:opacity-50"
+                >
+                  <div className="flex items-center gap-2">
+                    <Smartphone className="w-4 h-4 text-[#E2136E]" />
+                    <span className="font-mono font-bold text-cocoa tracking-wide">{adminBkash || "Loading…"}</span>
+                  </div>
+                  {copied ? <Check className="w-4 h-4 text-leaf" /> : <Copy className="w-4 h-4 text-muted-foreground" />}
+                </button>
+                <p className="text-[11px] text-muted-foreground mt-2">Send Money to this bKash, then paste the Transaction ID below.</p>
+              </div>
               <div>
                 <Label htmlFor="trx">bKash Transaction ID</Label>
                 <Input id="trx" value={trxId} onChange={(e) => setTrxId(e.target.value)} placeholder="e.g. 9F7HX2K3LM" className="font-mono tracking-wider" />
@@ -2762,6 +2762,10 @@ function CheckoutDialog({
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Delivery {method === "cod" ? "(pay rider)" : ""}</span>
               <span className="font-semibold text-cocoa">৳{delivery}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Platform fee</span>
+              <span className="font-semibold text-cocoa">৳{platformFee}</span>
             </div>
             <div className="flex justify-between font-display font-black text-lg text-cocoa">
               <span>Grand total</span>
