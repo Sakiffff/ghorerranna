@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState, ReactNode } from "react";
 import { useLocation, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
+import { FryingLoader } from "@/components/branded-loader";
 
 const TAB_ORDER = ["/", "/offers", "/cart", "/orders", "/account"] as const;
 
@@ -152,6 +153,7 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
       <>
         {showIndicator && <TabTopProgress />}
         {children}
+        {showIndicator && showSkeleton && <TabPendingSkeleton path={pendingPath} />}
       </>
     );
   }
@@ -182,15 +184,16 @@ function TabTopProgress() {
   );
 }
 
-/** Minimal loading overlay — only appears if the load takes >220ms. */
+/** Full-screen branded loading overlay for non-tab navigations. */
 function TabPendingSkeleton({ path: _path }: { path: string }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-background animate-fade-in"
       aria-live="polite"
       aria-busy="true"
     >
-      <Loader2 className="h-9 w-9 animate-spin text-primary" strokeWidth={2.25} />
+      <FryingLoader size={140} />
+      <p className="mt-6 font-display text-base text-cocoa/80">Just a moment…</p>
     </div>
   );
 }
