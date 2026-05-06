@@ -2480,6 +2480,7 @@ function CartSheet({
   onCheckout: () => void;
 }) {
   const delivery = cart.length > 0 ? 60 : 0;
+  const platformFee = cart.length > 0 ? 9 : 0;
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full sm:max-w-md flex flex-col">
@@ -2539,15 +2540,19 @@ function CartSheet({
                 <span>Delivery</span>
                 <span>৳{delivery}</span>
               </div>
+              <div className="flex justify-between text-sm text-muted-foreground">
+                <span>Platform fee</span>
+                <span>৳{platformFee}</span>
+              </div>
               <div className="flex justify-between font-display font-black text-xl text-cocoa pt-2 border-t border-border">
                 <span>Total</span>
-                <span>৳{total + delivery}</span>
+                <span>৳{total + delivery + platformFee}</span>
               </div>
               <Button
                 onClick={onCheckout}
-                className="w-full bg-[#E2136E] hover:bg-[#c5105f] text-white font-bold py-6 rounded-full text-base mt-2 flex items-center gap-2 justify-center"
+                className="w-full bg-cocoa hover:bg-cocoa/90 text-cream font-bold py-6 rounded-full text-base mt-2 flex items-center gap-2 justify-center"
               >
-                <Smartphone className="w-5 h-5" /> Pay with bKash · ৳{total + delivery}
+                <Smartphone className="w-5 h-5" /> Checkout · ৳{total + delivery + platformFee}
               </Button>
             </div>
           </SheetFooter>
