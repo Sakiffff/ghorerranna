@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
-import { useChefOrders } from "@/lib/data";
+import { useChefOrders, useMyRider } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
-import { Bell, ChefHat, LogOut, Pencil, ChevronRight, BadgeCheck } from "lucide-react";
+import { Bell, ChefHat, LogOut, Pencil, ChevronRight, BadgeCheck, Bike } from "lucide-react";
 import { EnablePushButton } from "@/components/enable-push-button";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -23,14 +23,18 @@ type Notif = {
 export function AccountPanel({
   onOpenChefDash,
   onBecomeChef,
+  onOpenRiderDash,
 }: {
   onOpenChefDash?: () => void;
   onBecomeChef?: () => void;
+  onOpenRiderDash?: () => void;
 }) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { myChefs } = useChefOrders();
+  const { rider } = useMyRider();
   const isChef = myChefs.length > 0;
+  const isRider = !!rider;
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [notifs, setNotifs] = useState<Notif[]>([]);
   const [tab, setTab] = useState<"account" | "notifications">("account");
@@ -103,8 +107,13 @@ export function AccountPanel({
             <div className="font-display font-bold text-cocoa text-lg truncate">{shownName}</div>
             <div className="text-xs text-muted-foreground truncate">{user?.email}</div>
             {isChef && (
-              <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold bg-leaf/15 text-leaf border border-leaf/30 rounded-full px-2 py-0.5">
+              <span className="mt-1 mr-1 inline-flex items-center gap-1 text-[10px] font-bold bg-leaf/15 text-leaf border border-leaf/30 rounded-full px-2 py-0.5">
                 <ChefHat className="w-3 h-3" /> Home Chef
+              </span>
+            )}
+            {isRider && (
+              <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold bg-mango/15 text-mango border border-mango/30 rounded-full px-2 py-0.5">
+                <Bike className="w-3 h-3" /> Rider
               </span>
             )}
           </div>
@@ -141,6 +150,9 @@ export function AccountPanel({
               onOpenChefDash && <Row icon={<ChefHat className="w-4 h-4" />} label="Chef dashboard" sub="Manage your kitchen & orders" onClick={onOpenChefDash} />
             ) : (
               onBecomeChef && <Row icon={<ChefHat className="w-4 h-4" />} label="Become a Home Chef" sub="List your kitchen on Ghorer Ranna" highlight onClick={onBecomeChef} />
+            )}
+            {isRider && onOpenRiderDash && (
+              <Row icon={<Bike className="w-4 h-4" />} label="Rider dashboard" sub="View jobs, earnings & shifts" onClick={onOpenRiderDash} />
             )}
             <Row icon={<BadgeCheck className="w-4 h-4" />} label="Notifications" sub={unread > 0 ? `${unread} unread` : "All caught up"} onClick={() => { setTab("notifications"); markAllRead(); }} />
             <div className="pt-1 px-2"><EnablePushButton /></div>
