@@ -861,7 +861,7 @@ function Nav({
 
           {/* Right-side actions — fade out on mobile when scrolled */}
           <div
-            className={`flex items-center gap-1 sm:gap-2 shrink-0 min-w-0 overflow-hidden transition-all duration-300 ease-out ${
+            className={`flex items-center gap-1 sm:gap-2 shrink-0 min-w-0 overflow-hidden transition-[max-width,opacity] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[max-width,opacity] ${
               scrolled ? "max-w-0 opacity-0 md:max-w-none md:opacity-100" : "max-w-[260px] opacity-100"
             }`}
             aria-hidden={scrolled}
