@@ -920,7 +920,7 @@ function Nav({
 
         {/* Mobile search row — collapses on scroll */}
         <div
-          className={`md:hidden flex items-center gap-2 overflow-hidden transition-all duration-300 ease-out ${
+          className={`md:hidden flex items-center gap-2 overflow-hidden transition-[max-height,margin-top,opacity] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[max-height,opacity] ${
             scrolled ? "max-h-0 mt-0 opacity-0 pointer-events-none" : "max-h-20 mt-2.5 opacity-100"
           }`}
           aria-hidden={scrolled}
