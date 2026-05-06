@@ -471,7 +471,7 @@ function Index() {
     <div className="min-h-screen bg-background text-foreground">
       <ChefSignupDialog open={chefSignupOpenGlobal} onOpenChange={setChefSignupOpenGlobal} />
       {/* Sentinel observed by Nav to toggle compact header — placed at the very top of scroll content */}
-      <div id="header-sentinel" aria-hidden className="h-px w-full pointer-events-none" />
+      <div id="header-sentinel" aria-hidden className="h-20 w-full pointer-events-none absolute top-0 left-0 -z-10" />
       <div className="sticky top-0 z-50">
         {!user && !authLoading && (
           <Link
