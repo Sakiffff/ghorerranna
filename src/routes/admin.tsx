@@ -951,6 +951,8 @@ function PayoutsTab({ adminId }: { adminId: string }) {
           </TableBody>
         </Table>
       </Card>
+
+      <ChefPayoutsCard adminId={adminId} />
     </div>
   );
 }
