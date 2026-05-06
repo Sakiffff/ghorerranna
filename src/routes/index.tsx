@@ -576,6 +576,7 @@ function Index() {
         onSelect={setSelected}
         onSelectChef={setProfileChef}
         onAdd={addToCart}
+        cuisine={cuisine}
         onClearFilters={() => {
           setSearch("");
           setCuisine("All");
