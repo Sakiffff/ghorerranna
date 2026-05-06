@@ -2454,7 +2454,8 @@ function DishDialog({
             </>
           );
         })()}
-      </DialogContent>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
     </Dialog>
   );
 }
