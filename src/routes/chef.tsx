@@ -178,6 +178,7 @@ function HomeTab({
     return done.filter((r) => new Date(r.group.updated_at).toDateString() === today).reduce((s, r) => s + r.group.subtotal, 0);
   }, [done]);
 
+  const navigate = useNavigate();
   return (
     <main className="pb-4">
       <section className="relative overflow-hidden bg-gradient-to-br from-leaf via-leaf/85 to-cocoa text-cream">
@@ -185,9 +186,14 @@ function HomeTab({
         <div className="absolute -bottom-12 -right-10 w-56 h-56 rounded-full bg-turmeric/25 blur-3xl pointer-events-none" />
         <div className="relative px-5 pt-5 pb-24">
           <div className="flex items-center justify-between">
-            <Link to="/" className="w-9 h-9 grid place-items-center rounded-full bg-cream/15 hover:bg-cream/25 transition-colors" aria-label="Back">
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/" })}
+              className="w-9 h-9 grid place-items-center rounded-full bg-cream/15 hover:bg-cream/25 active:bg-cream/30 transition-colors touch-manipulation"
+              aria-label="Back to home"
+            >
               <ArrowLeft className="w-5 h-5" />
-            </Link>
+            </button>
             <img src={logo} alt="Ghorer Ranna" className="h-7 w-7 rounded-md object-contain" />
             <button className="w-9 h-9 grid place-items-center rounded-full bg-cream/15 hover:bg-cream/25 transition-colors" aria-label="Notifications">
               <Bell className="w-5 h-5" />

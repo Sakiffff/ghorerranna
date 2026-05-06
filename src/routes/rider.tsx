@@ -24,7 +24,7 @@ import {
   Bell,
   ChevronRight,
   Star,
-  Menu,
+  
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -162,6 +162,7 @@ function HomeTab({
   onSignOut: () => void;
   onGoJobs: () => void;
 }) {
+  const navigate = useNavigate();
   const done = mine.filter((j) => j.status === "Delivered");
   const todayEarnings = done.reduce((s, j) => s + j.order.delivery_fee, 0);
   const lifetimeEarnings = useMemo(() => done.reduce((s, j) => s + j.order.delivery_fee, 0), [done]);
@@ -179,8 +180,14 @@ function HomeTab({
         <div className="absolute -bottom-12 -right-10 w-56 h-56 rounded-full bg-leaf/20 blur-3xl pointer-events-none" />
         <div className="relative px-5 pt-5 pb-24">
           <div className="flex items-center justify-between">
-            <button className="w-9 h-9 grid place-items-center rounded-full bg-cocoa/10 hover:bg-cocoa/20 transition-colors" aria-label="Menu">
-              <Menu className="w-5 h-5" />
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/" })}
+              className="inline-flex items-center gap-1 h-9 px-3 rounded-full bg-cocoa/10 hover:bg-cocoa/20 active:bg-cocoa/25 transition-colors touch-manipulation text-xs font-bold text-cocoa"
+              aria-label="Back to home"
+            >
+              <ArrowLeft className="w-4 h-4" strokeWidth={2.5} />
+              <span>Back</span>
             </button>
             <button className="relative w-9 h-9 grid place-items-center rounded-full bg-cocoa/10 hover:bg-cocoa/20 transition-colors" aria-label="Notifications">
               <Bell className="w-5 h-5" />

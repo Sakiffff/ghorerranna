@@ -67,15 +67,20 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     }
   }, [location.pathname, routerState.status, isTabRoute]);
 
-  // Delay the skeleton overlay so fast loads never flash it.
+  // Show overlay immediately for non-tab routes (heavier loads, no instant swap).
+  // Tab-to-tab nav still gets the brief 120ms delay so we don't flash for fast swaps.
   useEffect(() => {
     if (!showIndicator) {
       setShowSkeleton(false);
       return;
     }
+    if (!targetIsTab) {
+      setShowSkeleton(true);
+      return;
+    }
     const t = window.setTimeout(() => setShowSkeleton(true), 120);
     return () => window.clearTimeout(t);
-  }, [showIndicator, pendingPath]);
+  }, [showIndicator, pendingPath, targetIsTab]);
 
   const startX = useRef<number | null>(null);
   const startY = useRef<number | null>(null);
