@@ -470,6 +470,8 @@ function Index() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <ChefSignupDialog open={chefSignupOpenGlobal} onOpenChange={setChefSignupOpenGlobal} />
+      {/* Sentinel observed by Nav to toggle compact header — placed at the very top of scroll content */}
+      <div id="header-sentinel" aria-hidden className="h-px w-full pointer-events-none" />
       <div className="sticky top-0 z-50">
         {!user && !authLoading && (
           <Link
@@ -725,26 +727,25 @@ function Nav({
   const shortLocation = location.split(",")[0]?.trim() || location;
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    let raf = 0;
-    const ENTER = 80; // scroll past this to collapse
-    const EXIT = 20;  // scroll above this to expand (hysteresis prevents flicker)
-    const update = () => {
-      raf = 0;
-      const y = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-      setScrolled((prev) => (prev ? y > EXIT : y > ENTER));
-    };
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    document.addEventListener("scroll", onScroll, { passive: true, capture: true });
-    return () => {
-      if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      document.removeEventListener("scroll", onScroll, { capture: true } as any);
-    };
+    // Use IntersectionObserver on a sentinel placed at the very top of the page.
+    // When the sentinel leaves the viewport (accounting for an 80px offset),
+    // the header collapses. When it re-enters, the header expands. This is
+    // event-driven (no scroll handler), so it never flickers near the threshold.
+    const sentinel = document.getElementById("header-sentinel");
+    if (!sentinel) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        // Not intersecting → user has scrolled past the trigger zone
+        setScrolled(!entry.isIntersecting);
+      },
+      {
+        // Negative top margin shifts the trigger ~80px down from the top edge
+        rootMargin: "-80px 0px 0px 0px",
+        threshold: 0,
+      },
+    );
+    io.observe(sentinel);
+    return () => io.disconnect();
   }, []);
 
   // Build autocomplete suggestions: dishes, chefs, areas
