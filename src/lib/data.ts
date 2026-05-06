@@ -6,6 +6,8 @@ import {
   notifyChefsNewOrder,
   notifyChefRiderAssigned,
   notifyChefPickedUp,
+  notifyRidersJobOffered,
+  notifyCustomerStatusChange,
 } from "@/server/notify.functions";
 
 export type OrderStatus = "Placed" | "Cooking" | "On the way" | "Delivered";
