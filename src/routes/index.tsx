@@ -11,6 +11,7 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -2173,13 +2174,16 @@ function DishDialog({
         if (!o) onClose();
       }}
     >
-      <DialogContent
-        ref={contentRef}
-        onTouchMove={onDragMove}
-        onTouchEnd={onDragEnd}
-        onTouchCancel={onDragEnd}
-        className="max-w-xl p-0 overflow-hidden max-h-[100vh] sm:max-h-[92vh] h-[100vh] sm:h-auto rounded-none sm:rounded-3xl border-0 shadow-2xl bg-cocoa flex flex-col gap-0 top-auto bottom-0 left-1/2 -translate-x-1/2 translate-y-0 !slide-in-from-left-0 !slide-in-from-top-0 !slide-out-to-left-0 !slide-out-to-top-0 !zoom-in-100 !zoom-out-100 data-[state=open]:!animate-dish-slide-up data-[state=closed]:!animate-dish-slide-down touch-pan-y"
-      >
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/70 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+        <DialogPrimitive.Content
+          ref={contentRef}
+          onTouchMove={onDragMove}
+          onTouchEnd={onDragEnd}
+          onTouchCancel={onDragEnd}
+          style={{ left: "50%", transform: "translateX(-50%)" }}
+          className="fixed z-50 w-full max-w-xl p-0 overflow-hidden max-h-[100vh] sm:max-h-[92vh] h-[100vh] sm:h-auto rounded-none sm:rounded-3xl border-0 shadow-2xl bg-cocoa flex flex-col gap-0 top-auto bottom-0 data-[state=open]:animate-dish-slide-up data-[state=closed]:animate-dish-slide-down touch-pan-y"
+        >
         {dish && (() => {
           const av = getAvailability(dish.chef);
           const closed = av.state === "closed" || av.state === "cutoff_passed";
@@ -2450,7 +2454,8 @@ function DishDialog({
             </>
           );
         })()}
-      </DialogContent>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
     </Dialog>
   );
 }
