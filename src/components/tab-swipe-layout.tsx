@@ -94,8 +94,19 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(t);
   }, [navLoader.target, navLoader.startedAt]);
 
-  // Stays up while the store has a target — only the effect above clears it.
-  const showSkeleton = !!navLoader.target;
+  // Only show the overlay if loading actually takes noticeable time (>180ms).
+  // Fast tab switches (cached routes) won't flash a loader.
+  const [showSkeleton, setShowSkeleton] = useState(false);
+  useEffect(() => {
+    if (!navLoader.target) { setShowSkeleton(false); return; }
+    const elapsed = Date.now() - navLoader.startedAt;
+    const delay = Math.max(0, 180 - elapsed);
+    const t = window.setTimeout(() => setShowSkeleton(true), delay);
+    return () => window.clearTimeout(t);
+  }, [navLoader.target, navLoader.startedAt]);
+  useEffect(() => {
+    if (!navLoader.target) setShowSkeleton(false);
+  }, [navLoader.target]);
 
   const startX = useRef<number | null>(null);
   const startY = useRef<number | null>(null);
