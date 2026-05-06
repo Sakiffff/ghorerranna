@@ -6,6 +6,8 @@ import {
   notifyChefsNewOrder,
   notifyChefRiderAssigned,
   notifyChefPickedUp,
+  notifyRidersJobOffered,
+  notifyCustomerStatusChange,
 } from "@/server/notify.functions";
 
 export type OrderStatus = "Placed" | "Cooking" | "On the way" | "Delivered";
@@ -290,8 +292,18 @@ export async function advanceGroupStatus(groupId: string, current: OrderStatus) 
   const { error } = await supabase.from("order_groups").update({ status: next }).eq("id", groupId);
   if (error) throw error;
   if (next === "Cooking") {
-    // Fire-and-forget auto-broadcast to nearby riders
     broadcastJobToRiders(groupId).catch(console.error);
+  }
+  // Notify customer of status change
+  if (next === "Cooking" || next === "On the way" || next === "Delivered") {
+    const { data: g } = await supabase
+      .from("order_groups")
+      .select("chef:chefs(name), rider:riders(name)")
+      .eq("id", groupId)
+      .maybeSingle();
+    const chefName = (g as { chef?: { name?: string } } | null)?.chef?.name;
+    const riderName = (g as { rider?: { name?: string } } | null)?.rider?.name;
+    notifyCustomerStatusChange({ data: { groupId, status: next, chefName, riderName } }).catch(() => {});
   }
   return next;
 }
@@ -335,6 +347,19 @@ export async function broadcastJobToRiders(groupId: string, round = 1): Promise<
     .from("order_groups")
     .update({ offered_to: offered, offer_round: round, offer_expires_at: expires })
     .eq("id", groupId);
+
+  // Push to offered riders
+  if (offered.length > 0) {
+    const { data: gd } = await supabase
+      .from("order_groups")
+      .select("chef:chefs(name, area), order:orders(delivery_fee)")
+      .eq("id", groupId)
+      .maybeSingle();
+    const chefName = (gd as { chef?: { name?: string } } | null)?.chef?.name;
+    const area = (gd as { chef?: { area?: string } } | null)?.chef?.area;
+    const fee = (gd as { order?: { delivery_fee?: number } } | null)?.order?.delivery_fee;
+    notifyRidersJobOffered({ data: { groupId, riderIds: offered, chefName, area, fee } }).catch(() => {});
+  }
 
   // Schedule fallback
   setTimeout(async () => {
