@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
+import { startNavLoader } from "@/lib/nav-loader";
 
 export function GlobalTabBar() {
   const navigate = useNavigate();
