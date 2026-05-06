@@ -137,6 +137,69 @@ export const notifyChefPickedUp = createServerFn({ method: "POST" })
     return { notified: 1 };
   });
 
+/** Notify riders that a job has been offered to them. */
+export const notifyRidersJobOffered = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({
+      groupId: z.string().uuid(),
+      riderIds: z.array(z.string().uuid()).min(1),
+      chefName: z.string().max(120).optional(),
+      area: z.string().max(120).optional(),
+      fee: z.number().int().nonnegative().optional(),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    // Map rider IDs → user IDs
+    const { data: rows } = await supabaseAdmin
+      .from("riders")
+      .select("user_id")
+      .in("id", data.riderIds);
+    const userIds = ((rows ?? []) as { user_id: string }[]).map((r) => r.user_id);
+    if (userIds.length === 0) return { notified: 0 };
+    await deliver(
+      userIds,
+      "New delivery available 🛵",
+      `${data.chefName ?? "A chef"}${data.area ? ` · ${data.area}` : ""}${data.fee != null ? ` · earn ৳${data.fee}` : ""} — tap to accept.`,
+      "/rider",
+      `offer-${data.groupId}`,
+    );
+    return { notified: userIds.length };
+  });
+
+/** Notify the customer that their order's status changed. */
+export const notifyCustomerStatusChange = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({
+      groupId: z.string().uuid(),
+      status: z.enum(["Cooking", "On the way", "Delivered"]),
+      chefName: z.string().max(120).optional(),
+      riderName: z.string().max(120).optional(),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { data: g } = await supabaseAdmin
+      .from("order_groups")
+      .select("order_id, orders!inner(customer_id)")
+      .eq("id", data.groupId)
+      .maybeSingle();
+    const customerId = (g as { orders?: { customer_id?: string } } | null)?.orders?.customer_id;
+    if (!customerId) return { notified: 0 };
+    const titles = {
+      Cooking: "Your food is cooking 🔥",
+      "On the way": "Rider on the way 🛵",
+      Delivered: "Order delivered ✅",
+    } as const;
+    const bodies = {
+      Cooking: `${data.chefName ?? "Your chef"} just started cooking your order.`,
+      "On the way": `${data.riderName ?? "Your rider"} picked up your food and is heading to you.`,
+      Delivered: "Enjoy your meal! Tap to rate your experience.",
+    } as const;
+    await deliver([customerId], titles[data.status], bodies[data.status], "/orders", `status-${data.groupId}`);
+    return { notified: 1 };
+  });
+
 /** Admin marked a chef payout as paid — notify the chef. */
 export const notifyChefPayoutPaid = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
