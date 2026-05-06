@@ -55,11 +55,9 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
   const pendingPath = routerState.location.pathname;
   const isPending = routerState.status === "pending";
   const targetIsTab = tabIndex(pendingPath) !== -1;
-  const targetVisited = visited.current.has(pendingPath);
-  // Show indicators while navigating. For tab routes, only on first visit (already-rendered tabs swap instantly).
-  // For non-tab routes (e.g. /cooks, /rider), always show so users get feedback during the transition.
+  // Show indicators on every navigation so users always get feedback during transitions.
   const showIndicator =
-    mounted && isPending && pendingPath !== location.pathname && (!targetIsTab || !targetVisited);
+    mounted && isPending && pendingPath !== location.pathname;
 
   // Mark a tab as visited once it has actually rendered.
   useEffect(() => {
@@ -68,20 +66,16 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     }
   }, [location.pathname, routerState.status, isTabRoute]);
 
-  // Show overlay immediately for non-tab routes (heavier loads, no instant swap).
-  // Tab-to-tab nav still gets the brief 120ms delay so we don't flash for fast swaps.
+  // Show full-screen branded loader for any navigation (tab or non-tab).
+  // Use a brief 120ms delay so we don't flash for instant swaps.
   useEffect(() => {
     if (!showIndicator) {
       setShowSkeleton(false);
       return;
     }
-    if (!targetIsTab) {
-      setShowSkeleton(true);
-      return;
-    }
     const t = window.setTimeout(() => setShowSkeleton(true), 120);
     return () => window.clearTimeout(t);
-  }, [showIndicator, pendingPath, targetIsTab]);
+  }, [showIndicator, pendingPath]);
 
   const startX = useRef<number | null>(null);
   const startY = useRef<number | null>(null);
