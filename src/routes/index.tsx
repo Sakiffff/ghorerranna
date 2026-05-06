@@ -51,6 +51,7 @@ import {
   Share2,
   Bike,
   ShoppingCart,
+  Loader2,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
