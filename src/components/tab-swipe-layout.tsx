@@ -47,13 +47,16 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
   // Show a delayed skeleton only if pending lasts long enough.
   const [showSkeleton, setShowSkeleton] = useState(false);
 
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+
   const routerState = useRouterState();
   const pendingPath = routerState.location.pathname;
   const isPending = routerState.status === "pending";
   const targetIsTab = tabIndex(pendingPath) !== -1;
   const targetVisited = visited.current.has(pendingPath);
-  // Only show indicators on the first ever load of a tab.
-  const showIndicator = isPending && targetIsTab && !targetVisited;
+  // Only show indicators on the first ever load of a tab. Gated on mounted to avoid SSR hydration mismatch.
+  const showIndicator = mounted && isPending && targetIsTab && !targetVisited;
 
   // Mark a tab as visited once it has actually rendered.
   useEffect(() => {
