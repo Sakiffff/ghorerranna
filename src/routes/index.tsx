@@ -2119,7 +2119,7 @@ function DishDialog({
       }}
     >
       <DialogContent
-        className="max-w-xl p-0 overflow-hidden max-h-[100vh] sm:max-h-[92vh] h-[100vh] sm:h-auto rounded-none sm:rounded-3xl border-0 shadow-2xl bg-cocoa flex flex-col gap-0"
+        className="max-w-xl p-0 overflow-hidden max-h-[100vh] sm:max-h-[92vh] h-[100vh] sm:h-auto rounded-none sm:rounded-3xl border-0 shadow-2xl bg-cocoa flex flex-col gap-0 top-auto bottom-0 left-1/2 -translate-x-1/2 translate-y-0 data-[state=open]:animate-dish-slide-up data-[state=closed]:animate-dish-slide-down"
       >
         {dish && (() => {
           const av = getAvailability(dish.chef);
