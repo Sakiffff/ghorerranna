@@ -468,10 +468,10 @@ function Index() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground relative">
       <ChefSignupDialog open={chefSignupOpenGlobal} onOpenChange={setChefSignupOpenGlobal} />
       {/* Sentinel observed by Nav to toggle compact header — placed at the very top of scroll content */}
-      <div id="header-sentinel" aria-hidden className="h-px w-full pointer-events-none" />
+      <div id="header-sentinel" aria-hidden className="h-20 w-full pointer-events-none absolute top-0 left-0 -z-10" />
       <div className="sticky top-0 z-50">
         {!user && !authLoading && (
           <Link
@@ -739,8 +739,7 @@ function Nav({
         setScrolled(!entry.isIntersecting);
       },
       {
-        // Negative top margin shifts the trigger ~80px down from the top edge
-        rootMargin: "-80px 0px 0px 0px",
+        rootMargin: "0px",
         threshold: 0,
       },
     );
