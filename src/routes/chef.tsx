@@ -140,7 +140,7 @@ function ChefDashboard({
       {tab === "home" && <HomeTab chef={chef} chefs={chefs} onSelectChef={setSelectedChefId} active={active} done={done} onGoOrders={() => switchTab("orders")} />}
       {tab === "orders" && <OrdersTab active={active} done={done} />}
       {tab === "menu" && <MenuTab chefId={chef.id} />}
-      {tab === "earnings" && <EarningsTab done={done} />}
+      {tab === "earnings" && <EarningsTab chef={chef} done={done} />}
       {tab === "profile" && <ProfileTab chef={chef} onChange={onChange} onSignOut={onSignOut} />}
 
       {loadingTab && (
