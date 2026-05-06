@@ -792,8 +792,8 @@ function Nav({
   };
 
   return (
-    <header className={`backdrop-blur-md bg-background/85 border-b border-border/60 transition-shadow duration-300 ${scrolled ? "shadow-sm" : ""}`}>
-      <div className={`max-w-7xl mx-auto px-3 sm:px-5 transition-[padding] duration-300 ease-out ${scrolled ? "py-2" : "py-2.5 sm:py-3"}`}>
+    <header className={`backdrop-blur-md bg-background/85 border-b border-border/60 transition-shadow duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${scrolled ? "shadow-sm" : ""}`}>
+      <div className={`max-w-7xl mx-auto px-3 sm:px-5 transition-[padding] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[padding] ${scrolled ? "py-2" : "py-2.5 sm:py-3"}`}>
         {/* Top row: logo + actions (or logo + inline search when scrolled on mobile) */}
         <div className="flex items-center justify-between gap-2 sm:gap-3">
           <Link to="/" className="flex items-center gap-2 shrink-0" translate="no">
@@ -802,10 +802,10 @@ function Nav({
               alt="Ghorer Ranna logo"
               width={44}
               height={44}
-              className={`rounded-2xl shadow-md object-contain transition-all duration-300 ease-out ${scrolled ? "w-9 h-9" : "w-9 h-9 sm:w-11 sm:h-11"}`}
+              className={`rounded-2xl shadow-md object-contain transition-[width,height] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width,height] ${scrolled ? "w-9 h-9" : "w-9 h-9 sm:w-11 sm:h-11"}`}
             />
             <div
-              className={`leading-tight flex flex-col wordmark-stack overflow-hidden transition-all duration-300 ease-out ${
+              className={`leading-tight flex flex-col wordmark-stack overflow-hidden transition-[max-width,opacity] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[max-width,opacity] ${
                 scrolled
                   ? "max-w-0 opacity-0 md:max-w-[200px] md:opacity-100"
                   : "max-w-[200px] opacity-100"
@@ -819,7 +819,7 @@ function Nav({
 
           {/* Inline search beside logo when scrolled (mobile) — always mounted, animates */}
           <div
-            className={`md:hidden overflow-hidden transition-all duration-300 ease-out ${
+            className={`md:hidden overflow-hidden transition-[max-width,opacity,margin] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[max-width,opacity] ${
               scrolled ? "flex-1 max-w-full opacity-100 ml-1" : "flex-[0] max-w-0 opacity-0 ml-0"
             }`}
             aria-hidden={!scrolled}
@@ -861,7 +861,7 @@ function Nav({
 
           {/* Right-side actions — fade out on mobile when scrolled */}
           <div
-            className={`flex items-center gap-1 sm:gap-2 shrink-0 min-w-0 overflow-hidden transition-all duration-300 ease-out ${
+            className={`flex items-center gap-1 sm:gap-2 shrink-0 min-w-0 overflow-hidden transition-[max-width,opacity] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[max-width,opacity] ${
               scrolled ? "max-w-0 opacity-0 md:max-w-none md:opacity-100" : "max-w-[260px] opacity-100"
             }`}
             aria-hidden={scrolled}
@@ -920,7 +920,7 @@ function Nav({
 
         {/* Mobile search row — collapses on scroll */}
         <div
-          className={`md:hidden flex items-center gap-2 overflow-hidden transition-all duration-300 ease-out ${
+          className={`md:hidden flex items-center gap-2 overflow-hidden transition-[max-height,margin-top,opacity] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[max-height,opacity] ${
             scrolled ? "max-h-0 mt-0 opacity-0 pointer-events-none" : "max-h-20 mt-2.5 opacity-100"
           }`}
           aria-hidden={scrolled}
