@@ -417,7 +417,7 @@ function MenuTab({ chefId }: { chefId: string }) {
 
 /* ----------------------------- Earnings Tab ------------------------------ */
 
-function EarningsTab({ done }: { done: { order: DBOrder; group: DBOrderGroup }[] }) {
+function EarningsTab({ chef, done }: { chef: ChefRow; done: { order: DBOrder; group: DBOrderGroup }[] }) {
   const total = done.reduce((s, r) => s + r.group.subtotal, 0);
   const today = useMemo(() => {
     const t = new Date().toDateString();
@@ -431,6 +431,10 @@ function EarningsTab({ done }: { done: { order: DBOrder; group: DBOrderGroup }[]
   return (
     <main className="px-4 pt-6 pb-4">
       <h1 className="font-display font-black text-2xl text-cocoa">Earnings</h1>
+
+      <div className="mt-4">
+        <ChefWallet chefId={chef.id} defaultBkash={chef.bkash_number} />
+      </div>
 
       <div className="mt-4 rounded-3xl bg-gradient-to-br from-leaf to-cocoa text-cream p-5 shadow-lg">
         <div className="text-[11px] uppercase tracking-widest font-bold text-cream/80">Lifetime earnings</div>
