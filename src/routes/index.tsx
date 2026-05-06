@@ -2086,12 +2086,67 @@ function DishDialog({
 }) {
   const [qty, setQty] = useState(1);
   const [descExpanded, setDescExpanded] = useState(false);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const dragStartY = useRef<number | null>(null);
+  const dragLastY = useRef(0);
+  const dragging = useRef(false);
+  const fromHandle = useRef(false);
   useEffect(() => {
     if (dish) {
       setQty(1);
       setDescExpanded(false);
     }
   }, [dish]);
+
+  const setTransform = (y: number, withTransition = false) => {
+    const el = contentRef.current;
+    if (!el) return;
+    el.style.transition = withTransition ? "transform 240ms cubic-bezier(0.22,1,0.36,1)" : "none";
+    el.style.transform = `translate(-50%, ${Math.max(0, y)}px)`;
+  };
+
+  const startDrag = (clientY: number, viaHandle: boolean) => {
+    dragStartY.current = clientY;
+    dragLastY.current = 0;
+    dragging.current = true;
+    fromHandle.current = viaHandle;
+  };
+  const onSheetTouchStart = (e: React.TouchEvent) => {
+    const sc = scrollerRef.current;
+    if (sc && sc.scrollTop > 0) return;
+    startDrag(e.touches[0].clientY, false);
+  };
+  const onHandleTouchStart = (e: React.TouchEvent) => {
+    e.stopPropagation();
+    startDrag(e.touches[0].clientY, true);
+  };
+  const onDragMove = (e: React.TouchEvent) => {
+    if (!dragging.current || dragStartY.current == null) return;
+    const dy = e.touches[0].clientY - dragStartY.current;
+    if (dy <= 0) {
+      setTransform(0);
+      dragLastY.current = 0;
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    dragLastY.current = dy;
+    setTransform(dy);
+  };
+  const onDragEnd = () => {
+    if (!dragging.current) return;
+    dragging.current = false;
+    const h = contentRef.current?.offsetHeight ?? window.innerHeight;
+    if (dragLastY.current > Math.min(140, h * 0.22)) {
+      setTransform(h, true);
+      window.setTimeout(() => {
+        if (contentRef.current) contentRef.current.style.transform = "";
+        onClose();
+      }, 220);
+    } else {
+      setTransform(0, true);
+    }
+  };
 
   const handleShare = async () => {
     if (!dish) return;
