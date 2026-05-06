@@ -348,6 +348,19 @@ export async function broadcastJobToRiders(groupId: string, round = 1): Promise<
     .update({ offered_to: offered, offer_round: round, offer_expires_at: expires })
     .eq("id", groupId);
 
+  // Push to offered riders
+  if (offered.length > 0) {
+    const { data: gd } = await supabase
+      .from("order_groups")
+      .select("chef:chefs(name, area), order:orders(delivery_fee)")
+      .eq("id", groupId)
+      .maybeSingle();
+    const chefName = (gd as { chef?: { name?: string } } | null)?.chef?.name;
+    const area = (gd as { chef?: { area?: string } } | null)?.chef?.area;
+    const fee = (gd as { order?: { delivery_fee?: number } } | null)?.order?.delivery_fee;
+    notifyRidersJobOffered({ data: { groupId, riderIds: offered, chefName, area, fee } }).catch(() => {});
+  }
+
   // Schedule fallback
   setTimeout(async () => {
     const { data: still } = await supabase
