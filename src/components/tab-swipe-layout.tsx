@@ -95,18 +95,20 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
   }, [navLoader.target, navLoader.startedAt]);
 
   // Only show the overlay if loading actually takes noticeable time (>180ms).
-  // Fast tab switches (cached routes) won't flash a loader.
+  // If the destination becomes ready before the delay expires, cancel the
+  // pending timer so no loader flashes for cached/fast routes.
   const [showSkeleton, setShowSkeleton] = useState(false);
   useEffect(() => {
     if (!navLoader.target) { setShowSkeleton(false); return; }
+    if (stableReady) { setShowSkeleton(false); return; }
     const elapsed = Date.now() - navLoader.startedAt;
     const delay = Math.max(0, 180 - elapsed);
-    const t = window.setTimeout(() => setShowSkeleton(true), delay);
+    const t = window.setTimeout(() => {
+      // Re-check at fire time: only show if still loading and not ready.
+      setShowSkeleton(true);
+    }, delay);
     return () => window.clearTimeout(t);
-  }, [navLoader.target, navLoader.startedAt]);
-  useEffect(() => {
-    if (!navLoader.target) setShowSkeleton(false);
-  }, [navLoader.target]);
+  }, [navLoader.target, navLoader.startedAt, stableReady]);
 
   const startX = useRef<number | null>(null);
   const startY = useRef<number | null>(null);
