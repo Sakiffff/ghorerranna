@@ -294,7 +294,46 @@ function Index() {
   const { favorites, toggle: toggleFavDB } = useFavorites();
   const { cart, addToCart: ctxAddToCart, updateQty, removeItem, clear: clearCart } = useCart();
 
-  const [location, setLocation] = useState("Dhanmondi, Dhaka");
+  const [location, setLocation] = useState("Detecting…");
+  const [locating, setLocating] = useState(false);
+
+  const detectLocation = useCallback(() => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setLocation("Dhaka");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const { latitude, longitude } = pos.coords;
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=14&addressdetails=1`,
+            { headers: { Accept: "application/json" } },
+          );
+          const data = await res.json();
+          const a = data?.address || {};
+          const area =
+            a.suburb || a.neighbourhood || a.quarter || a.city_district || a.town || a.village || a.city || a.county;
+          const city = a.city || a.town || a.state || "Dhaka";
+          setLocation(area ? `${area}, ${city}` : city);
+        } catch {
+          setLocation("Dhaka");
+        } finally {
+          setLocating(false);
+        }
+      },
+      () => {
+        setLocation("Dhaka");
+        setLocating(false);
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 5 * 60 * 1000 },
+    );
+  }, []);
+
+  useEffect(() => {
+    detectLocation();
+  }, [detectLocation]);
   const [search, setSearch] = useState("");
   const [cuisine, setCuisine] = useState<Cuisine | "All">("All");
   const [filter, setFilter] = useState<Filter>("All");
