@@ -524,7 +524,7 @@ function EarningStat({ label, value }: { label: string; value: string }) {
 
 // ===================== My Dishes Manager =====================
 
-function MyDishesManager({ chefId }: { chefId: string }) {
+export function MyDishesManager({ chefId }: { chefId: string }) {
   const { user } = useAuth();
   const [dishes, setDishes] = useState<DishRow[]>([]);
   const [loading, setLoading] = useState(true);
