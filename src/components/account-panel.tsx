@@ -107,8 +107,13 @@ export function AccountPanel({
             <div className="font-display font-bold text-cocoa text-lg truncate">{shownName}</div>
             <div className="text-xs text-muted-foreground truncate">{user?.email}</div>
             {isChef && (
-              <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold bg-leaf/15 text-leaf border border-leaf/30 rounded-full px-2 py-0.5">
+              <span className="mt-1 mr-1 inline-flex items-center gap-1 text-[10px] font-bold bg-leaf/15 text-leaf border border-leaf/30 rounded-full px-2 py-0.5">
                 <ChefHat className="w-3 h-3" /> Home Chef
+              </span>
+            )}
+            {isRider && (
+              <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold bg-mango/15 text-mango border border-mango/30 rounded-full px-2 py-0.5">
+                <Bike className="w-3 h-3" /> Rider
               </span>
             )}
           </div>
