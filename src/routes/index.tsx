@@ -1185,47 +1185,21 @@ function LocationPill({
   compact?: boolean;
 }) {
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <button
-          className="flex items-center gap-1.5 bg-background hover:bg-cream rounded-full px-3 py-2 border border-border hover:border-leaf/60 transition-all text-left shrink-0 group"
-          title={`Delivering to ${location}`}
-        >
-          <MapPin className="w-3.5 h-3.5 text-leaf shrink-0" />
-          <span className={`text-xs font-semibold text-cocoa truncate ${compact ? "max-w-[80px]" : "max-w-[100px]"}`}>{shortLocation}</span>
-          <span className="text-[10px] text-muted-foreground group-hover:text-leaf transition-colors">▾</span>
-        </button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Delivery location</DialogTitle>
-          <DialogDescription>We deliver across Dhaka.</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          <Label htmlFor="loc">Your address</Label>
-          <Input id="loc" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="House 12, Road 5, Dhanmondi" />
-          <div className="flex flex-wrap gap-2">
-            {["Dhanmondi", "Gulshan", "Banani", "Uttara", "Mirpur", "Mohakhali", "Bashundhara"].map((a) => (
-              <button key={a} onClick={() => setDraft(`${a}, Dhaka`)} className="text-xs px-3 py-1.5 rounded-full border border-border hover:bg-cream">
-                {a}
-              </button>
-            ))}
-          </div>
-        </div>
-        <DialogFooter>
-          <Button
-            onClick={() => {
-              setLocation(draft || "Dhaka");
-              toast.success(`Delivering to ${draft || "Dhaka"}`);
-              setOpen(false);
-            }}
-            className="bg-cocoa hover:bg-leaf text-cream"
-          >
-            Save
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <button
+      onClick={() => {
+        if (onRefresh) {
+          onRefresh();
+          toast.message("Detecting your location…");
+        }
+      }}
+      className="flex items-center gap-1.5 bg-background hover:bg-cream rounded-full px-3 py-2 border border-border hover:border-leaf/60 transition-all text-left shrink-0 group"
+      title={`Delivering to ${location}`}
+    >
+      <MapPin className={`w-3.5 h-3.5 text-leaf shrink-0 ${locating ? "animate-pulse" : ""}`} />
+      <span className={`text-xs font-semibold text-cocoa truncate ${compact ? "max-w-[80px]" : "max-w-[120px]"}`}>
+        {locating ? "Detecting…" : shortLocation}
+      </span>
+    </button>
   );
 }
 
