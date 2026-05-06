@@ -162,6 +162,7 @@ function HomeTab({
   onSignOut: () => void;
   onGoJobs: () => void;
 }) {
+  const navigate = useNavigate();
   const done = mine.filter((j) => j.status === "Delivered");
   const todayEarnings = done.reduce((s, j) => s + j.order.delivery_fee, 0);
   const lifetimeEarnings = useMemo(() => done.reduce((s, j) => s + j.order.delivery_fee, 0), [done]);
