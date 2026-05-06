@@ -1952,17 +1952,17 @@ function ChefsGrid({
           <div className="text-center py-16 text-muted-foreground">Loading kitchens…</div>
         ) : (
           <>
-            {showingDemoFallback && (
+            {isEmpty && (
               <div className="mb-6 bg-gradient-to-br from-cream to-mango/10 rounded-3xl border border-mango/30 p-5 sm:p-6">
                 <div className="flex flex-col md:flex-row md:items-center gap-4">
                   <div className="flex items-start gap-4 flex-1 min-w-0">
-                    <div className="text-4xl shrink-0">🍽️</div>
+                    <div className="text-4xl shrink-0">🍳</div>
                     <div className="min-w-0">
                       <h3 className="font-display font-bold text-xl sm:text-2xl text-cocoa leading-tight">
-                        This is a demo kitchen — yours could be next
+                        No home kitchens serving {emptyLabel} yet
                       </h3>
                       <p className="text-sm text-muted-foreground mt-1.5">
-                        No real kitchens match your filters yet. Browse the demo menu below to see exactly how your home kitchen will look to food lovers across Dhaka.
+                        Be the first home chef on Ghorer Ranna to list {cuisine !== "All" ? cuisine : "this"} — claim the spot before anyone else in your area does.
                       </p>
                     </div>
                   </div>
@@ -1972,7 +1972,7 @@ function ChefsGrid({
                     </button>
                     <ChefSignupDialog>
                       <button className="bg-cocoa text-cream font-bold px-5 py-2.5 rounded-full hover:bg-leaf transition text-sm whitespace-nowrap">
-                        Sign up as chef →
+                        List my kitchen →
                       </button>
                     </ChefSignupDialog>
                   </div>
