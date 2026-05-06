@@ -532,7 +532,8 @@ function Index() {
         )}
         <Nav
           location={location}
-          setLocation={setLocation}
+          locating={locating}
+          onRefreshLocation={detectLocation}
           search={search}
           setSearch={setSearch}
           searchPool={[...dishes, ...DEMO_DISHES]}
