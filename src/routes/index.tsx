@@ -2086,12 +2086,67 @@ function DishDialog({
 }) {
   const [qty, setQty] = useState(1);
   const [descExpanded, setDescExpanded] = useState(false);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const dragStartY = useRef<number | null>(null);
+  const dragLastY = useRef(0);
+  const dragging = useRef(false);
+  const fromHandle = useRef(false);
   useEffect(() => {
     if (dish) {
       setQty(1);
       setDescExpanded(false);
     }
   }, [dish]);
+
+  const setTransform = (y: number, withTransition = false) => {
+    const el = contentRef.current;
+    if (!el) return;
+    el.style.transition = withTransition ? "transform 240ms cubic-bezier(0.22,1,0.36,1)" : "none";
+    el.style.transform = `translate(-50%, ${Math.max(0, y)}px)`;
+  };
+
+  const startDrag = (clientY: number, viaHandle: boolean) => {
+    dragStartY.current = clientY;
+    dragLastY.current = 0;
+    dragging.current = true;
+    fromHandle.current = viaHandle;
+  };
+  const onSheetTouchStart = (e: React.TouchEvent) => {
+    const sc = scrollerRef.current;
+    if (sc && sc.scrollTop > 0) return;
+    startDrag(e.touches[0].clientY, false);
+  };
+  const onHandleTouchStart = (e: React.TouchEvent) => {
+    e.stopPropagation();
+    startDrag(e.touches[0].clientY, true);
+  };
+  const onDragMove = (e: React.TouchEvent) => {
+    if (!dragging.current || dragStartY.current == null) return;
+    const dy = e.touches[0].clientY - dragStartY.current;
+    if (dy <= 0) {
+      setTransform(0);
+      dragLastY.current = 0;
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    dragLastY.current = dy;
+    setTransform(dy);
+  };
+  const onDragEnd = () => {
+    if (!dragging.current) return;
+    dragging.current = false;
+    const h = contentRef.current?.offsetHeight ?? window.innerHeight;
+    if (dragLastY.current > Math.min(140, h * 0.22)) {
+      setTransform(h, true);
+      window.setTimeout(() => {
+        if (contentRef.current) contentRef.current.style.transform = "";
+        onClose();
+      }, 220);
+    } else {
+      setTransform(0, true);
+    }
+  };
 
   const handleShare = async () => {
     if (!dish) return;
@@ -2119,7 +2174,11 @@ function DishDialog({
       }}
     >
       <DialogContent
-        className="max-w-xl p-0 overflow-hidden max-h-[100vh] sm:max-h-[92vh] h-[100vh] sm:h-auto rounded-none sm:rounded-3xl border-0 shadow-2xl bg-cocoa flex flex-col gap-0 top-auto bottom-0 left-1/2 -translate-x-1/2 translate-y-0 data-[state=open]:animate-dish-slide-up data-[state=closed]:animate-dish-slide-down"
+        ref={contentRef}
+        onTouchMove={onDragMove}
+        onTouchEnd={onDragEnd}
+        onTouchCancel={onDragEnd}
+        className="max-w-xl p-0 overflow-hidden max-h-[100vh] sm:max-h-[92vh] h-[100vh] sm:h-auto rounded-none sm:rounded-3xl border-0 shadow-2xl bg-cocoa flex flex-col gap-0 top-auto bottom-0 left-1/2 -translate-x-1/2 translate-y-0 data-[state=open]:animate-dish-slide-up data-[state=closed]:animate-dish-slide-down touch-pan-y"
       >
         {dish && (() => {
           const av = getAvailability(dish.chef);
@@ -2171,13 +2230,19 @@ function DishDialog({
               </div>
 
               {/* Content sheet */}
-              <div className="relative flex-1 min-h-0 -mt-6 bg-background rounded-t-3xl shadow-[0_-10px_40px_-10px_rgba(0,0,0,0.15)] flex flex-col">
+              <div
+                onTouchStart={onSheetTouchStart}
+                className="relative flex-1 min-h-0 -mt-6 bg-background rounded-t-3xl shadow-[0_-10px_40px_-10px_rgba(0,0,0,0.15)] flex flex-col"
+              >
                 {/* grab handle */}
-                <div className="pt-2.5 pb-1 grid place-items-center">
-                  <div className="h-1 w-10 rounded-full bg-border" />
+                <div
+                  onTouchStart={onHandleTouchStart}
+                  className="pt-2.5 pb-2 grid place-items-center cursor-grab active:cursor-grabbing touch-none"
+                >
+                  <div className="h-1.5 w-12 rounded-full bg-border" />
                 </div>
 
-                <div className="flex-1 overflow-y-auto glow-scroll px-5 sm:px-7 pb-4">
+                <div ref={scrollerRef} className="flex-1 overflow-y-auto glow-scroll px-5 sm:px-7 pb-4">
                   {/* Title + rating */}
                   <div className="flex items-start justify-between gap-3 pt-2">
                     <div className="min-w-0">
