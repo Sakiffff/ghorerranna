@@ -729,7 +729,8 @@ function Index() {
 
 function Nav({
   location,
-  setLocation,
+  locating,
+  onRefreshLocation,
   search,
   setSearch,
   searchPool,
@@ -744,7 +745,8 @@ function Nav({
   authLoading,
 }: {
   location: string;
-  setLocation: (v: string) => void;
+  locating?: boolean;
+  onRefreshLocation?: () => void;
   search: string;
   setSearch: (v: string) => void;
   searchPool: DishWithChef[];
