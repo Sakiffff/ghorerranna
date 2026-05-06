@@ -1,11 +1,10 @@
-import { useRef, useEffect, useState, ReactNode } from "react";
+import { useRef, useEffect, ReactNode } from "react";
 import { useLocation, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Loader2 } from "lucide-react";
 import { FryingLoader } from "@/components/branded-loader";
+import { useNavLoader, stopNavLoader, startNavLoader } from "@/lib/nav-loader";
 
 const TAB_ORDER = ["/", "/offers", "/cart", "/orders", "/account"] as const;
 
-// Tunable gesture settings — adjust here to make swipes feel consistent across devices.
 export const SWIPE_CONFIG = {
   commitDistance: 60,
   activationDistance: 12,
@@ -43,59 +42,28 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
   const currentIdx = tabIndex(location.pathname);
   const isTabRoute = currentIdx !== -1;
 
-  // Track which tab paths have been loaded at least once.
-  const visited = useRef<Set<string>>(new Set());
-  // Show a delayed skeleton only if pending lasts long enough.
-  const [showSkeleton, setShowSkeleton] = useState(false);
-
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => { setMounted(true); }, []);
-
   const routerState = useRouterState();
-  const pendingPath = routerState.location.pathname;
-  const isPending = routerState.status === "pending";
-  const targetIsTab = tabIndex(pendingPath) !== -1;
-  // Show indicators on every navigation so users always get feedback during transitions.
-  const showIndicator =
-    mounted && isPending && pendingPath !== location.pathname;
+  const navLoader = useNavLoader();
 
-  // Mark a tab as visited once it has actually rendered.
+  // Hide overlay once target route mounted (idle + matching path), with min-visible time.
   useEffect(() => {
-    if (isTabRoute && routerState.status === "idle") {
-      visited.current.add(location.pathname);
+    if (!navLoader.target) return;
+    if (location.pathname === navLoader.target && routerState.status === "idle") {
+      const elapsed = Date.now() - navLoader.startedAt;
+      const remaining = Math.max(0, 350 - elapsed);
+      const t = window.setTimeout(() => stopNavLoader(), remaining);
+      return () => window.clearTimeout(t);
     }
-  }, [location.pathname, routerState.status, isTabRoute]);
+  }, [location.pathname, routerState.status, navLoader.target, navLoader.startedAt]);
 
-  // Show full-screen branded loader immediately on any navigation, and enforce
-  // a minimum visible duration so quick tab swaps still flash the loader.
-  const hideTimer = useRef<number | null>(null);
-  const shownAt = useRef<number>(0);
+  // Safety net: never stick longer than 8s.
   useEffect(() => {
-    if (showIndicator) {
-      if (hideTimer.current) {
-        window.clearTimeout(hideTimer.current);
-        hideTimer.current = null;
-      }
-      if (!showSkeleton) {
-        shownAt.current = Date.now();
-        setShowSkeleton(true);
-      }
-    } else if (showSkeleton) {
-      const elapsed = Date.now() - shownAt.current;
-      const remaining = Math.max(0, 450 - elapsed);
-      hideTimer.current = window.setTimeout(() => {
-        setShowSkeleton(false);
-        hideTimer.current = null;
-      }, remaining);
-    }
-    return () => {
-      if (hideTimer.current) {
-        window.clearTimeout(hideTimer.current);
-        hideTimer.current = null;
-      }
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showIndicator]);
+    if (!navLoader.target) return;
+    const t = window.setTimeout(() => stopNavLoader(), 8000);
+    return () => window.clearTimeout(t);
+  }, [navLoader.target, navLoader.startedAt]);
+
+  const showSkeleton = !!navLoader.target && navLoader.target !== location.pathname;
 
   const startX = useRef<number | null>(null);
   const startY = useRef<number | null>(null);
@@ -156,21 +124,25 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     if (!passed) return;
     const idx = currentIdx;
     if (dx < 0 && idx < TAB_ORDER.length - 1) {
-      navigate({ to: TAB_ORDER[idx + 1] });
+      const to = TAB_ORDER[idx + 1];
+      startNavLoader(to);
+      navigate({ to });
     } else if (dx > 0 && idx > 0) {
-      navigate({ to: TAB_ORDER[idx - 1] });
+      const to = TAB_ORDER[idx - 1];
+      startNavLoader(to);
+      navigate({ to });
     }
   };
 
-  if (!isTabRoute) {
-    return (
-      <>
-        {showIndicator && <TabTopProgress />}
-        {children}
-        {showIndicator && showSkeleton && <TabPendingSkeleton path={pendingPath} />}
-      </>
-    );
-  }
+  const content = (
+    <>
+      {showSkeleton && <TabTopProgress />}
+      {children}
+      {showSkeleton && <TabPendingSkeleton />}
+    </>
+  );
+
+  if (!isTabRoute) return content;
 
   return (
     <div
@@ -179,14 +151,11 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
       onTouchEnd={onTouchEnd}
       className="min-h-screen"
     >
-      {showIndicator && <TabTopProgress />}
-      {children}
-      {showIndicator && showSkeleton && <TabPendingSkeleton path={pendingPath} />}
+      {content}
     </div>
   );
 }
 
-/** Slim animated progress bar at the very top — feels snappy, never blocks UI. */
 function TabTopProgress() {
   return (
     <div
@@ -198,8 +167,7 @@ function TabTopProgress() {
   );
 }
 
-/** Full-screen branded loading overlay for non-tab navigations. */
-function TabPendingSkeleton({ path: _path }: { path: string }) {
+function TabPendingSkeleton() {
   return (
     <div
       className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-background animate-fade-in"
