@@ -7,7 +7,6 @@ import {
   Loader2,
   MapPin,
   Phone,
-  Clock,
   Star,
   Utensils,
   ClipboardList,
@@ -18,10 +17,6 @@ import {
   BadgeCheck,
   ChevronRight,
   Bell,
-  Menu,
-  Power,
-  Eye,
-  EyeOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
