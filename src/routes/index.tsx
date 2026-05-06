@@ -1663,18 +1663,45 @@ function CuisineStrip({ selected, onSelect }: { selected: Cuisine | "All"; onSel
   );
 }
 
+function RotatingDishImages({ photos, alt }: { photos: string[]; alt: string }) {
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    if (photos.length <= 1) return;
+    const id = setInterval(() => setIdx((i) => (i + 1) % photos.length), 2800);
+    return () => clearInterval(id);
+  }, [photos.length]);
+  return (
+    <>
+      {photos.map((src, i) => (
+        <img
+          key={src + i}
+          src={src}
+          alt={alt}
+          loading="lazy"
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+            i === idx ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      ))}
+    </>
+  );
+}
+
 function FeaturedKitchensRow({
   chefs,
+  dishes,
   onSelectChef,
 }: {
   chefs: ChefRow[];
+  dishes: DishWithChef[];
   onSelectChef: (c: ChefRow) => void;
 }) {
   const realChefs = chefs.filter((c) => !String(c.name).toUpperCase().startsWith("DEMO"));
   if (realChefs.length === 0) return null;
   const withAvail = realChefs.map((c) => ({ chef: c, av: getAvailability(c) }));
-  const openOnes = withAvail.filter((x) => x.av.state === "open");
-  const list = (openOnes.length > 0 ? openOnes : withAvail).slice(0, 20);
+  // Show every real chef. Sort: open first, then those with unset hours (new signups), then closed.
+  const rank = (s: string) => (s === "open" ? 0 : s === "unset" ? 1 : 2);
+  const list = [...withAvail].sort((a, b) => rank(a.av.state) - rank(b.av.state)).slice(0, 20);
 
   return (
     <div className="mb-8">
