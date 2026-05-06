@@ -2230,13 +2230,19 @@ function DishDialog({
               </div>
 
               {/* Content sheet */}
-              <div className="relative flex-1 min-h-0 -mt-6 bg-background rounded-t-3xl shadow-[0_-10px_40px_-10px_rgba(0,0,0,0.15)] flex flex-col">
+              <div
+                onTouchStart={onSheetTouchStart}
+                className="relative flex-1 min-h-0 -mt-6 bg-background rounded-t-3xl shadow-[0_-10px_40px_-10px_rgba(0,0,0,0.15)] flex flex-col"
+              >
                 {/* grab handle */}
-                <div className="pt-2.5 pb-1 grid place-items-center">
-                  <div className="h-1 w-10 rounded-full bg-border" />
+                <div
+                  onTouchStart={onHandleTouchStart}
+                  className="pt-2.5 pb-2 grid place-items-center cursor-grab active:cursor-grabbing touch-none"
+                >
+                  <div className="h-1.5 w-12 rounded-full bg-border" />
                 </div>
 
-                <div className="flex-1 overflow-y-auto glow-scroll px-5 sm:px-7 pb-4">
+                <div ref={scrollerRef} className="flex-1 overflow-y-auto glow-scroll px-5 sm:px-7 pb-4">
                   {/* Title + rating */}
                   <div className="flex items-start justify-between gap-3 pt-2">
                     <div className="min-w-0">
