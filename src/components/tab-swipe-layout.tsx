@@ -153,6 +153,7 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
       <>
         {showIndicator && <TabTopProgress />}
         {children}
+        {showIndicator && showSkeleton && <TabPendingSkeleton path={pendingPath} />}
       </>
     );
   }
