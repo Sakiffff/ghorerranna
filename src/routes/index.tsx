@@ -650,7 +650,7 @@ function Index() {
             user={user}
             isChef={myChefs.length > 0}
             onEditName={openEditName}
-            onOpenChefDash={() => setChefDashOpen(true)}
+            onOpenChefDash={() => { setAccountOpen(false); navigate({ to: "/chef" }); }}
             onBecomeChef={() => setChefSignupOpenGlobal(true)}
             onSignOut={async () => {
               await signOut();
