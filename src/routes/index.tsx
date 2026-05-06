@@ -2085,9 +2085,32 @@ function DishDialog({
   onOpenChefProfile: (chef: ChefRow) => void;
 }) {
   const [qty, setQty] = useState(1);
+  const [descExpanded, setDescExpanded] = useState(false);
   useEffect(() => {
-    if (dish) setQty(1);
+    if (dish) {
+      setQty(1);
+      setDescExpanded(false);
+    }
   }, [dish]);
+
+  const handleShare = async () => {
+    if (!dish) return;
+    const shareData = {
+      title: dish.name,
+      text: `Check out ${dish.name} by ${dish.chef.name} on Ghorer Ranna`,
+      url: typeof window !== "undefined" ? window.location.href : "",
+    };
+    try {
+      if (navigator.share) await navigator.share(shareData);
+      else {
+        await navigator.clipboard.writeText(shareData.url);
+        toast.success("Link copied");
+      }
+    } catch {
+      /* dismissed */
+    }
+  };
+
   return (
     <Dialog
       open={!!dish}
@@ -2095,186 +2118,268 @@ function DishDialog({
         if (!o) onClose();
       }}
     >
-      <DialogContent className="max-w-xl p-0 overflow-hidden max-h-[92vh] overflow-y-auto glow-scroll rounded-3xl border-0 shadow-2xl bg-background">
+      <DialogContent
+        className="max-w-xl p-0 overflow-hidden max-h-[100vh] sm:max-h-[92vh] h-[100vh] sm:h-auto rounded-none sm:rounded-3xl border-0 shadow-2xl bg-cocoa flex flex-col gap-0"
+      >
         {dish && (() => {
           const av = getAvailability(dish.chef);
           const closed = av.state === "closed" || av.state === "cutoff_passed";
+          const longDesc = (dish.description ?? "").length > 140;
           return (
             <>
-              {/* Hero image */}
-              <div className="relative aspect-[4/3] sm:aspect-[16/10] bg-cocoa">
-                <img src={dish.photo_url ?? FALLBACK_DISH_IMG} alt={dish.name} className="w-full h-full object-cover" />
-                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                {/* Mobile back button */}
-                <button
-                  onClick={onClose}
-                  className="sm:hidden absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur px-3 py-2 text-xs font-bold text-cocoa shadow-lg hover:scale-105 transition"
-                  aria-label="Back"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2.5} />
-                  Back
-                </button>
-                <button
-                  onClick={() => toggleFav(dish.id)}
-                  className="absolute top-4 right-14 sm:right-4 w-11 h-11 rounded-full bg-white/95 backdrop-blur grid place-items-center shadow-lg hover:scale-105 transition"
-                  aria-label="Save"
-                >
-                  <Heart className={`w-5 h-5 ${isFav ? "fill-red-500 text-red-500" : "text-cocoa"}`} />
-                </button>
-                {/* Price badge */}
-                <div className="absolute bottom-4 right-4 bg-background rounded-2xl px-4 py-2 shadow-xl">
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Price</div>
-                  <div className="font-display font-black text-2xl text-cocoa leading-none">৳{dish.price}</div>
+              {/* Hidden a11y header */}
+              <DialogHeader className="sr-only">
+                <DialogTitle>{dish.name}</DialogTitle>
+                <DialogDescription>by {dish.chef.name}</DialogDescription>
+              </DialogHeader>
+
+              {/* Hero image (full bleed) */}
+              <div className="relative h-[44vh] sm:h-[46vh] shrink-0 bg-cocoa">
+                <img
+                  src={dish.photo_url ?? FALLBACK_DISH_IMG}
+                  alt={dish.name}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 to-transparent pointer-events-none" />
+
+                {/* Top action row */}
+                <div className="absolute top-4 inset-x-4 flex items-center justify-between">
+                  <button
+                    onClick={onClose}
+                    aria-label="Back"
+                    className="w-11 h-11 rounded-full bg-white/95 backdrop-blur grid place-items-center shadow-lg active:scale-95 transition"
+                  >
+                    <ArrowLeft className="w-5 h-5 text-cocoa" strokeWidth={2.5} />
+                  </button>
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      onClick={() => toggleFav(dish.id)}
+                      aria-label="Save"
+                      className="w-11 h-11 rounded-full bg-white/95 backdrop-blur grid place-items-center shadow-lg active:scale-95 transition"
+                    >
+                      <Heart className={`w-5 h-5 ${isFav ? "fill-red-500 text-red-500" : "text-cocoa"}`} strokeWidth={2.5} />
+                    </button>
+                    <button
+                      onClick={handleShare}
+                      aria-label="Share"
+                      className="w-11 h-11 rounded-full bg-white/95 backdrop-blur grid place-items-center shadow-lg active:scale-95 transition"
+                    >
+                      <Share2 className="w-5 h-5 text-cocoa" strokeWidth={2.5} />
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <div className="p-5 sm:p-7">
-                <DialogHeader className="text-left">
-                  <DialogTitle className="font-display text-2xl sm:text-3xl text-cocoa leading-tight">{dish.name}</DialogTitle>
-                  <DialogDescription asChild>
-                    <div className="flex items-center gap-2 flex-wrap mt-2 text-sm">
-                      <span className="text-muted-foreground">by</span>
-                      <button onClick={() => onOpenChefProfile(dish.chef)} className="font-bold text-leaf hover:underline">
-                        {dish.chef.name}
-                      </button>
-                      <FoundingChefBadge chef={dish.chef} size="sm" />
-                      <span className="inline-flex items-center gap-1 text-cocoa/70">
-                        <MapPin className="w-3.5 h-3.5 text-leaf" strokeWidth={2.5} />
-                        {dish.chef.area}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-cocoa/70">
-                        <Star className="w-3.5 h-3.5 fill-turmeric text-turmeric" />
+              {/* Content sheet */}
+              <div className="relative flex-1 min-h-0 -mt-6 bg-background rounded-t-3xl shadow-[0_-10px_40px_-10px_rgba(0,0,0,0.15)] flex flex-col">
+                {/* grab handle */}
+                <div className="pt-2.5 pb-1 grid place-items-center">
+                  <div className="h-1 w-10 rounded-full bg-border" />
+                </div>
+
+                <div className="flex-1 overflow-y-auto glow-scroll px-5 sm:px-7 pb-4">
+                  {/* Title + rating */}
+                  <div className="flex items-start justify-between gap-3 pt-2">
+                    <div className="min-w-0">
+                      <h2 className="font-display font-black text-2xl sm:text-[28px] text-cocoa leading-tight truncate">
+                        {dish.name}
+                      </h2>
+                      <div className="text-sm text-muted-foreground mt-0.5 truncate">
+                        by{" "}
+                        <button
+                          onClick={() => onOpenChefProfile(dish.chef)}
+                          className="font-semibold text-cocoa hover:text-leaf transition"
+                        >
+                          {dish.chef.name}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="shrink-0 inline-flex items-center gap-1 bg-cream rounded-full px-2.5 py-1 border border-border">
+                      <Star className="w-4 h-4 fill-turmeric text-turmeric" strokeWidth={2.5} />
+                      <span className="text-sm font-black text-cocoa">
                         {Number(dish.chef.rating).toFixed(1)}
                       </span>
                     </div>
-                  </DialogDescription>
-                </DialogHeader>
-
-                {dish.description && (
-                  <p className="text-[15px] leading-relaxed text-cocoa/80 mt-4">{dish.description}</p>
-                )}
-
-                {/* Info chips */}
-                {(dish.serving_size || dish.prep_time_minutes) && (
-                  <div className="mt-5 grid grid-cols-2 gap-3">
-                    {dish.serving_size && (
-                      <div className="flex items-center gap-3 bg-gradient-to-br from-cream to-mango/20 rounded-2xl p-3 border border-turmeric/30">
-                        <div className="w-10 h-10 rounded-xl bg-leaf/15 grid place-items-center shrink-0 ring-1 ring-leaf/30">
-                          <Utensils className="w-5 h-5 text-leaf" strokeWidth={2.5} />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Serves</div>
-                          <div className="text-sm font-bold text-cocoa truncate">{dish.serving_size}</div>
-                        </div>
-                      </div>
-                    )}
-                    {dish.prep_time_minutes ? (
-                      <div className="flex items-center gap-3 bg-gradient-to-br from-cream to-mango/20 rounded-2xl p-3 border border-turmeric/30">
-                        <div className="w-10 h-10 rounded-xl bg-turmeric/25 grid place-items-center shrink-0 ring-1 ring-turmeric/40">
-                          <Clock className="w-5 h-5 text-cocoa" strokeWidth={2.5} />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Ready in</div>
-                          <div className="text-sm font-bold text-cocoa truncate">~{dish.prep_time_minutes} min</div>
-                        </div>
-                      </div>
-                    ) : null}
                   </div>
-                )}
 
-                {/* Diet & allergens */}
-                {(dish.dietary_tags.length > 0 || dish.allergens.length > 0) && (
-                  <div className="mt-5 space-y-3">
-                    {dish.dietary_tags.length > 0 && (
-                      <div>
-                        <div className="text-[10px] uppercase tracking-wide font-bold text-muted-foreground mb-1.5 flex items-center gap-1">
-                          <Leaf className="w-3 h-3 text-leaf" strokeWidth={2.5} /> Diet
+                  {/* Chef row with avatar + actions */}
+                  <button
+                    onClick={() => onOpenChefProfile(dish.chef)}
+                    className="mt-4 w-full flex items-center justify-between gap-3 group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-12 h-12 rounded-full overflow-hidden bg-cream border border-border grid place-items-center shrink-0">
+                        {dish.chef.photo_url ? (
+                          <img src={dish.chef.photo_url} alt={dish.chef.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <UserIcon className="w-5 h-5 text-cocoa/60" strokeWidth={2.5} />
+                        )}
+                      </div>
+                      <div className="min-w-0 text-left">
+                        <div className="font-bold text-cocoa text-sm truncate flex items-center gap-1">
+                          {dish.chef.name}
+                          {dish.chef.verified && <BadgeCheck className="w-3.5 h-3.5 text-leaf" />}
                         </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {dish.dietary_tags.map((t) => (
-                            <span key={t} className="text-[11px] font-bold bg-leaf/10 text-leaf px-2.5 py-1 rounded-full">
-                              {t}
-                            </span>
-                          ))}
+                        <div className="text-[11px] text-muted-foreground truncate flex items-center gap-1">
+                          <MapPin className="w-3 h-3 text-leaf" strokeWidth={2.5} />
+                          {dish.chef.area}
                         </div>
                       </div>
-                    )}
-                    {dish.allergens.length > 0 && (
-                      <div>
-                        <div className="text-[10px] uppercase tracking-wide font-bold text-muted-foreground mb-1.5 flex items-center gap-1">
-                          <AlertTriangle className="w-3 h-3 text-destructive" strokeWidth={2.5} /> Contains
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {dish.allergens.map((t) => (
-                            <span key={t} className="text-[11px] font-bold bg-destructive/10 text-destructive px-2.5 py-1 rounded-full inline-flex items-center gap-1">
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Availability pill */}
-                {av.state !== "unset" && (
-                  <div className="mt-5 flex justify-center">
-                    <div className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full ${
-                      av.state === "open"
-                        ? "bg-leaf/10 text-leaf"
-                        : av.state === "cutoff_passed"
-                          ? "bg-mango/20 text-cocoa"
-                          : "bg-destructive/10 text-destructive"
-                    }`}>
-                      <CircleDot className={`w-3 h-3 ${av.state === "open" ? "animate-pulse" : ""}`} strokeWidth={2.5} />
-                      {availabilityLabel(av)}
                     </div>
-                  </div>
-                )}
+                    <div className="flex items-center gap-2 shrink-0">
+                      {dish.chef.bkash_number && (
+                        <a
+                          href={`tel:${dish.chef.bkash_number}`}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`Call ${dish.chef.name}`}
+                          className="w-10 h-10 rounded-full bg-cream border border-border grid place-items-center hover:bg-turmeric/20 transition"
+                        >
+                          <Phone className="w-4 h-4 text-cocoa" strokeWidth={2.5} />
+                        </a>
+                      )}
+                      <span className="w-10 h-10 rounded-full bg-cocoa text-cream grid place-items-center group-hover:bg-leaf transition">
+                        <ChevronRight className="w-4 h-4" strokeWidth={2.5} />
+                      </span>
+                    </div>
+                  </button>
 
-                {/* Quantity + total */}
-                <div className="mt-5 flex items-center justify-between bg-cream rounded-2xl p-3 border border-border">
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => setQty((q) => Math.max(1, q - 1))}
-                      className="w-10 h-10 grid place-items-center rounded-full bg-background hover:bg-turmeric/20 transition border border-border"
-                      aria-label="Decrease"
-                    >
-                      <Minus className="w-4 h-4 text-cocoa" strokeWidth={2.5} />
-                    </button>
-                    <span className="font-display font-black text-xl w-10 text-center text-cocoa">{qty}</span>
-                    <button
-                      onClick={() => setQty((q) => q + 1)}
-                      className="w-10 h-10 grid place-items-center rounded-full bg-background hover:bg-turmeric/20 transition border border-border"
-                      aria-label="Increase"
-                    >
-                      <Plus className="w-4 h-4 text-cocoa" strokeWidth={2.5} />
-                    </button>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Total</div>
-                    <div className="font-display font-black text-2xl text-cocoa leading-none">৳{dish.price * qty}</div>
+                  {/* Description */}
+                  {dish.description && (
+                    <div className="mt-5">
+                      <h3 className="font-display font-bold text-base text-cocoa mb-1.5">Description</h3>
+                      <p className={`text-[14px] leading-relaxed text-cocoa/75 ${descExpanded ? "" : "line-clamp-3"}`}>
+                        {dish.description}
+                      </p>
+                      {longDesc && (
+                        <button
+                          onClick={() => setDescExpanded((v) => !v)}
+                          className="mt-1 text-[13px] font-bold text-primary hover:underline"
+                        >
+                          {descExpanded ? "Show less" : "Read more"}
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Info chips: Ready in / Serves */}
+                  {(dish.prep_time_minutes || dish.serving_size) && (
+                    <div className="mt-5 grid grid-cols-2 gap-3">
+                      {dish.prep_time_minutes ? (
+                        <div className="flex items-center gap-3 bg-cream rounded-2xl p-3 border border-border">
+                          <div className="w-11 h-11 rounded-full bg-background grid place-items-center shrink-0 border border-border">
+                            <Bike className="w-5 h-5 text-primary" strokeWidth={2.5} />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-[11px] text-muted-foreground font-semibold">Ready in</div>
+                            <div className="text-sm font-black text-cocoa truncate">~{dish.prep_time_minutes} min</div>
+                          </div>
+                        </div>
+                      ) : null}
+                      {dish.serving_size && (
+                        <div className="flex items-center gap-3 bg-cream rounded-2xl p-3 border border-border">
+                          <div className="w-11 h-11 rounded-full bg-background grid place-items-center shrink-0 border border-border">
+                            <Utensils className="w-5 h-5 text-leaf" strokeWidth={2.5} />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-[11px] text-muted-foreground font-semibold">Serves</div>
+                            <div className="text-sm font-black text-cocoa truncate">{dish.serving_size}</div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Diet & allergens */}
+                  {(dish.dietary_tags.length > 0 || dish.allergens.length > 0) && (
+                    <div className="mt-5 space-y-3">
+                      {dish.dietary_tags.length > 0 && (
+                        <div>
+                          <div className="text-[10px] uppercase tracking-wide font-bold text-muted-foreground mb-1.5 flex items-center gap-1">
+                            <Leaf className="w-3 h-3 text-leaf" strokeWidth={2.5} /> Diet
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {dish.dietary_tags.map((t) => (
+                              <span key={t} className="text-[11px] font-bold bg-leaf/10 text-leaf px-2.5 py-1 rounded-full">
+                                {t}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      {dish.allergens.length > 0 && (
+                        <div>
+                          <div className="text-[10px] uppercase tracking-wide font-bold text-muted-foreground mb-1.5 flex items-center gap-1">
+                            <AlertTriangle className="w-3 h-3 text-destructive" strokeWidth={2.5} /> Contains
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {dish.allergens.map((t) => (
+                              <span key={t} className="text-[11px] font-bold bg-destructive/10 text-destructive px-2.5 py-1 rounded-full">
+                                {t}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Availability pill */}
+                  {av.state !== "unset" && (
+                    <div className="mt-5 flex justify-center">
+                      <div
+                        className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full ${
+                          av.state === "open"
+                            ? "bg-leaf/10 text-leaf"
+                            : av.state === "cutoff_passed"
+                              ? "bg-mango/20 text-cocoa"
+                              : "bg-destructive/10 text-destructive"
+                        }`}
+                      >
+                        <CircleDot
+                          className={`w-3 h-3 ${av.state === "open" ? "animate-pulse" : ""}`}
+                          strokeWidth={2.5}
+                        />
+                        {availabilityLabel(av)}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Quantity */}
+                  <div className="mt-5 flex items-center justify-between bg-cream rounded-2xl p-2.5 border border-border">
+                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide pl-2">Qty</span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => setQty((q) => Math.max(1, q - 1))}
+                        className="w-9 h-9 grid place-items-center rounded-full bg-background hover:bg-turmeric/20 transition border border-border"
+                        aria-label="Decrease"
+                      >
+                        <Minus className="w-4 h-4 text-cocoa" strokeWidth={2.5} />
+                      </button>
+                      <span className="font-display font-black text-lg w-9 text-center text-cocoa">{qty}</span>
+                      <button
+                        onClick={() => setQty((q) => q + 1)}
+                        className="w-9 h-9 grid place-items-center rounded-full bg-background hover:bg-turmeric/20 transition border border-border"
+                        aria-label="Increase"
+                      >
+                        <Plus className="w-4 h-4 text-cocoa" strokeWidth={2.5} />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                {/* Actions */}
-                <div className="mt-5 flex flex-col gap-2.5">
-                  <Button
+                {/* Sticky CTA bar */}
+                <div className="px-4 sm:px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-background border-t border-border/60">
+                  <button
                     onClick={() => onAdd(dish, qty)}
                     disabled={closed}
-                    className="w-full bg-cocoa hover:bg-cocoa/90 text-cream font-bold py-6 rounded-2xl text-base disabled:opacity-50 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.4)]"
+                    className="w-full h-16 rounded-full bg-primary text-primary-foreground font-bold text-base flex items-center justify-between pl-6 pr-2 disabled:opacity-50 shadow-[0_15px_40px_-15px_color-mix(in_oklab,var(--primary)_70%,transparent)] active:scale-[0.99] transition"
                   >
-                    {closed ? "Not accepting orders now" : `Add ${qty} to cart · ৳${dish.price * qty}`}
-                  </Button>
-                  {dish.chef.bkash_number && (
-                    <a
-                      href={`tel:${dish.chef.bkash_number}`}
-                      className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-mango via-turmeric to-mango bg-[length:200%_100%] hover:bg-[position:100%_0] text-cocoa font-bold py-4 rounded-2xl text-base transition-[background-position] duration-500 shadow-[0_10px_30px_-10px_color-mix(in_oklab,var(--turmeric)_70%,transparent)] ring-1 ring-turmeric/40"
-                    >
-                      <Phone className="w-4 h-4 text-cocoa" strokeWidth={2.5} />
-                      Call {dish.chef.name}
-                    </a>
-                  )}
+                    <span className="font-display font-black text-xl">৳{dish.price * qty}</span>
+                    <span className="h-12 px-5 rounded-full bg-background text-cocoa flex items-center gap-2 font-bold">
+                      <ShoppingCart className="w-4 h-4" strokeWidth={2.5} />
+                      {closed ? "Closed" : "Add to Cart"}
+                    </span>
+                  </button>
                 </div>
               </div>
             </>
