@@ -1,0 +1,664 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ChefHat,
+  ArrowLeft,
+  LogOut,
+  Loader2,
+  MapPin,
+  Phone,
+  Star,
+  Utensils,
+  ClipboardList,
+  Wallet,
+  TrendingUp,
+  Pencil,
+  Camera,
+  BadgeCheck,
+  ChevronRight,
+  Bell,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import { useAuth } from "@/lib/auth";
+import { useChefOrders, advanceGroupStatus, ORDER_FLOW, type DBOrder, type DBOrderGroup, type OrderStatus } from "@/lib/data";
+import type { ChefRow } from "@/lib/types";
+import { supabase } from "@/integrations/supabase/client";
+import { ChefTabBar, type ChefTab } from "@/components/chef-tab-bar";
+import { MyDishesManager, STATUS_META, StatusTimeline } from "@/components/order-tracking";
+import logo from "@/assets/logo.png";
+
+export const Route = createFileRoute("/chef")({
+  head: () => ({
+    meta: [
+      { title: "Chef Dashboard — Ghorer Ranna" },
+      { name: "description", content: "Manage your home kitchen, menu, orders and earnings." },
+    ],
+  }),
+  component: ChefPage,
+});
+
+function ChefPage() {
+  const { user, loading: authLoading, signOut } = useAuth();
+  const { myChefs, orders, reload } = useChefOrders();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!authLoading && !user) navigate({ to: "/auth" });
+  }, [authLoading, user, navigate]);
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen grid place-items-center bg-cream">
+        <Loader2 className="h-9 w-9 animate-spin text-leaf" strokeWidth={2.25} />
+      </div>
+    );
+  }
+  if (!user) return null;
+
+  if (myChefs.length === 0) {
+    return (
+      <div className="min-h-screen bg-cream grid place-items-center px-6 text-center">
+        <div className="max-w-sm">
+          <div className="w-16 h-16 rounded-2xl bg-leaf/15 text-leaf grid place-items-center mx-auto">
+            <ChefHat className="w-8 h-8" />
+          </div>
+          <h1 className="font-display font-black text-2xl text-cocoa mt-4">No kitchen found</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            You're signed in but haven't set up a kitchen yet. Become a Home Chef from the Account screen to get started.
+          </p>
+          <Link to="/" className="inline-flex items-center gap-1.5 mt-5 rounded-full bg-cocoa text-cream px-4 py-2 text-sm font-bold">
+            <ArrowLeft className="w-4 h-4" /> Back to home
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <ChefDashboard
+      chefs={myChefs}
+      orders={orders}
+      onChange={reload}
+      onSignOut={signOut}
+    />
+  );
+}
+
+function ChefDashboard({
+  chefs,
+  orders,
+  onChange,
+  onSignOut,
+}: {
+  chefs: ChefRow[];
+  orders: DBOrder[];
+  onChange: () => void;
+  onSignOut: () => void;
+}) {
+  const [tab, setTab] = useState<ChefTab>("home");
+  const [loadingTab, setLoadingTab] = useState(false);
+  const visited = useRef<Set<ChefTab>>(new Set(["home"]));
+  const [selectedChefId, setSelectedChefId] = useState<string>(chefs[0].id);
+  useEffect(() => {
+    if (!chefs.find((c) => c.id === selectedChefId)) setSelectedChefId(chefs[0].id);
+  }, [chefs, selectedChefId]);
+
+  const chef = chefs.find((c) => c.id === selectedChefId) ?? chefs[0];
+
+  const myJobs = useMemo(() => {
+    const rows: { order: DBOrder; group: DBOrderGroup }[] = [];
+    for (const o of orders) {
+      for (const g of o.order_groups) {
+        if (g.chef_id === chef.id) rows.push({ order: o, group: g });
+      }
+    }
+    return rows;
+  }, [orders, chef.id]);
+
+  const active = myJobs.filter((r) => r.group.status !== "Delivered");
+  const done = myJobs.filter((r) => r.group.status === "Delivered");
+  const ordersBadge = active.length;
+
+  const switchTab = (next: ChefTab) => {
+    if (next === tab) return;
+    if (!visited.current.has(next)) {
+      setLoadingTab(true);
+      setTimeout(() => {
+        visited.current.add(next);
+        setLoadingTab(false);
+      }, 280);
+    }
+    setTab(next);
+  };
+
+  return (
+    <div className="min-h-screen bg-cream">
+      {tab === "home" && <HomeTab chef={chef} chefs={chefs} onSelectChef={setSelectedChefId} active={active} done={done} onGoOrders={() => switchTab("orders")} />}
+      {tab === "orders" && <OrdersTab active={active} done={done} />}
+      {tab === "menu" && <MenuTab chefId={chef.id} />}
+      {tab === "earnings" && <EarningsTab done={done} />}
+      {tab === "profile" && <ProfileTab chef={chef} onChange={onChange} onSignOut={onSignOut} />}
+
+      {loadingTab && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-background/70 backdrop-blur-sm animate-fade-in">
+          <Loader2 className="h-9 w-9 animate-spin text-leaf" strokeWidth={2.25} />
+        </div>
+      )}
+
+      <ChefTabBar active={tab} onChange={switchTab} ordersBadge={ordersBadge} />
+    </div>
+  );
+}
+
+/* ----------------------------- Home Tab ------------------------------ */
+
+function HomeTab({
+  chef,
+  chefs,
+  onSelectChef,
+  active,
+  done,
+  onGoOrders,
+}: {
+  chef: ChefRow;
+  chefs: ChefRow[];
+  onSelectChef: (id: string) => void;
+  active: { order: DBOrder; group: DBOrderGroup }[];
+  done: { order: DBOrder; group: DBOrderGroup }[];
+  onGoOrders: () => void;
+}) {
+  const earned = done.reduce((s, r) => s + r.group.subtotal, 0);
+  const todayEarnings = useMemo(() => {
+    const today = new Date().toDateString();
+    return done.filter((r) => new Date(r.group.updated_at).toDateString() === today).reduce((s, r) => s + r.group.subtotal, 0);
+  }, [done]);
+
+  return (
+    <main className="pb-4">
+      <section className="relative overflow-hidden bg-gradient-to-br from-leaf via-leaf/85 to-cocoa text-cream">
+        <div className="absolute -top-10 -left-10 w-48 h-48 rounded-full bg-mango/30 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-12 -right-10 w-56 h-56 rounded-full bg-turmeric/25 blur-3xl pointer-events-none" />
+        <div className="relative px-5 pt-5 pb-24">
+          <div className="flex items-center justify-between">
+            <Link to="/" className="w-9 h-9 grid place-items-center rounded-full bg-cream/15 hover:bg-cream/25 transition-colors" aria-label="Back">
+              <ArrowLeft className="w-5 h-5" />
+            </Link>
+            <img src={logo} alt="Ghorer Ranna" className="h-7 w-7 rounded-md object-contain" />
+            <button className="w-9 h-9 grid place-items-center rounded-full bg-cream/15 hover:bg-cream/25 transition-colors" aria-label="Notifications">
+              <Bell className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="mt-5 grid grid-cols-[1fr_auto] items-end gap-3">
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest bg-cream/15 rounded-full px-2.5 py-1">
+                <ChefHat className="w-3 h-3" /> Home Chef
+                {chef.verified && <BadgeCheck className="w-3 h-3 text-mango" />}
+              </span>
+              <h1 className="mt-2 font-display font-black text-2xl leading-tight truncate">{chef.name}</h1>
+              <div className="mt-3 text-[11px] uppercase tracking-widest font-bold text-cream/80">Total earnings</div>
+              <div className="font-display font-black text-4xl mt-0.5">৳ {earned.toLocaleString()}</div>
+              <div className="text-[11px] mt-1 text-cream/80">Today: ৳{todayEarnings.toLocaleString()}</div>
+            </div>
+            <div className="w-28 h-28 rounded-3xl bg-cream/15 backdrop-blur grid place-items-center shrink-0">
+              {chef.photo_url ? (
+                <img src={chef.photo_url} alt="" className="w-full h-full object-cover rounded-3xl" />
+              ) : (
+                <ChefHat className="w-12 h-12 text-cream" strokeWidth={1.75} />
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {chefs.length > 1 && (
+        <div className="px-4 -mt-16 relative z-10">
+          <div className="bg-card rounded-2xl shadow-lg border border-border p-3">
+            <Label className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Viewing kitchen</Label>
+            <select
+              value={chef.id}
+              onChange={(e) => onSelectChef(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm font-semibold text-cocoa"
+            >
+              {chefs.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
+
+      <div className={`px-4 ${chefs.length > 1 ? "mt-4" : "-mt-16 relative z-10"}`}>
+        <button
+          onClick={onGoOrders}
+          className="w-full bg-card rounded-2xl border border-border shadow-sm p-3.5 flex items-center gap-3 hover:bg-cream/40 transition-colors text-left"
+        >
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-leaf to-cocoa grid place-items-center shrink-0">
+            <ClipboardList className="w-6 h-6 text-cream" strokeWidth={2.5} />
+          </div>
+          <div className="flex-1 min-w-0">
+            {active.length > 0 ? (
+              <span className="inline-block text-[10px] font-bold bg-leaf/15 text-leaf rounded-full px-2 py-0.5">
+                Action needed
+              </span>
+            ) : null}
+            <div className="font-display font-bold text-cocoa text-sm mt-0.5">
+              {active.length > 0
+                ? `${active.length} active order${active.length > 1 ? "s" : ""} to handle`
+                : "No active orders right now"}
+            </div>
+            <div className="text-xs text-leaf font-semibold mt-0.5 flex items-center gap-1">
+              View orders <ChevronRight className="w-3 h-3" />
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <div className="px-4 mt-4 grid grid-cols-3 gap-2">
+        <Stat label="Active" value={active.length.toString()} icon={<ClipboardList className="w-4 h-4" />} />
+        <Stat label="Delivered" value={done.length.toString()} icon={<BadgeCheck className="w-4 h-4" />} />
+        <Stat label="Rating" value={Number(chef.rating ?? 0).toFixed(1)} icon={<Star className="w-4 h-4" />} />
+      </div>
+
+      <section className="px-4 mt-5">
+        <h2 className="font-display font-bold text-cocoa text-base mb-2">Recent orders</h2>
+        <div className="bg-card rounded-2xl border border-border divide-y divide-border">
+          {[...active, ...done].slice(0, 5).length === 0 ? (
+            <div className="p-5 text-center text-sm text-muted-foreground">No orders yet — your kitchen is live and waiting.</div>
+          ) : (
+            [...active, ...done].slice(0, 5).map(({ order, group }) => (
+              <div key={group.id} className="p-3.5 flex items-center gap-3">
+                <div className={`w-10 h-10 rounded-full grid place-items-center shrink-0 ${group.status === "Delivered" ? "bg-leaf/15 text-leaf" : "bg-mango/30 text-cocoa"}`}>
+                  <Utensils className="w-4 h-4" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-display font-bold text-cocoa text-sm truncate">{order.customer_name}</div>
+                  <div className="text-[11px] text-muted-foreground truncate">
+                    ORD-{order.id.slice(0, 6).toUpperCase()} · {group.order_items.length} item{group.order_items.length > 1 ? "s" : ""}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="font-display font-black text-cocoa">৳{group.subtotal}</div>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_META[group.status].tone}`}>{group.status}</span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function Stat({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
+  return (
+    <div className="rounded-xl bg-card border border-border p-3 text-center">
+      <div className="grid place-items-center text-leaf">{icon}</div>
+      <div className="font-display font-black text-cocoa mt-1 truncate">{value}</div>
+      <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">{label}</div>
+    </div>
+  );
+}
+
+/* ----------------------------- Orders Tab ------------------------------ */
+
+function OrdersTab({
+  active,
+  done,
+}: {
+  active: { order: DBOrder; group: DBOrderGroup }[];
+  done: { order: DBOrder; group: DBOrderGroup }[];
+}) {
+  const [view, setView] = useState<"active" | "done">("active");
+  const list = view === "active" ? active : done;
+
+  const handleAdvance = async (groupId: string, current: OrderStatus) => {
+    try {
+      const next = await advanceGroupStatus(groupId, current);
+      if (next) toast.success(`Marked as ${next}`);
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  return (
+    <main className="px-4 pt-6 pb-4">
+      <h1 className="font-display font-black text-2xl text-cocoa">Orders</h1>
+      <div className="mt-3 grid grid-cols-2 bg-card rounded-full p-1 border border-border">
+        <button
+          onClick={() => setView("active")}
+          className={`text-xs font-bold py-2 rounded-full transition ${view === "active" ? "bg-leaf text-cream shadow-sm" : "text-muted-foreground"}`}
+        >
+          Active ({active.length})
+        </button>
+        <button
+          onClick={() => setView("done")}
+          className={`text-xs font-bold py-2 rounded-full transition ${view === "done" ? "bg-leaf text-cream shadow-sm" : "text-muted-foreground"}`}
+        >
+          Delivered ({done.length})
+        </button>
+      </div>
+
+      <div className="mt-4 space-y-3">
+        {list.length === 0 ? (
+          <div className="text-sm text-muted-foreground rounded-xl border border-dashed border-border p-8 text-center">
+            {view === "active" ? "No active orders right now." : "No delivered orders yet."}
+          </div>
+        ) : (
+          list.map(({ order, group }) => {
+            const idx = ORDER_FLOW.indexOf(group.status);
+            const nextStatus = ORDER_FLOW[idx + 1];
+            return (
+              <div key={group.id} className="rounded-2xl border border-border bg-card p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                      ORD-{order.id.slice(0, 6).toUpperCase()}
+                    </div>
+                    <div className="font-display font-bold text-cocoa truncate">{order.customer_name}</div>
+                    <div className="text-xs text-muted-foreground flex items-center gap-1 truncate">
+                      <MapPin className="w-3 h-3 shrink-0" /> <span className="truncate">{order.address_area || order.location}</span>
+                    </div>
+                    {order.phone && (
+                      <a href={`tel:${order.phone}`} className="text-xs text-leaf font-semibold flex items-center gap-1 mt-0.5">
+                        <Phone className="w-3 h-3" /> {order.phone}
+                      </a>
+                    )}
+                  </div>
+                  <span className={`text-[10px] font-bold px-2 py-1 rounded-full shrink-0 ${STATUS_META[group.status].tone}`}>
+                    {group.status}
+                  </span>
+                </div>
+                <ul className="text-xs text-cocoa mt-2 space-y-0.5">
+                  {group.order_items.map((i) => (
+                    <li key={i.id} className="flex justify-between">
+                      <span>{i.qty}× {i.dish_name}</span>
+                      <span className="text-muted-foreground">৳{i.qty * i.price}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-2 pt-2 border-t border-border flex items-center justify-between text-xs">
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span className="font-display font-black text-cocoa">৳{group.subtotal}</span>
+                </div>
+                <StatusTimeline status={group.status} />
+                {nextStatus && (
+                  <Button
+                    onClick={() => handleAdvance(group.id, group.status)}
+                    className="w-full mt-3 bg-leaf hover:bg-cocoa text-cream rounded-full"
+                  >
+                    Mark as {nextStatus} →
+                  </Button>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+    </main>
+  );
+}
+
+/* ----------------------------- Menu Tab ------------------------------ */
+
+function MenuTab({ chefId }: { chefId: string }) {
+  return (
+    <main className="px-4 pt-6 pb-4">
+      <h1 className="font-display font-black text-2xl text-cocoa">My menu</h1>
+      <p className="text-xs text-muted-foreground mt-1">Add new dishes, edit prices, hide items, or remove them.</p>
+      <MyDishesManager chefId={chefId} />
+    </main>
+  );
+}
+
+/* ----------------------------- Earnings Tab ------------------------------ */
+
+function EarningsTab({ done }: { done: { order: DBOrder; group: DBOrderGroup }[] }) {
+  const total = done.reduce((s, r) => s + r.group.subtotal, 0);
+  const today = useMemo(() => {
+    const t = new Date().toDateString();
+    return done.filter((r) => new Date(r.group.updated_at).toDateString() === t);
+  }, [done]);
+  const week = useMemo(() => {
+    const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    return done.filter((r) => new Date(r.group.updated_at).getTime() >= cutoff);
+  }, [done]);
+
+  return (
+    <main className="px-4 pt-6 pb-4">
+      <h1 className="font-display font-black text-2xl text-cocoa">Earnings</h1>
+
+      <div className="mt-4 rounded-3xl bg-gradient-to-br from-leaf to-cocoa text-cream p-5 shadow-lg">
+        <div className="text-[11px] uppercase tracking-widest font-bold text-cream/80">Lifetime earnings</div>
+        <div className="font-display font-black text-4xl mt-1">৳ {total.toLocaleString()}</div>
+        <div className="text-[11px] mt-1 text-cream/80">{done.length} delivered order{done.length !== 1 ? "s" : ""}</div>
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="rounded-xl bg-card border border-border p-3">
+          <div className="flex items-center gap-1.5 text-leaf"><TrendingUp className="w-4 h-4" /><span className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground">Today</span></div>
+          <div className="font-display font-black text-xl text-cocoa mt-1">৳{today.reduce((s, r) => s + r.group.subtotal, 0).toLocaleString()}</div>
+          <div className="text-[10px] text-muted-foreground">{today.length} order{today.length !== 1 ? "s" : ""}</div>
+        </div>
+        <div className="rounded-xl bg-card border border-border p-3">
+          <div className="flex items-center gap-1.5 text-leaf"><Wallet className="w-4 h-4" /><span className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground">7 days</span></div>
+          <div className="font-display font-black text-xl text-cocoa mt-1">৳{week.reduce((s, r) => s + r.group.subtotal, 0).toLocaleString()}</div>
+          <div className="text-[10px] text-muted-foreground">{week.length} order{week.length !== 1 ? "s" : ""}</div>
+        </div>
+      </div>
+
+      <h2 className="font-display font-bold text-cocoa text-base mt-6 mb-2">Recent payouts</h2>
+      <div className="bg-card rounded-2xl border border-border divide-y divide-border">
+        {done.slice(0, 12).length === 0 ? (
+          <div className="p-5 text-center text-sm text-muted-foreground">No earnings yet.</div>
+        ) : (
+          done.slice(0, 12).map(({ order, group }) => (
+            <div key={group.id} className="p-3.5 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-leaf/15 grid place-items-center text-leaf shrink-0">
+                <Wallet className="w-4 h-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="font-display font-bold text-cocoa text-sm truncate">{order.customer_name}</div>
+                <div className="text-[11px] text-muted-foreground">
+                  {new Date(group.updated_at).toLocaleDateString()} · {new Date(group.updated_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                </div>
+              </div>
+              <div className="font-display font-black text-leaf">+৳{group.subtotal}</div>
+            </div>
+          ))
+        )}
+      </div>
+    </main>
+  );
+}
+
+/* ----------------------------- Profile Tab ------------------------------ */
+
+function ProfileTab({ chef, onChange, onSignOut }: { chef: ChefRow; onChange: () => void; onSignOut: () => void }) {
+  const { user } = useAuth();
+  const [editOpen, setEditOpen] = useState(false);
+
+  return (
+    <main className="px-4 pt-6 pb-4">
+      <div className="flex items-center gap-3 mb-5">
+        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-leaf to-cocoa text-cream grid place-items-center overflow-hidden shrink-0">
+          {chef.photo_url ? (
+            <img src={chef.photo_url} alt={chef.name} className="w-full h-full object-cover" />
+          ) : (
+            <ChefHat className="w-7 h-7" />
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="font-display font-black text-xl text-cocoa truncate flex items-center gap-1.5">
+            {chef.name}
+            {chef.verified && <BadgeCheck className="w-4 h-4 text-leaf" />}
+          </div>
+          <div className="text-xs text-muted-foreground flex items-center gap-1.5"><MapPin className="w-3 h-3" /> {chef.area}</div>
+          <div className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold bg-mango/30 text-cocoa rounded-full px-2 py-0.5">
+            <Star className="w-3 h-3 fill-turmeric text-turmeric" /> {Number(chef.rating ?? 0).toFixed(1)} · {chef.rating_count} reviews
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-card rounded-2xl border border-border divide-y divide-border">
+        <InfoRow label="Bio" value={chef.bio || "—"} />
+        <InfoRow label="Area" value={chef.area} />
+        <InfoRow label="bKash" value={chef.bkash_number} />
+        <InfoRow label="Open hours" value={chef.open_time && chef.close_time ? `${chef.open_time} – ${chef.close_time}` : "—"} />
+        <InfoRow label="Order cutoff" value={chef.order_cutoff_time || "—"} />
+        <InfoRow label="Email" value={user?.email ?? "—"} />
+      </div>
+
+      <Button onClick={() => setEditOpen(true)} className="w-full mt-4 rounded-full bg-leaf hover:bg-cocoa text-cream">
+        <Pencil className="w-4 h-4 mr-1.5" /> Edit kitchen profile
+      </Button>
+
+      <Button onClick={onSignOut} variant="outline" className="w-full mt-2 rounded-full">
+        <LogOut className="w-4 h-4 mr-1.5" /> Sign out
+      </Button>
+
+      {editOpen && (
+        <EditChefDialog chef={chef} userId={user?.id ?? ""} onClose={() => setEditOpen(false)} onSaved={() => { setEditOpen(false); onChange(); }} />
+      )}
+    </main>
+  );
+}
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="px-4 py-3 flex items-center justify-between text-sm gap-3">
+      <span className="text-muted-foreground shrink-0">{label}</span>
+      <span className="font-semibold text-cocoa truncate text-right">{value}</span>
+    </div>
+  );
+}
+
+/* ----------------------------- Edit chef ------------------------------ */
+
+function EditChefDialog({
+  chef,
+  userId,
+  onClose,
+  onSaved,
+}: {
+  chef: ChefRow;
+  userId: string;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [name, setName] = useState(chef.name);
+  const [bio, setBio] = useState(chef.bio ?? "");
+  const [area, setArea] = useState(chef.area);
+  const [bkash, setBkash] = useState(chef.bkash_number);
+  const [openTime, setOpenTime] = useState(chef.open_time ?? "");
+  const [closeTime, setCloseTime] = useState(chef.close_time ?? "");
+  const [cutoff, setCutoff] = useState(chef.order_cutoff_time ?? "");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState(chef.photo_url ?? "");
+  const [busy, setBusy] = useState(false);
+
+  const handlePhoto = (file: File | null) => {
+    setPhotoFile(file);
+    if (file) setPhotoPreview(URL.createObjectURL(file));
+  };
+
+  const save = async () => {
+    if (!name.trim() || !area.trim() || !bkash.trim()) {
+      toast.error("Name, area and bKash are required");
+      return;
+    }
+    setBusy(true);
+    try {
+      let photo_url = chef.photo_url;
+      if (photoFile) {
+        const ext = photoFile.name.split(".").pop() || "jpg";
+        const path = `${userId}/${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("chef-photos").upload(path, photoFile, { upsert: true });
+        if (upErr) throw upErr;
+        const { data: pub } = supabase.storage.from("chef-photos").getPublicUrl(path);
+        photo_url = pub.publicUrl;
+      }
+      const { error } = await supabase.from("chefs").update({
+        name: name.trim(),
+        bio: bio.trim() || null,
+        area: area.trim(),
+        bkash_number: bkash.trim(),
+        open_time: openTime || null,
+        close_time: closeTime || null,
+        order_cutoff_time: cutoff || null,
+        photo_url,
+      }).eq("id", chef.id);
+      if (error) throw error;
+      toast.success("Kitchen updated");
+      onSaved();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-background/60 backdrop-blur-sm p-4" onClick={onClose}>
+      <div className="bg-card rounded-3xl border border-border shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-display font-black text-xl text-cocoa">Edit kitchen</h3>
+          <button onClick={onClose} className="text-muted-foreground hover:text-cocoa text-sm font-bold">Close</button>
+        </div>
+
+        <div className="space-y-3">
+          <div>
+            <Label className="text-xs">Photo</Label>
+            <div className="mt-1 flex items-center gap-3">
+              <div className="w-20 h-20 rounded-2xl bg-cream grid place-items-center border border-border overflow-hidden">
+                {photoPreview ? <img src={photoPreview} alt="" className="w-full h-full object-cover" /> : <Camera className="w-6 h-6 text-muted-foreground" />}
+              </div>
+              <Input type="file" accept="image/*" onChange={(e) => handlePhoto(e.target.files?.[0] ?? null)} className="text-xs" />
+            </div>
+          </div>
+          <div>
+            <Label className="text-xs">Kitchen name</Label>
+            <Input value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+          <div>
+            <Label className="text-xs">Bio</Label>
+            <Textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={3} placeholder="A short story about your kitchen" />
+          </div>
+          <div>
+            <Label className="text-xs">Area</Label>
+            <Input value={area} onChange={(e) => setArea(e.target.value)} />
+          </div>
+          <div>
+            <Label className="text-xs">bKash number</Label>
+            <Input value={bkash} onChange={(e) => setBkash(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <Label className="text-xs">Opens</Label>
+              <Input type="time" value={openTime} onChange={(e) => setOpenTime(e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs">Closes</Label>
+              <Input type="time" value={closeTime} onChange={(e) => setCloseTime(e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs">Cutoff</Label>
+              <Input type="time" value={cutoff} onChange={(e) => setCutoff(e.target.value)} />
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-5 flex gap-2 justify-end">
+          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
+          <Button onClick={save} disabled={busy} className="bg-leaf hover:bg-cocoa text-cream">
+            {busy ? "Saving…" : "Save changes"}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
