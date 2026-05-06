@@ -1,6 +1,5 @@
 import { useRef, useEffect, ReactNode } from "react";
 import { useLocation, useNavigate, useRouterState } from "@tanstack/react-router";
-import { FryingLoader } from "@/components/branded-loader";
 import { useNavLoader, stopNavLoader, startNavLoader } from "@/lib/nav-loader";
 
 const TAB_ORDER = ["/", "/offers", "/cart", "/orders", "/account"] as const;
@@ -170,12 +169,11 @@ function TabTopProgress() {
 function TabPendingSkeleton() {
   return (
     <div
-      className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-background animate-fade-in"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-background/80 backdrop-blur-sm animate-fade-in"
       aria-live="polite"
       aria-busy="true"
     >
-      <FryingLoader size={140} />
-      <p className="mt-6 font-display text-base text-cocoa/80">Just a moment…</p>
+      <span className="h-8 w-8 rounded-full border-2 border-foreground/15 border-t-primary animate-spin" />
     </div>
   );
 }
