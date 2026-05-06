@@ -1166,22 +1166,16 @@ function SearchField({
 }
 
 function LocationPill({
-  open,
-  setOpen,
   location,
   shortLocation,
-  draft,
-  setDraft,
-  setLocation,
+  locating,
+  onRefresh,
   compact = false,
 }: {
-  open: boolean;
-  setOpen: (o: boolean) => void;
   location: string;
   shortLocation: string;
-  draft: string;
-  setDraft: (v: string) => void;
-  setLocation: (v: string) => void;
+  locating?: boolean;
+  onRefresh?: () => void;
   compact?: boolean;
 }) {
   return (
