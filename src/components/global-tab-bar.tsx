@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
+import { startNavLoader } from "@/lib/nav-loader";
 
 export function GlobalTabBar() {
   const navigate = useNavigate();
@@ -56,6 +57,12 @@ export function GlobalTabBar() {
     return true;
   };
 
+  const go = (to: string) => {
+    if (loc.pathname === to) return;
+    startNavLoader(to);
+    navigate({ to });
+  };
+
   return (
     <MobileTabBar
       active={active}
@@ -64,12 +71,12 @@ export function GlobalTabBar() {
       unreadCount={user ? unread : 0}
       onHome={() => {
         if (path === "/") window.scrollTo({ top: 0, behavior: "smooth" });
-        else navigate({ to: "/" });
+        else go("/");
       }}
-      onOffers={() => navigate({ to: "/offers" })}
-      onCart={() => navigate({ to: "/cart" })}
-      onOrders={() => requireAuth() && navigate({ to: "/orders" })}
-      onAccount={() => requireAuth() && navigate({ to: "/account" })}
+      onOffers={() => go("/offers")}
+      onCart={() => go("/cart")}
+      onOrders={() => requireAuth() && go("/orders")}
+      onAccount={() => requireAuth() && go("/account")}
     />
   );
 }
