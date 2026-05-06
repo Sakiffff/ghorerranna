@@ -66,16 +66,36 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     }
   }, [location.pathname, routerState.status, isTabRoute]);
 
-  // Show full-screen branded loader for any navigation (tab or non-tab).
-  // Use a brief 120ms delay so we don't flash for instant swaps.
+  // Show full-screen branded loader immediately on any navigation, and enforce
+  // a minimum visible duration so quick tab swaps still flash the loader.
+  const hideTimer = useRef<number | null>(null);
+  const shownAt = useRef<number>(0);
   useEffect(() => {
-    if (!showIndicator) {
-      setShowSkeleton(false);
-      return;
+    if (showIndicator) {
+      if (hideTimer.current) {
+        window.clearTimeout(hideTimer.current);
+        hideTimer.current = null;
+      }
+      if (!showSkeleton) {
+        shownAt.current = Date.now();
+        setShowSkeleton(true);
+      }
+    } else if (showSkeleton) {
+      const elapsed = Date.now() - shownAt.current;
+      const remaining = Math.max(0, 450 - elapsed);
+      hideTimer.current = window.setTimeout(() => {
+        setShowSkeleton(false);
+        hideTimer.current = null;
+      }, remaining);
     }
-    const t = window.setTimeout(() => setShowSkeleton(true), 120);
-    return () => window.clearTimeout(t);
-  }, [showIndicator, pendingPath]);
+    return () => {
+      if (hideTimer.current) {
+        window.clearTimeout(hideTimer.current);
+        hideTimer.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showIndicator]);
 
   const startX = useRef<number | null>(null);
   const startY = useRef<number | null>(null);
