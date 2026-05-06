@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 
 export function BackButton({
@@ -10,9 +10,11 @@ export function BackButton({
   label?: string;
   className?: string;
 }) {
+  const navigate = useNavigate();
   return (
-    <Link
-      to={to}
+    <button
+      type="button"
+      onClick={() => navigate({ to })}
       aria-label={label}
       className={`group inline-flex items-center gap-2 rounded-full border border-border bg-background/80 backdrop-blur px-3.5 py-2 text-sm font-semibold text-cocoa shadow-sm hover:border-cocoa hover:bg-cocoa hover:text-cream transition-all ${className}`}
     >
@@ -20,6 +22,6 @@ export function BackButton({
         <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2.5} />
       </span>
       <span>{label}</span>
-    </Link>
+    </button>
   );
 }
