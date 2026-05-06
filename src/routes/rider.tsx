@@ -24,7 +24,7 @@ import {
   Bell,
   ChevronRight,
   Star,
-  Menu,
+  
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import {
