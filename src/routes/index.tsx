@@ -500,7 +500,7 @@ function Index() {
           cartCount={cartCount}
           onOpenCart={() => setCartOpen(true)}
           onOpenOrders={() => (requireAuth() ? setOrdersOpen(true) : null)}
-          onOpenChefDash={() => (requireAuth() ? setChefDashOpen(true) : null)}
+          onOpenChefDash={() => (requireAuth() ? navigate({ to: "/chef" }) : null)}
           ordersCount={myOrders.length}
           user={user}
           isChef={myChefs.length > 0}
