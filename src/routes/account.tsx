@@ -13,7 +13,10 @@ function AccountRoute() {
   return (
     <AccountPanel
       onOpenChefDash={() => navigate({ to: "/chef" })}
-      onBecomeChef={() => navigate({ to: "/", search: { signup: "chef" } as never })}
+      onBecomeChef={() => {
+        if (typeof window !== "undefined") window.location.href = "/?signup=chef";
+      }}
     />
   );
 }
+
