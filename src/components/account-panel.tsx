@@ -23,14 +23,18 @@ type Notif = {
 export function AccountPanel({
   onOpenChefDash,
   onBecomeChef,
+  onOpenRiderDash,
 }: {
   onOpenChefDash?: () => void;
   onBecomeChef?: () => void;
+  onOpenRiderDash?: () => void;
 }) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { myChefs } = useChefOrders();
+  const { rider } = useMyRider();
   const isChef = myChefs.length > 0;
+  const isRider = !!rider;
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [notifs, setNotifs] = useState<Notif[]>([]);
   const [tab, setTab] = useState<"account" | "notifications">("account");
