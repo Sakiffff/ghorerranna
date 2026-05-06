@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
 import { useChefOrders, useMyRider } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
-import { Bell, ChefHat, LogOut, Pencil, ChevronRight, BadgeCheck } from "lucide-react";
+import { Bell, ChefHat, LogOut, Pencil, ChevronRight, BadgeCheck, Bike } from "lucide-react";
 import { EnablePushButton } from "@/components/enable-push-button";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
