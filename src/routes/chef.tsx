@@ -28,6 +28,7 @@ import { useChefOrders, advanceGroupStatus, ORDER_FLOW, type DBOrder, type DBOrd
 import type { ChefRow } from "@/lib/types";
 import { supabase } from "@/integrations/supabase/client";
 import { ChefTabBar, type ChefTab } from "@/components/chef-tab-bar";
+import { ChefWallet } from "@/components/chef-wallet";
 import { MyDishesManager, STATUS_META, StatusTimeline } from "@/components/order-tracking";
 import logo from "@/assets/logo.png";
 
