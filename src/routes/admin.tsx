@@ -813,10 +813,10 @@ function PayoutsTab({ adminId }: { adminId: string }) {
       {/* Owed per chef */}
       <Card className="p-0 overflow-hidden overflow-x-auto">
         <div className="p-4 border-b">
-          <h3 className="font-semibold">Owed to each chef</h3>
+          <h3 className="font-semibold">Owed to each chef (per delivered order)</h3>
           <p className="text-xs text-muted-foreground">
-            Send bKash from <span className="font-mono">01819103212</span> to the chef's number, then
-            mark as paid below.
+            Customers pay you directly via bKash. Use this table to track per-order payouts you push to chefs.
+            Most chefs will use the "Withdraw" button on their dashboard — see requests below.
           </p>
         </div>
         <Table>
