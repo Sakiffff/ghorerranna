@@ -1,6 +1,6 @@
-import { useRef, useEffect, ReactNode } from "react";
+import { useRef, useEffect, useState, ReactNode } from "react";
 import { useLocation, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useNavLoader, stopNavLoader, startNavLoader } from "@/lib/nav-loader";
+import { useNavLoader, stopNavLoader, startNavLoader, installFetchTracker } from "@/lib/nav-loader";
 
 const TAB_ORDER = ["/", "/offers", "/cart", "/orders", "/account"] as const;
 
@@ -44,31 +44,53 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
   const routerState = useRouterState();
   const navLoader = useNavLoader();
 
-  // Hide overlay once target route is mounted AND idle, with min visible time
-  // and double-rAF so the destination has actually painted.
-  useEffect(() => {
-    if (!navLoader.target) return;
-    if (location.pathname === navLoader.target && routerState.status === "idle") {
-      const elapsed = Date.now() - navLoader.startedAt;
-      const remaining = Math.max(150, 500 - elapsed);
-      let raf1 = 0, raf2 = 0;
-      const t = window.setTimeout(() => {
-        raf1 = requestAnimationFrame(() => {
-          raf2 = requestAnimationFrame(() => stopNavLoader());
-        });
-      }, remaining);
-      return () => {
-        window.clearTimeout(t);
-        if (raf1) cancelAnimationFrame(raf1);
-        if (raf2) cancelAnimationFrame(raf2);
-      };
-    }
-  }, [location.pathname, routerState.status, navLoader.target, navLoader.startedAt]);
+  // Install fetch tracker once on mount
+  useEffect(() => { installFetchTracker(); }, []);
 
-  // Safety net: never stick longer than 8s.
+  // Stable readiness debounce: only consider the destination "ready" once
+  // (a) the URL matches the target, (b) router is idle, and (c) there have
+  // been zero in-flight fetches for ~120ms continuously.
+  const [stableReady, setStableReady] = useState(false);
+  useEffect(() => {
+    if (!navLoader.target) {
+      setStableReady(false);
+      return;
+    }
+    const arrived = location.pathname === navLoader.target && routerState.status === "idle";
+    if (!arrived) {
+      setStableReady(false);
+      return;
+    }
+    if (navLoader.inflight > 0) {
+      setStableReady(false);
+      return;
+    }
+    const t = window.setTimeout(() => setStableReady(true), 120);
+    return () => window.clearTimeout(t);
+  }, [location.pathname, routerState.status, navLoader.target, navLoader.inflight]);
+
+  // Hide overlay once the destination is stably ready, with min visible time.
+  useEffect(() => {
+    if (!navLoader.target || !stableReady) return;
+    const elapsed = Date.now() - navLoader.startedAt;
+    const remaining = Math.max(0, 350 - elapsed);
+    let raf1 = 0, raf2 = 0;
+    const t = window.setTimeout(() => {
+      raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => stopNavLoader());
+      });
+    }, remaining);
+    return () => {
+      window.clearTimeout(t);
+      if (raf1) cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, [stableReady, navLoader.target, navLoader.startedAt]);
+
+  // Safety net: never stick longer than 10s.
   useEffect(() => {
     if (!navLoader.target) return;
-    const t = window.setTimeout(() => stopNavLoader(), 8000);
+    const t = window.setTimeout(() => stopNavLoader(), 10000);
     return () => window.clearTimeout(t);
   }, [navLoader.target, navLoader.startedAt]);
 
