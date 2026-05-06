@@ -44,31 +44,33 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
   const routerState = useRouterState();
   const navLoader = useNavLoader();
 
-  // Hide overlay once target route is mounted AND idle, with min visible time
-  // and double-rAF so the destination has actually painted.
+  // Hide overlay once the destination route reports it is fully ready
+  // (mounted + first data fetch settled), with a minimum visible time so
+  // the spinner doesn't pop in/out on instant navigations.
   useEffect(() => {
     if (!navLoader.target) return;
-    if (location.pathname === navLoader.target && routerState.status === "idle") {
-      const elapsed = Date.now() - navLoader.startedAt;
-      const remaining = Math.max(150, 500 - elapsed);
-      let raf1 = 0, raf2 = 0;
-      const t = window.setTimeout(() => {
-        raf1 = requestAnimationFrame(() => {
-          raf2 = requestAnimationFrame(() => stopNavLoader());
-        });
-      }, remaining);
-      return () => {
-        window.clearTimeout(t);
-        if (raf1) cancelAnimationFrame(raf1);
-        if (raf2) cancelAnimationFrame(raf2);
-      };
-    }
-  }, [location.pathname, routerState.status, navLoader.target, navLoader.startedAt]);
+    const arrived = location.pathname === navLoader.target && routerState.status === "idle";
+    const reported = navLoader.readyFor === navLoader.target;
+    if (!arrived || !reported) return;
+    const elapsed = Date.now() - navLoader.startedAt;
+    const remaining = Math.max(0, 350 - elapsed);
+    let raf1 = 0, raf2 = 0;
+    const t = window.setTimeout(() => {
+      raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => stopNavLoader());
+      });
+    }, remaining);
+    return () => {
+      window.clearTimeout(t);
+      if (raf1) cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, [location.pathname, routerState.status, navLoader.target, navLoader.startedAt, navLoader.readyFor]);
 
-  // Safety net: never stick longer than 8s.
+  // Safety net: never stick longer than 10s even if a route forgets to report.
   useEffect(() => {
     if (!navLoader.target) return;
-    const t = window.setTimeout(() => stopNavLoader(), 8000);
+    const t = window.setTimeout(() => stopNavLoader(), 10000);
     return () => window.clearTimeout(t);
   }, [navLoader.target, navLoader.startedAt]);
 
