@@ -44,14 +44,24 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
   const routerState = useRouterState();
   const navLoader = useNavLoader();
 
-  // Hide overlay once target route mounted (idle + matching path), with min-visible time.
+  // Hide overlay once target route is mounted AND idle, with min visible time
+  // and double-rAF so the destination has actually painted.
   useEffect(() => {
     if (!navLoader.target) return;
     if (location.pathname === navLoader.target && routerState.status === "idle") {
       const elapsed = Date.now() - navLoader.startedAt;
-      const remaining = Math.max(0, 350 - elapsed);
-      const t = window.setTimeout(() => stopNavLoader(), remaining);
-      return () => window.clearTimeout(t);
+      const remaining = Math.max(150, 500 - elapsed);
+      let raf1 = 0, raf2 = 0;
+      const t = window.setTimeout(() => {
+        raf1 = requestAnimationFrame(() => {
+          raf2 = requestAnimationFrame(() => stopNavLoader());
+        });
+      }, remaining);
+      return () => {
+        window.clearTimeout(t);
+        if (raf1) cancelAnimationFrame(raf1);
+        if (raf2) cancelAnimationFrame(raf2);
+      };
     }
   }, [location.pathname, routerState.status, navLoader.target, navLoader.startedAt]);
 
@@ -62,7 +72,8 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(t);
   }, [navLoader.target, navLoader.startedAt]);
 
-  const showSkeleton = !!navLoader.target && navLoader.target !== location.pathname;
+  // Stays up while the store has a target — only the effect above clears it.
+  const showSkeleton = !!navLoader.target;
 
   const startX = useRef<number | null>(null);
   const startY = useRef<number | null>(null);
