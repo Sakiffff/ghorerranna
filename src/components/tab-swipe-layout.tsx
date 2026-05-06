@@ -1,6 +1,6 @@
-import { useRef, useEffect, ReactNode } from "react";
+import { useRef, useEffect, useState, ReactNode } from "react";
 import { useLocation, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useNavLoader, stopNavLoader, startNavLoader } from "@/lib/nav-loader";
+import { useNavLoader, stopNavLoader, startNavLoader, installFetchTracker } from "@/lib/nav-loader";
 
 const TAB_ORDER = ["/", "/offers", "/cart", "/orders", "/account"] as const;
 
