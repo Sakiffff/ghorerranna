@@ -55,8 +55,10 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
   const isPending = routerState.status === "pending";
   const targetIsTab = tabIndex(pendingPath) !== -1;
   const targetVisited = visited.current.has(pendingPath);
-  // Only show indicators on the first ever load of a tab. Gated on mounted to avoid SSR hydration mismatch.
-  const showIndicator = mounted && isPending && targetIsTab && !targetVisited;
+  // Show indicators while navigating. For tab routes, only on first visit (already-rendered tabs swap instantly).
+  // For non-tab routes (e.g. /cooks, /rider), always show so users get feedback during the transition.
+  const showIndicator =
+    mounted && isPending && pendingPath !== location.pathname && (!targetIsTab || !targetVisited);
 
   // Mark a tab as visited once it has actually rendered.
   useEffect(() => {
@@ -71,7 +73,7 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
       setShowSkeleton(false);
       return;
     }
-    const t = window.setTimeout(() => setShowSkeleton(true), 220);
+    const t = window.setTimeout(() => setShowSkeleton(true), 120);
     return () => window.clearTimeout(t);
   }, [showIndicator, pendingPath]);
 
