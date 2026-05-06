@@ -1891,7 +1891,7 @@ function ChefsGrid({
           </ChefSignupDialog>
         </div>
 
-        <FeaturedKitchensRow chefs={allChefs} onSelectChef={onSelectChef} />
+        <FeaturedKitchensRow chefs={allChefs} dishes={displayItems} onSelectChef={onSelectChef} />
 
         <div className="filter-rail mb-3">
           <div className="filter-rail__scroll">
