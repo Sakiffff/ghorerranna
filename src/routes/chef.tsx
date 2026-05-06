@@ -178,6 +178,7 @@ function HomeTab({
     return done.filter((r) => new Date(r.group.updated_at).toDateString() === today).reduce((s, r) => s + r.group.subtotal, 0);
   }, [done]);
 
+  const navigate = useNavigate();
   return (
     <main className="pb-4">
       <section className="relative overflow-hidden bg-gradient-to-br from-leaf via-leaf/85 to-cocoa text-cream">
