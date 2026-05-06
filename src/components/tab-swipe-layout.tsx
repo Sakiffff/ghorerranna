@@ -46,40 +46,33 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
   const isTabRoute = currentIdx !== -1;
   const navLoader = useNavLoader();
 
-  // Mark current tab as visited as soon as we land on it.
+  // Mark the very first tab a user lands on as visited (no loader for it).
   useEffect(() => {
-    if (isTabRoute) visitedTabs.add(location.pathname);
-  }, [location.pathname, isTabRoute]);
+    if (isTabRoute && visitedTabs.size === 0) {
+      visitedTabs.add(location.pathname);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // Show overlay only for first-time navigation to a tab. Auto-dismiss
-  // shortly after we arrive — matches the chef/rider 280ms feel.
+  // Show overlay when a navigation begins toward an unvisited tab.
+  // Mirrors the chef/rider pattern: ~280ms loader on first visit only.
   const [showLoader, setShowLoader] = useState(false);
 
   useEffect(() => {
-    if (!navLoader.target) {
-      setShowLoader(false);
-      return;
-    }
-    // If we've already visited this tab in this session, never show overlay.
+    if (!navLoader.target) return;
     if (visitedTabs.has(navLoader.target)) {
-      setShowLoader(false);
+      // Already visited — instant switch, no overlay.
       stopNavLoader();
       return;
     }
     setShowLoader(true);
-  }, [navLoader.target]);
-
-  // Once we've arrived at the target route, dismiss after a short beat.
-  useEffect(() => {
-    if (!showLoader || !navLoader.target) return;
-    if (location.pathname !== navLoader.target) return;
     const t = window.setTimeout(() => {
-      visitedTabs.add(location.pathname);
+      if (navLoader.target) visitedTabs.add(navLoader.target);
       setShowLoader(false);
       stopNavLoader();
     }, 280);
     return () => window.clearTimeout(t);
-  }, [showLoader, navLoader.target, location.pathname]);
+  }, [navLoader.target, navLoader.startedAt]);
 
   // Hard safety net.
   useEffect(() => {
