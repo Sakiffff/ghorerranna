@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 
-type State = { target: string | null; startedAt: number; readyFor: string | null };
-let state: State = { target: null, startedAt: 0, readyFor: null };
+type State = { target: string | null; startedAt: number; inflight: number };
+let state: State = { target: null, startedAt: 0, inflight: 0 };
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -9,19 +9,12 @@ function emit() {
 }
 
 export function startNavLoader(target: string) {
-  state = { target, startedAt: Date.now(), readyFor: null };
+  state = { ...state, target, startedAt: Date.now() };
   emit();
 }
 
 export function stopNavLoader() {
-  state = { target: null, startedAt: 0, readyFor: null };
-  emit();
-}
-
-/** A route signals that its content (incl. first data fetch) has finished. */
-export function markNavReady(path: string) {
-  if (state.readyFor === path) return;
-  state = { ...state, readyFor: path };
+  state = { ...state, target: null, startedAt: 0 };
   emit();
 }
 
@@ -36,13 +29,28 @@ export function useNavLoader() {
   );
 }
 
-/**
- * Routes call this with their "is everything ready to show?" boolean.
- * When `ready` becomes true after navigation, the overlay hides.
- * Pass the path this route corresponds to (e.g. "/", "/cart").
- */
-export function useReportNavReady(path: string, ready: boolean) {
-  useEffect(() => {
-    if (ready) markNavReady(path);
-  }, [path, ready]);
+/** Patch global fetch once to track in-flight request count. */
+let patched = false;
+export function installFetchTracker() {
+  if (patched || typeof window === "undefined" || !window.fetch) return;
+  patched = true;
+  const orig = window.fetch.bind(window);
+  window.fetch = (...args: Parameters<typeof fetch>) => {
+    state = { ...state, inflight: state.inflight + 1 };
+    emit();
+    const done = () => {
+      state = { ...state, inflight: Math.max(0, state.inflight - 1) };
+      emit();
+    };
+    return orig(...args).then(
+      (r) => { done(); return r; },
+      (e) => { done(); throw e; },
+    );
+  };
+}
+
+/** Manual override: routes can call this when their data is settled. */
+export function useReportNavReady(_path: string, _ready: boolean) {
+  // kept for forward compat; current detection uses fetch tracker
+  useEffect(() => {}, []);
 }
