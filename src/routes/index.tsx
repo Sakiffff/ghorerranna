@@ -3398,6 +3398,25 @@ function ChefCTA() {
   );
 }
 
+function FooterNavLink({ to, children }: { to: string; children: React.ReactNode }) {
+  const navigate = useNavigate();
+  const [pending, setPending] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setPending(true);
+        navigate({ to });
+      }}
+      className="hover:text-cocoa text-left inline-flex items-center gap-2 disabled:opacity-70"
+      disabled={pending}
+    >
+      <span>{children}</span>
+      {pending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+    </button>
+  );
+}
+
 function Footer() {
   return (
     <footer className="border-t border-border bg-cream">
@@ -3414,17 +3433,17 @@ function Footer() {
         <div>
           <div className="font-display font-bold text-cocoa mb-3">For Eaters</div>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/faq" className="hover:text-cocoa">How it works / FAQ</Link></li>
-            <li><Link to="/refund-policy" className="hover:text-cocoa">Refund policy</Link></li>
+            <li><FooterNavLink to="/faq">How it works / FAQ</FooterNavLink></li>
+            <li><FooterNavLink to="/refund-policy">Refund policy</FooterNavLink></li>
           </ul>
         </div>
         <div>
           <div className="font-display font-bold text-cocoa mb-3">Company</div>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/cooks" className="hover:text-cocoa">Become a chef</Link></li>
-            <li><Link to="/rider" className="hover:text-cocoa">Become a rider</Link></li>
-            <li><Link to="/terms" className="hover:text-cocoa">Terms</Link></li>
-            <li><Link to="/privacy" className="hover:text-cocoa">Privacy</Link></li>
+            <li><FooterNavLink to="/cooks">Become a chef</FooterNavLink></li>
+            <li><FooterNavLink to="/rider">Become a rider</FooterNavLink></li>
+            <li><FooterNavLink to="/terms">Terms</FooterNavLink></li>
+            <li><FooterNavLink to="/privacy">Privacy</FooterNavLink></li>
           </ul>
         </div>
       </div>
