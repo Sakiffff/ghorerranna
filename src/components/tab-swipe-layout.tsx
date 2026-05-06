@@ -55,11 +55,9 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
   const pendingPath = routerState.location.pathname;
   const isPending = routerState.status === "pending";
   const targetIsTab = tabIndex(pendingPath) !== -1;
-  const targetVisited = visited.current.has(pendingPath);
-  // Show indicators while navigating. For tab routes, only on first visit (already-rendered tabs swap instantly).
-  // For non-tab routes (e.g. /cooks, /rider), always show so users get feedback during the transition.
+  // Show indicators on every navigation so users always get feedback during transitions.
   const showIndicator =
-    mounted && isPending && pendingPath !== location.pathname && (!targetIsTab || !targetVisited);
+    mounted && isPending && pendingPath !== location.pathname;
 
   // Mark a tab as visited once it has actually rendered.
   useEffect(() => {
