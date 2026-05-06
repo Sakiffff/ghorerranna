@@ -94,21 +94,35 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(t);
   }, [navLoader.target, navLoader.startedAt]);
 
-  // Only show the overlay if loading actually takes noticeable time (>180ms).
-  // If the destination becomes ready before the delay expires, cancel the
-  // pending timer so no loader flashes for cached/fast routes.
+  // Smoothing rules to prevent jitter on rapid tab switches:
+  // - Only show overlay if loading takes >180ms (avoids flash on cached routes).
+  // - Once shown, keep visible for at least 320ms so it never flickers in/out.
+  // - Rapid retargets reuse the same mounted overlay; we don't toggle it off
+  //   between consecutive navigations within the threshold.
   const [showSkeleton, setShowSkeleton] = useState(false);
+  const shownAtRef = useRef<number>(0);
+  const MIN_VISIBLE_MS = 320;
+
   useEffect(() => {
-    if (!navLoader.target) { setShowSkeleton(false); return; }
-    if (stableReady) { setShowSkeleton(false); return; }
+    // No active navigation: schedule hide respecting min-visible time.
+    if (!navLoader.target || stableReady) {
+      if (!showSkeleton) return;
+      const heldFor = Date.now() - shownAtRef.current;
+      const wait = Math.max(0, MIN_VISIBLE_MS - heldFor);
+      const t = window.setTimeout(() => setShowSkeleton(false), wait);
+      return () => window.clearTimeout(t);
+    }
+
+    // Active navigation in progress.
+    if (showSkeleton) return; // already showing; don't restart timers
     const elapsed = Date.now() - navLoader.startedAt;
     const delay = Math.max(0, 180 - elapsed);
     const t = window.setTimeout(() => {
-      // Re-check at fire time: only show if still loading and not ready.
+      shownAtRef.current = Date.now();
       setShowSkeleton(true);
     }, delay);
     return () => window.clearTimeout(t);
-  }, [navLoader.target, navLoader.startedAt, stableReady]);
+  }, [navLoader.target, navLoader.startedAt, stableReady, showSkeleton]);
 
   const startX = useRef<number | null>(null);
   const startY = useRef<number | null>(null);
