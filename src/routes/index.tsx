@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from "@/components/ui/sheet";
 import {
@@ -294,7 +294,46 @@ function Index() {
   const { favorites, toggle: toggleFavDB } = useFavorites();
   const { cart, addToCart: ctxAddToCart, updateQty, removeItem, clear: clearCart } = useCart();
 
-  const [location, setLocation] = useState("Dhanmondi, Dhaka");
+  const [location, setLocation] = useState("Detecting…");
+  const [locating, setLocating] = useState(false);
+
+  const detectLocation = useCallback(() => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setLocation("Dhaka");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const { latitude, longitude } = pos.coords;
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=14&addressdetails=1`,
+            { headers: { Accept: "application/json" } },
+          );
+          const data = await res.json();
+          const a = data?.address || {};
+          const area =
+            a.suburb || a.neighbourhood || a.quarter || a.city_district || a.town || a.village || a.city || a.county;
+          const city = a.city || a.town || a.state || "Dhaka";
+          setLocation(area ? `${area}, ${city}` : city);
+        } catch {
+          setLocation("Dhaka");
+        } finally {
+          setLocating(false);
+        }
+      },
+      () => {
+        setLocation("Dhaka");
+        setLocating(false);
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 5 * 60 * 1000 },
+    );
+  }, []);
+
+  useEffect(() => {
+    detectLocation();
+  }, [detectLocation]);
   const [search, setSearch] = useState("");
   const [cuisine, setCuisine] = useState<Cuisine | "All">("All");
   const [filter, setFilter] = useState<Filter>("All");
@@ -493,7 +532,8 @@ function Index() {
         )}
         <Nav
           location={location}
-          setLocation={setLocation}
+          locating={locating}
+          onRefreshLocation={detectLocation}
           search={search}
           setSearch={setSearch}
           searchPool={[...dishes, ...DEMO_DISHES]}
@@ -690,7 +730,8 @@ function Index() {
 
 function Nav({
   location,
-  setLocation,
+  locating,
+  onRefreshLocation,
   search,
   setSearch,
   searchPool,
@@ -705,7 +746,8 @@ function Nav({
   authLoading,
 }: {
   location: string;
-  setLocation: (v: string) => void;
+  locating?: boolean;
+  onRefreshLocation?: () => void;
   search: string;
   setSearch: (v: string) => void;
   searchPool: DishWithChef[];
@@ -888,13 +930,10 @@ function Nav({
               pickSuggestion={pickSuggestion}
             />
             <LocationPill
-              open={open}
-              setOpen={setOpen}
               location={location}
               shortLocation={shortLocation}
-              draft={draft}
-              setDraft={setDraft}
-              setLocation={setLocation}
+              locating={locating}
+              onRefresh={onRefreshLocation}
             />
           </div>
 
@@ -975,13 +1014,10 @@ function Nav({
             pickSuggestion={pickSuggestion}
           />
           <LocationPill
-            open={open}
-            setOpen={setOpen}
             location={location}
             shortLocation={shortLocation}
-            draft={draft}
-            setDraft={setDraft}
-            setLocation={setLocation}
+            locating={locating}
+            onRefresh={onRefreshLocation}
             compact
           />
         </div>
@@ -1127,66 +1163,34 @@ function SearchField({
 }
 
 function LocationPill({
-  open,
-  setOpen,
   location,
   shortLocation,
-  draft,
-  setDraft,
-  setLocation,
+  locating,
+  onRefresh,
   compact = false,
 }: {
-  open: boolean;
-  setOpen: (o: boolean) => void;
   location: string;
   shortLocation: string;
-  draft: string;
-  setDraft: (v: string) => void;
-  setLocation: (v: string) => void;
+  locating?: boolean;
+  onRefresh?: () => void;
   compact?: boolean;
 }) {
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <button
-          className="flex items-center gap-1.5 bg-background hover:bg-cream rounded-full px-3 py-2 border border-border hover:border-leaf/60 transition-all text-left shrink-0 group"
-          title={`Delivering to ${location}`}
-        >
-          <MapPin className="w-3.5 h-3.5 text-leaf shrink-0" />
-          <span className={`text-xs font-semibold text-cocoa truncate ${compact ? "max-w-[80px]" : "max-w-[100px]"}`}>{shortLocation}</span>
-          <span className="text-[10px] text-muted-foreground group-hover:text-leaf transition-colors">▾</span>
-        </button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Delivery location</DialogTitle>
-          <DialogDescription>We deliver across Dhaka.</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          <Label htmlFor="loc">Your address</Label>
-          <Input id="loc" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="House 12, Road 5, Dhanmondi" />
-          <div className="flex flex-wrap gap-2">
-            {["Dhanmondi", "Gulshan", "Banani", "Uttara", "Mirpur", "Mohakhali", "Bashundhara"].map((a) => (
-              <button key={a} onClick={() => setDraft(`${a}, Dhaka`)} className="text-xs px-3 py-1.5 rounded-full border border-border hover:bg-cream">
-                {a}
-              </button>
-            ))}
-          </div>
-        </div>
-        <DialogFooter>
-          <Button
-            onClick={() => {
-              setLocation(draft || "Dhaka");
-              toast.success(`Delivering to ${draft || "Dhaka"}`);
-              setOpen(false);
-            }}
-            className="bg-cocoa hover:bg-leaf text-cream"
-          >
-            Save
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <button
+      onClick={() => {
+        if (onRefresh) {
+          onRefresh();
+          toast.message("Detecting your location…");
+        }
+      }}
+      className="flex items-center gap-1.5 bg-background hover:bg-cream rounded-full px-3 py-2 border border-border hover:border-leaf/60 transition-all text-left shrink-0 group"
+      title={`Delivering to ${location}`}
+    >
+      <MapPin className={`w-3.5 h-3.5 text-leaf shrink-0 ${locating ? "animate-pulse" : ""}`} />
+      <span className={`text-xs font-semibold text-cocoa truncate ${compact ? "max-w-[80px]" : "max-w-[120px]"}`}>
+        {locating ? "Detecting…" : shortLocation}
+      </span>
+    </button>
   );
 }
 
