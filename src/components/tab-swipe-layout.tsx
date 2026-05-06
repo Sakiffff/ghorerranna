@@ -44,14 +44,34 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
   const routerState = useRouterState();
   const navLoader = useNavLoader();
 
-  // Hide overlay once the destination route reports it is fully ready
-  // (mounted + first data fetch settled), with a minimum visible time so
-  // the spinner doesn't pop in/out on instant navigations.
+  // Install fetch tracker once on mount
+  useEffect(() => { installFetchTracker(); }, []);
+
+  // Stable readiness debounce: only consider the destination "ready" once
+  // (a) the URL matches the target, (b) router is idle, and (c) there have
+  // been zero in-flight fetches for ~120ms continuously.
+  const [stableReady, setStableReady] = useState(false);
   useEffect(() => {
-    if (!navLoader.target) return;
+    if (!navLoader.target) {
+      setStableReady(false);
+      return;
+    }
     const arrived = location.pathname === navLoader.target && routerState.status === "idle";
-    const reported = navLoader.readyFor === navLoader.target;
-    if (!arrived || !reported) return;
+    if (!arrived) {
+      setStableReady(false);
+      return;
+    }
+    if (navLoader.inflight > 0) {
+      setStableReady(false);
+      return;
+    }
+    const t = window.setTimeout(() => setStableReady(true), 120);
+    return () => window.clearTimeout(t);
+  }, [location.pathname, routerState.status, navLoader.target, navLoader.inflight]);
+
+  // Hide overlay once the destination is stably ready, with min visible time.
+  useEffect(() => {
+    if (!navLoader.target || !stableReady) return;
     const elapsed = Date.now() - navLoader.startedAt;
     const remaining = Math.max(0, 350 - elapsed);
     let raf1 = 0, raf2 = 0;
@@ -65,9 +85,9 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
       if (raf1) cancelAnimationFrame(raf1);
       if (raf2) cancelAnimationFrame(raf2);
     };
-  }, [location.pathname, routerState.status, navLoader.target, navLoader.startedAt, navLoader.readyFor]);
+  }, [stableReady, navLoader.target, navLoader.startedAt]);
 
-  // Safety net: never stick longer than 10s even if a route forgets to report.
+  // Safety net: never stick longer than 10s.
   useEffect(() => {
     if (!navLoader.target) return;
     const t = window.setTimeout(() => stopNavLoader(), 10000);
