@@ -57,6 +57,12 @@ export function GlobalTabBar() {
     return true;
   };
 
+  const go = (to: string) => {
+    if (loc.pathname === to) return;
+    startNavLoader(to);
+    navigate({ to });
+  };
+
   return (
     <MobileTabBar
       active={active}
@@ -65,12 +71,12 @@ export function GlobalTabBar() {
       unreadCount={user ? unread : 0}
       onHome={() => {
         if (path === "/") window.scrollTo({ top: 0, behavior: "smooth" });
-        else navigate({ to: "/" });
+        else go("/");
       }}
-      onOffers={() => navigate({ to: "/offers" })}
-      onCart={() => navigate({ to: "/cart" })}
-      onOrders={() => requireAuth() && navigate({ to: "/orders" })}
-      onAccount={() => requireAuth() && navigate({ to: "/account" })}
+      onOffers={() => go("/offers")}
+      onCart={() => go("/cart")}
+      onOrders={() => requireAuth() && go("/orders")}
+      onAccount={() => requireAuth() && go("/account")}
     />
   );
 }
