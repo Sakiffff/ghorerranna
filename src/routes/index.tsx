@@ -1715,13 +1715,20 @@ function FeaturedKitchensRow({
           </h3>
         </div>
         <span className="text-xs text-muted-foreground hidden sm:block">
-          {openOnes.length > 0 ? `${openOnes.length} open now` : "All kitchens"}
+          {(() => {
+            const n = withAvail.filter((x) => x.av.state === "open").length;
+            return n > 0 ? `${n} open now` : "All kitchens";
+          })()}
         </span>
       </div>
       <div className="filter-rail">
         <div className="filter-rail__scroll !gap-3">
           {list.map(({ chef, av }) => {
             const isOpen = av.state === "open";
+            const chefDishPhotos = dishes
+              .filter((d) => d.chef_id === chef.id && d.photo_url)
+              .map((d) => d.photo_url as string)
+              .slice(0, 6);
             return (
               <button
                 key={chef.id}
@@ -1736,6 +1743,8 @@ function FeaturedKitchensRow({
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
+                  ) : chefDishPhotos.length > 0 ? (
+                    <RotatingDishImages photos={chefDishPhotos} alt={chef.name} />
                   ) : (
                     <div className="w-full h-full grid place-items-center"><Utensils className="w-12 h-12 text-turmeric/70" strokeWidth={1.8} /></div>
                   )}
