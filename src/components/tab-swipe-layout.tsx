@@ -183,7 +183,7 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     <>
       {showSkeleton && <TabTopProgress />}
       {children}
-      <TabPendingSkeleton show={showSkeleton} />
+      <TabPendingSkeleton show={showSkeleton} target={navLoader.target} />
     </>
   );
 
@@ -212,14 +212,16 @@ function TabTopProgress() {
   );
 }
 
-function TabPendingSkeleton({ show }: { show: boolean }) {
+function TabPendingSkeleton({ show, target }: { show: boolean; target: string | null }) {
   const [mounted, setMounted] = useState(show);
   const [exiting, setExiting] = useState(false);
+  const [frozenTarget, setFrozenTarget] = useState<string | null>(target);
 
   useEffect(() => {
     if (show) {
       setMounted(true);
       setExiting(false);
+      if (target) setFrozenTarget(target);
       return;
     }
     if (mounted) {
@@ -230,18 +232,113 @@ function TabPendingSkeleton({ show }: { show: boolean }) {
       }, 200);
       return () => window.clearTimeout(t);
     }
-  }, [show, mounted]);
+  }, [show, mounted, target]);
 
   if (!mounted) return null;
 
   return (
     <div
-      className={`fixed inset-0 z-[70] flex items-center justify-center bg-background/70 ${exiting ? "animate-overlay-out" : "animate-overlay-in"}`}
+      className={`fixed inset-0 z-[70] overflow-hidden bg-background ${exiting ? "animate-overlay-out" : "animate-overlay-in"}`}
       aria-live="polite"
       aria-busy={!exiting}
     >
-      <div className={exiting ? "animate-overlay-content-out" : "animate-overlay-content-in"}>
-        <span className="block h-9 w-9 rounded-full border-2 border-foreground/15 border-t-primary animate-spin" />
+      <div className={`h-full w-full ${exiting ? "animate-overlay-content-out" : "animate-overlay-content-in"}`}>
+        <TabSkeletonContent target={frozenTarget} />
+      </div>
+    </div>
+  );
+}
+
+function SkelLine({ className = "" }: { className?: string }) {
+  return <div className={`shimmer-block rounded-md ${className}`} />;
+}
+
+function TabSkeletonContent({ target }: { target: string | null }) {
+  const path = target ?? "/";
+
+  // Account: profile-style skeleton
+  if (path.startsWith("/account")) {
+    return (
+      <div className="px-4 pt-6 pb-24 space-y-5">
+        <div className="flex items-center gap-4">
+          <div className="shimmer-block h-16 w-16 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <SkelLine className="h-4 w-2/3" />
+            <SkelLine className="h-3 w-1/2" />
+          </div>
+        </div>
+        <div className="space-y-3 pt-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-3">
+              <div className="shimmer-block h-10 w-10 rounded-xl" />
+              <SkelLine className="h-4 flex-1" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Cart / Orders: list rows
+  if (path.startsWith("/cart") || path.startsWith("/orders")) {
+    return (
+      <div className="px-4 pt-6 pb-24 space-y-4">
+        <SkelLine className="h-6 w-1/3" />
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="flex gap-3 rounded-2xl border border-border/40 p-3">
+            <div className="shimmer-block h-16 w-16 rounded-xl" />
+            <div className="flex-1 space-y-2 py-1">
+              <SkelLine className="h-4 w-3/4" />
+              <SkelLine className="h-3 w-1/2" />
+              <SkelLine className="h-3 w-1/4" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  // Offers: hero banner + cards
+  if (path.startsWith("/offers")) {
+    return (
+      <div className="px-4 pt-6 pb-24 space-y-5">
+        <div className="shimmer-block h-32 w-full rounded-2xl" />
+        <SkelLine className="h-5 w-1/3" />
+        <div className="grid grid-cols-2 gap-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="space-y-2">
+              <div className="shimmer-block aspect-[4/3] w-full rounded-xl" />
+              <SkelLine className="h-3 w-3/4" />
+              <SkelLine className="h-3 w-1/2" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Home: search + categories + restaurant cards
+  return (
+    <div className="px-4 pt-6 pb-24 space-y-5">
+      <SkelLine className="h-11 w-full rounded-full" />
+      <div className="flex gap-3 overflow-hidden">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="flex flex-col items-center gap-2 shrink-0">
+            <div className="shimmer-block h-14 w-14 rounded-full" />
+            <SkelLine className="h-2.5 w-12" />
+          </div>
+        ))}
+      </div>
+      <SkelLine className="h-32 w-full rounded-2xl" />
+      <SkelLine className="h-5 w-1/3" />
+      <div className="space-y-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="space-y-2">
+            <div className="shimmer-block h-36 w-full rounded-2xl" />
+            <SkelLine className="h-4 w-2/3" />
+            <SkelLine className="h-3 w-1/3" />
+          </div>
+        ))}
       </div>
     </div>
   );
