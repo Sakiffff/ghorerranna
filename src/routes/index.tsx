@@ -739,8 +739,7 @@ function Nav({
         setScrolled(!entry.isIntersecting);
       },
       {
-        // Negative top margin shifts the trigger ~80px down from the top edge
-        rootMargin: "-80px 0px 0px 0px",
+        rootMargin: "0px",
         threshold: 0,
       },
     );
