@@ -73,7 +73,7 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!navLoader.target || !stableReady) return;
     const elapsed = Date.now() - navLoader.startedAt;
-    const remaining = Math.max(0, 350 - elapsed);
+    const remaining = Math.max(0, 0 - elapsed);
     let raf1 = 0, raf2 = 0;
     const t = window.setTimeout(() => {
       raf1 = requestAnimationFrame(() => {
