@@ -21,6 +21,7 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
   const navigate = useNavigate();
   const [promo, setPromo] = useState("");
   const delivery = cart.length > 0 ? 60 : 0;
+  const platformFee = cart.length > 0 ? 9 : 0;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-primary via-mango to-turmeric">
