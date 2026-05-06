@@ -73,7 +73,7 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
       setShowSkeleton(false);
       return;
     }
-    const t = window.setTimeout(() => setShowSkeleton(true), 220);
+    const t = window.setTimeout(() => setShowSkeleton(true), 120);
     return () => window.clearTimeout(t);
   }, [showIndicator, pendingPath]);
 
