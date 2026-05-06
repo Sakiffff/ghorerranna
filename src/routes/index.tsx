@@ -930,13 +930,10 @@ function Nav({
               pickSuggestion={pickSuggestion}
             />
             <LocationPill
-              open={open}
-              setOpen={setOpen}
               location={location}
               shortLocation={shortLocation}
-              draft={draft}
-              setDraft={setDraft}
-              setLocation={setLocation}
+              locating={locating}
+              onRefresh={onRefreshLocation}
             />
           </div>
 
