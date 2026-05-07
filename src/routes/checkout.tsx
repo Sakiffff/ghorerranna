@@ -178,6 +178,8 @@ function CheckoutPage() {
         addressRoad: road.trim(),
         addressHouse: house.trim(),
         addressLandmark: landmark.trim(),
+        addressLat: pin[0],
+        addressLng: pin[1],
         items: cart.map((c) => ({ dish: c.dish, chef: c.chef, qty: c.qty })),
       });
       placedRef.current = true;
