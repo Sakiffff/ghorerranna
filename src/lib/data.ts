@@ -504,6 +504,8 @@ export type PlaceOrderInput = {
   addressRoad?: string;
   addressHouse?: string;
   addressLandmark?: string;
+  addressLat?: number | null;
+  addressLng?: number | null;
   promoCode?: string | null;
   discount?: number;
   items: { dish: DishRow; chef: ChefRow; qty: number }[];
@@ -527,6 +529,8 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string> {
       address_road: input.addressRoad ?? null,
       address_house: input.addressHouse ?? null,
       address_landmark: input.addressLandmark ?? null,
+      address_lat: input.addressLat ?? null,
+      address_lng: input.addressLng ?? null,
       promo_code: input.promoCode ?? null,
       discount: input.discount ?? 0,
     })
