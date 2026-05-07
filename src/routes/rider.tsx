@@ -1042,6 +1042,13 @@ function RiderJobsView({
           if (!sheetJob) return;
           try {
             await markPickedUp(sheetJob.id);
+            // Optimistically advance snapshot so the sheet flips to drop-off
+            // immediately, before the refetch settles.
+            setAcceptedSnapshot((prev) =>
+              prev && prev.id === sheetJob.id
+                ? { ...prev, status: "On the way" as const }
+                : { ...sheetJob, status: "On the way" as const },
+            );
             toast.success("Picked up — heading to customer 🛵");
             onChange();
           } catch (e) {
