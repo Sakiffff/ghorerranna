@@ -6,15 +6,12 @@ import {
   ChefHat,
   Home as HomeIcon,
   Bike,
-  Clock,
   Phone,
-  MessageCircle,
   X,
   CircleDot,
   Flame,
   PackageCheck,
   KeyRound,
-  CheckCircle2,
   Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,7 +19,6 @@ import type { DBOrder, DBOrderGroup, OrderStatus } from "@/lib/data";
 import { ORDER_FLOW } from "@/lib/data";
 import { OrderChat } from "@/components/order-chat";
 import { useAuth } from "@/lib/auth";
-import { toast } from "sonner";
 
 
 const STATUS_STAGES: { key: OrderStatus; label: string; icon: typeof CircleDot }[] = [
