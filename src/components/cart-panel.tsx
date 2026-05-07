@@ -138,7 +138,7 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
               onClick={onCheckout}
               className="w-full bg-cocoa hover:bg-cocoa/90 text-cream font-bold py-6 rounded-full text-base mt-5 shadow-lg flex items-center gap-2 justify-center"
             >
-              <Smartphone className="w-5 h-5" /> Checkout · ৳{cartTotal + delivery + platformFee}
+              <Smartphone className="w-5 h-5" /> Confirm payment · ৳{cartTotal + delivery + platformFee}
             </Button>
           </div>
         )}
