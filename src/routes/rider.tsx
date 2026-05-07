@@ -677,8 +677,16 @@ function RiderJobsView({
   onChange: () => void;
 }) {
   const [otp, setOtp] = useState<Record<string, string>>({});
+  const [activeSheetId, setActiveSheetId] = useState<string | null>(null);
   const active = mine.filter((j) => j.status !== "Delivered");
   const done = mine.filter((j) => j.status === "Delivered");
+  const sheetJob = activeSheetId ? mine.find((j) => j.id === activeSheetId) ?? null : null;
+  // Auto-close sheet when delivery is done
+  useEffect(() => {
+    if (activeSheetId && sheetJob && sheetJob.status === "Delivered") {
+      setActiveSheetId(null);
+    }
+  }, [activeSheetId, sheetJob]);
 
   // Live GPS tracking every 10s while online
   const [gpsErr, setGpsErr] = useState<string | null>(null);
