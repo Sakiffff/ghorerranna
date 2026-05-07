@@ -14,38 +14,66 @@ import { getRoute, haversineKm, formatEta, type Route as RouteData } from "@/lib
 const BRAND = "#F09603";
 const BRAND_GLOW = "#FFB13D";
 
-// ---------- Marker icons ----------
+// ---------- Marker icons (premium SVG, branded) ----------
+// Chef pin — green gradient teardrop with chef-hat SVG
 const chefIcon = L.divIcon({
   className: "",
-  html: `<div style="position:relative;width:40px;height:48px">
-    <div style="position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:linear-gradient(135deg,#22c55e,#16a34a);border:2.5px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,0.45);display:grid;place-items:center">
-      <span style="transform:rotate(45deg);font-size:18px">🍳</span>
-    </div>
+  html: `<div style="position:relative;width:44px;height:54px;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.45))">
+    <svg width="44" height="54" viewBox="0 0 44 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="grChefBg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#34d399"/>
+          <stop offset="100%" stop-color="#059669"/>
+        </linearGradient>
+      </defs>
+      <path d="M22 2C11.5 2 3 10.4 3 20.8c0 13.6 16.4 29.4 18.1 31a1.4 1.4 0 0 0 1.9 0C24.6 50.2 41 34.4 41 20.8 41 10.4 32.5 2 22 2Z" fill="url(#grChefBg)" stroke="#ffffff" stroke-width="2.5"/>
+      <g transform="translate(11 10)">
+        <path d="M3.2 9.5c-.9-.6-1.5-1.6-1.5-2.8C1.7 4.7 3.5 3 5.7 3c.7 0 1.4.2 2 .6C8.4 1.7 10 .5 12 .5s3.6 1.2 4.3 3.1c.6-.4 1.3-.6 2-.6 2.2 0 4 1.7 4 3.7 0 1.2-.6 2.2-1.5 2.8v3.7H3.2V9.5Z" fill="#ffffff"/>
+        <rect x="3.2" y="14" width="17.6" height="3.2" rx="0.8" fill="#ffffff"/>
+      </g>
+    </svg>
   </div>`,
-  iconSize: [40, 48],
-  iconAnchor: [20, 44],
+  iconSize: [44, 54],
+  iconAnchor: [22, 50],
 });
 
+// Customer pin — brand orange teardrop with home SVG
 const homeIcon = L.divIcon({
   className: "",
-  html: `<div style="position:relative;width:40px;height:48px">
-    <div style="position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:linear-gradient(135deg,${BRAND_GLOW},${BRAND});border:2.5px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,0.45);display:grid;place-items:center">
-      <span style="transform:rotate(45deg);font-size:18px">🏠</span>
-    </div>
+  html: `<div style="position:relative;width:44px;height:54px;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.45))">
+    <svg width="44" height="54" viewBox="0 0 44 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="grHomeBg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${BRAND_GLOW}"/>
+          <stop offset="100%" stop-color="${BRAND}"/>
+        </linearGradient>
+      </defs>
+      <path d="M22 2C11.5 2 3 10.4 3 20.8c0 13.6 16.4 29.4 18.1 31a1.4 1.4 0 0 0 1.9 0C24.6 50.2 41 34.4 41 20.8 41 10.4 32.5 2 22 2Z" fill="url(#grHomeBg)" stroke="#ffffff" stroke-width="2.5"/>
+      <path d="M22 9 12 17.5V28h6v-6h4v6h6V17.5L22 9Z" fill="#ffffff"/>
+    </svg>
   </div>`,
-  iconSize: [40, 48],
-  iconAnchor: [20, 44],
+  iconSize: [44, 54],
+  iconAnchor: [22, 50],
 });
 
+// Rider — animated brand-orange disc with scooter SVG and pulsing halo
 const riderIcon = L.divIcon({
   className: "",
-  html: `<div style="position:relative;width:46px;height:46px">
-    <div style="position:absolute;inset:-8px;border-radius:50%;background:radial-gradient(circle,rgba(240,150,3,0.45) 0%,rgba(240,150,3,0) 70%);animation:gr-pulse 1.6s ease-out infinite"></div>
-    <div style="position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,${BRAND_GLOW},${BRAND});border:3px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,0.55),0 0 0 2px rgba(240,150,3,0.4);display:grid;place-items:center;font-size:22px">🛵</div>
+  html: `<div style="position:relative;width:50px;height:50px">
+    <div style="position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,rgba(240,150,3,0.5) 0%,rgba(240,150,3,0) 70%);animation:gr-pulse 1.6s ease-out infinite"></div>
+    <div style="position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,${BRAND_GLOW},${BRAND});border:3px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,0.55),0 0 0 2px rgba(240,150,3,0.35);display:grid;place-items:center">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6" cy="17" r="3"/>
+        <circle cx="18" cy="17" r="3"/>
+        <path d="M6 17h6l-2-7h4"/>
+        <path d="M14 6h3l1 4"/>
+        <path d="M18 14v-4"/>
+      </svg>
+    </div>
   </div>
   <style>@keyframes gr-pulse{0%{transform:scale(0.6);opacity:0.9}100%{transform:scale(2);opacity:0}}</style>`,
-  iconSize: [46, 46],
-  iconAnchor: [23, 23],
+  iconSize: [50, 50],
+  iconAnchor: [25, 25],
 });
 
 const meIcon = L.divIcon({
