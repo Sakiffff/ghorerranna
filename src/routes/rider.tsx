@@ -882,8 +882,16 @@ function RiderJobsView({
         ) : (
           <div className="space-y-3">
             {active.map((j) => {
-              const pickupCoords = coordsForArea(j.chef.area);
-              const dropCoords = coordsForArea(j.order.address_area || j.order.location);
+              const chefAny = j.chef as { lat?: number | null; lng?: number | null; area?: string | null; name?: string };
+              const orderAny = j.order as { address_lat?: number | null; address_lng?: number | null; address_area?: string | null; location?: string };
+              const pickupCoords: [number, number] | null =
+                chefAny.lat != null && chefAny.lng != null
+                  ? [Number(chefAny.lat), Number(chefAny.lng)]
+                  : coordsForArea(j.chef.area);
+              const dropCoords: [number, number] | null =
+                orderAny.address_lat != null && orderAny.address_lng != null
+                  ? [Number(orderAny.address_lat), Number(orderAny.address_lng)]
+                  : coordsForArea(j.order.address_area || j.order.location);
               const phase: "pickup" | "dropoff" = j.status === "On the way" ? "dropoff" : "pickup";
               const dest = phase === "pickup" ? pickupCoords : dropCoords;
               const destLabel =
