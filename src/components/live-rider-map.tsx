@@ -67,7 +67,7 @@ export function LiveRiderMap() {
       <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-[#0f1419] to-[#1a1f26]">
         <div>
           <h3 className="font-semibold text-white">Live rider map</h3>
-          <p className="text-xs text-white/60">{riders.length} online rider(s) sharing GPS</p>
+          <p className="text-xs text-white/60">{riders.length} online rider(s)</p>
         </div>
         <span className="text-[10px] text-white/50">Live · refresh 5s</span>
       </div>
@@ -79,22 +79,26 @@ export function LiveRiderMap() {
             subdomains="abcd"
             maxZoom={20}
           />
-          {riders.map((r) => (
-            <Marker
-              key={r.id}
-              position={[Number(r.current_lat), Number(r.current_lng)]}
-              icon={riderIcon}
-            >
-              <Popup>
-                <div className="text-xs">
-                  <div className="font-bold">{r.name}</div>
-                  <div className="text-muted-foreground">{r.phone}</div>
-                  <div>{r.zone ?? "—"} · {r.tier ?? "Bronze"}</div>
-                  <div>{r.deliveries_done} drops</div>
-                </div>
-              </Popup>
-            </Marker>
-          ))}
+          {riders.map((r) => {
+            const hasGps = r.current_lat != null && r.current_lng != null;
+            const pos: [number, number] | null = hasGps
+              ? [Number(r.current_lat), Number(r.current_lng)]
+              : coordsForArea(r.zone);
+            if (!pos) return null;
+            return (
+              <Marker key={r.id} position={pos} icon={riderIcon}>
+                <Popup>
+                  <div className="text-xs">
+                    <div className="font-bold">{r.name}</div>
+                    <div className="text-muted-foreground">{r.phone}</div>
+                    <div>{r.zone ?? "—"} · {r.tier ?? "Bronze"}</div>
+                    <div>{r.deliveries_done} drops</div>
+                    {!hasGps && <div className="text-amber-600">Approx. (zone) — no GPS yet</div>}
+                  </div>
+                </Popup>
+              </Marker>
+            );
+          })}
         </MapContainer>
       </div>
     </Card>
