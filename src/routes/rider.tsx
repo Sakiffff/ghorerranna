@@ -752,6 +752,8 @@ function RiderJobsView({
     try {
       await claimJob(groupId, rider.id);
       toast.success("Ride accepted — head to the kitchen 🛵");
+      setActiveSheetId(groupId);
+      onChange();
     } catch (e) {
       toast.error((e as Error).message);
     }
