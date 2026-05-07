@@ -767,6 +767,8 @@ function EditChefDialog({
         close_time: closeTime || null,
         order_cutoff_time: cutoff || null,
         photo_url,
+        lat: pin?.[0] ?? null,
+        lng: pin?.[1] ?? null,
       }).eq("id", chef.id);
       if (error) throw error;
       toast.success("Kitchen updated");
