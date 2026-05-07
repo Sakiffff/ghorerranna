@@ -24,7 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
-import { useChefOrders, advanceGroupStatus, ORDER_FLOW, type DBOrder, type DBOrderGroup, type OrderStatus } from "@/lib/data";
+import { useChefOrders, advanceGroupStatus, broadcastJobToRiders, ORDER_FLOW, type DBOrder, type DBOrderGroup, type OrderStatus } from "@/lib/data";
 import type { ChefRow } from "@/lib/types";
 import { supabase } from "@/integrations/supabase/client";
 import { ChefTabBar, type ChefTab } from "@/components/chef-tab-bar";
