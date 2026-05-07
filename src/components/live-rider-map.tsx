@@ -5,14 +5,19 @@ import "leaflet/dist/leaflet.css";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 
-// Default Dhaka center
 const DHAKA: [number, number] = [23.7806, 90.4193];
+const BRAND = "#F09603";
+const BRAND_GLOW = "#FFB13D";
 
 const riderIcon = L.divIcon({
   className: "",
-  html: `<div style="width:28px;height:28px;border-radius:50%;background:oklch(0.62 0.16 50);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:grid;place-items:center;font-size:14px">🛵</div>`,
-  iconSize: [28, 28],
-  iconAnchor: [14, 14],
+  html: `<div style="position:relative;width:34px;height:34px">
+    <div style="position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle,rgba(240,150,3,0.45) 0%,rgba(240,150,3,0) 70%);animation:gr-pulse-fleet 1.8s ease-out infinite"></div>
+    <div style="position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,${BRAND_GLOW},${BRAND});border:2.5px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,0.5);display:grid;place-items:center;font-size:16px">🛵</div>
+  </div>
+  <style>@keyframes gr-pulse-fleet{0%{transform:scale(0.6);opacity:0.85}100%{transform:scale(1.8);opacity:0}}</style>`,
+  iconSize: [34, 34],
+  iconAnchor: [17, 17],
 });
 
 type LiveRider = {
@@ -41,7 +46,7 @@ export function LiveRiderMap() {
 
   useEffect(() => {
     load();
-    const t = setInterval(load, 10_000);
+    const t = setInterval(load, 5_000);
     const ch = supabase
       .channel("admin-map-riders")
       .on("postgres_changes", { event: "*", schema: "public", table: "riders" }, () => load())
@@ -53,19 +58,21 @@ export function LiveRiderMap() {
   }, []);
 
   return (
-    <Card className="overflow-hidden">
-      <div className="px-4 py-3 border-b flex items-center justify-between">
+    <Card className="overflow-hidden border-white/10 bg-[#0f1419]">
+      <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-[#0f1419] to-[#1a1f26]">
         <div>
-          <h3 className="font-semibold">Live rider map</h3>
-          <p className="text-xs text-muted-foreground">{riders.length} online rider(s) sharing GPS</p>
+          <h3 className="font-semibold text-white">Live rider map</h3>
+          <p className="text-xs text-white/60">{riders.length} online rider(s) sharing GPS</p>
         </div>
-        <span className="text-[10px] text-muted-foreground">Refreshes every 10s</span>
+        <span className="text-[10px] text-white/50">Live · refresh 5s</span>
       </div>
       <div className="h-[420px] w-full">
-        <MapContainer center={DHAKA} zoom={12} className="h-full w-full" scrollWheelZoom>
+        <MapContainer center={DHAKA} zoom={12} className="h-full w-full" scrollWheelZoom zoomControl={false} attributionControl={false}>
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a>'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; CARTO'
+            url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+            subdomains="abcd"
+            maxZoom={20}
           />
           {riders.map((r) => (
             <Marker
