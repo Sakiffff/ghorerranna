@@ -48,6 +48,13 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
       setInstalled(true);
       return;
     }
+    // Ensure the service worker is registered — Chrome/Android requires an
+    // active SW with a fetch handler before firing `beforeinstallprompt`.
+    if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistration("/").then((reg) => {
+        if (!reg) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+      }).catch(() => {});
+    }
     const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);
     const recentlyDismissed = Date.now() - dismissedAt < DISMISS_MS;
 
