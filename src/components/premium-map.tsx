@@ -245,6 +245,9 @@ export function PremiumMap({
 
         {chefPos && <Marker position={chefPos} icon={chefIcon} />}
         {customerPos && <Marker position={customerPos} icon={homeIcon} />}
+        {!destination && nearbyChefs?.map((c) => (
+          <Marker key={c.id} position={c.pos} icon={chefIcon} />
+        ))}
 
         {/* Route — animated brand polyline with glow underlay */}
         {route && route.coords.length > 1 && (
