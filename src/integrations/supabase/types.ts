@@ -938,6 +938,14 @@ export type Database = {
         Args: { _order_id: string; _user_id: string }
         Returns: boolean
       }
+      rider_can_access_group: {
+        Args: { _group_id: string; _user_id: string }
+        Returns: boolean
+      }
+      rider_can_access_order: {
+        Args: { _order_id: string; _user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "customer" | "chef" | "admin" | "rider"
