@@ -473,10 +473,79 @@ function ChefOrderCard({
       )}
 
       <StatusTimeline status={group.status} />
-      {nextStatus && (
+
+      {/* Rider section (only relevant once cooking has started) */}
+      {(group.status === "Cooking" || group.status === "On the way" || group.status === "Delivered") && (
+        <RiderSection group={group} />
+      )}
+
+      {/* Chef-controlled advance button — only Placed → Cooking is chef-driven.
+          After Cooking, the rider takes over (Find riders → claim → mark picked up). */}
+      {nextStatus && group.status === "Placed" && (
         <Button onClick={onAdvance} className="w-full mt-3 bg-leaf hover:bg-cocoa text-cream rounded-full">
           Mark as {nextStatus} →
         </Button>
+      )}
+    </div>
+  );
+}
+
+function RiderSection({ group }: { group: DBOrderGroup }) {
+  const [busy, setBusy] = useState(false);
+  const rider = group.rider;
+  const findRiders = async () => {
+    setBusy(true);
+    try {
+      await broadcastJobToRiders(group.id, 1);
+      toast.success("Looking for nearby riders…");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!rider) {
+    return (
+      <div className="mt-3 rounded-xl border border-dashed border-border p-3 bg-cream/40">
+        <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Delivery</div>
+        <div className="text-xs text-cocoa font-semibold mt-0.5">No rider assigned yet</div>
+        <Button onClick={findRiders} disabled={busy} className="w-full mt-2 bg-mango hover:bg-turmeric text-cocoa rounded-full">
+          {busy ? "Notifying riders…" : "Find riders 🛵"}
+        </Button>
+        <div className="text-[10px] text-muted-foreground text-center mt-1.5">
+          Nearby online riders will be notified instantly.
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-3 rounded-xl border border-leaf/30 bg-leaf/5 p-3">
+      <div className="text-[10px] uppercase tracking-widest text-leaf font-bold">
+        {group.status === "On the way" || group.status === "Delivered" ? "Rider on the way" : "Rider assigned"}
+      </div>
+      <div className="flex items-center gap-2 mt-1">
+        <div className="w-9 h-9 rounded-full bg-leaf/15 grid place-items-center text-leaf font-bold text-sm shrink-0">
+          {rider.name?.charAt(0).toUpperCase() ?? "R"}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="font-display font-bold text-cocoa text-sm truncate">{rider.name}</div>
+          <a href={`tel:${rider.phone}`} className="text-[11px] text-leaf font-semibold flex items-center gap-1">
+            <Phone className="w-3 h-3" /> {rider.phone}
+          </a>
+        </div>
+        <div className="text-right">
+          <div className="text-[10px] text-muted-foreground">{rider.vehicle}</div>
+          <div className="text-[10px] flex items-center gap-0.5 text-cocoa font-semibold">
+            <Star className="w-2.5 h-2.5 fill-turmeric text-turmeric" />{Number(rider.rating ?? 5).toFixed(1)}
+          </div>
+        </div>
+      </div>
+      {group.status === "Cooking" && (
+        <div className="text-[11px] text-muted-foreground mt-1.5">
+          Waiting for rider to arrive and pick up the order.
+        </div>
       )}
     </div>
   );
