@@ -1028,7 +1028,7 @@ function RiderJobsView({
       <ActiveRideSheet
         job={sheetJob}
         riderPos={riderPos}
-        open={!!sheetJob}
+        open={!!activeSheetId}
         onOpenChange={(o) => { if (!o) setActiveSheetId(null); }}
         onPickedUp={async () => {
           if (!sheetJob) return;
