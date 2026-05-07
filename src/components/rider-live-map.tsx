@@ -2,40 +2,34 @@ import { PremiumMap } from "@/components/premium-map";
 
 /**
  * Rider's own view — premium dark map showing rider position + active destination.
- * Backwards-compatible wrapper kept so existing call-sites work unchanged.
+ * The yellow route only appears when there is an ACTIVE delivery with a real destination.
+ * No fallback to nearby chefs (prevents misleading routes when idle).
  */
 export function RiderLiveMap({
   riderPos,
   destination,
   destinationLabel,
   destinationKind = "chef",
-  chefs = [],
+  chefs: _chefs = [],
 }: {
   riderPos: [number, number] | null;
   destination?: [number, number] | null;
   destinationLabel?: string;
   destinationKind?: "chef" | "customer";
-  /** kept for API parity — not currently rendered as separate markers */
+  /** kept for API parity — not rendered (avoids implying an active route) */
   chefs?: Array<{ id: string; name: string; area?: string | null; pos: [number, number] }>;
 }) {
-  // If no active destination but we have nearby chefs, point at the closest one
-  const fallbackDest =
-    destination ??
-    (riderPos && chefs.length > 0
-      ? chefs
-          .map((c) => ({ c, d: Math.hypot(c.pos[0] - riderPos[0], c.pos[1] - riderPos[1]) }))
-          .sort((a, b) => a.d - b.d)[0].c.pos
-      : null);
-
+  const hasActive = !!destination;
   return (
     <PremiumMap
       riderPos={riderPos}
-      chefPos={destinationKind === "chef" ? fallbackDest : null}
-      customerPos={destinationKind === "customer" ? fallbackDest : null}
-      destination={fallbackDest}
-      destinationLabel={destinationLabel ?? (fallbackDest && destinationKind === "chef" ? chefs[0]?.name : undefined)}
+      chefPos={hasActive && destinationKind === "chef" ? destination! : null}
+      customerPos={hasActive && destinationKind === "customer" ? destination! : null}
+      destination={hasActive ? destination! : null}
+      destinationLabel={hasActive ? destinationLabel : undefined}
       perspective="rider"
       height={260}
+      showEta={hasActive}
     />
   );
 }
