@@ -174,6 +174,8 @@ export type PremiumMapProps = {
   showEta?: boolean;
   height?: number | string;
   className?: string;
+  /** Extra non-route chef markers (e.g. nearby chefs shown to a rider) */
+  nearbyChefs?: Array<{ id: string; pos: [number, number] }>;
 };
 
 export function PremiumMap({
