@@ -590,6 +590,7 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
                     <option value="bike">Motorbike</option>
                     <option value="bicycle">Bicycle</option>
                     <option value="scooter">Scooter</option>
+                    <option value="walking">Walking deliveries</option>
                   </select>
                 </div>
                 <div>
