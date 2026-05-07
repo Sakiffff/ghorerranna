@@ -55,7 +55,7 @@ export type DBOrderGroup = {
   delivery_otp: string | null;
   picked_up_at: string | null;
   delivered_at: string | null;
-  chef: { name: string; bkash_number: string; area?: string; user_id?: string };
+  chef: { name: string; bkash_number: string; area?: string; user_id?: string; lat?: number | null; lng?: number | null };
   rider?: RiderRow | null;
   order_items: DBOrderItem[];
 };
