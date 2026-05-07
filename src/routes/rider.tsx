@@ -57,6 +57,18 @@ export const Route = createFileRoute("/rider")({
     ],
   }),
   component: RiderPage,
+  errorComponent: ({ error, reset }) => {
+    console.error("[rider route error]", error);
+    return (
+      <div className="min-h-screen grid place-items-center bg-cream p-6">
+        <div className="max-w-md text-center space-y-4">
+          <h1 className="font-display font-black text-2xl text-cocoa">Rider screen hit a snag</h1>
+          <pre className="text-xs text-left bg-background border border-border rounded-lg p-3 overflow-auto max-h-64 text-destructive whitespace-pre-wrap">{String(error?.stack || error?.message || error)}</pre>
+          <Button onClick={reset} className="rounded-full">Try again</Button>
+        </div>
+      </div>
+    );
+  },
 });
 
 function RiderPage() {
@@ -679,8 +691,11 @@ function RiderJobsView({
   const [otp, setOtp] = useState<Record<string, string>>({});
   const [activeSheetId, setActiveSheetId] = useState<string | null>(null);
   const [acceptedSnapshot, setAcceptedSnapshot] = useState<RiderJob | null>(null);
-  const active = mine.filter((j) => j.status !== "Delivered");
-  const done = mine.filter((j) => j.status === "Delivered");
+  // Filter out malformed jobs (missing chef/order embed) so a single bad row can't crash the screen.
+  const safeMine = mine.filter((j) => j && j.chef && j.order);
+  const safeAvail = available.filter((j) => j && j.chef && j.order);
+  const active = safeMine.filter((j) => j.status !== "Delivered");
+  const done = safeMine.filter((j) => j.status === "Delivered");
   const sheetJob = activeSheetId
     ? ((acceptedSnapshot && acceptedSnapshot.id === activeSheetId ? acceptedSnapshot : null)
         ?? mine.find((j) => j.id === activeSheetId)
