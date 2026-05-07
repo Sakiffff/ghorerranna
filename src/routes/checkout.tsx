@@ -379,7 +379,7 @@ function CheckoutPage() {
       </div>
 
       {/* Sticky footer CTA */}
-      <div className="fixed bottom-0 inset-x-0 z-30 bg-background/95 backdrop-blur-md border-t border-border px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+88px)]">
+      <div className="fixed bottom-0 inset-x-0 z-30 bg-background/95 backdrop-blur-md border-t border-border px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)]">
         <Button
           onClick={submit}
           disabled={busy}
