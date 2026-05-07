@@ -1013,7 +1013,7 @@ function RiderJobsView({
                       }}
                       className="w-full mt-3 bg-leaf hover:bg-cocoa text-cream rounded-full"
                     >
-                      <Package className="w-4 h-4 mr-1" /> I have picked up the food
+                      <Package className="w-4 h-4 mr-1" /> Arrived at chef — confirm pickup
                     </Button>
                   ) : (
                     <div className="mt-3 flex gap-2">
