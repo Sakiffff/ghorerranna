@@ -731,3 +731,9 @@ html[data-lang="bn"] .wordmark-stack .wordmark-en {
   .animate-overlay-content-in,
   .animate-overlay-content-out { animation: none; }
 }
+
+/* Keep Leaflet panes/controls below modals (Sheet/Dialog use z-50) */
+.leaflet-pane,
+.leaflet-top,
+.leaflet-bottom { z-index: 1 !important; }
+.leaflet-control { z-index: 2 !important; }
