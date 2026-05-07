@@ -8,11 +8,13 @@ export function RiderLiveMap({
   riderPos,
   destination,
   destinationLabel,
+  destinationKind = "chef",
   chefs = [],
 }: {
   riderPos: [number, number] | null;
   destination?: [number, number] | null;
   destinationLabel?: string;
+  destinationKind?: "chef" | "customer";
   /** kept for API parity — not currently rendered as separate markers */
   chefs?: Array<{ id: string; name: string; area?: string | null; pos: [number, number] }>;
 }) {
@@ -28,8 +30,10 @@ export function RiderLiveMap({
   return (
     <PremiumMap
       riderPos={riderPos}
+      chefPos={destinationKind === "chef" ? fallbackDest : null}
+      customerPos={destinationKind === "customer" ? fallbackDest : null}
       destination={fallbackDest}
-      destinationLabel={destinationLabel ?? (fallbackDest ? chefs[0]?.name : undefined)}
+      destinationLabel={destinationLabel ?? (fallbackDest && destinationKind === "chef" ? chefs[0]?.name : undefined)}
       perspective="rider"
       height={260}
     />
