@@ -756,9 +756,11 @@ function RiderJobsView({
 
   const accept = async (groupId: string) => {
     try {
+      const snap = available.find((j) => j.id === groupId) ?? null;
       await claimJob(groupId, rider.id);
-      toast.success("Ride accepted — head to the kitchen 🛵");
+      if (snap) setAcceptedSnapshot(snap);
       setActiveSheetId(groupId);
+      toast.success("Ride accepted — head to the kitchen 🛵");
       onChange();
     } catch (e) {
       toast.error((e as Error).message);
