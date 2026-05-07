@@ -36,7 +36,7 @@ export function GlobalTabBar() {
   }, [user?.id, loc.pathname]);
 
   // Hide on auth & admin & rider routes
-  const hidden = ["/auth", "/admin", "/rider", "/chef"].some((p) => loc.pathname.startsWith(p));
+  const hidden = ["/auth", "/admin", "/rider", "/chef", "/checkout"].some((p) => loc.pathname.startsWith(p));
   if (hidden) return null;
 
   const path = loc.pathname;
