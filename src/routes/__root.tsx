@@ -107,6 +107,11 @@ function RootShell({ children }: { children: React.ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{window.__bipEvent=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bipEvent=e;window.dispatchEvent(new Event('__bipReady'));},{capture:true});window.addEventListener('appinstalled',function(){window.__bipEvent=null;});if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration('/').then(function(r){if(!r)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});}).catch(function(){});}}catch(_){}})();`,
+          }}
+        />
       </head>
       <body>
         {children}
