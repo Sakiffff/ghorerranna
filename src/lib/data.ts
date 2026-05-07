@@ -237,7 +237,7 @@ export function useChefOrders() {
     const { data: groupData } = await supabase
       .from("order_groups")
       .select(
-        "*, chef:chefs(name, bkash_number, area, user_id), rider:riders(*), order_items(*), order:orders(id, customer_name, location, trx_id, total, delivery_fee, discount, delivery_method, promo_code, phone, address_area, address_road, address_house, address_landmark, created_at, customer_id)",
+        "*, chef:chefs(name, bkash_number, area, user_id, lat, lng), rider:riders(*), order_items(*), order:orders(id, customer_name, location, trx_id, total, delivery_fee, discount, delivery_method, promo_code, phone, address_area, address_road, address_house, address_landmark, address_lat, address_lng, created_at, customer_id)",
       )
       .in("chef_id", chefIds)
       .order("updated_at", { ascending: false });
