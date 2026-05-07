@@ -191,7 +191,7 @@ function CheckoutPage() {
   const center = useMemo<[number, number]>(() => pin ?? DHAKA, [pin]);
 
   return (
-    <div className="min-h-screen bg-background pb-44">
+    <div className="min-h-screen bg-background pb-32">
       {/* Header */}
       <div className="sticky top-0 z-20 bg-gradient-to-b from-primary via-mango to-turmeric px-5 pt-6 pb-6 text-cocoa">
         <div className="flex items-center justify-between">
