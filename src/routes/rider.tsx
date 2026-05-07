@@ -375,7 +375,33 @@ function JobsTab({
   );
 }
 
-function ProfileTab({ rider, onChange: _onChange, onSignOut }: { rider: RiderRow; onChange: () => void; onSignOut: () => void }) {
+function ProfileTab({ rider, onChange, onSignOut }: { rider: RiderRow; onChange: () => void; onSignOut: () => void }) {
+  const r = rider as RiderRow & { service_zones?: string[] | null };
+  const initial = (r.service_zones && r.service_zones.length > 0)
+    ? r.service_zones
+    : (rider.zone ? [rider.zone] : []);
+  const [zones, setZones] = useState<string[]>(initial);
+  const [savingZones, setSavingZones] = useState(false);
+
+  const toggleZone = (z: string) => {
+    setZones((prev) => (prev.includes(z) ? prev.filter((x) => x !== z) : [...prev, z]));
+  };
+
+  const saveZones = async () => {
+    setSavingZones(true);
+    const { error } = await supabase
+      .from("riders")
+      .update({ service_zones: zones })
+      .eq("id", rider.id);
+    setSavingZones(false);
+    if (error) {
+      toast.error("Couldn't save zones. Try again.");
+      return;
+    }
+    toast.success(zones.length ? `Saved ${zones.length} delivery zone${zones.length > 1 ? "s" : ""}` : "Cleared delivery zones");
+    onChange();
+  };
+
   return (
     <main className="px-4 pt-6 pb-4">
       <div className="flex items-center gap-3 mb-5">
@@ -397,6 +423,47 @@ function ProfileTab({ rider, onChange: _onChange, onSignOut }: { rider: RiderRow
         <Stat label="Drops" value={`${rider.deliveries_done ?? 0}`} />
         <Stat label="Zone" value={rider.zone ?? "—"} />
         <Stat label="Vehicle" value={rider.vehicle} />
+      </div>
+
+      <div className="bg-card rounded-2xl border border-border p-4 mb-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="font-display font-bold text-cocoa flex items-center gap-1.5">
+              <MapPin className="w-4 h-4" /> Locations where you can deliver
+            </div>
+            <div className="text-[11px] text-muted-foreground mt-0.5">
+              Pick the areas you're willing to deliver in. You'll only get alerts for orders near these zones.
+            </div>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {ZONES.map((z) => {
+            const on = zones.includes(z);
+            return (
+              <button
+                key={z}
+                type="button"
+                onClick={() => toggleZone(z)}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
+                  on
+                    ? "bg-leaf text-cream border-leaf"
+                    : "bg-cream/40 text-cocoa border-border hover:bg-cream/70"
+                }`}
+                aria-pressed={on}
+              >
+                {z}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-3 flex items-center justify-between">
+          <span className="text-[11px] text-muted-foreground">
+            {zones.length === 0 ? "No zones picked — alerts will pause" : `${zones.length} zone${zones.length > 1 ? "s" : ""} selected`}
+          </span>
+          <Button onClick={saveZones} disabled={savingZones} size="sm" className="rounded-full">
+            {savingZones ? "Saving…" : "Save"}
+          </Button>
+        </div>
       </div>
 
       <div className="bg-card rounded-2xl border border-border divide-y divide-border">
