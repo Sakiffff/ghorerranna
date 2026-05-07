@@ -678,13 +678,19 @@ function RiderJobsView({
 }) {
   const [otp, setOtp] = useState<Record<string, string>>({});
   const [activeSheetId, setActiveSheetId] = useState<string | null>(null);
+  const [acceptedSnapshot, setAcceptedSnapshot] = useState<RiderJob | null>(null);
   const active = mine.filter((j) => j.status !== "Delivered");
   const done = mine.filter((j) => j.status === "Delivered");
-  const sheetJob = activeSheetId ? mine.find((j) => j.id === activeSheetId) ?? null : null;
+  const sheetJob = activeSheetId
+    ? (mine.find((j) => j.id === activeSheetId)
+        ?? available.find((j) => j.id === activeSheetId)
+        ?? (acceptedSnapshot && acceptedSnapshot.id === activeSheetId ? acceptedSnapshot : null))
+    : null;
   // Auto-close sheet when delivery is done
   useEffect(() => {
     if (activeSheetId && sheetJob && sheetJob.status === "Delivered") {
       setActiveSheetId(null);
+      setAcceptedSnapshot(null);
     }
   }, [activeSheetId, sheetJob]);
 
