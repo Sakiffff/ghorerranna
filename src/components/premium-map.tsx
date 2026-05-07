@@ -174,6 +174,8 @@ export type PremiumMapProps = {
   showEta?: boolean;
   height?: number | string;
   className?: string;
+  /** Extra non-route chef markers (e.g. nearby chefs shown to a rider) */
+  nearbyChefs?: Array<{ id: string; pos: [number, number] }>;
 };
 
 export function PremiumMap({
@@ -186,6 +188,7 @@ export function PremiumMap({
   showEta = true,
   height = 280,
   className,
+  nearbyChefs,
 }: PremiumMapProps) {
   const [route, setRoute] = useState<RouteData | null>(null);
 
@@ -215,9 +218,10 @@ export function PremiumMap({
     else {
       if (chefPos) pts.push(chefPos);
       if (customerPos) pts.push(customerPos);
+      if (nearbyChefs) for (const c of nearbyChefs) pts.push(c.pos);
     }
     return pts;
-  }, [riderPos, destination, chefPos, customerPos]);
+  }, [riderPos, destination, chefPos, customerPos, nearbyChefs]);
 
   const center: [number, number] = riderPos ?? destination ?? customerPos ?? chefPos ?? [23.8103, 90.4125];
 
@@ -241,6 +245,9 @@ export function PremiumMap({
 
         {chefPos && <Marker position={chefPos} icon={chefIcon} />}
         {customerPos && <Marker position={customerPos} icon={homeIcon} />}
+        {!destination && nearbyChefs?.map((c) => (
+          <Marker key={c.id} position={c.pos} icon={chefIcon} />
+        ))}
 
         {/* Route — animated brand polyline with glow underlay */}
         {route && route.coords.length > 1 && (
