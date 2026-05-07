@@ -729,11 +729,17 @@ export function useRiderJobs(rider: RiderRow | null) {
         .eq("rider_id", rider.id)
         .order("updated_at", { ascending: false }),
     ]);
-    // Zone-lock: only show available jobs whose chef area OR delivery area matches rider zone.
+    // Zone-lock: filter by rider's chosen service zones (fallback: primary zone, then all).
     const { areaMatchesZone } = await import("./zones");
+    const r = rider as RiderRow & { service_zones?: string[] | null };
+    const svcZones = (r.service_zones && r.service_zones.length > 0)
+      ? r.service_zones
+      : (rider.zone ? [rider.zone] : []);
     const filteredAvail = ((avail ?? []) as unknown as RiderJob[]).filter((j) => {
-      if (!rider.zone) return true; // no zone set yet -> show all (legacy)
-      return areaMatchesZone(j.chef?.area, rider.zone) || areaMatchesZone(j.order?.address_area, rider.zone);
+      if (svcZones.length === 0) return true; // no zones set -> show all (legacy)
+      return svcZones.some(
+        (z) => areaMatchesZone(j.chef?.area, z) || areaMatchesZone(j.order?.address_area, z)
+      );
     });
     setAvailable(filteredAvail);
     setMine((own ?? []) as unknown as RiderJob[]);
