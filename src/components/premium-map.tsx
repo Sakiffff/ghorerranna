@@ -188,6 +188,7 @@ export function PremiumMap({
   showEta = true,
   height = 280,
   className,
+  nearbyChefs,
 }: PremiumMapProps) {
   const [route, setRoute] = useState<RouteData | null>(null);
 
