@@ -367,15 +367,6 @@ function OrdersTab({
                 nextStatus={nextStatus}
                 onAdvance={() => handleAdvance(group.id, group.status)}
               />
-                {nextStatus && (
-                  <Button
-                    onClick={() => handleAdvance(group.id, group.status)}
-                    className="w-full mt-3 bg-leaf hover:bg-cocoa text-cream rounded-full"
-                  >
-                    Mark as {nextStatus} →
-                  </Button>
-                )}
-              </div>
             );
           })
         )}
