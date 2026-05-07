@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, Smartphone, Share, Plus, X } from "lucide-react";
+import { Download, Smartphone, Share, Plus, X, MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -48,8 +48,10 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
       setInstalled(true);
       return;
     }
-    // Ensure the service worker is registered — Chrome/Android requires an
-    // active SW with a fetch handler before firing `beforeinstallprompt`.
+    // Pick up an event captured before this component mounted (root shell script).
+    const pre = (typeof window !== "undefined" ? (window as any).__bipEvent : null) as BIPEvent | null;
+    if (pre) setDeferred(pre);
+
     if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistration("/").then((reg) => {
         if (!reg) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
@@ -60,23 +62,33 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
 
     const onBIP = (e: Event) => {
       e.preventDefault();
+      (window as any).__bipEvent = e;
       setDeferred(e as BIPEvent);
       if (!recentlyDismissed) setShow(true);
+    };
+    const onBIPReady = () => {
+      const ev = (window as any).__bipEvent as BIPEvent | null;
+      if (ev) {
+        setDeferred(ev);
+        if (!recentlyDismissed) setShow(true);
+      }
     };
     const onInstalled = () => {
       setInstalled(true);
       setShow(false);
       setDeferred(null);
+      (window as any).__bipEvent = null;
     };
 
     window.addEventListener("beforeinstallprompt", onBIP);
+    window.addEventListener("__bipReady", onBIPReady);
     window.addEventListener("appinstalled", onInstalled);
 
-    // iOS has no beforeinstallprompt — show button so users can see the how-to
     if (isIOS() && !recentlyDismissed) setShow(true);
 
     return () => {
       window.removeEventListener("beforeinstallprompt", onBIP);
+      window.removeEventListener("__bipReady", onBIPReady);
       window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
