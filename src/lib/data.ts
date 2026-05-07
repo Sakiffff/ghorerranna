@@ -74,6 +74,8 @@ export type DBOrder = {
   address_road: string | null;
   address_house: string | null;
   address_landmark: string | null;
+  address_lat?: number | null;
+  address_lng?: number | null;
   created_at: string;
   customer_id: string;
   order_groups: DBOrderGroup[];
