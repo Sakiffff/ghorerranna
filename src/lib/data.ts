@@ -777,14 +777,19 @@ export async function claimJob(groupId: string, riderId: string) {
 }
 
 export async function markPickedUp(groupId: string) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("order_groups")
     .update({
       status: "On the way" as OrderStatus,
       picked_up_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
     })
-    .eq("id", groupId);
+    .eq("id", groupId)
+    .select("id, status");
   if (error) throw error;
+  if (!data || data.length === 0) {
+    throw new Error("Couldn't update the order — you may not have permission. Refresh and try again.");
+  }
   notifyCustomerForGroup(groupId, "Rider on the way 🛵", "Your order has been picked up and is heading to you.").catch(() => {});
   notifyChefPickedUp({ data: { groupId } }).catch(() => {});
 }
