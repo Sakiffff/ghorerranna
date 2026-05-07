@@ -182,8 +182,45 @@ function HomeTab({
   const pendingCount = mine.filter((j) => j.status !== "Delivered").length;
 
   const toggleOnline = async () => {
-    await supabase.from("riders").update({ is_online: !rider.is_online }).eq("id", rider.id);
-    toast(!rider.is_online ? "You're online ✅" : "You're offline");
+    // Going offline — no GPS check needed
+    if (rider.is_online) {
+      await supabase.from("riders").update({ is_online: false }).eq("id", rider.id);
+      toast("You're offline");
+      return;
+    }
+    // Going online — REQUIRE GPS
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      toast.error("GPS not supported on this device. You can't go online.");
+      return;
+    }
+    toast("Checking your location…");
+    try {
+      const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 12000,
+          maximumAge: 0,
+        });
+      });
+      await supabase
+        .from("riders")
+        .update({
+          is_online: true,
+          current_lat: pos.coords.latitude,
+          current_lng: pos.coords.longitude,
+        })
+        .eq("id", rider.id);
+      toast.success("You're online ✅ GPS active");
+    } catch (err: any) {
+      const code = err?.code;
+      if (code === 1) {
+        toast.error("Location permission denied. Enable GPS in your browser/phone settings to go online.");
+      } else if (code === 3) {
+        toast.error("Couldn't get your location (timeout). Make sure GPS is on and try again.");
+      } else {
+        toast.error("Couldn't get your location. Turn on GPS and try again.");
+      }
+    }
   };
 
   return (
