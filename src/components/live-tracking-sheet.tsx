@@ -1,10 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import { MapContainer, TileLayer, Marker, Polyline, useMap } from "react-leaflet";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { coordsForArea } from "@/lib/zones";
-import { getRoute, haversineKm, formatEta, type Route as RouteData } from "@/lib/routing";
+import { PremiumMap } from "@/components/premium-map";
 import {
   ChefHat,
   Home as HomeIcon,
