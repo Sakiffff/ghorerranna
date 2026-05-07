@@ -11,13 +11,18 @@ const BRAND_GLOW = "#FFB13D";
 
 const riderIcon = L.divIcon({
   className: "",
-  html: `<div style="position:relative;width:34px;height:34px">
-    <div style="position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle,rgba(240,150,3,0.45) 0%,rgba(240,150,3,0) 70%);animation:gr-pulse-fleet 1.8s ease-out infinite"></div>
-    <div style="position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,${BRAND_GLOW},${BRAND});border:2.5px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,0.5);display:grid;place-items:center;font-size:16px">🛵</div>
+  html: `<div style="position:relative;width:38px;height:38px">
+    <div style="position:absolute;inset:-7px;border-radius:50%;background:radial-gradient(circle,rgba(240,150,3,0.45) 0%,rgba(240,150,3,0) 70%);animation:gr-pulse-fleet 1.8s ease-out infinite"></div>
+    <div style="position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,${BRAND_GLOW},${BRAND});border:2.5px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,0.5);display:grid;place-items:center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/>
+        <path d="M6 17h6l-2-7h4"/><path d="M14 6h3l1 4"/><path d="M18 14v-4"/>
+      </svg>
+    </div>
   </div>
   <style>@keyframes gr-pulse-fleet{0%{transform:scale(0.6);opacity:0.85}100%{transform:scale(1.8);opacity:0}}</style>`,
-  iconSize: [34, 34],
-  iconAnchor: [17, 17],
+  iconSize: [38, 38],
+  iconAnchor: [19, 19],
 });
 
 type LiveRider = {
