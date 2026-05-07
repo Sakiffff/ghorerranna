@@ -20,8 +20,7 @@ function CartPage() {
           navigate({ to: "/auth" });
           return;
         }
-        // Trigger checkout flow on home with a query param
-        navigate({ to: "/", search: { checkout: "1" } as never });
+        navigate({ to: "/checkout" });
       }}
     />
   );
