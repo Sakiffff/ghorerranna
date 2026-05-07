@@ -682,9 +682,10 @@ function RiderJobsView({
   const active = mine.filter((j) => j.status !== "Delivered");
   const done = mine.filter((j) => j.status === "Delivered");
   const sheetJob = activeSheetId
-    ? (mine.find((j) => j.id === activeSheetId)
+    ? ((acceptedSnapshot && acceptedSnapshot.id === activeSheetId ? acceptedSnapshot : null)
+        ?? mine.find((j) => j.id === activeSheetId)
         ?? available.find((j) => j.id === activeSheetId)
-        ?? (acceptedSnapshot && acceptedSnapshot.id === activeSheetId ? acceptedSnapshot : null))
+        ?? null)
     : null;
   // Auto-close sheet when delivery is done
   useEffect(() => {
@@ -1042,6 +1043,13 @@ function RiderJobsView({
           if (!sheetJob) return;
           try {
             await markPickedUp(sheetJob.id);
+            // Optimistically advance snapshot so the sheet flips to drop-off
+            // immediately, before the refetch settles.
+            setAcceptedSnapshot((prev) =>
+              prev && prev.id === sheetJob.id
+                ? { ...prev, status: "On the way" as const }
+                : { ...sheetJob, status: "On the way" as const },
+            );
             toast.success("Picked up — heading to customer 🛵");
             onChange();
           } catch (e) {
