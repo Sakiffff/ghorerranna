@@ -691,8 +691,11 @@ function RiderJobsView({
   const [otp, setOtp] = useState<Record<string, string>>({});
   const [activeSheetId, setActiveSheetId] = useState<string | null>(null);
   const [acceptedSnapshot, setAcceptedSnapshot] = useState<RiderJob | null>(null);
-  const active = mine.filter((j) => j.status !== "Delivered");
-  const done = mine.filter((j) => j.status === "Delivered");
+  // Filter out malformed jobs (missing chef/order embed) so a single bad row can't crash the screen.
+  const safeMine = mine.filter((j) => j && j.chef && j.order);
+  const safeAvail = available.filter((j) => j && j.chef && j.order);
+  const active = safeMine.filter((j) => j.status !== "Delivered");
+  const done = safeMine.filter((j) => j.status === "Delivered");
   const sheetJob = activeSheetId
     ? ((acceptedSnapshot && acceptedSnapshot.id === activeSheetId ? acceptedSnapshot : null)
         ?? mine.find((j) => j.id === activeSheetId)
