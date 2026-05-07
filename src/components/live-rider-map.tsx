@@ -4,6 +4,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
+import { coordsForArea } from "@/lib/zones";
 
 const DHAKA: [number, number] = [23.7806, 90.4193];
 const BRAND = "#F09603";
