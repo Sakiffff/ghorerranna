@@ -850,6 +850,7 @@ export type Database = {
           photo_url: string | null
           rating: number
           selfie_url: string | null
+          service_zones: string[]
           tier: string
           updated_at: string
           user_id: string
@@ -879,6 +880,7 @@ export type Database = {
           photo_url?: string | null
           rating?: number
           selfie_url?: string | null
+          service_zones?: string[]
           tier?: string
           updated_at?: string
           user_id: string
@@ -908,6 +910,7 @@ export type Database = {
           photo_url?: string | null
           rating?: number
           selfie_url?: string | null
+          service_zones?: string[]
           tier?: string
           updated_at?: string
           user_id?: string
