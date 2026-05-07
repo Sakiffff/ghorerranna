@@ -180,6 +180,7 @@ function CheckoutPage() {
         addressLandmark: landmark.trim(),
         items: cart.map((c) => ({ dish: c.dish, chef: c.chef, qty: c.qty })),
       });
+      placedRef.current = true;
       clear();
       toast.success("Order placed! 🎉 The chef has been notified.");
       navigate({ to: "/orders" });
