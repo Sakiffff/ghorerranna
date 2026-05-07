@@ -1024,6 +1024,150 @@ function RiderJobsView({
           </h2>
         </section>
       )}
+
+      <ActiveRideSheet
+        job={sheetJob}
+        riderPos={riderPos}
+        open={!!sheetJob}
+        onOpenChange={(o) => { if (!o) setActiveSheetId(null); }}
+        onPickedUp={async () => {
+          if (!sheetJob) return;
+          try {
+            await markPickedUp(sheetJob.id);
+            toast.success("Picked up — heading to customer 🛵");
+            onChange();
+          } catch (e) {
+            toast.error((e as Error).message);
+          }
+        }}
+      />
     </>
+  );
+}
+
+function ActiveRideSheet({
+  job,
+  riderPos,
+  open,
+  onOpenChange,
+  onPickedUp,
+}: {
+  job: RiderJob | null;
+  riderPos: [number, number] | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onPickedUp: () => void | Promise<void>;
+}) {
+  const [busy, setBusy] = useState(false);
+  if (!job) {
+    return (
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent side="bottom" className="rounded-t-3xl p-0 max-h-[88vh] overflow-y-auto" />
+      </Sheet>
+    );
+  }
+  const phase: "pickup" | "dropoff" = job.status === "On the way" ? "dropoff" : "pickup";
+  const pickupCoords = coordsForArea(job.chef.area);
+  const dropCoords = coordsForArea(job.order.address_area || job.order.location);
+  const dest = phase === "pickup" ? pickupCoords : dropCoords;
+  const destLabel =
+    phase === "pickup"
+      ? `${job.chef.name} · ${job.chef.area}`
+      : `${job.order.customer_name} · ${[job.order.address_house, job.order.address_road, job.order.address_area || job.order.location].filter(Boolean).join(", ")}`;
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="bottom" className="rounded-t-3xl p-0 max-h-[92vh] overflow-y-auto">
+        <div className="px-5 pt-5 pb-3 bg-gradient-to-br from-mango via-primary to-turmeric text-cocoa">
+          <SheetHeader>
+            <SheetTitle className="text-cocoa font-display font-black text-xl">
+              {phase === "pickup" ? "🛵 Head to the kitchen" : "🏠 On the way to customer"}
+            </SheetTitle>
+            <SheetDescription className="text-cocoa/80">
+              {phase === "pickup"
+                ? `Pick up from ${job.chef.name} in ${job.chef.area}`
+                : `Drop to ${job.order.customer_name}`}
+            </SheetDescription>
+          </SheetHeader>
+          <div className="mt-3 flex items-center gap-2 text-xs">
+            <span className="px-2 py-0.5 rounded-full bg-cocoa/15 font-bold">
+              ORD-{job.order.id.slice(0, 6).toUpperCase()}
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-leaf text-cream font-bold">{job.status}</span>
+            <span className="ml-auto font-display font-black">৳{job.order.delivery_fee}</span>
+          </div>
+        </div>
+
+        <div className="p-4 space-y-4">
+          {dest ? (
+            <DeliveryRouteMap
+              destination={dest}
+              destinationLabel={destLabel}
+              destinationKind={phase === "pickup" ? "chef" : "customer"}
+              riderPos={riderPos}
+            />
+          ) : (
+            <div className="rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
+              Map unavailable for this area — follow the address below.
+            </div>
+          )}
+
+          <div className="rounded-xl bg-cream p-3 text-sm">
+            {phase === "pickup" ? (
+              <>
+                <div className="font-display font-bold text-cocoa">Pickup from {job.chef.name}</div>
+                <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
+                  <MapPin className="w-3 h-3" /> {job.chef.area}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="font-display font-bold text-cocoa">Deliver to {job.order.customer_name}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  {[job.order.address_house, job.order.address_road, job.order.address_area || job.order.location].filter(Boolean).join(", ")}
+                  {job.order.address_landmark ? ` (${job.order.address_landmark})` : ""}
+                </div>
+                {job.order.phone && (
+                  <a href={`tel:${job.order.phone}`} className="mt-2 inline-flex items-center gap-1 text-leaf font-semibold text-xs">
+                    <Phone className="w-3 h-3" /> {job.order.phone}
+                  </a>
+                )}
+              </>
+            )}
+          </div>
+
+          <div className="rounded-xl bg-background border border-border p-3">
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-1.5">Order</div>
+            <ul className="text-sm text-cocoa space-y-0.5">
+              {job.order_items.map((i) => (
+                <li key={i.id}>{i.qty}× {i.dish_name}</li>
+              ))}
+            </ul>
+            {job.order.delivery_method === "cod" && (
+              <div className="mt-2 text-xs font-bold text-cocoa bg-mango/40 inline-block px-2 py-0.5 rounded-full">
+                Collect cash on delivery: ৳{job.order.total + job.order.delivery_fee}
+              </div>
+            )}
+          </div>
+
+          {phase === "pickup" ? (
+            <Button
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                try { await onPickedUp(); } finally { setBusy(false); }
+              }}
+              className="w-full bg-leaf hover:bg-cocoa text-cream rounded-full h-12 text-base font-bold"
+            >
+              <Package className="w-5 h-5 mr-1.5" /> I've picked up — On the way
+            </Button>
+          ) : (
+            <div className="rounded-xl bg-mango/20 p-3 text-xs text-cocoa text-center">
+              Heading to customer. Use the OTP field on the Deliveries list to mark delivered.
+            </div>
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
