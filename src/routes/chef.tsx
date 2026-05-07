@@ -360,39 +360,13 @@ function OrdersTab({
             const idx = ORDER_FLOW.indexOf(group.status);
             const nextStatus = ORDER_FLOW[idx + 1];
             return (
-              <div key={group.id} className="rounded-2xl border border-border bg-card p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                      ORD-{order.id.slice(0, 6).toUpperCase()}
-                    </div>
-                    <div className="font-display font-bold text-cocoa truncate">{order.customer_name}</div>
-                    <div className="text-xs text-muted-foreground flex items-center gap-1 truncate">
-                      <MapPin className="w-3 h-3 shrink-0" /> <span className="truncate">{order.address_area || order.location}</span>
-                    </div>
-                    {order.phone && (
-                      <a href={`tel:${order.phone}`} className="text-xs text-leaf font-semibold flex items-center gap-1 mt-0.5">
-                        <Phone className="w-3 h-3" /> {order.phone}
-                      </a>
-                    )}
-                  </div>
-                  <span className={`text-[10px] font-bold px-2 py-1 rounded-full shrink-0 ${STATUS_META[group.status].tone}`}>
-                    {group.status}
-                  </span>
-                </div>
-                <ul className="text-xs text-cocoa mt-2 space-y-0.5">
-                  {group.order_items.map((i) => (
-                    <li key={i.id} className="flex justify-between">
-                      <span>{i.qty}× {i.dish_name}</span>
-                      <span className="text-muted-foreground">৳{i.qty * i.price}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-2 pt-2 border-t border-border flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">Subtotal</span>
-                  <span className="font-display font-black text-cocoa">৳{group.subtotal}</span>
-                </div>
-                <StatusTimeline status={group.status} />
+              <ChefOrderCard
+                key={group.id}
+                order={order}
+                group={group}
+                nextStatus={nextStatus}
+                onAdvance={() => handleAdvance(group.id, group.status)}
+              />
                 {nextStatus && (
                   <Button
                     onClick={() => handleAdvance(group.id, group.status)}
