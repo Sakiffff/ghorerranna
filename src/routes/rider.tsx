@@ -1013,7 +1013,7 @@ function RiderJobsView({
                       }}
                       className="w-full mt-3 bg-leaf hover:bg-cocoa text-cream rounded-full"
                     >
-                      <Package className="w-4 h-4 mr-1" /> I have picked up the food
+                      <Package className="w-4 h-4 mr-1" /> Arrived at chef — confirm pickup
                     </Button>
                   ) : (
                     <div className="mt-3 flex gap-2">
@@ -1231,7 +1231,7 @@ function ActiveRideSheet({
               }}
               className="w-full bg-leaf hover:bg-cocoa text-cream rounded-full h-12 text-base font-bold"
             >
-              <Package className="w-5 h-5 mr-1.5" /> I've picked up — On the way
+              <Package className="w-5 h-5 mr-1.5" /> Arrived at chef — confirm pickup
             </Button>
           ) : (
             <div className="rounded-xl bg-mango/20 p-3 text-xs text-cocoa text-center">
