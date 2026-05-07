@@ -45,8 +45,7 @@ export function LiveRiderMap() {
     const { data } = await supabase
       .from("riders")
       .select("id, name, phone, zone, tier, current_lat, current_lng, is_online, deliveries_done")
-      .eq("is_online", true)
-      .not("current_lat", "is", null);
+      .eq("is_online", true);
     setRiders((data ?? []) as LiveRider[]);
   };
 
