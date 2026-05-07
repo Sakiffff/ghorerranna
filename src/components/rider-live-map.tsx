@@ -2,21 +2,20 @@ import { PremiumMap } from "@/components/premium-map";
 
 /**
  * Rider's own view — premium dark map showing rider position + active destination.
+ * When idle (no destination), nearby chef pins are shown but no route/ETA.
  * The yellow route only appears when there is an ACTIVE delivery with a real destination.
- * No fallback to nearby chefs (prevents misleading routes when idle).
  */
 export function RiderLiveMap({
   riderPos,
   destination,
   destinationLabel,
   destinationKind = "chef",
-  chefs: _chefs = [],
+  chefs = [],
 }: {
   riderPos: [number, number] | null;
   destination?: [number, number] | null;
   destinationLabel?: string;
   destinationKind?: "chef" | "customer";
-  /** kept for API parity — not rendered (avoids implying an active route) */
   chefs?: Array<{ id: string; name: string; area?: string | null; pos: [number, number] }>;
 }) {
   const hasActive = !!destination;
@@ -30,6 +29,7 @@ export function RiderLiveMap({
       perspective="rider"
       height={260}
       showEta={hasActive}
+      nearbyChefs={hasActive ? undefined : chefs.map((c) => ({ id: c.id, pos: c.pos }))}
     />
   );
 }
