@@ -51,12 +51,10 @@ export function LiveTrackingSheet({
       ? [Number(group.rider.current_lat), Number(group.rider.current_lng)]
       : null,
   );
-  const [route, setRoute] = useState<RouteData | null>(null);
-
   const chefArea = group.chef.area ?? "";
   const customerArea = order.address_area ?? order.location;
-  const chefPos = useMemo(() => coordsForArea(chefArea), [chefArea]);
-  const customerPos = useMemo(() => coordsForArea(customerArea), [customerArea]);
+  const chefPos = coordsForArea(chefArea);
+  const customerPos = coordsForArea(customerArea);
 
   const phase: "wait" | "to-chef" | "to-customer" | "done" =
     group.status === "Delivered"
