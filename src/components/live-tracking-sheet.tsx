@@ -97,6 +97,8 @@ export function LiveTrackingSheet({
       clearInterval(t);
       supabase.removeChannel(ch);
     };
+  }, [open, group.rider_id]);
+
   if (!open) return null;
 
   // Active destination depends on phase
