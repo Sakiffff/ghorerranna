@@ -780,7 +780,15 @@ function RiderJobsView({
         // Throttle DB writes to ~every 3s
         if (Date.now() - lastPushAt >= 3000) flush();
       },
-      (e) => setGpsErr(e.message),
+      async (e) => {
+        setGpsErr(e.message);
+        // If permission was denied, force the rider offline — being online requires live GPS.
+        if (e.code === 1) {
+          await supabase.from("riders").update({ is_online: false }).eq("id", rider.id);
+          toast.error("GPS turned off — you've been set offline. Enable location to go online again.");
+          onChange();
+        }
+      },
       { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
     );
 
