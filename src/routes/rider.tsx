@@ -57,6 +57,18 @@ export const Route = createFileRoute("/rider")({
     ],
   }),
   component: RiderPage,
+  errorComponent: ({ error, reset }) => {
+    console.error("[rider route error]", error);
+    return (
+      <div className="min-h-screen grid place-items-center bg-cream p-6">
+        <div className="max-w-md text-center space-y-4">
+          <h1 className="font-display font-black text-2xl text-cocoa">Rider screen hit a snag</h1>
+          <pre className="text-xs text-left bg-background border border-border rounded-lg p-3 overflow-auto max-h-64 text-destructive whitespace-pre-wrap">{String(error?.stack || error?.message || error)}</pre>
+          <Button onClick={reset} className="rounded-full">Try again</Button>
+        </div>
+      </div>
+    );
+  },
 });
 
 function RiderPage() {
