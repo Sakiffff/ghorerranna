@@ -101,6 +101,8 @@ export type Database = {
           created_at: string
           disabled: boolean
           id: string
+          lat: number | null
+          lng: number | null
           name: string
           open_time: string | null
           order_cutoff_time: string | null
@@ -118,6 +120,8 @@ export type Database = {
           created_at?: string
           disabled?: boolean
           id?: string
+          lat?: number | null
+          lng?: number | null
           name: string
           open_time?: string | null
           order_cutoff_time?: string | null
@@ -135,6 +139,8 @@ export type Database = {
           created_at?: string
           disabled?: boolean
           id?: string
+          lat?: number | null
+          lng?: number | null
           name?: string
           open_time?: string | null
           order_cutoff_time?: string | null
@@ -155,6 +161,8 @@ export type Database = {
           is_default: boolean
           label: string
           landmark: string | null
+          lat: number | null
+          lng: number | null
           phone: string | null
           road: string | null
           user_id: string
@@ -167,6 +175,8 @@ export type Database = {
           is_default?: boolean
           label?: string
           landmark?: string | null
+          lat?: number | null
+          lng?: number | null
           phone?: string | null
           road?: string | null
           user_id: string
@@ -179,6 +189,8 @@ export type Database = {
           is_default?: boolean
           label?: string
           landmark?: string | null
+          lat?: number | null
+          lng?: number | null
           phone?: string | null
           road?: string | null
           user_id?: string
@@ -521,6 +533,8 @@ export type Database = {
           address_area: string | null
           address_house: string | null
           address_landmark: string | null
+          address_lat: number | null
+          address_lng: number | null
           address_road: string | null
           created_at: string
           customer_id: string
@@ -540,6 +554,8 @@ export type Database = {
           address_area?: string | null
           address_house?: string | null
           address_landmark?: string | null
+          address_lat?: number | null
+          address_lng?: number | null
           address_road?: string | null
           created_at?: string
           customer_id: string
@@ -559,6 +575,8 @@ export type Database = {
           address_area?: string | null
           address_house?: string | null
           address_landmark?: string | null
+          address_lat?: number | null
+          address_lng?: number | null
           address_road?: string | null
           created_at?: string
           customer_id?: string

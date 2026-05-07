@@ -711,7 +711,31 @@ function EditChefDialog({
   const [cutoff, setCutoff] = useState(chef.order_cutoff_time ?? "");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState(chef.photo_url ?? "");
+  const [pin, setPin] = useState<[number, number] | null>(
+    chef.lat != null && chef.lng != null ? [Number(chef.lat), Number(chef.lng)] : null
+  );
+  const [pinning, setPinning] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  const pinKitchen = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      toast.error("GPS unavailable on this device");
+      return;
+    }
+    setPinning(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setPin([pos.coords.latitude, pos.coords.longitude]);
+        setPinning(false);
+        toast.success("Kitchen location pinned");
+      },
+      (err) => {
+        setPinning(false);
+        toast.error(err.message || "Couldn't get your location");
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  };
 
   const handlePhoto = (file: File | null) => {
     setPhotoFile(file);
@@ -743,6 +767,8 @@ function EditChefDialog({
         close_time: closeTime || null,
         order_cutoff_time: cutoff || null,
         photo_url,
+        lat: pin?.[0] ?? null,
+        lng: pin?.[1] ?? null,
       }).eq("id", chef.id);
       if (error) throw error;
       toast.success("Kitchen updated");
@@ -783,6 +809,30 @@ function EditChefDialog({
           <div>
             <Label className="text-xs">Area</Label>
             <Input value={area} onChange={(e) => setArea(e.target.value)} />
+          </div>
+          <div>
+            <Label className="text-xs flex items-center gap-1.5">
+              <MapPin className="w-3 h-3" /> Exact kitchen location
+            </Label>
+            <div className="mt-1 flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={pinKitchen}
+                disabled={pinning}
+                className="rounded-full"
+              >
+                <MapPin className="w-3.5 h-3.5 mr-1" />
+                {pinning ? "Locating…" : pin ? "Update pin" : "Pin from my GPS"}
+              </Button>
+              <span className="text-[11px] text-muted-foreground font-mono">
+                {pin ? `${pin[0].toFixed(5)}, ${pin[1].toFixed(5)}` : "Not pinned"}
+              </span>
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-1">
+              Stand at your kitchen door and tap pin so riders find you precisely.
+            </p>
           </div>
           <div>
             <Label className="text-xs">bKash number</Label>

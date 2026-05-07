@@ -809,13 +809,19 @@ function RiderJobsView({
     }
   };
 
-  // Pick the most relevant destination for the top live map: current active delivery's next stop
+  // Pick the most relevant destination — prefer precise pinned coords, fall back to area centroid
   const primary = active[0];
-  const primaryDest: [number, number] | null = primary
-    ? (primary.status === "On the way"
-        ? coordsForArea(primary.order.address_area || primary.order.location)
-        : coordsForArea(primary.chef.area))
-    : null;
+  const primaryDest: [number, number] | null = (() => {
+    if (!primary) return null;
+    if (primary.status === "On the way") {
+      const o = primary.order as { address_lat?: number | null; address_lng?: number | null; address_area?: string | null; location?: string };
+      if (o.address_lat != null && o.address_lng != null) return [Number(o.address_lat), Number(o.address_lng)];
+      return coordsForArea(o.address_area || o.location || "");
+    }
+    const c = primary.chef as { lat?: number | null; lng?: number | null; area?: string | null };
+    if (c.lat != null && c.lng != null) return [Number(c.lat), Number(c.lng)];
+    return coordsForArea(c.area || "");
+  })();
   const primaryLabel = primary
     ? (primary.status === "On the way" ? primary.order.customer_name : primary.chef.name)
     : undefined;
@@ -876,8 +882,16 @@ function RiderJobsView({
         ) : (
           <div className="space-y-3">
             {active.map((j) => {
-              const pickupCoords = coordsForArea(j.chef.area);
-              const dropCoords = coordsForArea(j.order.address_area || j.order.location);
+              const chefAny = j.chef as { lat?: number | null; lng?: number | null; area?: string | null; name?: string };
+              const orderAny = j.order as { address_lat?: number | null; address_lng?: number | null; address_area?: string | null; location?: string };
+              const pickupCoords: [number, number] | null =
+                chefAny.lat != null && chefAny.lng != null
+                  ? [Number(chefAny.lat), Number(chefAny.lng)]
+                  : coordsForArea(j.chef.area);
+              const dropCoords: [number, number] | null =
+                orderAny.address_lat != null && orderAny.address_lng != null
+                  ? [Number(orderAny.address_lat), Number(orderAny.address_lng)]
+                  : coordsForArea(j.order.address_area || j.order.location);
               const phase: "pickup" | "dropoff" = j.status === "On the way" ? "dropoff" : "pickup";
               const dest = phase === "pickup" ? pickupCoords : dropCoords;
               const destLabel =
@@ -1111,8 +1125,16 @@ function ActiveRideSheet({
     );
   }
   const phase: "pickup" | "dropoff" = job.status === "On the way" ? "dropoff" : "pickup";
-  const pickupCoords = coordsForArea(job.chef.area);
-  const dropCoords = coordsForArea(job.order.address_area || job.order.location);
+  const chefAny = job.chef as { lat?: number | null; lng?: number | null; area?: string | null };
+  const orderAny = job.order as { address_lat?: number | null; address_lng?: number | null; address_area?: string | null; location?: string };
+  const pickupCoords: [number, number] | null =
+    chefAny.lat != null && chefAny.lng != null
+      ? [Number(chefAny.lat), Number(chefAny.lng)]
+      : coordsForArea(job.chef.area);
+  const dropCoords: [number, number] | null =
+    orderAny.address_lat != null && orderAny.address_lng != null
+      ? [Number(orderAny.address_lat), Number(orderAny.address_lng)]
+      : coordsForArea(job.order.address_area || job.order.location);
   const dest = phase === "pickup" ? pickupCoords : dropCoords;
   const destLabel =
     phase === "pickup"

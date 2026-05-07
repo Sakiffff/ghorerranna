@@ -111,6 +111,8 @@ export type ChefRow = {
   close_time: string | null;
   order_cutoff_time: string | null;
   founding_rank?: number | null;
+  lat?: number | null;
+  lng?: number | null;
 };
 
 export type DishRow = {

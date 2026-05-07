@@ -55,7 +55,7 @@ export type DBOrderGroup = {
   delivery_otp: string | null;
   picked_up_at: string | null;
   delivered_at: string | null;
-  chef: { name: string; bkash_number: string; area?: string; user_id?: string };
+  chef: { name: string; bkash_number: string; area?: string; user_id?: string; lat?: number | null; lng?: number | null };
   rider?: RiderRow | null;
   order_items: DBOrderItem[];
 };
@@ -74,6 +74,8 @@ export type DBOrder = {
   address_road: string | null;
   address_house: string | null;
   address_landmark: string | null;
+  address_lat?: number | null;
+  address_lng?: number | null;
   created_at: string;
   customer_id: string;
   order_groups: DBOrderGroup[];
@@ -180,7 +182,7 @@ export function useMyOrders() {
     const { data, error } = await supabase
       .from("orders")
       .select(
-        "*, order_groups(*, chef:chefs(name, bkash_number, area, user_id), rider:riders(*), order_items(*))",
+        "*, order_groups(*, chef:chefs(name, bkash_number, area, user_id, lat, lng), rider:riders(*), order_items(*))",
       )
       .eq("customer_id", user.id)
       .order("created_at", { ascending: false });
@@ -235,7 +237,7 @@ export function useChefOrders() {
     const { data: groupData } = await supabase
       .from("order_groups")
       .select(
-        "*, chef:chefs(name, bkash_number, area, user_id), rider:riders(*), order_items(*), order:orders(id, customer_name, location, trx_id, total, delivery_fee, discount, delivery_method, promo_code, phone, address_area, address_road, address_house, address_landmark, created_at, customer_id)",
+        "*, chef:chefs(name, bkash_number, area, user_id, lat, lng), rider:riders(*), order_items(*), order:orders(id, customer_name, location, trx_id, total, delivery_fee, discount, delivery_method, promo_code, phone, address_area, address_road, address_house, address_landmark, address_lat, address_lng, created_at, customer_id)",
       )
       .in("chef_id", chefIds)
       .order("updated_at", { ascending: false });
@@ -502,6 +504,8 @@ export type PlaceOrderInput = {
   addressRoad?: string;
   addressHouse?: string;
   addressLandmark?: string;
+  addressLat?: number | null;
+  addressLng?: number | null;
   promoCode?: string | null;
   discount?: number;
   items: { dish: DishRow; chef: ChefRow; qty: number }[];
@@ -525,6 +529,8 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string> {
       address_road: input.addressRoad ?? null,
       address_house: input.addressHouse ?? null,
       address_landmark: input.addressLandmark ?? null,
+      address_lat: input.addressLat ?? null,
+      address_lng: input.addressLng ?? null,
       promo_code: input.promoCode ?? null,
       discount: input.discount ?? 0,
     })

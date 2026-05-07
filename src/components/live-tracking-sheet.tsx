@@ -49,8 +49,15 @@ export function LiveTrackingSheet({
   );
   const chefArea = group.chef.area ?? "";
   const customerArea = order.address_area ?? order.location;
-  const chefPos = coordsForArea(chefArea);
-  const customerPos = coordsForArea(customerArea);
+  // Prefer precise pinned coordinates; fall back to area centroid
+  const chefPos: [number, number] | null =
+    group.chef.lat != null && group.chef.lng != null
+      ? [Number(group.chef.lat), Number(group.chef.lng)]
+      : coordsForArea(chefArea);
+  const customerPos: [number, number] | null =
+    order.address_lat != null && order.address_lng != null
+      ? [Number(order.address_lat), Number(order.address_lng)]
+      : coordsForArea(customerArea);
 
   const phase: "wait" | "to-chef" | "to-customer" | "done" =
     group.status === "Delivered"
