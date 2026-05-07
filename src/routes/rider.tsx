@@ -682,9 +682,10 @@ function RiderJobsView({
   const active = mine.filter((j) => j.status !== "Delivered");
   const done = mine.filter((j) => j.status === "Delivered");
   const sheetJob = activeSheetId
-    ? (mine.find((j) => j.id === activeSheetId)
+    ? ((acceptedSnapshot && acceptedSnapshot.id === activeSheetId ? acceptedSnapshot : null)
+        ?? mine.find((j) => j.id === activeSheetId)
         ?? available.find((j) => j.id === activeSheetId)
-        ?? (acceptedSnapshot && acceptedSnapshot.id === activeSheetId ? acceptedSnapshot : null))
+        ?? null)
     : null;
   // Auto-close sheet when delivery is done
   useEffect(() => {
