@@ -951,7 +951,7 @@ function Nav({
             }`}
             aria-hidden={scrolled}
           >
-            <InstallAppButton />
+            <InstallAppButton alwaysShow />
             <LanguageToggle />
             {/* Desktop-only icons; on mobile these live in the bottom tab bar */}
             <div className="hidden md:flex items-center gap-2">
