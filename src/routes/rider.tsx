@@ -809,13 +809,19 @@ function RiderJobsView({
     }
   };
 
-  // Pick the most relevant destination for the top live map: current active delivery's next stop
+  // Pick the most relevant destination — prefer precise pinned coords, fall back to area centroid
   const primary = active[0];
-  const primaryDest: [number, number] | null = primary
-    ? (primary.status === "On the way"
-        ? coordsForArea(primary.order.address_area || primary.order.location)
-        : coordsForArea(primary.chef.area))
-    : null;
+  const primaryDest: [number, number] | null = (() => {
+    if (!primary) return null;
+    if (primary.status === "On the way") {
+      const o = primary.order as { address_lat?: number | null; address_lng?: number | null; address_area?: string | null; location?: string };
+      if (o.address_lat != null && o.address_lng != null) return [Number(o.address_lat), Number(o.address_lng)];
+      return coordsForArea(o.address_area || o.location || "");
+    }
+    const c = primary.chef as { lat?: number | null; lng?: number | null; area?: string | null };
+    if (c.lat != null && c.lng != null) return [Number(c.lat), Number(c.lng)];
+    return coordsForArea(c.area || "");
+  })();
   const primaryLabel = primary
     ? (primary.status === "On the way" ? primary.order.customer_name : primary.chef.name)
     : undefined;
