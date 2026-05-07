@@ -711,7 +711,31 @@ function EditChefDialog({
   const [cutoff, setCutoff] = useState(chef.order_cutoff_time ?? "");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState(chef.photo_url ?? "");
+  const [pin, setPin] = useState<[number, number] | null>(
+    chef.lat != null && chef.lng != null ? [Number(chef.lat), Number(chef.lng)] : null
+  );
+  const [pinning, setPinning] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  const pinKitchen = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      toast.error("GPS unavailable on this device");
+      return;
+    }
+    setPinning(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setPin([pos.coords.latitude, pos.coords.longitude]);
+        setPinning(false);
+        toast.success("Kitchen location pinned");
+      },
+      (err) => {
+        setPinning(false);
+        toast.error(err.message || "Couldn't get your location");
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  };
 
   const handlePhoto = (file: File | null) => {
     setPhotoFile(file);
