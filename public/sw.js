@@ -7,6 +7,10 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(self.clients.claim());
 });
 
+// No-op fetch handler — required for Chrome/Android to consider the app
+// installable and fire the `beforeinstallprompt` event.
+self.addEventListener("fetch", () => {});
+
 self.addEventListener("push", (event) => {
   let data = {};
   try {
