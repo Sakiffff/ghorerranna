@@ -24,41 +24,6 @@ import { OrderChat } from "@/components/order-chat";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 
-const chefIcon = L.divIcon({
-  className: "",
-  html: `<div style="width:36px;height:36px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:oklch(0.55 0.14 145);border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,0.35);display:grid;place-items:center"><span style="transform:rotate(45deg);color:#fff;font-weight:900">🍳</span></div>`,
-  iconSize: [36, 36],
-  iconAnchor: [18, 36],
-});
-const homeIcon = L.divIcon({
-  className: "",
-  html: `<div style="width:36px;height:36px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:oklch(0.42 0.05 60);border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,0.35);display:grid;place-items:center"><span style="transform:rotate(45deg);color:#fff;font-weight:900">🏠</span></div>`,
-  iconSize: [36, 36],
-  iconAnchor: [18, 36],
-});
-const riderIcon = L.divIcon({
-  className: "",
-  html: `<div style="position:relative">
-    <div style="position:absolute;inset:-12px;border-radius:50%;background:rgba(245,158,11,0.25);animation:pulse-ring 1.6s ease-out infinite"></div>
-    <div style="width:38px;height:38px;border-radius:50%;background:oklch(0.62 0.16 50);border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,0.4);display:grid;place-items:center;font-size:20px">🛵</div>
-  </div>
-  <style>@keyframes pulse-ring{0%{transform:scale(0.6);opacity:0.9}100%{transform:scale(1.8);opacity:0}}</style>`,
-  iconSize: [38, 38],
-  iconAnchor: [19, 19],
-});
-
-function FitAll({ pts }: { pts: [number, number][] }) {
-  const map = useMap();
-  useEffect(() => {
-    if (pts.length === 0) return;
-    if (pts.length === 1) {
-      map.setView(pts[0], 15);
-    } else {
-      map.fitBounds(pts as L.LatLngBoundsExpression, { padding: [40, 40], maxZoom: 16 });
-    }
-  }, [pts, map]);
-  return null;
-}
 
 const STATUS_STAGES: { key: OrderStatus; label: string; icon: typeof CircleDot }[] = [
   { key: "Placed", label: "Order placed", icon: CircleDot },
