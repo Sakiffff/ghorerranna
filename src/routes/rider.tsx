@@ -593,15 +593,17 @@ function RiderOnboard({ onSaved }: { onSaved: () => void }) {
                     <option value="walking">Walking deliveries</option>
                   </select>
                 </div>
-                <div>
-                  <Label className="text-cocoa font-bold">Bike model</Label>
-                  <Input
-                    value={bikeType}
-                    onChange={(e) => setBikeType(e.target.value)}
-                    placeholder="e.g. Pulsar 150"
-                    className="mt-1.5 h-12 rounded-xl bg-cream/60 border-cocoa/15 focus-visible:ring-turmeric"
-                  />
-                </div>
+                {vehicle !== "walking" && (
+                  <div>
+                    <Label className="text-cocoa font-bold">Bike model</Label>
+                    <Input
+                      value={bikeType}
+                      onChange={(e) => setBikeType(e.target.value)}
+                      placeholder="e.g. Pulsar 150"
+                      className="mt-1.5 h-12 rounded-xl bg-cream/60 border-cocoa/15 focus-visible:ring-turmeric"
+                    />
+                  </div>
+                )}
               </div>
               <div>
                 <Label className="text-cocoa font-bold">NID number</Label>
