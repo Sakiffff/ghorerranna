@@ -710,7 +710,7 @@ function RiderJobsView({
     }
   }, [activeSheetId, sheetJob]);
 
-  // Live GPS tracking every 10s while online
+  // Live GPS tracking — every 3s while online (using watchPosition for smoothness)
   const [gpsErr, setGpsErr] = useState<string | null>(null);
   useEffect(() => {
     if (!rider.is_online) return;
@@ -719,25 +719,38 @@ function RiderJobsView({
       return;
     }
     let cancelled = false;
-    const push = () => {
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          if (cancelled) return;
-          setGpsErr(null);
-          await supabase
-            .from("riders")
-            .update({ current_lat: pos.coords.latitude, current_lng: pos.coords.longitude })
-            .eq("id", rider.id);
-        },
-        (e) => setGpsErr(e.message),
-        { enableHighAccuracy: true, maximumAge: 5000, timeout: 8000 }
-      );
+    let lastPushAt = 0;
+    let lastPos: { lat: number; lng: number } | null = null;
+
+    const flush = async () => {
+      if (cancelled || !lastPos) return;
+      lastPushAt = Date.now();
+      const { lat, lng } = lastPos;
+      await supabase
+        .from("riders")
+        .update({ current_lat: lat, current_lng: lng })
+        .eq("id", rider.id);
     };
-    push();
-    const t = setInterval(push, 10_000);
+
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        if (cancelled) return;
+        setGpsErr(null);
+        lastPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        // Throttle DB writes to ~every 3s
+        if (Date.now() - lastPushAt >= 3000) flush();
+      },
+      (e) => setGpsErr(e.message),
+      { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+    );
+
+    // Safety interval — guarantees a push at least every 3s even if watchPosition is silent
+    const t = setInterval(flush, 3000);
+
     return () => {
       cancelled = true;
       clearInterval(t);
+      navigator.geolocation.clearWatch(watchId);
     };
   }, [rider.id, rider.is_online]);
 
