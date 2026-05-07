@@ -375,6 +375,113 @@ function OrdersTab({
   );
 }
 
+function ChefOrderCard({
+  order,
+  group,
+  nextStatus,
+  onAdvance,
+}: {
+  order: DBOrder;
+  group: DBOrderGroup;
+  nextStatus: OrderStatus | undefined;
+  onAdvance: () => void;
+}) {
+  const [open, setOpen] = useState(true);
+  const coords = useMemo(() => {
+    const m = order.location?.match(/\[(-?\d+\.\d+),(-?\d+\.\d+)\]/);
+    return m ? { lat: m[1], lng: m[2] } : null;
+  }, [order.location]);
+  const mapsHref = coords
+    ? `https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.address_area || order.location)}`;
+  const fullAddress = [
+    order.address_house,
+    order.address_road ? `Road ${order.address_road}` : null,
+    order.address_area,
+  ].filter(Boolean).join(", ");
+  const placedAt = new Date(order.created_at);
+
+  return (
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            ORD-{order.id.slice(0, 6).toUpperCase()} · {placedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+          </div>
+          <div className="font-display font-bold text-cocoa truncate">{order.customer_name}</div>
+          {order.phone && (
+            <a href={`tel:${order.phone}`} className="text-xs text-leaf font-semibold flex items-center gap-1 mt-0.5">
+              <Phone className="w-3 h-3" /> {order.phone}
+            </a>
+          )}
+        </div>
+        <span className={`text-[10px] font-bold px-2 py-1 rounded-full shrink-0 ${STATUS_META[group.status].tone}`}>
+          {group.status}
+        </span>
+      </div>
+
+      <ul className="text-xs text-cocoa mt-3 space-y-0.5">
+        {group.order_items.map((i) => (
+          <li key={i.id} className="flex justify-between">
+            <span className="font-semibold">{i.qty}× {i.dish_name}</span>
+            <span className="text-muted-foreground">৳{i.qty * i.price}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-2 pt-2 border-t border-border flex items-center justify-between text-xs">
+        <span className="text-muted-foreground">Subtotal</span>
+        <span className="font-display font-black text-cocoa">৳{group.subtotal}</span>
+      </div>
+
+      <button onClick={() => setOpen((o) => !o)} className="mt-2 text-[11px] font-bold text-leaf hover:underline">
+        {open ? "Hide customer details" : "Show customer details"}
+      </button>
+
+      {open && (
+        <div className="mt-2 rounded-xl bg-cream/60 border border-border p-3 space-y-2 text-xs">
+          <div>
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Delivery address</div>
+            <div className="text-cocoa font-semibold flex items-start gap-1.5 mt-0.5">
+              <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-leaf" />
+              <span>{fullAddress || order.location}</span>
+            </div>
+            {order.address_landmark && (
+              <div className="text-muted-foreground mt-0.5 pl-5">Landmark: {order.address_landmark}</div>
+            )}
+            <a href={mapsHref} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-leaf hover:underline pl-5">
+              Open in Maps →
+            </a>
+          </div>
+          <div className="grid grid-cols-2 gap-2 pt-1 border-t border-border/60">
+            <div>
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Payment</div>
+              <div className="text-cocoa font-semibold mt-0.5">
+                {order.delivery_method === "bkash" ? "bKash" : "Cash on Delivery"}
+              </div>
+              {order.delivery_method === "bkash" && order.trx_id && order.trx_id !== "COD" && (
+                <div className="text-[10px] text-muted-foreground font-mono mt-0.5">TRX: {order.trx_id}</div>
+              )}
+            </div>
+            <div className="text-right">
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Order total</div>
+              <div className="font-display font-black text-cocoa mt-0.5">
+                ৳{order.total + order.delivery_fee - (order.discount ?? 0)}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <StatusTimeline status={group.status} />
+      {nextStatus && (
+        <Button onClick={onAdvance} className="w-full mt-3 bg-leaf hover:bg-cocoa text-cream rounded-full">
+          Mark as {nextStatus} →
+        </Button>
+      )}
+    </div>
+  );
+}
+
 /* ----------------------------- Menu Tab ------------------------------ */
 
 function MenuTab({ chefId }: { chefId: string }) {
