@@ -218,9 +218,10 @@ export function PremiumMap({
     else {
       if (chefPos) pts.push(chefPos);
       if (customerPos) pts.push(customerPos);
+      if (nearbyChefs) for (const c of nearbyChefs) pts.push(c.pos);
     }
     return pts;
-  }, [riderPos, destination, chefPos, customerPos]);
+  }, [riderPos, destination, chefPos, customerPos, nearbyChefs]);
 
   const center: [number, number] = riderPos ?? destination ?? customerPos ?? chefPos ?? [23.8103, 90.4125];
 
