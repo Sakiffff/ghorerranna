@@ -1125,8 +1125,16 @@ function ActiveRideSheet({
     );
   }
   const phase: "pickup" | "dropoff" = job.status === "On the way" ? "dropoff" : "pickup";
-  const pickupCoords = coordsForArea(job.chef.area);
-  const dropCoords = coordsForArea(job.order.address_area || job.order.location);
+  const chefAny = job.chef as { lat?: number | null; lng?: number | null; area?: string | null };
+  const orderAny = job.order as { address_lat?: number | null; address_lng?: number | null; address_area?: string | null; location?: string };
+  const pickupCoords: [number, number] | null =
+    chefAny.lat != null && chefAny.lng != null
+      ? [Number(chefAny.lat), Number(chefAny.lng)]
+      : coordsForArea(job.chef.area);
+  const dropCoords: [number, number] | null =
+    orderAny.address_lat != null && orderAny.address_lng != null
+      ? [Number(orderAny.address_lat), Number(orderAny.address_lng)]
+      : coordsForArea(job.order.address_area || job.order.location);
   const dest = phase === "pickup" ? pickupCoords : dropCoords;
   const destLabel =
     phase === "pickup"
