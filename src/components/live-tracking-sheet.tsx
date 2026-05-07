@@ -75,7 +75,7 @@ export function LiveTrackingSheet({
       }
     };
     tick();
-    const t = setInterval(tick, 8000);
+    const t = setInterval(tick, 3000);
     const ch = supabase
       .channel(`track-rider-${group.rider_id}`)
       .on(
