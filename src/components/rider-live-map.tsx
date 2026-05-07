@@ -29,7 +29,7 @@ export function RiderLiveMap({
     <PremiumMap
       riderPos={riderPos}
       destination={fallbackDest}
-      destinationLabel={destinationLabel ?? (fallbackDest && chefs[0]?.name)}
+      destinationLabel={destinationLabel ?? (fallbackDest ? chefs[0]?.name : undefined)}
       perspective="rider"
       height={260}
     />
