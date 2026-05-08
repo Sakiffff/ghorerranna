@@ -189,6 +189,24 @@ function CheckoutPage() {
     getAdminBkash().then((r) => setAdminBkash(r.number)).catch(() => {});
   }, []);
 
+  // Show payment-failed/cancelled feedback when returning from gateway
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    const paid = url.searchParams.get("paid");
+    if (paid === "0") {
+      const reason = url.searchParams.get("reason") ?? "failed";
+      toast.error(
+        reason === "cancelled"
+          ? "Payment cancelled. You can try again."
+          : `Payment ${reason}. Please try again.`,
+      );
+      url.searchParams.delete("paid");
+      url.searchParams.delete("reason");
+      window.history.replaceState({}, "", url.pathname + (url.search ? `?${url.searchParams}` : ""));
+    }
+  }, []);
+
   const detectMyLocation = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
       toast.error("Geolocation not available");
