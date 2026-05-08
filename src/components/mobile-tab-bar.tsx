@@ -46,13 +46,13 @@ export function MobileTabBar({
               aria-label="Cart"
               aria-current={active === "cart" ? "page" : undefined}
               className={`relative -mt-7 w-16 h-16 rounded-full bg-card border shadow-lg grid place-items-center active:scale-95 transition-all duration-200 ${
-                active === "cart" ? "border-cocoa scale-105 shadow-xl ring-2 ring-cocoa/20" : "border-border"
+                active === "cart" ? "border-transparent scale-105 shadow-2xl ring-2 ring-primary/30" : "border-border"
               }`}
             >
               <span
                 className={`absolute inset-1 rounded-full grid place-items-center transition-all duration-200 ${
                   active === "cart"
-                    ? "bg-gradient-to-br from-turmeric via-primary to-cocoa text-cream brightness-95"
+                    ? "bg-cocoa text-cream"
                     : "bg-gradient-to-br from-primary via-mango to-turmeric text-cocoa"
                 }`}
               >
