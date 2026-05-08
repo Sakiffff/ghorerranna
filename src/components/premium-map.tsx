@@ -49,7 +49,8 @@ const homeIcon = L.divIcon({
         </linearGradient>
       </defs>
       <path d="M22 2C11.5 2 3 10.4 3 20.8c0 13.6 16.4 29.4 18.1 31a1.4 1.4 0 0 0 1.9 0C24.6 50.2 41 34.4 41 20.8 41 10.4 32.5 2 22 2Z" fill="url(#grHomeBg)" stroke="#ffffff" stroke-width="2.5"/>
-      <path d="M22 9 12 17.5V28h6v-6h4v6h6V17.5L22 9Z" fill="#ffffff"/>
+      <path d="M13 21.5 22 14l9 7.5V30a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 13 30v-8.5Z" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M20 31.5v-4.5a2 2 0 0 1 4 0v4.5" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
     </svg>
   </div>`,
   iconSize: [44, 54],
