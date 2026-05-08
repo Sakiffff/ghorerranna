@@ -669,6 +669,99 @@ export type Database = {
         }
         Relationships: []
       }
+      payments: {
+        Row: {
+          amount: number
+          bank_tran_id: string | null
+          card_brand: string | null
+          card_type: string | null
+          created_at: string
+          currency: string
+          customer_id: string
+          id: string
+          order_id: string | null
+          pending_order_id: string | null
+          raw: Json | null
+          status: string
+          store_amount: number | null
+          tran_id: string
+          val_id: string | null
+        }
+        Insert: {
+          amount: number
+          bank_tran_id?: string | null
+          card_brand?: string | null
+          card_type?: string | null
+          created_at?: string
+          currency?: string
+          customer_id: string
+          id?: string
+          order_id?: string | null
+          pending_order_id?: string | null
+          raw?: Json | null
+          status: string
+          store_amount?: number | null
+          tran_id: string
+          val_id?: string | null
+        }
+        Update: {
+          amount?: number
+          bank_tran_id?: string | null
+          card_brand?: string | null
+          card_type?: string | null
+          created_at?: string
+          currency?: string
+          customer_id?: string
+          id?: string
+          order_id?: string | null
+          pending_order_id?: string | null
+          raw?: Json | null
+          status?: string
+          store_amount?: number | null
+          tran_id?: string
+          val_id?: string | null
+        }
+        Relationships: []
+      }
+      pending_orders: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          customer_id: string
+          id: string
+          order_id: string | null
+          payload: Json
+          status: string
+          tran_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          customer_id: string
+          id?: string
+          order_id?: string | null
+          payload: Json
+          status?: string
+          tran_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          customer_id?: string
+          id?: string
+          order_id?: string | null
+          payload?: Json
+          status?: string
+          tran_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
