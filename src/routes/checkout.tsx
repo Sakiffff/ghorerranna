@@ -91,7 +91,7 @@ function CheckoutPage() {
   const [road, setRoad] = useState("");
   const [landmark, setLandmark] = useState("");
   const [pin, setPin] = useState<[number, number] | null>(null);
-  const [method, setMethod] = useState<"cod" | "bkash">("cod");
+  const [method, setMethod] = useState<"cod" | "bkash" | "ssl">("cod");
   const [trxId, setTrxId] = useState("");
   const [adminBkash, setAdminBkash] = useState("");
   const [copied, setCopied] = useState(false);
