@@ -672,6 +672,24 @@ export function useMyRider() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (!user) return;
+    const ch = supabase
+      .channel(`my-rider-${user.id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "riders", filter: `user_id=eq.${user.id}` },
+        (payload) => {
+          const row = (payload.new ?? payload.old) as RiderRow | null;
+          if (row) setRider(row);
+        },
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [user]);
+
   return { rider, loading, reload: load };
 }
 
