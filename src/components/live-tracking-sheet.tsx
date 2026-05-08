@@ -354,4 +354,7 @@ export function LiveTrackingSheet({
       </div>
     </div>
   );
+
+  if (typeof document === "undefined") return sheet;
+  return createPortal(sheet, document.body);
 }
