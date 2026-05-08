@@ -531,6 +531,8 @@ export type PlaceOrderInput = {
   expectedDistanceKm?: number;
   surgeMultiplier?: number;
   weatherFee?: number;
+  /** chef_id -> chosen rider type + per-group fee */
+  riderSelections?: Record<string, { riderType: "walker" | "cyclist" | "scooter"; fee: number; etaMin?: number }>;
   items: { dish: DishRow; chef: ChefRow; qty: number }[];
 };
 
