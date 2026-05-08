@@ -70,8 +70,18 @@ export function GlobalTabBar() {
       ordersBadge={user ? ordersCount : 0}
       unreadCount={user ? unread : 0}
       onHome={() => {
-        if (path === "/") window.scrollTo({ top: 0, behavior: "smooth" });
-        else go("/");
+        if (path === "/") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        go("/");
+        // Override TanStack scrollRestoration so Home always lands at the top.
+        // Two RAFs ensures we run after the router restores the previous scroll.
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            window.scrollTo({ top: 0, behavior: "auto" });
+          });
+        });
       }}
       onOffers={() => go("/offers")}
       onCart={() => go("/cart")}
