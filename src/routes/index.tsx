@@ -3379,9 +3379,9 @@ function ChefSignupDialog({
                                 else n.add(t);
                                 updateMenu(i, { dietary: n });
                               }}
-                              className={`text-[10px] font-bold px-2 py-1 rounded-full border ${on ? "bg-leaf text-cream border-leaf" : "bg-background border-border text-muted-foreground"}`}
+                              className={`text-[10px] font-bold px-2 py-1 rounded-full border inline-flex items-center gap-1 ${on ? "bg-leaf text-cream border-leaf" : "bg-background border-border text-muted-foreground"}`}
                             >
-                              {on ? "✓ " : ""}
+                              {on ? <Check className="w-3 h-3" /> : null}
                               {t}
                             </button>
                           );
