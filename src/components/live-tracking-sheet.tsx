@@ -308,30 +308,50 @@ export function LiveTrackingSheet({
                 </li>
               ))}
             </ul>
-            <div className="border-t border-border mt-2 pt-2 space-y-1 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span className="text-cocoa font-semibold">৳{group.subtotal}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Delivery fee</span>
-                <span className="text-cocoa font-semibold">৳{order.delivery_fee ?? 0}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Platform fee</span>
-                <span className="text-cocoa font-semibold">৳9</span>
-              </div>
-              {order.discount > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Discount</span>
-                  <span className="text-leaf font-semibold">-৳{order.discount}</span>
+            {(() => {
+              const deliveryFee = Number(order.delivery_fee ?? 0);
+              const platformFee = 9;
+              const discount = Number(order.discount ?? 0);
+              const totalPaid = group.subtotal + deliveryFee + platformFee - discount;
+              const methodLabel =
+                order.delivery_method === "walker"
+                  ? "Walking delivery"
+                  : order.delivery_method === "cyclist"
+                  ? "Bicycle delivery"
+                  : order.delivery_method === "scooter"
+                  ? "Scooter delivery"
+                  : null;
+              return (
+                <div className="border-t border-border mt-2 pt-2 space-y-1 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Subtotal</span>
+                    <span className="text-cocoa font-semibold">৳{group.subtotal}</span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-muted-foreground min-w-0">
+                      Delivery fee{methodLabel && (
+                        <span className="text-muted-foreground/80"> ({methodLabel})</span>
+                      )}
+                    </span>
+                    <span className="text-cocoa font-semibold shrink-0">৳{deliveryFee}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Platform fee</span>
+                    <span className="text-cocoa font-semibold">৳{platformFee}</span>
+                  </div>
+                  {discount > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Discount</span>
+                      <span className="text-leaf font-semibold">-৳{discount}</span>
+                    </div>
+                  )}
+                  <div className="border-t border-dashed border-border pt-2 flex justify-between items-center">
+                    <span className="font-display font-black text-cocoa">Total paid</span>
+                    <span className="font-display font-black text-primary text-lg">৳{totalPaid}</span>
+                  </div>
                 </div>
-              )}
-              <div className="border-t border-dashed border-border pt-2 flex justify-between items-center">
-                <span className="font-display font-black text-cocoa">Total paid</span>
-                <span className="font-display font-black text-primary text-lg">৳{order.total}</span>
-              </div>
-            </div>
+              );
+            })()}
           </div>
 
           {/* Address */}
