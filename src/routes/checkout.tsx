@@ -94,11 +94,19 @@ function CheckoutPage() {
 
   // Per-chef quotes (sum to total delivery). Keyed by chef_id.
   const [quotes, setQuotes] = useState<Record<string, Quote>>({});
+  const [selected, setSelected] = useState<Record<string, RiderType>>({});
   const [quoteLoading, setQuoteLoading] = useState(false);
 
+  // Subtotal per chef (for big-order bonus)
+  const chefSubtotals = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const c of cart) m.set(c.chef.id, (m.get(c.chef.id) ?? 0) + c.dish.price * c.qty);
+    return m;
+  }, [cart]);
+
   const uniqueChefs = useMemo(() => {
-    const m = new Map<string, { id: string }>();
-    for (const c of cart) m.set(c.chef.id, { id: c.chef.id });
+    const m = new Map<string, { id: string; name: string }>();
+    for (const c of cart) m.set(c.chef.id, { id: c.chef.id, name: c.chef.name });
     return Array.from(m.values());
   }, [cart]);
 
@@ -108,26 +116,47 @@ function CheckoutPage() {
     setQuoteLoading(true);
     Promise.all(
       uniqueChefs.map((c) =>
-        quoteDelivery({ data: { chefId: c.id, customerLat: pin[0], customerLng: pin[1] } })
+        quoteDelivery({
+          data: {
+            chefId: c.id,
+            customerLat: pin[0],
+            customerLng: pin[1],
+            orderValue: chefSubtotals.get(c.id) ?? 0,
+          },
+        })
           .then((q) => [c.id, q] as const)
           .catch(() => null),
       ),
     ).then((results) => {
       if (cancelled) return;
       const next: Record<string, Quote> = {};
-      for (const r of results) if (r) next[r[0]] = r[1];
+      const nextSel: Record<string, RiderType> = {};
+      for (const r of results)
+        if (r) {
+          next[r[0]] = r[1];
+          // default to cheapest eligible option (already sorted walker→cyclist→scooter)
+          if (r[1].options.length > 0) nextSel[r[0]] = r[1].options[0].type;
+        }
       setQuotes(next);
+      setSelected((prev) => ({ ...nextSel, ...prev })); // preserve user picks if still valid
       setQuoteLoading(false);
     });
     return () => {
       cancelled = true;
     };
-  }, [pin, uniqueChefs]);
+  }, [pin, uniqueChefs, chefSubtotals]);
 
-  const delivery = useMemo(
-    () => Object.values(quotes).reduce((s, q) => s + (q?.outOfRange ? 0 : q.total), 0),
-    [quotes],
-  );
+  const delivery = useMemo(() => {
+    let sum = 0;
+    for (const c of uniqueChefs) {
+      const q = quotes[c.id];
+      if (!q || q.outOfRange) continue;
+      const sel = selected[c.id] ?? q.options[0]?.type;
+      const opt = q.options.find((o) => o.type === sel) ?? q.options[0];
+      if (opt) sum += opt.fee;
+    }
+    return sum;
+  }, [quotes, selected, uniqueChefs]);
   const hasOutOfRange = useMemo(() => Object.values(quotes).some((q) => q.outOfRange), [quotes]);
   const grand = cartTotal + delivery + platformFee;
 
