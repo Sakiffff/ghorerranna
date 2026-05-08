@@ -10,6 +10,7 @@ import { useCart } from "@/lib/cart";
 import { placeOrder } from "@/lib/data";
 import { getAdminBkash } from "@/server/config.functions";
 import { quoteDelivery } from "@/lib/delivery.functions";
+import { createSslczSession } from "@/lib/sslcz.functions";
 import type { Quote, RiderType } from "@/lib/delivery-pricing";
 import { DeliveryQuoteCard } from "@/components/delivery-quote";
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
@@ -90,7 +91,7 @@ function CheckoutPage() {
   const [road, setRoad] = useState("");
   const [landmark, setLandmark] = useState("");
   const [pin, setPin] = useState<[number, number] | null>(null);
-  const [method, setMethod] = useState<"cod" | "bkash">("cod");
+  const [method, setMethod] = useState<"cod" | "bkash" | "ssl">("cod");
   const [trxId, setTrxId] = useState("");
   const [adminBkash, setAdminBkash] = useState("");
   const [copied, setCopied] = useState(false);
@@ -188,6 +189,24 @@ function CheckoutPage() {
     getAdminBkash().then((r) => setAdminBkash(r.number)).catch(() => {});
   }, []);
 
+  // Show payment-failed/cancelled feedback when returning from gateway
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    const paid = url.searchParams.get("paid");
+    if (paid === "0") {
+      const reason = url.searchParams.get("reason") ?? "failed";
+      toast.error(
+        reason === "cancelled"
+          ? "Payment cancelled. You can try again."
+          : `Payment ${reason}. Please try again.`,
+      );
+      url.searchParams.delete("paid");
+      url.searchParams.delete("reason");
+      window.history.replaceState({}, "", url.pathname + (url.search ? `?${url.searchParams}` : ""));
+    }
+  }, []);
+
   const detectMyLocation = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
       toast.error("Geolocation not available");
@@ -261,6 +280,35 @@ function CheckoutPage() {
         perGroup[c.id] = { riderType: opt.type, fee: opt.fee, etaMin: opt.etaMin };
         if (opt.etaMin > expectedDurationMin) expectedDurationMin = opt.etaMin;
       }
+
+      if (method === "ssl") {
+        // Online payment via SSLCommerz — redirect to gateway.
+        const session = await createSslczSession({
+          data: {
+            customerName: name.trim(),
+            phone: phone.trim(),
+            location: locStr,
+            addressArea: area.trim(),
+            addressRoad: road.trim(),
+            addressHouse: house.trim(),
+            addressLandmark: landmark.trim(),
+            addressLat: pin[0],
+            addressLng: pin[1],
+            deliveryFee: delivery,
+            expectedDurationMin,
+            expectedDistanceKm,
+            riderSelections: perGroup,
+            items: cart.map((c) => ({ dishId: c.dish.id, chefId: c.chef.id, qty: c.qty })),
+            origin: window.location.origin,
+          },
+        });
+        // Cart will be cleared after successful payment via /orders page; clear now to avoid duplicate orders.
+        placedRef.current = true;
+        clear();
+        window.location.href = session.gatewayUrl;
+        return;
+      }
+
       await placeOrder({
         customerId: user.id,
         customerName: name.trim(),
@@ -416,13 +464,23 @@ function CheckoutPage() {
             </button>
             <button
               type="button"
-              onClick={() => setMethod("bkash")}
+              onClick={() => setMethod("ssl")}
               className={`rounded-2xl border-2 p-3 text-left transition ${
+                method === "ssl" ? "border-leaf bg-leaf/5" : "border-border hover:border-leaf/50"
+              }`}
+            >
+              <div className="font-display font-bold text-leaf">💳 Pay online</div>
+              <div className="text-xs text-muted-foreground">bKash, Nagad, Rocket, Card</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMethod("bkash")}
+              className={`col-span-2 rounded-2xl border-2 p-3 text-left transition ${
                 method === "bkash" ? "border-[#E2136E] bg-[#E2136E]/5" : "border-border hover:border-[#E2136E]/50"
               }`}
             >
-              <div className="font-display font-bold text-[#E2136E]">bKash</div>
-              <div className="text-xs text-muted-foreground">Pay now via bKash</div>
+              <div className="font-display font-bold text-[#E2136E]">bKash (manual / Send Money)</div>
+              <div className="text-xs text-muted-foreground">Send to our number and paste TrxID</div>
             </button>
           </div>
 
@@ -503,10 +561,16 @@ function CheckoutPage() {
           onClick={submit}
           disabled={busy}
           className={`w-full font-bold rounded-full py-6 text-base text-white ${
-            method === "bkash" ? "bg-[#E2136E] hover:bg-[#c5105f]" : "bg-cocoa hover:bg-leaf"
+            method === "bkash" ? "bg-[#E2136E] hover:bg-[#c5105f]" : method === "ssl" ? "bg-leaf hover:bg-leaf/90" : "bg-cocoa hover:bg-leaf"
           }`}
         >
-          {busy ? "Placing order…" : method === "cod" ? `Confirm & place order · ৳${grand}` : `Confirm payment · ৳${grand}`}
+          {busy
+            ? method === "ssl" ? "Redirecting to gateway…" : "Placing order…"
+            : method === "cod"
+              ? `Confirm & place order · ৳${grand}`
+              : method === "ssl"
+                ? `Pay online · ৳${grand}`
+                : `Confirm payment · ৳${grand}`}
         </Button>
       </div>
     </div>
