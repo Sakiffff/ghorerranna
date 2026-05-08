@@ -525,7 +525,7 @@ function CheckoutPage() {
           disabled={busy}
           className="w-full font-bold rounded-full py-6 text-base text-white bg-[#E2136E] hover:bg-[#c5105f]"
         >
-          {busy ? "Redirecting to bKash…" : `Pay ৳${grand} with bKash`}
+          {busy ? "Submitting…" : `I've Paid ৳${grand} — Submit Order`}
         </Button>
       </div>
     </div>
