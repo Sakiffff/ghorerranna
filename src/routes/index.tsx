@@ -52,6 +52,9 @@ import {
   Bike,
   ShoppingCart,
   Loader2,
+  Camera,
+  Wallet,
+  Rocket,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
