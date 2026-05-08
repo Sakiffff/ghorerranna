@@ -2380,6 +2380,21 @@ export function DishDialog({
                     </div>
                   </div>
 
+                  {activeDish.offer && (
+                    <div className="mt-3 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 via-mango/15 to-turmeric/10 px-3 py-2.5 flex items-center gap-2.5">
+                      <span className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-mango text-cream grid place-items-center shrink-0">
+                        <Tag className="w-4 h-4" strokeWidth={2.5} />
+                      </span>
+                      <div className="flex-1 min-w-0 text-left">
+                        <div className="text-[11px] font-black uppercase tracking-widest text-primary">
+                          Limited offer · -{Math.round(((activeDish.offer.original_price - activeDish.offer.offer_price) / activeDish.offer.original_price) * 100)}%
+                        </div>
+                        <div className="text-[11px] text-cocoa/80 truncate">
+                          Was <span className="line-through">৳{activeDish.offer.original_price}</span> · Now <span className="font-bold text-leaf">৳{activeDish.offer.offer_price}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                   {/* Chef row with avatar + actions */}
                   <button
                     onClick={() => onOpenChefProfile(activeDish.chef)}
