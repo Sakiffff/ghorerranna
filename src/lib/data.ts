@@ -35,6 +35,7 @@ export type RiderRow = {
   nid_number?: string | null;
   bike_type?: string | null;
   zone?: string | null;
+  service_zones?: string[];
   deliveries_done?: number;
   gear_fund_collected?: number;
   gear_unlocked?: boolean;
@@ -312,9 +313,10 @@ export async function advanceGroupStatus(groupId: string, current: OrderStatus) 
 
 // ---- Auto-assignment ----
 const OFFER_WINDOW_SECONDS = 30;
+const NEARBY_RIDER_RADIUS_KM = 6;
 
 export async function broadcastJobToRiders(groupId: string, round = 1): Promise<void> {
-  const { areaMatchesZone } = await import("./zones");
+  const { areaMatchesZone, coordsForArea } = await import("./zones");
   const { haversineKm } = await import("./routing");
   const { data: group } = await supabase
     .from("order_groups")
@@ -327,24 +329,45 @@ export async function broadcastJobToRiders(groupId: string, round = 1): Promise<
   const chefLat = (group.chef as { lat?: number | null } | null)?.lat;
   const chefLng = (group.chef as { lng?: number | null } | null)?.lng;
   const orderArea = (group.order as { address_area?: string } | null)?.address_area ?? "";
+  const orderLat = (group.order as { address_lat?: number | null } | null)?.address_lat;
+  const orderLng = (group.order as { address_lng?: number | null } | null)?.address_lng;
 
   const { data: riders } = await supabase
     .from("riders")
-    .select("id, zone, is_online, deliveries_done, rating, current_lat, current_lng")
+    .select("id, zone, service_zones, current_area, is_online, deliveries_done, rating, current_lat, current_lng")
     .eq("is_online", true);
 
   type R = {
     id: string;
     zone: string | null;
+    service_zones?: string[] | null;
+    current_area?: string | null;
     deliveries_done: number;
     rating: number;
     current_lat: number | null;
     current_lng: number | null;
   };
   let pool = (riders ?? []) as R[];
+  const onlinePool = pool;
 
   if (round === 1 || round === 2) {
-    pool = pool.filter((r) => r.zone && (areaMatchesZone(chefArea, r.zone) || areaMatchesZone(orderArea, r.zone)));
+    pool = pool.filter((r) => {
+      const zones = r.service_zones?.length ? r.service_zones : (r.zone ? [r.zone] : []);
+      const textMatch = zones.some((z) => areaMatchesZone(chefArea, z) || areaMatchesZone(orderArea, z));
+      if (textMatch) return true;
+
+      const riderFallback = coordsForArea(r.current_area || r.zone || zones[0]);
+      const riderPos: [number, number] | null = r.current_lat != null && r.current_lng != null
+        ? [Number(r.current_lat), Number(r.current_lng)]
+        : riderFallback;
+      if (!riderPos) return zones.length === 0;
+
+      const pickup: [number, number] | null = chefLat != null && chefLng != null ? [Number(chefLat), Number(chefLng)] : coordsForArea(chefArea);
+      const dropoff: [number, number] | null = orderLat != null && orderLng != null ? [Number(orderLat), Number(orderLng)] : coordsForArea(orderArea);
+      const distances = [pickup, dropoff].filter(Boolean).map((p) => haversineKm(riderPos, p as [number, number]));
+      return distances.length === 0 ? zones.length === 0 : Math.min(...distances) <= NEARBY_RIDER_RADIUS_KM;
+    });
+    if (pool.length === 0) pool = onlinePool;
   }
   // Round 3+: all online riders
 
@@ -362,7 +385,7 @@ export async function broadcastJobToRiders(groupId: string, round = 1): Promise<
     return (Number(b.rating) - Number(a.rating)) || ((b.deliveries_done ?? 0) - (a.deliveries_done ?? 0));
   });
 
-  const offered = pool.slice(0, round === 1 ? 3 : pool.length).map((r) => r.id);
+  const offered = pool.map((r) => r.id);
 
   // IMPORTANT: keep `offered_to` empty so RLS allows ANY online rider to see
   // and claim the job (prevents the "I got the push but it doesn't show in
@@ -372,7 +395,7 @@ export async function broadcastJobToRiders(groupId: string, round = 1): Promise<
   const expires = new Date(Date.now() + OFFER_WINDOW_SECONDS * 1000).toISOString();
   await supabase
     .from("order_groups")
-    .update({ offered_to: [], offer_round: round, offer_expires_at: expires })
+    .update({ offered_to: [], offer_round: round, offer_expires_at: expires, updated_at: new Date().toISOString() })
     .eq("id", groupId);
 
   // Push to offered riders
@@ -385,7 +408,7 @@ export async function broadcastJobToRiders(groupId: string, round = 1): Promise<
     const chefName = (gd as { chef?: { name?: string } } | null)?.chef?.name;
     const area = (gd as { chef?: { area?: string } } | null)?.chef?.area;
     const fee = (gd as { order?: { delivery_fee?: number } } | null)?.order?.delivery_fee;
-    notifyRidersJobOffered({ data: { groupId, riderIds: offered, chefName, area, fee } }).catch(() => {});
+    await notifyRidersJobOffered({ data: { groupId, riderIds: offered, chefName, area, fee } });
   }
 
   // Schedule fallback
@@ -769,7 +792,7 @@ export function useRiderJobs(rider: RiderRow | null) {
       return;
     }
     const sel =
-      "*, chef:chefs(name, area, bkash_number, user_id), order_items(*), order:orders(id, customer_name, phone, location, address_area, address_road, address_house, address_landmark, delivery_fee, delivery_method, total)";
+      "*, chef:chefs(name, area, bkash_number, user_id, lat, lng), order_items(*), order:orders(id, customer_name, phone, location, address_area, address_road, address_house, address_landmark, address_lat, address_lng, delivery_fee, delivery_method, total)";
     const [{ data: avail }, { data: own }] = await Promise.all([
       supabase
         .from("order_groups")
@@ -783,17 +806,31 @@ export function useRiderJobs(rider: RiderRow | null) {
         .eq("rider_id", rider.id)
         .order("updated_at", { ascending: false }),
     ]);
-    // Zone-lock: filter by rider's chosen service zones (fallback: primary zone, then all).
-    const { areaMatchesZone } = await import("./zones");
-    const r = rider as RiderRow & { service_zones?: string[] | null };
+    // Zone-lock first, but still show jobs when GPS proves the rider is nearby.
+    const { areaMatchesZone, coordsForArea } = await import("./zones");
+    const { haversineKm } = await import("./routing");
+    const r = rider as RiderRow & { service_zones?: string[] };
     const svcZones = (r.service_zones && r.service_zones.length > 0)
       ? r.service_zones
       : (rider.zone ? [rider.zone] : []);
     const filteredAvail = ((avail ?? []) as unknown as RiderJob[]).filter((j) => {
       if (svcZones.length === 0) return true; // no zones set -> show all (legacy)
-      return svcZones.some(
+      const zoneMatch = svcZones.some(
         (z) => areaMatchesZone(j.chef?.area, z) || areaMatchesZone(j.order?.address_area, z)
       );
+      if (zoneMatch) return true;
+
+      const riderFallback = coordsForArea(rider.current_area || rider.zone || svcZones[0]);
+      const riderPos: [number, number] | null = rider.current_lat != null && rider.current_lng != null
+        ? [Number(rider.current_lat), Number(rider.current_lng)]
+        : riderFallback;
+      if (!riderPos) return false;
+      const chefAny = j.chef as typeof j.chef & { lat?: number | null; lng?: number | null };
+      const orderAny = j.order as typeof j.order & { address_lat?: number | null; address_lng?: number | null };
+      const pickup: [number, number] | null = chefAny.lat != null && chefAny.lng != null ? [Number(chefAny.lat), Number(chefAny.lng)] : coordsForArea(j.chef?.area);
+      const dropoff: [number, number] | null = orderAny.address_lat != null && orderAny.address_lng != null ? [Number(orderAny.address_lat), Number(orderAny.address_lng)] : coordsForArea(j.order?.address_area || j.order?.location);
+      const distances = [pickup, dropoff].filter(Boolean).map((p) => haversineKm(riderPos, p as [number, number]));
+      return distances.length > 0 && Math.min(...distances) <= NEARBY_RIDER_RADIUS_KM;
     });
     setAvailable(filteredAvail);
     setMine((own ?? []) as unknown as RiderJob[]);
