@@ -113,7 +113,7 @@ export function AdminFinanceDashboard() {
       supabase
         .from("order_groups")
         .select("id", { count: "exact", head: true })
-        .in("status", ["Placed", "Cooking", "OutForDelivery"]),
+        .in("status", ["Placed", "Cooking", "On the way"]),
       supabase
         .from("orders")
         .select("total, order_groups!inner(status)")
