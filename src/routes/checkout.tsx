@@ -15,6 +15,7 @@ import { DeliveryQuoteCard } from "@/components/delivery-quote";
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import logoUrl from "@/assets/logo.png";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
