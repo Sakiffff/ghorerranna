@@ -2044,7 +2044,14 @@ function ChefsGrid({
                         {c.name}
                       </h3>
                       <div className="text-right shrink-0">
-                        <div className="font-sans font-bold text-2xl text-cocoa leading-none tracking-tight">৳{c.price}</div>
+                        {c.offer ? (
+                          <>
+                            <div className="font-sans font-bold text-2xl text-leaf leading-none tracking-tight">৳{c.offer.offer_price}</div>
+                            <div className="text-xs text-muted-foreground line-through mt-0.5">৳{c.offer.original_price}</div>
+                          </>
+                        ) : (
+                          <div className="font-sans font-bold text-2xl text-cocoa leading-none tracking-tight">৳{c.price}</div>
+                        )}
                         {c.serving_size && (
                           <div className="text-[10px] text-muted-foreground mt-1 max-w-[110px] leading-tight">
                             {c.serving_size}
