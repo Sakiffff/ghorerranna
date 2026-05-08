@@ -489,7 +489,7 @@ function CheckoutPage() {
             <span className="font-semibold text-cocoa">৳{cartTotal}</span>
           </div>
           <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">Delivery {method === "cod" ? "(pay rider)" : ""}</span>
+            <span className="text-muted-foreground">Delivery</span>
             <span className="font-semibold text-cocoa">{pin ? `৳${delivery}` : "Pin location"}</span>
           </div>
           <div className="flex justify-between text-sm">
@@ -508,17 +508,9 @@ function CheckoutPage() {
         <Button
           onClick={submit}
           disabled={busy}
-          className={`w-full font-bold rounded-full py-6 text-base text-white ${
-            method === "bkash" ? "bg-[#E2136E] hover:bg-[#c5105f]" : method === "ssl" ? "bg-leaf hover:bg-leaf/90" : "bg-cocoa hover:bg-leaf"
-          }`}
+          className="w-full font-bold rounded-full py-6 text-base text-white bg-[#E2136E] hover:bg-[#c5105f]"
         >
-          {busy
-            ? method === "ssl" ? "Redirecting to gateway…" : "Placing order…"
-            : method === "cod"
-              ? `Confirm & place order · ৳${grand}`
-              : method === "ssl"
-                ? `Pay online · ৳${grand}`
-                : `Confirm payment · ৳${grand}`}
+          {busy ? "Redirecting to bKash…" : `Pay ৳${grand} with bKash`}
         </Button>
       </div>
     </div>
