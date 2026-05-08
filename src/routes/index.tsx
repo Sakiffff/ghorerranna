@@ -3407,7 +3407,7 @@ function ChefSignupDialog({
             disabled={busy}
             className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-5 sm:py-6 text-sm sm:text-base shadow-lg shadow-cocoa/20 transition-transform hover:scale-[1.01] disabled:hover:scale-100"
           >
-            {busy ? "Publishing your kitchen…" : "🚀 Publish my kitchen & start earning"}
+            {busy ? "Publishing your kitchen…" : (<><Rocket className="w-4 h-4 mr-2 inline-block" />Publish my kitchen & start earning</>)}
           </Button>
           <p className="text-[10px] sm:text-[11px] text-muted-foreground text-center mt-2">
             By publishing, you agree to keep your menu accurate & cook with care.
