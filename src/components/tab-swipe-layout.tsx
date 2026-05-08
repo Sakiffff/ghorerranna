@@ -149,10 +149,23 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     }
   };
 
+  const prevIdxRef = useRef<number>(currentIdx);
+  const [direction, setDirection] = useState<"left" | "right">("right");
+  useEffect(() => {
+    if (currentIdx === -1) return;
+    if (currentIdx !== prevIdxRef.current) {
+      setDirection(currentIdx > prevIdxRef.current ? "right" : "left");
+      prevIdxRef.current = currentIdx;
+    }
+  }, [currentIdx]);
+
   const content = (
     <>
       {isTabRoute ? (
-        <div key={location.pathname} className="tab-fade-in">
+        <div
+          key={location.pathname}
+          className={direction === "right" ? "tab-slide-right" : "tab-slide-left"}
+        >
           {children}
         </div>
       ) : (
