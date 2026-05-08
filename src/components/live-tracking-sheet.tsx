@@ -134,7 +134,7 @@ export function LiveTrackingSheet({
       onTouchEnd={stopTouch}
     >
       <div
-        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-xl bg-cream rounded-t-3xl shadow-2xl max-h-[92vh] overflow-y-auto animate-dish-slide-up overscroll-contain"
+        className="absolute bottom-0 left-0 right-0 mx-auto w-full max-w-xl bg-cream rounded-t-3xl shadow-2xl max-h-[92vh] overflow-y-auto animate-dish-slide-up overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
