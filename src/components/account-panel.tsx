@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
-import { useChefOrders, useMyRider } from "@/lib/data";
+import { useChefOrders, useMyRider, useRiderJobs } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
 import { Bell, ChefHat, LogOut, Pencil, ChevronRight, BadgeCheck, Bike } from "lucide-react";
 import { EnablePushButton } from "@/components/enable-push-button";
@@ -31,10 +31,16 @@ export function AccountPanel({
 }) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const { myChefs } = useChefOrders();
+  const { myChefs, orders } = useChefOrders();
   const { rider } = useMyRider();
+  const { available: availableJobs } = useRiderJobs(rider);
   const isChef = myChefs.length > 0;
   const isRider = !!rider;
+  const chefPendingCount = orders.reduce(
+    (acc, o) => acc + o.order_groups.filter((g) => g.status === "Placed").length,
+    0,
+  );
+  const riderAvailableCount = availableJobs.length;
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [notifs, setNotifs] = useState<Notif[]>([]);
   const [tab, setTab] = useState<"account" | "notifications">("account");
@@ -147,12 +153,12 @@ export function AccountPanel({
           <div className="space-y-1">
             <Row icon={<Pencil className="w-4 h-4" />} label="Edit name" onClick={openEdit} />
             {isChef ? (
-              onOpenChefDash && <Row icon={<ChefHat className="w-4 h-4" />} label="Chef dashboard" sub="Manage your kitchen & orders" onClick={onOpenChefDash} />
+              onOpenChefDash && <Row icon={<ChefHat className="w-4 h-4" />} label="Chef dashboard" sub="Manage your kitchen & orders" onClick={onOpenChefDash} badge={chefPendingCount} />
             ) : (
               onBecomeChef && <Row icon={<ChefHat className="w-4 h-4" />} label="Become a Home Chef" sub="List your kitchen on Ghorer Ranna" highlight onClick={onBecomeChef} />
             )}
             {isRider && onOpenRiderDash && (
-              <Row icon={<Bike className="w-4 h-4" />} label="Rider dashboard" sub="View jobs, earnings & shifts" onClick={onOpenRiderDash} />
+              <Row icon={<Bike className="w-4 h-4" />} label="Rider dashboard" sub="View jobs, earnings & shifts" onClick={onOpenRiderDash} badge={riderAvailableCount} />
             )}
             <Row icon={<BadgeCheck className="w-4 h-4" />} label="Notifications" sub={unread > 0 ? `${unread} unread` : "All caught up"} onClick={() => { setTab("notifications"); markAllRead(); }} />
             <div className="pt-1 px-2"><EnablePushButton /></div>
@@ -200,14 +206,19 @@ export function AccountPanel({
   );
 }
 
-function Row({ icon, label, sub, onClick, highlight }: { icon: React.ReactNode; label: string; sub?: string; onClick: () => void; highlight?: boolean }) {
+function Row({ icon, label, sub, onClick, highlight, badge }: { icon: React.ReactNode; label: string; sub?: string; onClick: () => void; highlight?: boolean; badge?: number }) {
   return (
     <button
       onClick={onClick}
       className={`w-full flex items-center gap-3 px-3 py-3 text-left rounded-xl hover:bg-cream transition group ${highlight ? "text-leaf" : "text-cocoa"}`}
     >
-      <span className={`w-9 h-9 rounded-full grid place-items-center shrink-0 ${highlight ? "bg-leaf/15 text-leaf" : "bg-cream text-cocoa border border-border"}`}>
+      <span className={`relative w-9 h-9 rounded-full grid place-items-center shrink-0 ${highlight ? "bg-leaf/15 text-leaf" : "bg-cream text-cocoa border border-border"}`}>
         {icon}
+        {badge && badge > 0 ? (
+          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-leaf text-cream text-[10px] font-black border-2 border-card">
+            {badge > 9 ? "9+" : badge}
+          </span>
+        ) : null}
       </span>
       <span className="flex-1 min-w-0">
         <span className="block text-sm font-semibold truncate">{label}</span>
