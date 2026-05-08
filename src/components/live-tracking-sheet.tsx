@@ -314,11 +314,11 @@ export function LiveTrackingSheet({
               const discount = Number(order.discount ?? 0);
               const totalPaid = group.subtotal + deliveryFee + platformFee - discount;
               const methodLabel =
-                order.delivery_method === "walker"
+                group.selected_rider_type === "walker"
                   ? "Walking delivery"
-                  : order.delivery_method === "cyclist"
+                  : group.selected_rider_type === "cyclist"
                   ? "Bicycle delivery"
-                  : order.delivery_method === "scooter"
+                  : group.selected_rider_type === "scooter"
                   ? "Scooter delivery"
                   : null;
               return (
