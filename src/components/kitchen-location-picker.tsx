@@ -58,9 +58,10 @@ export type KitchenLocationPickerProps = {
   onChange: (pos: [number, number] | null) => void;
   area?: string;
   height?: number;
+  readOnly?: boolean;
 };
 
-export function KitchenLocationPicker({ value, onChange, area, height = 240 }: KitchenLocationPickerProps) {
+export function KitchenLocationPicker({ value, onChange, area, height = 240, readOnly = false }: KitchenLocationPickerProps) {
   const [accuracy, setAccuracy] = useState<number | null>(null);
   const [locating, setLocating] = useState(false);
 
@@ -112,8 +113,10 @@ export function KitchenLocationPicker({ value, onChange, area, height = 240 }: K
           center={initialCenter}
           zoom={value ? 17 : 13}
           className="h-full w-full"
-          scrollWheelZoom
-          zoomControl
+          scrollWheelZoom={!readOnly}
+          dragging={!readOnly}
+          doubleClickZoom={!readOnly}
+          zoomControl={!readOnly}
           attributionControl={false}
         >
           <TileLayer
@@ -121,20 +124,20 @@ export function KitchenLocationPicker({ value, onChange, area, height = 240 }: K
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             maxZoom={20}
           />
-          <ClickToSet onSet={(p) => { onChange(p); setAccuracy(null); }} />
+          {!readOnly && <ClickToSet onSet={(p) => { onChange(p); setAccuracy(null); }} />}
           {value && (
             <Marker
               position={value}
               icon={kitchenIcon}
-              draggable
-              eventHandlers={{ dragend: onMarkerDrag }}
+              draggable={!readOnly}
+              eventHandlers={readOnly ? {} : { dragend: onMarkerDrag }}
             />
           )}
           <Recenter pos={value} />
         </MapContainer>
 
         {/* Center crosshair when no pin yet */}
-        {!value && (
+        {!value && !readOnly && (
           <div className="pointer-events-none absolute inset-0 grid place-items-center">
             <div className="bg-white/95 text-cocoa text-[11px] font-bold px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5">
               <MapPin className="w-3 h-3" style={{ color: BRAND }} />
@@ -143,6 +146,8 @@ export function KitchenLocationPicker({ value, onChange, area, height = 240 }: K
           </div>
         )}
       </div>
+
+      {readOnly ? null : (<>
 
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <Button
@@ -182,6 +187,7 @@ export function KitchenLocationPicker({ value, onChange, area, height = 240 }: K
           Stand at your kitchen door and tap <strong>Pin from my GPS</strong>, or tap the exact spot on the map. Riders use this pin to find you — accuracy here = faster, cheaper deliveries.
         </p>
       )}
+      </>)}
     </div>
   );
 }

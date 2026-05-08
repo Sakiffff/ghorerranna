@@ -657,6 +657,42 @@ function ProfileTab({ chef, onChange, onSignOut }: { chef: ChefRow; onChange: ()
         </div>
       </div>
 
+      {chef.lat != null && chef.lng != null ? (
+        <div className="mb-4 rounded-2xl overflow-hidden border border-border bg-card">
+          <div className="px-3 pt-3 pb-2 flex items-center justify-between">
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold flex items-center gap-1.5">
+              <MapPin className="w-3 h-3 text-leaf" /> Pinned kitchen location
+            </div>
+            <button
+              onClick={() => setEditOpen(true)}
+              className="text-[11px] font-bold text-leaf hover:underline"
+            >
+              Edit pin
+            </button>
+          </div>
+          <div className="px-3 pb-3">
+            <KitchenLocationPicker
+              value={[Number(chef.lat), Number(chef.lng)]}
+              onChange={() => {}}
+              area={chef.area}
+              height={180}
+              readOnly
+            />
+          </div>
+        </div>
+      ) : (
+        <div className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 flex items-start gap-2">
+          <MapPin className="w-4 h-4 shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <div className="font-bold">Kitchen not pinned yet</div>
+            <div className="mt-0.5">Pin your exact location so riders can find you and delivery fees stay accurate.</div>
+            <button onClick={() => setEditOpen(true)} className="mt-1.5 font-bold text-leaf hover:underline">
+              Pin now →
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="bg-card rounded-2xl border border-border divide-y divide-border">
         <InfoRow label="Bio" value={chef.bio || "—"} />
         <InfoRow label="Area" value={chef.area} />
