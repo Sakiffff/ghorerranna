@@ -37,7 +37,8 @@ function isInsideHorizontalScroller(el: EventTarget | null, dx: number): boolean
 }
 
 // Session-level visited set so repeat visits feel instant (mirrors chef/rider).
-const visitedTabs = new Set<string>();
+// Home is always instant so a first swipe/tap back to it cannot be delayed.
+const visitedTabs = new Set<string>(["/"]);
 
 export function TabSwipeLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -144,11 +145,11 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     const idx = currentIdx;
     if (dx < 0 && idx < TAB_ORDER.length - 1) {
       const to = TAB_ORDER[idx + 1];
-      startNavLoader(to);
+      if (to !== "/") startNavLoader(to);
       navigate({ to });
     } else if (dx > 0 && idx > 0) {
       const to = TAB_ORDER[idx - 1];
-      startNavLoader(to);
+      if (to !== "/") startNavLoader(to);
       navigate({ to });
     }
   };
