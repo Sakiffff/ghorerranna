@@ -3246,7 +3246,10 @@ function ChefSignupDialog({
                     ) : (
                       <div className="aspect-[16/10] rounded-xl border-2 border-dashed border-leaf bg-background grid place-items-center hover:bg-leaf/5 transition">
                         <div className="text-center px-4">
-                          <div className="text-4xl mb-2">🍲📸</div>
+                          <div className="flex items-center justify-center gap-2 mb-2 text-leaf">
+                            <Utensils className="w-7 h-7" />
+                            <Camera className="w-7 h-7" />
+                          </div>
                           <div className="font-bold text-cocoa">Add a photo of this dish</div>
                           <div className="text-xs text-muted-foreground mt-1">Tap to upload from your phone</div>
                         </div>
