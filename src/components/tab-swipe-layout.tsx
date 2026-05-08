@@ -151,7 +151,13 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
 
   const content = (
     <>
-      {children}
+      {isTabRoute ? (
+        <div key={location.pathname} className="tab-fade-in">
+          {children}
+        </div>
+      ) : (
+        children
+      )}
       {showLoader && <TabLoadingOverlay />}
     </>
   );
