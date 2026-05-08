@@ -454,7 +454,14 @@ function CheckoutPage() {
         {pin && (
           <section className="space-y-2">
             {uniqueChefs.map((c) => (
-              <DeliveryQuoteCard key={c.id} quote={quotes[c.id] ?? null} loading={quoteLoading} />
+              <DeliveryQuoteCard
+                key={c.id}
+                quote={quotes[c.id] ?? null}
+                loading={quoteLoading}
+                chefLabel={uniqueChefs.length > 1 ? c.name : undefined}
+                selected={selected[c.id]}
+                onSelect={(t) => setSelected((s) => ({ ...s, [c.id]: t }))}
+              />
             ))}
           </section>
         )}
