@@ -314,32 +314,52 @@ const OFFER_WINDOW_SECONDS = 30;
 
 export async function broadcastJobToRiders(groupId: string, round = 1): Promise<void> {
   const { areaMatchesZone } = await import("./zones");
+  const { haversineKm } = await import("./routing");
   const { data: group } = await supabase
     .from("order_groups")
-    .select("id, rider_id, status, chef:chefs(area), order:orders(address_area)")
+    .select("id, rider_id, status, chef:chefs(area, lat, lng), order:orders(address_area, address_lat, address_lng)")
     .eq("id", groupId)
     .maybeSingle();
   if (!group || group.rider_id || group.status !== "Cooking") return;
 
   const chefArea = (group.chef as { area?: string } | null)?.area ?? "";
+  const chefLat = (group.chef as { lat?: number | null } | null)?.lat;
+  const chefLng = (group.chef as { lng?: number | null } | null)?.lng;
   const orderArea = (group.order as { address_area?: string } | null)?.address_area ?? "";
 
   const { data: riders } = await supabase
     .from("riders")
-    .select("id, zone, is_online, deliveries_done, rating")
+    .select("id, zone, is_online, deliveries_done, rating, current_lat, current_lng")
     .eq("is_online", true);
 
-  let pool = (riders ?? []) as { id: string; zone: string | null; deliveries_done: number; rating: number }[];
+  type R = {
+    id: string;
+    zone: string | null;
+    deliveries_done: number;
+    rating: number;
+    current_lat: number | null;
+    current_lng: number | null;
+  };
+  let pool = (riders ?? []) as R[];
 
-  if (round === 1) {
-    pool = pool.filter((r) => r.zone && (areaMatchesZone(chefArea, r.zone) || areaMatchesZone(orderArea, r.zone)));
-  } else if (round === 2) {
+  if (round === 1 || round === 2) {
     pool = pool.filter((r) => r.zone && (areaMatchesZone(chefArea, r.zone) || areaMatchesZone(orderArea, r.zone)));
   }
   // Round 3+: all online riders
 
-  // Rank: higher rating, then more deliveries
-  pool.sort((a, b) => (Number(b.rating) - Number(a.rating)) || ((b.deliveries_done ?? 0) - (a.deliveries_done ?? 0)));
+  // Hyperlocal rank: closer to chef wins; fall back to rating + deliveries.
+  const dist = (r: R): number => {
+    if (chefLat == null || chefLng == null || r.current_lat == null || r.current_lng == null) return Infinity;
+    return haversineKm([Number(chefLat), Number(chefLng)], [Number(r.current_lat), Number(r.current_lng)]);
+  };
+  pool.sort((a, b) => {
+    const da = dist(a);
+    const db = dist(b);
+    if (da !== db && Number.isFinite(da) && Number.isFinite(db)) return da - db;
+    if (Number.isFinite(da) && !Number.isFinite(db)) return -1;
+    if (!Number.isFinite(da) && Number.isFinite(db)) return 1;
+    return (Number(b.rating) - Number(a.rating)) || ((b.deliveries_done ?? 0) - (a.deliveries_done ?? 0));
+  });
 
   const offered = pool.slice(0, round === 1 ? 3 : pool.length).map((r) => r.id);
 
