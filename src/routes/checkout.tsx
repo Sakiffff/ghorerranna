@@ -33,13 +33,7 @@ const pinIcon = L.divIcon({
   className: "",
   html: `<div style="position:relative;width:44px;height:54px;filter:drop-shadow(0 8px 14px rgba(0,0,0,0.35))">
     <svg width="44" height="54" viewBox="0 0 44 54" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="grPinYellow" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#FFC93D"/>
-          <stop offset="100%" stop-color="#F09603"/>
-        </linearGradient>
-      </defs>
-      <path d="M22 2C11.5 2 3 10.4 3 20.8c0 13.6 16.4 29.4 18.1 31a1.4 1.4 0 0 0 1.9 0C24.6 50.2 41 34.4 41 20.8 41 10.4 32.5 2 22 2Z" fill="url(#grPinYellow)" stroke="#ffffff" stroke-width="2.5"/>
+      <path d="M22 2C11.5 2 3 10.4 3 20.8c0 13.6 16.4 29.4 18.1 31a1.4 1.4 0 0 0 1.9 0C24.6 50.2 41 34.4 41 20.8 41 10.4 32.5 2 22 2Z" fill="#F09603" stroke="#ffffff" stroke-width="2.5"/>
       <circle cx="22" cy="20" r="11" fill="#ffffff"/>
     </svg>
     <img src="${logoUrl}" alt="" style="position:absolute;top:9px;left:11px;width:22px;height:22px;border-radius:50%;object-fit:contain;pointer-events:none"/>
