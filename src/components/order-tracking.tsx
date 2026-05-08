@@ -721,6 +721,19 @@ export function MyDishesManager({ chefId }: { chefId: string }) {
         />
       )}
 
+      {offering && (
+        <MakeOfferDialog
+          dish={offering}
+          chefId={chefId}
+          existing={offers[offering.id] ?? null}
+          onClose={() => setOffering(null)}
+          onSaved={() => {
+            setOffering(null);
+            load();
+          }}
+        />
+      )}
+
       <AlertDialog open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
