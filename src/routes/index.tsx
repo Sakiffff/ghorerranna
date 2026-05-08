@@ -184,6 +184,7 @@ const CUISINE_PHOTOS: Record<string, string> = {
 };
 import logoUrl from "@/assets/logo.png";
 import { WelcomeLanding } from "@/components/welcome-landing";
+import { KitchenLocationPicker } from "@/components/kitchen-location-picker";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -2901,12 +2902,14 @@ function ChefSignupDialog({
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState("");
   const [menu, setMenu] = useState<MenuDraft[]>([emptyMenuItem()]);
+  const [pin, setPin] = useState<[number, number] | null>(null);
 
   const reset = () => {
     setForm({ name: "", bio: "", area: "", bkash: "", open_time: "10:00", close_time: "22:00", order_cutoff_time: "20:00" });
     setPhotoFile(null);
     setPhotoPreview("");
     setMenu([emptyMenuItem()]);
+    setPin(null);
   };
 
   const updateMenu = (i: number, patch: Partial<MenuDraft>) =>
@@ -2926,6 +2929,10 @@ function ChefSignupDialog({
     if (!user) return;
     if (!form.name.trim() || !form.area.trim() || !form.bkash.trim()) {
       toast.error("Please fill kitchen name, area and bKash number");
+      return;
+    }
+    if (!pin) {
+      toast.error("Please pin your exact kitchen location on the map");
       return;
     }
     const valid = menu.filter((m) => m.name.trim() && Number(m.price) > 0);
@@ -2950,7 +2957,7 @@ function ChefSignupDialog({
         chefId = existingChef.id;
         await supabase
           .from("chefs")
-          .update({ name: form.name.trim(), bio: form.bio.trim() || null, area: form.area.trim(), bkash_number: form.bkash.trim(), ...hoursPayload, ...(photo_url ? { photo_url } : {}) })
+          .update({ name: form.name.trim(), bio: form.bio.trim() || null, area: form.area.trim(), bkash_number: form.bkash.trim(), lat: pin[0], lng: pin[1], ...hoursPayload, ...(photo_url ? { photo_url } : {}) })
           .eq("id", chefId);
       } else {
         const { data: newChef, error } = await supabase
@@ -2962,6 +2969,8 @@ function ChefSignupDialog({
             area: form.area.trim(),
             bkash_number: form.bkash.trim(),
             photo_url,
+            lat: pin[0],
+            lng: pin[1],
             ...hoursPayload,
           })
           .select("id")
@@ -3113,6 +3122,17 @@ function ChefSignupDialog({
                 <Label htmlFor="bio">A short note about your cooking (optional)</Label>
                 <Textarea id="bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} rows={2} placeholder="e.g. 20 years cooking biriyani for my family — now sharing it with you ❤️" />
               </div>
+            </div>
+
+            <div className="rounded-2xl border border-border bg-gradient-to-br from-cream to-cream/40 p-3 sm:p-4 space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="w-8 h-8 rounded-xl bg-mango/20 grid place-items-center text-base shrink-0">📍</span>
+                <div className="min-w-0">
+                  <div className="font-display font-bold text-cocoa text-sm">Pin your kitchen <span className="text-destructive">*</span></div>
+                  <div className="text-[11px] text-muted-foreground">Riders use this exact spot — accuracy = faster, cheaper deliveries.</div>
+                </div>
+              </div>
+              <KitchenLocationPicker value={pin} onChange={setPin} area={form.area} height={220} />
             </div>
 
             <div className="rounded-2xl border border-border bg-gradient-to-br from-cream to-cream/40 p-3 sm:p-4 space-y-3">
