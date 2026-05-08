@@ -215,7 +215,7 @@ export function AccountPanel({
   );
 }
 
-function Row({ icon, label, sub, onClick, highlight, badge }: { icon: React.ReactNode; label: string; sub?: string; onClick: () => void; highlight?: boolean; badge?: number }) {
+function Row({ icon, label, sub, onClick, highlight, badge, pulse }: { icon: React.ReactNode; label: string; sub?: string; onClick: () => void; highlight?: boolean; badge?: number; pulse?: boolean }) {
   return (
     <button
       onClick={onClick}
@@ -224,14 +224,19 @@ function Row({ icon, label, sub, onClick, highlight, badge }: { icon: React.Reac
       <span className={`relative w-9 h-9 rounded-full grid place-items-center shrink-0 ${highlight ? "bg-leaf/15 text-leaf" : "bg-cream text-cocoa border border-border"}`}>
         {icon}
         {badge && badge > 0 ? (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-leaf text-cream text-[10px] font-black border-2 border-card">
-            {badge > 9 ? "9+" : badge}
-          </span>
+          <>
+            {pulse && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] rounded-full bg-leaf/60 animate-ping" />
+            )}
+            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-leaf text-cream text-[10px] font-black border-2 border-card">
+              {badge > 9 ? "9+" : badge}
+            </span>
+          </>
         ) : null}
       </span>
       <span className="flex-1 min-w-0">
         <span className="block text-sm font-semibold truncate">{label}</span>
-        {sub && <span className="block text-[11px] text-muted-foreground truncate">{sub}</span>}
+        {sub && <span className={`block text-[11px] truncate ${pulse ? "text-leaf font-bold" : "text-muted-foreground"}`}>{sub}</span>}
       </span>
       <ChevronRight className="w-4 h-4 text-muted-foreground opacity-60 group-hover:translate-x-0.5 transition" />
     </button>
