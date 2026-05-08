@@ -135,7 +135,8 @@ function CheckoutPage() {
         if (r) {
           next[r[0]] = r[1];
           // default to cheapest eligible option (already sorted walker→cyclist→scooter)
-          if (r[1].options.length > 0) nextSel[r[0]] = r[1].options[0].type;
+          const firstEligible = r[1].options.find((o) => o.eligible);
+          if (firstEligible) nextSel[r[0]] = firstEligible.type;
         }
       setQuotes(next);
       setSelected((prev) => ({ ...nextSel, ...prev })); // preserve user picks if still valid
@@ -151,8 +152,9 @@ function CheckoutPage() {
     for (const c of uniqueChefs) {
       const q = quotes[c.id];
       if (!q || q.outOfRange) continue;
-      const sel = selected[c.id] ?? q.options[0]?.type;
-      const opt = q.options.find((o) => o.type === sel) ?? q.options[0];
+      const firstEligible = q.options.find((o) => o.eligible);
+      const sel = selected[c.id] ?? firstEligible?.type;
+      const opt = q.options.find((o) => o.type === sel && o.eligible) ?? firstEligible;
       if (opt) sum += opt.fee;
     }
     return sum;
@@ -245,8 +247,9 @@ function CheckoutPage() {
       for (const c of uniqueChefs) {
         const q = quotes[c.id];
         if (!q || q.outOfRange) continue;
-        const sel = selected[c.id] ?? q.options[0]?.type;
-        const opt = q.options.find((o) => o.type === sel) ?? q.options[0];
+        const firstEligible = q.options.find((o) => o.eligible);
+        const sel = selected[c.id] ?? firstEligible?.type;
+        const opt = q.options.find((o) => o.type === sel && o.eligible) ?? firstEligible;
         if (!opt) continue;
         perGroup[c.id] = { riderType: opt.type, fee: opt.fee, etaMin: opt.etaMin };
         if (opt.etaMin > expectedDurationMin) expectedDurationMin = opt.etaMin;
