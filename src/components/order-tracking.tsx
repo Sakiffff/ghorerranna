@@ -616,7 +616,10 @@ export function MyDishesManager({ chefId }: { chefId: string }) {
         </div>
       ) : (
         <div className="space-y-2">
-          {dishes.map((d) => (
+          {dishes.map((d) => {
+            const offer = offers[d.id];
+            const pct = offer ? Math.round(((offer.original_price - offer.offer_price) / offer.original_price) * 100) : 0;
+            return (
             <div key={d.id} className="rounded-2xl border border-border bg-background p-3 flex gap-3">
               {d.photo_url ? (
                 <img src={d.photo_url} alt={d.name} className="w-16 h-16 rounded-xl object-cover shrink-0" />
@@ -628,16 +631,31 @@ export function MyDishesManager({ chefId }: { chefId: string }) {
                   <div className="min-w-0">
                     <div className="font-semibold text-cocoa truncate">{d.name}</div>
                     <div className="text-xs text-muted-foreground truncate">
-                      {d.cuisine ?? "—"} · ৳{d.price}
+                      {d.cuisine ?? "—"} ·{" "}
+                      {offer ? (
+                        <>
+                          <span className="line-through">৳{offer.original_price}</span>{" "}
+                          <span className="font-bold text-leaf">৳{offer.offer_price}</span>
+                        </>
+                      ) : (
+                        <>৳{d.price}</>
+                      )}
                     </div>
                   </div>
-                  {!d.is_available && (
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground shrink-0">
-                      Hidden
-                    </span>
-                  )}
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    {!d.is_available && (
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
+                        Hidden
+                      </span>
+                    )}
+                    {offer && (
+                      <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-gradient-to-r from-primary to-mango text-cream flex items-center gap-1">
+                        <Sparkles className="w-2.5 h-2.5" /> -{pct}%
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center gap-1 mt-2">
+                <div className="flex items-center gap-1 mt-2 flex-wrap">
                   <Button
                     size="sm"
                     variant="outline"
@@ -658,6 +676,14 @@ export function MyDishesManager({ chefId }: { chefId: string }) {
                   <Button
                     size="sm"
                     variant="outline"
+                    onClick={() => setOffering(d)}
+                    className={`h-7 px-2 text-xs gap-1 ${offer ? "border-primary text-primary" : "text-primary"}`}
+                  >
+                    <Tag className="w-3 h-3" /> {offer ? "Edit Offer" : "Make Offer"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
                     onClick={() => setConfirmDelete(d)}
                     className="h-7 px-2 text-xs gap-1 text-destructive hover:text-destructive"
                   >
@@ -666,7 +692,8 @@ export function MyDishesManager({ chefId }: { chefId: string }) {
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
