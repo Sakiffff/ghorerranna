@@ -237,12 +237,20 @@ function CheckoutPage() {
     setBusy(true);
     try {
       const locStr = `${house}, Road ${road}, ${area}${landmark ? " (" + landmark + ")" : ""} [${pin[0].toFixed(5)},${pin[1].toFixed(5)}]`;
-      // Aggregate expected route across all chef groups (worst-case = max time/dist) for storage.
+      // Worst-case expected distance/time across all chef groups for storage.
       const allQuotes = Object.values(quotes);
-      const expectedDurationMin = allQuotes.reduce((m, q) => Math.max(m, q.expectedMin), 0);
       const expectedDistanceKm = allQuotes.reduce((m, q) => Math.max(m, q.expectedKm), 0);
-      const surgeMultiplier = allQuotes.reduce((m, q) => Math.max(m, q.surgeMultiplier), 1);
-      const weatherFee = allQuotes.reduce((m, q) => Math.max(m, q.weatherFee), 0);
+      const perGroup: Record<string, { riderType: RiderType; fee: number; etaMin: number }> = {};
+      let expectedDurationMin = 0;
+      for (const c of uniqueChefs) {
+        const q = quotes[c.id];
+        if (!q || q.outOfRange) continue;
+        const sel = selected[c.id] ?? q.options[0]?.type;
+        const opt = q.options.find((o) => o.type === sel) ?? q.options[0];
+        if (!opt) continue;
+        perGroup[c.id] = { riderType: opt.type, fee: opt.fee, etaMin: opt.etaMin };
+        if (opt.etaMin > expectedDurationMin) expectedDurationMin = opt.etaMin;
+      }
       await placeOrder({
         customerId: user.id,
         customerName: name.trim(),
@@ -259,8 +267,7 @@ function CheckoutPage() {
         addressLng: pin[1],
         expectedDurationMin,
         expectedDistanceKm,
-        surgeMultiplier,
-        weatherFee,
+        riderSelections: perGroup,
         items: cart.map((c) => ({ dish: c.dish, chef: c.chef, qty: c.qty })),
       });
       placedRef.current = true;
