@@ -35,7 +35,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Pencil, Trash2, Plus, Eye, EyeOff } from "lucide-react";
+import { Pencil, Trash2, Plus, Eye, EyeOff, Tag, Clock, Sparkles, X } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -524,13 +524,26 @@ function EarningStat({ label, value }: { label: string; value: string }) {
 
 // ===================== My Dishes Manager =====================
 
+type DishOffer = {
+  id: string;
+  dish_id: string;
+  chef_id: string;
+  original_price: number;
+  offer_price: number;
+  starts_at: string;
+  expires_at: string;
+  active: boolean;
+};
+
 export function MyDishesManager({ chefId }: { chefId: string }) {
   const { user } = useAuth();
   const [dishes, setDishes] = useState<DishRow[]>([]);
+  const [offers, setOffers] = useState<Record<string, DishOffer>>({});
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<DishRow | null>(null);
   const [adding, setAdding] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<DishRow | null>(null);
+  const [offering, setOffering] = useState<DishRow | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -544,6 +557,15 @@ export function MyDishesManager({ chefId }: { chefId: string }) {
     } else {
       setDishes((data ?? []) as DishRow[]);
     }
+    const { data: off } = await supabase
+      .from("dish_offers")
+      .select("*")
+      .eq("chef_id", chefId)
+      .eq("active", true)
+      .gt("expires_at", new Date().toISOString());
+    const map: Record<string, DishOffer> = {};
+    for (const o of (off ?? []) as DishOffer[]) map[o.dish_id] = o;
+    setOffers(map);
     setLoading(false);
   };
 
@@ -594,7 +616,10 @@ export function MyDishesManager({ chefId }: { chefId: string }) {
         </div>
       ) : (
         <div className="space-y-2">
-          {dishes.map((d) => (
+          {dishes.map((d) => {
+            const offer = offers[d.id];
+            const pct = offer ? Math.round(((offer.original_price - offer.offer_price) / offer.original_price) * 100) : 0;
+            return (
             <div key={d.id} className="rounded-2xl border border-border bg-background p-3 flex gap-3">
               {d.photo_url ? (
                 <img src={d.photo_url} alt={d.name} className="w-16 h-16 rounded-xl object-cover shrink-0" />
@@ -606,16 +631,31 @@ export function MyDishesManager({ chefId }: { chefId: string }) {
                   <div className="min-w-0">
                     <div className="font-semibold text-cocoa truncate">{d.name}</div>
                     <div className="text-xs text-muted-foreground truncate">
-                      {d.cuisine ?? "—"} · ৳{d.price}
+                      {d.cuisine ?? "—"} ·{" "}
+                      {offer ? (
+                        <>
+                          <span className="line-through">৳{offer.original_price}</span>{" "}
+                          <span className="font-bold text-leaf">৳{offer.offer_price}</span>
+                        </>
+                      ) : (
+                        <>৳{d.price}</>
+                      )}
                     </div>
                   </div>
-                  {!d.is_available && (
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground shrink-0">
-                      Hidden
-                    </span>
-                  )}
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    {!d.is_available && (
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
+                        Hidden
+                      </span>
+                    )}
+                    {offer && (
+                      <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-gradient-to-r from-primary to-mango text-cream flex items-center gap-1">
+                        <Sparkles className="w-2.5 h-2.5" /> -{pct}%
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center gap-1 mt-2">
+                <div className="flex items-center gap-1 mt-2 flex-wrap">
                   <Button
                     size="sm"
                     variant="outline"
@@ -636,6 +676,14 @@ export function MyDishesManager({ chefId }: { chefId: string }) {
                   <Button
                     size="sm"
                     variant="outline"
+                    onClick={() => setOffering(d)}
+                    className={`h-7 px-2 text-xs gap-1 ${offer ? "border-primary text-primary" : "text-primary"}`}
+                  >
+                    <Tag className="w-3 h-3" /> {offer ? "Edit Offer" : "Make Offer"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
                     onClick={() => setConfirmDelete(d)}
                     className="h-7 px-2 text-xs gap-1 text-destructive hover:text-destructive"
                   >
@@ -644,7 +692,8 @@ export function MyDishesManager({ chefId }: { chefId: string }) {
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -667,6 +716,19 @@ export function MyDishesManager({ chefId }: { chefId: string }) {
           onClose={() => setAdding(false)}
           onSaved={() => {
             setAdding(false);
+            load();
+          }}
+        />
+      )}
+
+      {offering && (
+        <MakeOfferDialog
+          dish={offering}
+          chefId={chefId}
+          existing={offers[offering.id] ?? null}
+          onClose={() => setOffering(null)}
+          onSaved={() => {
+            setOffering(null);
             load();
           }}
         />
@@ -848,6 +910,221 @@ function DishEditDialog({
             {busy ? "Saving…" : dish ? "Save changes" : "Add dish"}
           </Button>
         </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* ----------------------------- Make Offer ------------------------------ */
+
+function MakeOfferDialog({
+  dish,
+  chefId,
+  existing,
+  onClose,
+  onSaved,
+}: {
+  dish: DishRow;
+  chefId: string;
+  existing: DishOffer | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const original = dish.price;
+  const [offerPrice, setOfferPrice] = useState<number>(
+    existing?.offer_price ?? Math.max(1, Math.round(original * 0.8)),
+  );
+  const [hours, setHours] = useState<number>(() => {
+    if (!existing) return 24;
+    const diffH = Math.max(1, Math.round((new Date(existing.expires_at).getTime() - Date.now()) / 3_600_000));
+    return diffH;
+  });
+  const [saving, setSaving] = useState(false);
+  const [removing, setRemoving] = useState(false);
+
+  const pct = original > 0 ? Math.max(0, Math.round(((original - offerPrice) / original) * 100)) : 0;
+  const valid = offerPrice > 0 && offerPrice < original && hours > 0;
+
+  const expiresAt = useMemo(() => {
+    const d = new Date(Date.now() + hours * 3_600_000);
+    return d;
+  }, [hours]);
+
+  const presets = [10, 15, 20, 25, 30, 40, 50];
+  const durationPresets = [
+    { label: "1h", h: 1 },
+    { label: "3h", h: 3 },
+    { label: "6h", h: 6 },
+    { label: "12h", h: 12 },
+    { label: "1 day", h: 24 },
+    { label: "3 days", h: 72 },
+    { label: "1 week", h: 168 },
+  ];
+
+  const save = async () => {
+    if (!valid) return;
+    setSaving(true);
+    const payload = {
+      dish_id: dish.id,
+      chef_id: chefId,
+      original_price: original,
+      offer_price: Math.round(offerPrice),
+      starts_at: new Date().toISOString(),
+      expires_at: expiresAt.toISOString(),
+      active: true,
+    };
+    let error;
+    if (existing) {
+      ({ error } = await supabase.from("dish_offers").update(payload).eq("id", existing.id));
+    } else {
+      ({ error } = await supabase.from("dish_offers").insert(payload));
+    }
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success(existing ? "Offer updated!" : "Offer is live!");
+    onSaved();
+  };
+
+  const remove = async () => {
+    if (!existing) return;
+    setRemoving(true);
+    const { error } = await supabase.from("dish_offers").update({ active: false }).eq("id", existing.id);
+    setRemoving(false);
+    if (error) return toast.error(error.message);
+    toast.success("Offer removed");
+    onSaved();
+  };
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md p-0 gap-0 overflow-hidden rounded-3xl border-0">
+        {/* Hero */}
+        <div className="relative bg-gradient-to-br from-primary via-mango to-turmeric text-cream p-5 pb-6">
+          <button
+            onClick={onClose}
+            className="absolute right-3 top-3 w-8 h-8 rounded-full bg-cream/20 grid place-items-center hover:bg-cream/30 transition"
+            aria-label="Close"
+          >
+            <X className="w-4 h-4" />
+          </button>
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest font-black opacity-90">
+            <Tag className="w-3.5 h-3.5" /> Make an Offer
+          </div>
+          <div className="font-display font-black text-2xl mt-1.5 leading-tight truncate">{dish.name}</div>
+
+          <div className="mt-4 flex items-end gap-3">
+            <div>
+              <div className="text-[10px] uppercase tracking-wider opacity-80">Was</div>
+              <div className="font-display font-bold text-xl line-through opacity-80">৳{original}</div>
+            </div>
+            <div className="text-2xl opacity-60">→</div>
+            <div>
+              <div className="text-[10px] uppercase tracking-wider opacity-80">Now</div>
+              <div className="font-display font-black text-3xl">৳{Math.round(offerPrice)}</div>
+            </div>
+            <div className="ml-auto text-right">
+              <div className="text-[10px] uppercase tracking-wider opacity-80">Save</div>
+              <div className="font-display font-black text-3xl">{pct}%</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="p-5 space-y-5 bg-card">
+          <div>
+            <Label className="text-[11px] uppercase tracking-widest font-bold text-muted-foreground">
+              Offer price (৳)
+            </Label>
+            <Input
+              type="number"
+              min={1}
+              max={original - 1}
+              value={offerPrice}
+              onChange={(e) => setOfferPrice(Number(e.target.value) || 0)}
+              className="mt-1.5 h-11 text-base font-bold"
+            />
+            <input
+              type="range"
+              min={1}
+              max={Math.max(2, original - 1)}
+              value={offerPrice}
+              onChange={(e) => setOfferPrice(Number(e.target.value))}
+              className="w-full mt-3 accent-primary"
+            />
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {presets.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setOfferPrice(Math.max(1, Math.round(original * (1 - p / 100))))}
+                  className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition ${
+                    pct === p
+                      ? "bg-primary text-cream border-primary"
+                      : "bg-background text-cocoa border-border hover:border-primary"
+                  }`}
+                >
+                  -{p}%
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <Label className="text-[11px] uppercase tracking-widest font-bold text-muted-foreground flex items-center gap-1.5">
+              <Clock className="w-3 h-3" /> Duration
+            </Label>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {durationPresets.map((p) => (
+                <button
+                  key={p.h}
+                  type="button"
+                  onClick={() => setHours(p.h)}
+                  className={`text-[11px] font-bold px-3 py-1.5 rounded-full border transition ${
+                    hours === p.h
+                      ? "bg-cocoa text-cream border-cocoa"
+                      : "bg-background text-cocoa border-border hover:border-cocoa"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <div className="mt-2.5 text-[11px] text-muted-foreground">
+              Ends{" "}
+              <span className="font-bold text-cocoa">
+                {expiresAt.toLocaleDateString()} ·{" "}
+                {expiresAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+              </span>
+            </div>
+          </div>
+
+          {!valid && offerPrice >= original && (
+            <div className="text-[11px] text-destructive font-semibold">
+              Offer price must be lower than ৳{original}.
+            </div>
+          )}
+
+          <div className="flex flex-col gap-2 pt-1">
+            <Button
+              onClick={save}
+              disabled={!valid || saving}
+              className="w-full h-11 rounded-full bg-gradient-to-r from-primary to-mango hover:opacity-90 text-cream font-bold"
+            >
+              <Sparkles className="w-4 h-4 mr-1.5" />
+              {existing ? "Update offer" : "Launch offer"}
+            </Button>
+            {existing && (
+              <Button
+                variant="outline"
+                onClick={remove}
+                disabled={removing}
+                className="w-full h-10 rounded-full text-destructive border-destructive/30 hover:bg-destructive/5"
+              >
+                <Trash2 className="w-4 h-4 mr-1.5" /> End offer now
+              </Button>
+            )}
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );
