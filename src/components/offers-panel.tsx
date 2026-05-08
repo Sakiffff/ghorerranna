@@ -154,7 +154,7 @@ export function OffersPanel({ openDishId = null }: { openDishId?: string | null 
 
       {loading ? (
         <div className="text-sm text-muted-foreground text-center py-12">Loading delicious deals…</div>
-      ) : offers.length === 0 ? (
+      ) : visibleOffers.length === 0 ? (
         <div className="grid place-items-center text-center px-4 py-20 rounded-3xl bg-gradient-to-br from-cream via-mango/10 to-turmeric/10 border border-border">
           <div className="relative w-24 h-24 rounded-3xl bg-gradient-to-br from-primary/15 via-mango/30 to-turmeric/20 grid place-items-center mb-4 animate-float">
             <Gift className="w-10 h-10 text-primary" strokeWidth={2.2} />
@@ -169,7 +169,7 @@ export function OffersPanel({ openDishId = null }: { openDishId?: string | null 
         </div>
       ) : (
         <div className="space-y-3">
-          {offers.map((o) => {
+          {visibleOffers.map((o) => {
             const remaining = new Date(o.expires_at).getTime() - Date.now();
             const urgent = remaining < 3_600_000;
             const dishWithChef: DishWithChef = {
