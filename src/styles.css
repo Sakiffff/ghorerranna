@@ -197,12 +197,12 @@
 }
 
 @keyframes dish-slide-up {
-  from { transform: translateY(100%); opacity: 0.6; }
-  to { transform: translateY(0); opacity: 1; }
+  from { transform: translate(-50%, 100%); opacity: 0.6; }
+  to { transform: translate(-50%, 0); opacity: 1; }
 }
 @keyframes dish-slide-down {
-  from { transform: translateY(0); opacity: 1; }
-  to { transform: translateY(100%); opacity: 0; }
+  from { transform: translate(-50%, 0); opacity: 1; }
+  to { transform: translate(-50%, 100%); opacity: 0; }
 }
 
 /* Gentle, warm wavy motion — letters undulate like a calm breeze */
