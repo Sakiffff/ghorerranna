@@ -55,6 +55,8 @@ import {
   Camera,
   Wallet,
   Rocket,
+  Sparkles,
+  Tag,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
@@ -478,7 +480,9 @@ function Index() {
       return;
     }
     if (!requireAuth()) return;
-    ctxAddToCart(d, qty);
+    // If the dish has an active offer, charge the discounted price
+    const effective = d.offer ? { ...d, price: d.offer.offer_price } : d;
+    ctxAddToCart(effective, qty);
   };
 
   const handleToggleFav = async (dishId: string) => {
@@ -2008,6 +2012,17 @@ function ChefsGrid({
                         {c.dietary_tags[0]}
                       </span>
                     )}
+                    {c.offer && (
+                      <Link
+                        to="/offers"
+                        search={{ dish: c.id }}
+                        onClick={(e) => e.stopPropagation()}
+                        className="absolute bottom-3 left-3 inline-flex items-center gap-1 bg-gradient-to-r from-primary to-mango text-cream text-[10px] font-black px-2.5 py-1 rounded-full shadow-lg hover:scale-105 transition"
+                      >
+                        <Sparkles className="w-3 h-3" />
+                        OFFER · -{Math.round(((c.offer.original_price - c.offer.offer_price) / c.offer.original_price) * 100)}%
+                      </Link>
+                    )}
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -2029,7 +2044,14 @@ function ChefsGrid({
                         {c.name}
                       </h3>
                       <div className="text-right shrink-0">
-                        <div className="font-sans font-bold text-2xl text-cocoa leading-none tracking-tight">৳{c.price}</div>
+                        {c.offer ? (
+                          <>
+                            <div className="font-sans font-bold text-2xl text-leaf leading-none tracking-tight">৳{c.offer.offer_price}</div>
+                            <div className="text-xs text-muted-foreground line-through mt-0.5">৳{c.offer.original_price}</div>
+                          </>
+                        ) : (
+                          <div className="font-sans font-bold text-2xl text-cocoa leading-none tracking-tight">৳{c.price}</div>
+                        )}
                         {c.serving_size && (
                           <div className="text-[10px] text-muted-foreground mt-1 max-w-[110px] leading-tight">
                             {c.serving_size}
@@ -2358,6 +2380,21 @@ export function DishDialog({
                     </div>
                   </div>
 
+                  {activeDish.offer && (
+                    <div className="mt-3 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 via-mango/15 to-turmeric/10 px-3 py-2.5 flex items-center gap-2.5">
+                      <span className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-mango text-cream grid place-items-center shrink-0">
+                        <Tag className="w-4 h-4" strokeWidth={2.5} />
+                      </span>
+                      <div className="flex-1 min-w-0 text-left">
+                        <div className="text-[11px] font-black uppercase tracking-widest text-primary">
+                          Limited offer · -{Math.round(((activeDish.offer.original_price - activeDish.offer.offer_price) / activeDish.offer.original_price) * 100)}%
+                        </div>
+                        <div className="text-[11px] text-cocoa/80 truncate">
+                          Was <span className="line-through">৳{activeDish.offer.original_price}</span> · Now <span className="font-bold text-leaf">৳{activeDish.offer.offer_price}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                   {/* Chef row with avatar + actions */}
                   <button
                     onClick={() => onOpenChefProfile(activeDish.chef)}
@@ -2530,7 +2567,12 @@ export function DishDialog({
                     disabled={closed}
                     className="w-full h-16 rounded-full bg-primary text-primary-foreground font-bold text-base flex items-center justify-between pl-6 pr-2 disabled:opacity-50 shadow-[0_15px_40px_-15px_color-mix(in_oklab,var(--primary)_70%,transparent)] active:scale-[0.99] transition"
                   >
-                    <span className="font-display font-black text-xl">৳{activeDish.price * qty}</span>
+                    <span className="flex items-baseline gap-2">
+                      <span className="font-display font-black text-xl">৳{(activeDish.offer?.offer_price ?? activeDish.price) * qty}</span>
+                      {activeDish.offer && (
+                        <span className="font-sans text-xs line-through opacity-70">৳{activeDish.offer.original_price * qty}</span>
+                      )}
+                    </span>
                     <span className="h-12 px-5 rounded-full bg-background text-cocoa flex items-center gap-2 font-bold">
                       <ShoppingCart className="w-4 h-4" strokeWidth={2.5} />
                       {closed ? "Closed" : "Add to Cart"}
