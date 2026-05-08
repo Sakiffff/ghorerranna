@@ -493,8 +493,14 @@ function ChefOrderCard({
 }
 
 function RiderSection({ group }: { group: DBOrderGroup }) {
+  const storageKey = `gr:findRiders:${group.id}`;
   const [busy, setBusy] = useState(false);
-  const [searchingSince, setSearchingSince] = useState<number | null>(null);
+  const [searchingSince, setSearchingSince] = useState<number | null>(() => {
+    if (typeof window === "undefined") return null;
+    const v = window.localStorage.getItem(storageKey);
+    const n = v ? Number(v) : 0;
+    return Number.isFinite(n) && n > 0 ? n : null;
+  });
   const [, force] = useState(0);
   const rider = group.rider;
 
@@ -507,19 +513,31 @@ function RiderSection({ group }: { group: DBOrderGroup }) {
 
   // Stop searching once a rider is assigned.
   useEffect(() => {
-    if (rider) setSearchingSince(null);
-  }, [rider]);
+    if (rider) {
+      setSearchingSince(null);
+      if (typeof window !== "undefined") window.localStorage.removeItem(storageKey);
+    }
+  }, [rider, storageKey]);
 
   const GIVE_UP_MS = 90_000; // 90s
   const elapsed = searchingSince ? Date.now() - searchingSince : 0;
   const gaveUp = searchingSince != null && elapsed >= GIVE_UP_MS;
   const searching = searchingSince != null && !gaveUp;
 
+  // Clear persisted timestamp once we've given up so the button comes back next mount.
+  useEffect(() => {
+    if (gaveUp && typeof window !== "undefined") {
+      window.localStorage.removeItem(storageKey);
+    }
+  }, [gaveUp, storageKey]);
+
   const findRiders = async () => {
     setBusy(true);
     try {
       await broadcastJobToRiders(group.id, 1);
-      setSearchingSince(Date.now());
+      const now = Date.now();
+      setSearchingSince(now);
+      if (typeof window !== "undefined") window.localStorage.setItem(storageKey, String(now));
       toast.success("Looking for nearby riders…");
     } catch (e) {
       toast.error((e as Error).message);
@@ -527,6 +545,7 @@ function RiderSection({ group }: { group: DBOrderGroup }) {
       setBusy(false);
     }
   };
+
 
   if (!rider) {
     return (
