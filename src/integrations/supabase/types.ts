@@ -18,18 +18,21 @@ export type Database = {
         Row: {
           commission_pct: number
           id: boolean
+          platform_bkash_number: string
           platform_fee: number
           updated_at: string
         }
         Insert: {
           commission_pct?: number
           id?: boolean
+          platform_bkash_number?: string
           platform_fee?: number
           updated_at?: string
         }
         Update: {
           commission_pct?: number
           id?: boolean
+          platform_bkash_number?: string
           platform_fee?: number
           updated_at?: string
         }
@@ -620,6 +623,9 @@ export type Database = {
           address_lat: number | null
           address_lng: number | null
           address_road: string | null
+          bkash_sender_number: string | null
+          bkash_trx_id: string | null
+          chef_earning: number
           created_at: string
           customer_id: string
           customer_name: string
@@ -630,9 +636,14 @@ export type Database = {
           expected_duration_min: number | null
           id: string
           location: string
+          payment_status: string
+          payment_submitted_at: string | null
+          payment_verified_at: string | null
+          payment_verified_by: string | null
           phone: string | null
           platform_fee: number
           promo_code: string | null
+          rider_earning: number
           surge_multiplier: number
           total: number
           trx_id: string
@@ -645,6 +656,9 @@ export type Database = {
           address_lat?: number | null
           address_lng?: number | null
           address_road?: string | null
+          bkash_sender_number?: string | null
+          bkash_trx_id?: string | null
+          chef_earning?: number
           created_at?: string
           customer_id: string
           customer_name: string
@@ -655,9 +669,14 @@ export type Database = {
           expected_duration_min?: number | null
           id?: string
           location: string
+          payment_status?: string
+          payment_submitted_at?: string | null
+          payment_verified_at?: string | null
+          payment_verified_by?: string | null
           phone?: string | null
           platform_fee?: number
           promo_code?: string | null
+          rider_earning?: number
           surge_multiplier?: number
           total: number
           trx_id: string
@@ -670,6 +689,9 @@ export type Database = {
           address_lat?: number | null
           address_lng?: number | null
           address_road?: string | null
+          bkash_sender_number?: string | null
+          bkash_trx_id?: string | null
+          chef_earning?: number
           created_at?: string
           customer_id?: string
           customer_name?: string
@@ -680,106 +702,18 @@ export type Database = {
           expected_duration_min?: number | null
           id?: string
           location?: string
+          payment_status?: string
+          payment_submitted_at?: string | null
+          payment_verified_at?: string | null
+          payment_verified_by?: string | null
           phone?: string | null
           platform_fee?: number
           promo_code?: string | null
+          rider_earning?: number
           surge_multiplier?: number
           total?: number
           trx_id?: string
           weather_fee?: number
-        }
-        Relationships: []
-      }
-      payments: {
-        Row: {
-          amount: number
-          bank_tran_id: string | null
-          card_brand: string | null
-          card_type: string | null
-          created_at: string
-          currency: string
-          customer_id: string
-          id: string
-          order_id: string | null
-          pending_order_id: string | null
-          raw: Json | null
-          status: string
-          store_amount: number | null
-          tran_id: string
-          val_id: string | null
-        }
-        Insert: {
-          amount: number
-          bank_tran_id?: string | null
-          card_brand?: string | null
-          card_type?: string | null
-          created_at?: string
-          currency?: string
-          customer_id: string
-          id?: string
-          order_id?: string | null
-          pending_order_id?: string | null
-          raw?: Json | null
-          status: string
-          store_amount?: number | null
-          tran_id: string
-          val_id?: string | null
-        }
-        Update: {
-          amount?: number
-          bank_tran_id?: string | null
-          card_brand?: string | null
-          card_type?: string | null
-          created_at?: string
-          currency?: string
-          customer_id?: string
-          id?: string
-          order_id?: string | null
-          pending_order_id?: string | null
-          raw?: Json | null
-          status?: string
-          store_amount?: number | null
-          tran_id?: string
-          val_id?: string | null
-        }
-        Relationships: []
-      }
-      pending_orders: {
-        Row: {
-          amount: number
-          created_at: string
-          currency: string
-          customer_id: string
-          id: string
-          order_id: string | null
-          payload: Json
-          status: string
-          tran_id: string
-          updated_at: string
-        }
-        Insert: {
-          amount: number
-          created_at?: string
-          currency?: string
-          customer_id: string
-          id?: string
-          order_id?: string | null
-          payload: Json
-          status?: string
-          tran_id: string
-          updated_at?: string
-        }
-        Update: {
-          amount?: number
-          created_at?: string
-          currency?: string
-          customer_id?: string
-          id?: string
-          order_id?: string | null
-          payload?: Json
-          status?: string
-          tran_id?: string
-          updated_at?: string
         }
         Relationships: []
       }
@@ -1128,95 +1062,11 @@ export type Database = {
         }
         Relationships: []
       }
-      wallet_ledger: {
-        Row: {
-          amount: number
-          category: Database["public"]["Enums"]["ledger_category"]
-          created_at: string
-          group_id: string | null
-          id: string
-          memo: string | null
-          order_id: string | null
-          payment_id: string | null
-          payout_id: string | null
-          reference_id: string
-          status: Database["public"]["Enums"]["ledger_status"]
-          type: Database["public"]["Enums"]["ledger_entry_type"]
-          wallet_id: string
-        }
-        Insert: {
-          amount: number
-          category: Database["public"]["Enums"]["ledger_category"]
-          created_at?: string
-          group_id?: string | null
-          id?: string
-          memo?: string | null
-          order_id?: string | null
-          payment_id?: string | null
-          payout_id?: string | null
-          reference_id: string
-          status?: Database["public"]["Enums"]["ledger_status"]
-          type: Database["public"]["Enums"]["ledger_entry_type"]
-          wallet_id: string
-        }
-        Update: {
-          amount?: number
-          category?: Database["public"]["Enums"]["ledger_category"]
-          created_at?: string
-          group_id?: string | null
-          id?: string
-          memo?: string | null
-          order_id?: string | null
-          payment_id?: string | null
-          payout_id?: string | null
-          reference_id?: string
-          status?: Database["public"]["Enums"]["ledger_status"]
-          type?: Database["public"]["Enums"]["ledger_entry_type"]
-          wallet_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "wallet_ledger_wallet_id_fkey"
-            columns: ["wallet_id"]
-            isOneToOne: false
-            referencedRelation: "wallets"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      wallets: {
-        Row: {
-          created_at: string
-          id: string
-          owner_id: string | null
-          owner_type: Database["public"]["Enums"]["wallet_owner_type"]
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          owner_id?: string | null
-          owner_type: Database["public"]["Enums"]["wallet_owner_type"]
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          owner_id?: string | null
-          owner_type?: Database["public"]["Enums"]["wallet_owner_type"]
-        }
-        Relationships: []
-      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      get_or_create_wallet: {
-        Args: {
-          _owner_id: string
-          _owner_type: Database["public"]["Enums"]["wallet_owner_type"]
-        }
-        Returns: string
-      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1232,10 +1082,6 @@ export type Database = {
         Args: { _order_id: string; _user_id: string }
         Returns: boolean
       }
-      post_group_earnings: {
-        Args: { _group_id: string; _payment_id: string; _ref_prefix: string }
-        Returns: undefined
-      }
       rider_can_access_group: {
         Args: { _group_id: string; _user_id: string }
         Returns: boolean
@@ -1244,24 +1090,11 @@ export type Database = {
         Args: { _order_id: string; _user_id: string }
         Returns: boolean
       }
-      wallet_balance: { Args: { _wallet_id: string }; Returns: number }
     }
     Enums: {
       app_role: "customer" | "chef" | "admin" | "rider"
-      ledger_category:
-        | "chef_earning"
-        | "rider_earning"
-        | "platform_commission"
-        | "platform_fee"
-        | "refund"
-        | "withdrawal"
-        | "cod_collection"
-        | "cod_settlement"
-        | "adjustment"
       ledger_entry_type: "credit" | "debit"
-      ledger_status: "pending" | "confirmed" | "reversed"
       order_status: "Placed" | "Cooking" | "On the way" | "Delivered"
-      wallet_owner_type: "chef" | "rider" | "platform"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1390,21 +1223,8 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["customer", "chef", "admin", "rider"],
-      ledger_category: [
-        "chef_earning",
-        "rider_earning",
-        "platform_commission",
-        "platform_fee",
-        "refund",
-        "withdrawal",
-        "cod_collection",
-        "cod_settlement",
-        "adjustment",
-      ],
       ledger_entry_type: ["credit", "debit"],
-      ledger_status: ["pending", "confirmed", "reversed"],
       order_status: ["Placed", "Cooking", "On the way", "Delivered"],
-      wallet_owner_type: ["chef", "rider", "platform"],
     },
   },
 } as const

@@ -1,91 +1,101 @@
-## Smart Hyperlocal Delivery Pricing Engine
+# Simplify Payments to Manual bKash MVP
 
-Currently delivery is a flat ৳60 hardcoded in checkout. We'll replace it with an estimate-based, hyperlocal pricing engine that's cheap for nearby orders, fair to riders, and resistant to abuse.
+## Goal
+Rip out SSLCommerz + ledger system. Replace with a manual bKash flow where customers pay to a single platform bKash number, submit a TrxID, and admin verifies + tracks earnings/payouts manually.
 
-### 1. Pricing model (estimate-based, not actual time)
+## What gets removed
 
-Customer-facing breakdown shown at checkout & in order summary:
-- **Delivery Fee** (base + distance/time band)
-- **Busy Hour Fee** (only when surge active)
-- **Rain Support Fee** (only when weather active)
+**Code (delete):**
+- `src/lib/sslcz.functions.ts`
+- `src/lib/sslcz.server.ts`
+- `src/routes/api/public/sslcz/success.ts`
+- `src/routes/api/public/sslcz/fail.ts`
+- `src/routes/api/public/sslcz/cancel.ts`
+- `src/routes/api/public/sslcz/ipn.ts`
+- `src/hooks/use-wallet-ledger.ts`
+- `src/components/admin-finance.tsx` (replaced by new simpler version)
 
-Internal calculation uses the **expected** route from OSRM (already integrated in `src/lib/routing.ts`) — never actual rider completion time, to prevent abuse.
+**Secrets (keep but unused):** `SSLCZ_STORE_ID`, `SSLCZ_STORE_PASSWORD` — leave in place; harmless.
 
-**Base bands (by expected duration from chef → customer):**
-| Expected time | Base fee |
-|---|---|
-| ≤ 10 min (≤ ~2 km) | ৳20 |
-| 10–20 min | ৳30 |
-| 20–35 min | ৳38 |
-| 35–50 min | ৳48 (long-zone, soft-discouraged) |
-| > 50 min | rejected at checkout — "outside service area" |
+**DB (drop):**
+- `wallets`, `wallet_ledger` tables + related triggers/functions (`wallet_balance`, ledger auto-post triggers)
+- `pending_orders`, `payments` tables (SSLCommerz-specific)
+- `admin_finance_config` (keep if you still want admin-editable commission %; otherwise drop)
 
-**Surge multiplier** (applied to base only): 1.0 / 1.1 / 1.2 / 1.3 max.
-**Weather fee** (flat add-on): light rain +৳10, medium +৳15, heavy +৳20.
+**Kept as-is:** `chef_payouts`, `chef_payout_requests`, `rider_payouts` — these already model manual bKash payouts.
 
-### 2. Rider payout (separate from customer price)
+## What gets added
 
-Rider earns the full delivery fee + weather fee + surge delta + effort bonus based on **expected** time band:
-- 20–35 min expected → +৳10
-- 35–50 min expected → +৳20
+**DB — new fields on `orders`:**
+- `payment_status` text default `'pending'` (`pending` | `paid` | `rejected`)
+- `bkash_sender_number` text
+- `bkash_trx_id` text
+- `payment_submitted_at` timestamptz
+- `payment_verified_at` timestamptz
+- `payment_verified_by` uuid
+- `chef_earning` integer (admin sets per order)
+- `rider_earning` integer (admin sets per order)
+- `platform_profit` integer generated/computed = total − chef_earning − rider_earning
 
-Actual completion time is logged but only triggers a small bonus if it's *faster* than expected (rewards efficiency, never slowness).
+**DB — single config row:**
+- `platform_bkash_number` text on `admin_finance_config` (or new `platform_settings` table) — the number customers send money to.
 
-### 3. Hyperlocal matching
+## New customer flow (checkout)
 
-- `cooks` listing & home feed: sort chefs by distance from user's saved address (already have `chefs.lat/lng` and `customer_addresses.lat/lng`); soft-filter chefs > ~6 km away.
-- `broadcastJobToRiders` (in `src/lib/data.ts`): rank riders by haversine distance to chef and offer to nearest 3 first, then expand.
+1. Customer reviews cart on `/checkout`.
+2. Single payment card shows: **"Send ৳X to bKash: 01XXXXXXXXX (Send Money)"** with copy-button + "How to pay" expander.
+3. Two inputs: **bKash number you sent from** + **Transaction ID (TrxID)**.
+4. Tap **"I've Paid — Submit Order"** → creates order with `payment_status='pending'` and stores TrxID. Shows "Awaiting verification" screen.
+5. Customer sees pending status in `/orders` until admin verifies.
 
-### 4. Admin controls (new table + admin UI tab)
+No SSLCommerz redirect, no gateway page, no IPN.
 
-New table `delivery_pricing_config` (single row, admin-editable):
-- base fee bands (json)
-- surge tiers & cap
-- weather fees
-- nearby radius (km)
-- effort bonus thresholds
+## New admin dashboard (`/admin` Finance tab)
 
-Edited live from `/admin` → new "Delivery Pricing" card. Changes apply immediately (server reads on each quote).
+Replace `admin-finance.tsx` with three sections:
 
-### 5. Server function: `quoteDelivery`
+1. **Settings card** — edit platform bKash number + commission % (optional reference for manual earning split).
+2. **Pending payments table** — orders with `payment_status='pending'`. Columns: Order ID, Customer, Amount, TrxID, Sender #, Submitted at. Actions: **Mark Paid** / **Reject**. Marking Paid notifies chef and unlocks order for cooking.
+3. **Earnings & weekly settlement**:
+   - Per-chef summary: orders this week, total order value, chef earning total, paid/unpaid.
+   - Per-rider summary: deliveries this week, rider earning total, paid/unpaid.
+   - Platform profit total for the week.
+   - Per-order row: editable chef earning + rider earning (admin sets), Save button.
+   - "Mark weekly payout paid" button per chef/rider → inserts into existing `chef_payouts` / `rider_payouts` with bKash TrxID.
 
-`src/lib/delivery.functions.ts` — given `{chef_id, customer_lat, customer_lng}`:
-1. Fetch config + chef coords.
-2. Call OSRM for expected duration/distance.
-3. Detect current surge (time-of-day rule: lunch 12–2, dinner 7–10 = busy).
-4. Optional weather fetch (Open-Meteo, free, no key) for chef area.
-5. Return `{ base, surge, surgeMultiplier, weather, weatherLabel, total, expectedMin, etaText }`.
+Status badges: green `Paid`, yellow `Pending`, red `Rejected`.
 
-Checkout calls this on mount & whenever pin changes; cart shows the live quote.
+## Chef & Rider wallet UIs
 
-### 6. Batch deliveries (lightweight v1)
+Simplify `chef-wallet.tsx` and `rider-wallet.tsx`:
+- Show **This week earnings** (sum of `chef_earning`/`rider_earning` for their delivered+paid orders this week)
+- Show **Lifetime earned** and **Total paid out** (from `chef_payouts`/`rider_payouts`)
+- Show **Pending payout = earned − paid out**
+- Recent activity: list of orders with earning amount + payout status
 
-When chef marks "Find riders", check for other `Cooking` groups from same chef heading to customers within 1.5 km of each other & offered in last 5 min. If matched, mark `batch_id` on both groups so a rider sees them as one combined job with a small +৳15 bonus per extra stop. (Schema-only foundation; UI can iterate later.)
+No ledger, no live balance computation.
 
-### 7. Abuse prevention
+## Order lifecycle changes
+- Order created → `payment_status='pending'`, group status `Placed` but **chef cannot accept** until admin marks Paid.
+- Admin marks Paid → group status stays `Placed`, chef gets push notification "New order received".
+- Chef rejects/admin rejects payment → order auto-cancels.
 
-- Payout always derived from **expected** route stored at order placement (`expected_duration_min`, `expected_distance_km` columns on `orders`).
-- Actual delivery time only used to compute *speed bonus* (max +৳5 if ≥ 20% faster than expected).
-- Slow deliveries never increase payout.
+## Files touched
 
-### Files to add/edit
+**Delete:** 6 SSLCommerz files, `use-wallet-ledger.ts`, `admin-finance.tsx`.
 
 **New:**
-- `src/lib/delivery.functions.ts` — `quoteDelivery` server fn + helpers
-- `src/lib/delivery-pricing.ts` — pure pricing math (shared)
-- `src/components/delivery-quote.tsx` — breakdown UI
-- `src/components/admin-delivery-pricing.tsx` — admin editor card
+- `src/components/admin-finance-mvp.tsx` (settings + pending payments + earnings)
+- `src/components/admin-pending-payments.tsx`
+- `src/components/admin-earnings-settlement.tsx`
+- migration: drop ledger/SSLCommerz tables, add columns to `orders`, add `platform_bkash_number`
 
-**Edit:**
-- `src/routes/checkout.tsx` — replace ৳60 with live quote
-- `src/components/cart-panel.tsx` — show live delivery estimate
-- `src/lib/data.ts` — `placeOrder` accepts expected route fields; `broadcastJobToRiders` ranks by distance
-- `src/routes/admin.tsx` — mount admin pricing card
+**Edited:**
+- `src/routes/checkout.tsx` — replace bKash gateway button with manual TrxID submission form
+- `src/routes/orders.tsx` — show "Awaiting verification" for pending orders
+- `src/routes/admin.tsx` — swap finance tab to new component
+- `src/components/chef-wallet.tsx`, `src/components/rider-wallet.tsx` — simplified earnings view
+- `src/integrations/supabase/types.ts` (auto-regenerated)
 
-**Migration:** add `delivery_pricing_config` table (singleton, admin RW, public read), add `expected_duration_min`, `expected_distance_km`, `surge_multiplier`, `weather_fee` columns to `orders`, add `batch_id` to `order_groups`.
-
-### Out of scope (keep for later)
-
-- Real-time GPS-based traffic (OSRM doesn't expose traffic; we use time-of-day surge as proxy).
-- Map provider swap to Google/Mapbox (OSRM works fine for v1; routing layer is already abstracted in `src/lib/routing.ts`).
-- Full multi-stop route optimization beyond pairwise batching.
+## Confirmation needed before I start
+This permanently drops `wallets`, `wallet_ledger`, `pending_orders`, `payments` tables and any data in them (currently mostly test data). Confirm OK to proceed.
