@@ -531,6 +531,8 @@ export type PlaceOrderInput = {
   expectedDistanceKm?: number;
   surgeMultiplier?: number;
   weatherFee?: number;
+  /** chef_id -> chosen rider type + per-group fee */
+  riderSelections?: Record<string, { riderType: "walker" | "cyclist" | "scooter"; fee: number; etaMin?: number }>;
   items: { dish: DishRow; chef: ChefRow; qty: number }[];
 };
 
@@ -578,6 +580,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string> {
     order_id: ord.id,
     chef_id: g.chef.id,
     subtotal: g.subtotal,
+    selected_rider_type: input.riderSelections?.[g.chef.id]?.riderType ?? null,
   }));
   const { data: insertedGroups, error: gErr } = await supabase
     .from("order_groups")

@@ -1,0 +1,1 @@
+ALTER TABLE public.order_groups ADD COLUMN IF NOT EXISTS selected_rider_type text;

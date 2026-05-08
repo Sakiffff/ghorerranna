@@ -1,170 +1,139 @@
-// Pure math for the delivery pricing engine. Safe for client + server.
+// Hyperlocal rider-type pricing engine. Pure math, safe for client + server.
 
-export type FeeBand = { max_min: number; fee: number; label: string };
+export type RiderType = "walker" | "cyclist" | "scooter";
 
-export type PricingConfig = {
-  base_bands: FeeBand[];
-  max_service_min: number;
-  nearby_radius_km: number;
-  surge_cap: number;
-  surge_busy: number;
-  surge_very_busy: number;
-  weather_light: number;
-  weather_medium: number;
-  weather_heavy: number;
-  effort_bonus_mid: number;
-  effort_bonus_long: number;
-  speed_bonus_max: number;
-  batch_bonus_per_extra: number;
+export type RiderRule = {
+  maxKm: number;
+  base: number; // ৳
+  perKm: number; // ৳
+  speedKmh: number;
+  peakBonus: number;
+  lateBonus: number;
+  label: string;
+  emoji: string;
+  tagline: string;
 };
 
-export const DEFAULT_PRICING: PricingConfig = {
-  base_bands: [
-    { max_min: 10, fee: 20, label: "Very nearby" },
-    { max_min: 20, fee: 30, label: "Nearby" },
-    { max_min: 35, fee: 38, label: "Standard" },
-    { max_min: 50, fee: 48, label: "Long zone" },
-  ],
-  max_service_min: 50,
-  nearby_radius_km: 6,
-  surge_cap: 1.3,
-  surge_busy: 1.1,
-  surge_very_busy: 1.2,
-  weather_light: 10,
-  weather_medium: 15,
-  weather_heavy: 20,
-  effort_bonus_mid: 10,
-  effort_bonus_long: 20,
-  speed_bonus_max: 5,
-  batch_bonus_per_extra: 15,
+export const RIDER_RULES: Record<RiderType, RiderRule> = {
+  walker: {
+    maxKm: 2,
+    base: 25,
+    perKm: 10,
+    speedKmh: 4,
+    peakBonus: 5,
+    lateBonus: 10,
+    label: "Walker",
+    emoji: "🚶",
+    tagline: "Budget · slow & nearby",
+  },
+  cyclist: {
+    maxKm: 7,
+    base: 45,
+    perKm: 8,
+    speedKmh: 12,
+    peakBonus: 10,
+    lateBonus: 20,
+    label: "Cyclist",
+    emoji: "🚲",
+    tagline: "Balanced · mid-range",
+  },
+  scooter: {
+    maxKm: 25,
+    base: 80,
+    perKm: 7,
+    speedKmh: 25,
+    peakBonus: 20,
+    lateBonus: 35,
+    label: "Scooter",
+    emoji: "🛵",
+    tagline: "Fast · longer trips",
+  },
 };
 
-export type WeatherLevel = "none" | "light" | "medium" | "heavy";
+export const RIDESHARE_PER_KM = 18; // ৳/km Pathao/Uber baseline
+export const SCOOTER_FLOOR_PCT = 0.6;
+export const PREP_MIN = 5;
+export const BIG_ORDER_THRESHOLD = 1000; // ৳
+export const BIG_ORDER_BONUS = 10; // ৳
+
+export type SurgeTier = "normal" | "peak" | "late";
+
+export function detectSurge(now = new Date()): { tier: SurgeTier; label: string } {
+  // Asia/Dhaka (UTC+6) regardless of server tz.
+  const dhaka = new Date(now.getTime() + (6 * 60 + now.getTimezoneOffset()) * 60_000);
+  const h = dhaka.getHours();
+  if ((h >= 12 && h < 14) || (h >= 19 && h < 21)) return { tier: "peak", label: "Peak hour" };
+  if (h >= 21 && h < 24) return { tier: "late", label: "Late night" };
+  return { tier: "normal", label: "" };
+}
+
+export type RiderOption = {
+  type: RiderType;
+  label: string;
+  emoji: string;
+  tagline: string;
+  fee: number;
+  etaMin: number;
+  baseFee: number;
+  distanceFee: number;
+  surgeBonus: number;
+  bigOrderBonus: number;
+  floorApplied: boolean;
+  surgeLabel: string;
+};
 
 export type Quote = {
-  base: number;
-  surgeMultiplier: number;
-  surgeFee: number; // delta vs 1.0
-  surgeLabel: string;
-  weatherFee: number;
-  weatherLevel: WeatherLevel;
-  weatherLabel: string;
-  total: number;
-  expectedMin: number;
   expectedKm: number;
-  bandLabel: string;
+  options: RiderOption[];
   outOfRange: boolean;
-  etaText: string;
 };
 
-export function pickBand(expectedMin: number, cfg: PricingConfig): FeeBand | null {
-  for (const b of cfg.base_bands) if (expectedMin <= b.max_min) return b;
-  return null;
-}
+export const RIDER_ORDER: RiderType[] = ["walker", "cyclist", "scooter"];
 
-// Time-of-day surge for Bangladesh: lunch 12-14, dinner 19-22.
-export function detectSurge(cfg: PricingConfig, now = new Date()): { mult: number; label: string } {
-  // Convert to Asia/Dhaka (UTC+6). Server may be UTC.
-  const dhaka = new Date(now.getTime() + (6 * 60 - now.getTimezoneOffset()) * 60_000);
-  const h = dhaka.getUTCHours();
-  if (h >= 19 && h < 22) return { mult: cfg.surge_very_busy, label: "Dinner rush" };
-  if (h >= 12 && h < 14) return { mult: cfg.surge_busy, label: "Lunch rush" };
-  return { mult: 1.0, label: "Normal" };
-}
-
-export function weatherFeeFor(level: WeatherLevel, cfg: PricingConfig): number {
-  if (level === "light") return cfg.weather_light;
-  if (level === "medium") return cfg.weather_medium;
-  if (level === "heavy") return cfg.weather_heavy;
-  return 0;
-}
-
-export function weatherLabel(level: WeatherLevel): string {
-  if (level === "light") return "Light rain";
-  if (level === "medium") return "Rain";
-  if (level === "heavy") return "Heavy rain";
-  return "";
-}
-
-export function computeQuote(args: {
-  expectedMin: number;
-  expectedKm: number;
-  weather: WeatherLevel;
-  cfg: PricingConfig;
-  now?: Date;
-}): Quote {
-  const { expectedMin, expectedKm, weather, cfg, now } = args;
-  const band = pickBand(expectedMin, cfg);
-  const surge = detectSurge(cfg, now);
-  const surgeMult = Math.min(surge.mult, cfg.surge_cap);
-
-  if (!band || expectedMin > cfg.max_service_min) {
-    return {
-      base: 0,
-      surgeMultiplier: 1,
-      surgeFee: 0,
+export function computeOptions(
+  km: number,
+  orderValue: number,
+  now: Date = new Date(),
+): RiderOption[] {
+  const surge = detectSurge(now);
+  const big = orderValue >= BIG_ORDER_THRESHOLD ? BIG_ORDER_BONUS : 0;
+  const out: RiderOption[] = [];
+  for (const type of RIDER_ORDER) {
+    const r = RIDER_RULES[type];
+    if (km > r.maxKm) continue;
+    const distanceFee = Math.round(r.perKm * km);
+    let surgeBonus = 0;
+    if (surge.tier === "peak") surgeBonus = r.peakBonus;
+    else if (surge.tier === "late") surgeBonus = r.lateBonus;
+    let fee = r.base + distanceFee + surgeBonus + big;
+    let floorApplied = false;
+    if (type === "scooter") {
+      const floor = Math.ceil(km * RIDESHARE_PER_KM * SCOOTER_FLOOR_PCT);
+      if (fee < floor) {
+        fee = floor;
+        floorApplied = true;
+      }
+    }
+    const etaMin = Math.max(1, Math.round((km / r.speedKmh) * 60) + PREP_MIN);
+    out.push({
+      type,
+      label: r.label,
+      emoji: r.emoji,
+      tagline: r.tagline,
+      fee,
+      etaMin,
+      baseFee: r.base,
+      distanceFee,
+      surgeBonus,
+      bigOrderBonus: big,
+      floorApplied,
       surgeLabel: surge.label,
-      weatherFee: 0,
-      weatherLevel: weather,
-      weatherLabel: weatherLabel(weather),
-      total: 0,
-      expectedMin,
-      expectedKm,
-      bandLabel: "Outside service area",
-      outOfRange: true,
-      etaText: `${Math.round(expectedMin)} min`,
-    };
+    });
   }
-
-  const baseRaw = band.fee;
-  const surged = Math.round(baseRaw * surgeMult);
-  const surgeFee = Math.max(0, surged - baseRaw);
-  const wFee = weatherFeeFor(weather, cfg);
-  const total = baseRaw + surgeFee + wFee;
-
-  return {
-    base: baseRaw,
-    surgeMultiplier: surgeMult,
-    surgeFee,
-    surgeLabel: surge.label,
-    weatherFee: wFee,
-    weatherLevel: weather,
-    weatherLabel: weatherLabel(weather),
-    total,
-    expectedMin,
-    expectedKm,
-    bandLabel: band.label,
-    outOfRange: false,
-    etaText: `${Math.round(expectedMin)} min`,
-  };
+  return out;
 }
 
-// Rider payout from EXPECTED route (abuse-resistant). Uses captured surge & weather.
-export function computeRiderPayout(args: {
-  expectedMin: number;
-  customerDeliveryFee: number; // already includes surge + weather for customer
-  weatherFee: number;
-  cfg: PricingConfig;
-  actualMin?: number | null;
-  extraStops?: number;
-}): { total: number; effortBonus: number; speedBonus: number; batchBonus: number } {
-  const { expectedMin, customerDeliveryFee, cfg, actualMin, extraStops = 0 } = args;
-  let effort = 0;
-  if (expectedMin > 35) effort = cfg.effort_bonus_long;
-  else if (expectedMin > 20) effort = cfg.effort_bonus_mid;
-
-  // Speed bonus only when faster than expected (never reward slowness).
-  let speed = 0;
-  if (actualMin != null && actualMin > 0 && actualMin <= expectedMin * 0.8) {
-    speed = cfg.speed_bonus_max;
-  }
-
-  const batch = extraStops > 0 ? cfg.batch_bonus_per_extra * extraStops : 0;
-
-  return {
-    total: customerDeliveryFee + effort + speed + batch,
-    effortBonus: effort,
-    speedBonus: speed,
-    batchBonus: batch,
-  };
+export function computeQuote(km: number, orderValue: number, now?: Date): Quote {
+  const options = computeOptions(km, orderValue, now);
+  return { expectedKm: km, options, outOfRange: options.length === 0 };
 }
