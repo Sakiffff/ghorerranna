@@ -737,3 +737,16 @@ html[data-lang="bn"] .wordmark-stack .wordmark-en {
 .leaflet-top,
 .leaflet-bottom { z-index: 1 !important; }
 .leaflet-control { z-index: 2 !important; }
+
+/* Lightweight tab switch transition */
+@keyframes tabFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.tab-fade-in {
+  animation: tabFadeIn 180ms ease-out;
+  will-change: opacity, transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-fade-in { animation: none; }
+}
