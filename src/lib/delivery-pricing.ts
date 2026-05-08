@@ -80,6 +80,8 @@ export type RiderOption = {
   bigOrderBonus: number;
   floorApplied: boolean;
   surgeLabel: string;
+  eligible: boolean;
+  ineligibleReason?: string;
 };
 
 export type Quote = {
