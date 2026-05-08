@@ -2303,6 +2303,10 @@ export function DishDialog({
         >
         {renderDish && (() => {
           const activeDish = renderDish;
+          const liveOffer =
+            activeDish.offer && new Date(activeDish.offer.expires_at).getTime() > Date.now()
+              ? activeDish.offer
+              : null;
           const av = getAvailability(activeDish.chef);
           const closed = av.state === "closed" || av.state === "cutoff_passed";
           const longDesc = (activeDish.description ?? "").length > 140;
