@@ -136,7 +136,7 @@ export function OffersPanel({ openDishId = null }: { openDishId?: string | null 
 
   // Build chef-grouped dishes for the chef sheet (only the offered dishes here)
   const chefDishes: DishWithChef[] = chefSheet
-    ? offers
+    ? visibleOffers
         .filter((o) => o.chef_id === chefSheet.id)
         .map((o) => ({ ...o.dish, price: o.offer_price, chef: o.chef }))
     : [];
