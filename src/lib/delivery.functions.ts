@@ -124,7 +124,16 @@ export const updatePricingConfig = createServerFn({ method: "POST" })
         .optional(),
     }).parse,
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    // Verify caller is admin (use authed client so RLS / has_role applies).
+    const { data: roleRow, error: roleErr } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (roleErr || !roleRow) throw new Response("Forbidden", { status: 403 });
+
     const { data: row } = await supabaseAdmin
       .from("delivery_pricing_config")
       .select("id")
