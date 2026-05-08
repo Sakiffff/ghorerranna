@@ -811,28 +811,10 @@ function EditChefDialog({
             <Input value={area} onChange={(e) => setArea(e.target.value)} />
           </div>
           <div>
-            <Label className="text-xs flex items-center gap-1.5">
+            <Label className="text-xs flex items-center gap-1.5 mb-1.5">
               <MapPin className="w-3 h-3" /> Exact kitchen location
             </Label>
-            <div className="mt-1 flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={pinKitchen}
-                disabled={pinning}
-                className="rounded-full"
-              >
-                <MapPin className="w-3.5 h-3.5 mr-1" />
-                {pinning ? "Locating…" : pin ? "Update pin" : "Pin from my GPS"}
-              </Button>
-              <span className="text-[11px] text-muted-foreground font-mono">
-                {pin ? `${pin[0].toFixed(5)}, ${pin[1].toFixed(5)}` : "Not pinned"}
-              </span>
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-1">
-              Stand at your kitchen door and tap pin so riders find you precisely.
-            </p>
+            <KitchenLocationPicker value={pin} onChange={setPin} area={area} height={220} />
           </div>
           <div>
             <Label className="text-xs">bKash number</Label>
