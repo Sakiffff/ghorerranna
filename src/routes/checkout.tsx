@@ -10,7 +10,7 @@ import { useCart } from "@/lib/cart";
 import { placeOrder } from "@/lib/data";
 import { getAdminBkash } from "@/server/config.functions";
 import { quoteDelivery } from "@/lib/delivery.functions";
-import type { Quote } from "@/lib/delivery-pricing";
+import type { Quote, RiderType } from "@/lib/delivery-pricing";
 import { DeliveryQuoteCard } from "@/components/delivery-quote";
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
