@@ -2130,6 +2130,7 @@ function DishDialog({
 }) {
   const [qty, setQty] = useState(1);
   const [descExpanded, setDescExpanded] = useState(false);
+  const [renderDish, setRenderDish] = useState<DishWithChef | null>(dish);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const dragStartY = useRef<number | null>(null);
@@ -2139,9 +2140,12 @@ function DishDialog({
   const closing = useRef(false);
   useEffect(() => {
     if (dish) {
+      setRenderDish(dish);
       setQty(1);
       setDescExpanded(false);
       closing.current = false;
+    } else if (!closing.current) {
+      setRenderDish(null);
     }
   }, [dish]);
 
@@ -2150,24 +2154,44 @@ function DishDialog({
     closing.current = true;
     dragging.current = false;
     const el = contentRef.current;
-    const h = el?.offsetHeight ?? window.innerHeight;
-    if (el) {
-      el.style.animation = "none";
-      el.style.transition = "transform 380ms cubic-bezier(0.22, 1, 0.36, 1)";
-      void el.offsetHeight;
-      el.style.transform = `translate(-50%, ${h + 24}px)`;
-    }
-    window.setTimeout(() => {
+    const closeDuration = 420;
+    const finishClose = () => {
       onClose();
+      setRenderDish(null);
       closing.current = false;
-    }, 380);
+    };
+    if (el) {
+      const h = el.offsetHeight || window.innerHeight;
+      const fromTransform = getComputedStyle(el).transform;
+      const startTransform = fromTransform && fromTransform !== "none" ? fromTransform : "translate3d(0, 0, 0)";
+      const endTransform = `translate3d(${-el.offsetWidth / 2}px, ${h + 32}px, 0)`;
+      el.getAnimations().forEach((animation) => animation.cancel());
+      el.style.animation = "none";
+      el.style.transition = "none";
+      el.style.transform = startTransform;
+      const animation = el.animate([{ transform: startTransform }, { transform: endTransform }], {
+        duration: closeDuration,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "forwards",
+      });
+      let finished = false;
+      const safeFinish = () => {
+        if (finished) return;
+        finished = true;
+        finishClose();
+      };
+      animation.onfinish = safeFinish;
+      window.setTimeout(safeFinish, closeDuration + 80);
+      return;
+    }
+    window.setTimeout(finishClose, closeDuration);
   };
 
   const setTransform = (y: number, withTransition = false) => {
     const el = contentRef.current;
     if (!el) return;
     el.style.transition = withTransition ? "transform 240ms cubic-bezier(0.22,1,0.36,1)" : "none";
-    el.style.transform = `translate(-50%, ${Math.max(0, y)}px)`;
+    el.style.transform = `translate3d(-50%, ${Math.max(0, y)}px, 0)`;
   };
 
   const startDrag = (clientY: number, viaHandle: boolean) => {
@@ -2228,7 +2252,7 @@ function DishDialog({
 
   return (
     <Dialog
-      open={!!dish}
+      open={!!renderDish}
       onOpenChange={(o) => {
         if (!o) closeSmoothly();
       }}
@@ -2240,26 +2264,27 @@ function DishDialog({
           onTouchMove={onDragMove}
           onTouchEnd={onDragEnd}
           onTouchCancel={onDragEnd}
-          style={{ left: "50%", transform: "translateX(-50%)" }}
-          className="fixed z-50 w-full max-w-xl p-0 overflow-hidden max-h-[100vh] sm:max-h-[92vh] h-[100vh] sm:h-auto rounded-none sm:rounded-3xl border-0 shadow-2xl bg-transparent flex flex-col gap-0 top-auto bottom-0 data-[state=open]:animate-dish-slide-up data-[state=closed]:animate-none touch-pan-y"
+          style={{ left: "50%", transform: "translate3d(-50%, 0, 0)" }}
+          className="fixed z-50 w-full max-w-xl p-0 overflow-hidden max-h-[100vh] sm:max-h-[92vh] h-[100vh] sm:h-auto rounded-none sm:rounded-3xl border-0 shadow-2xl bg-transparent flex flex-col gap-0 top-auto bottom-0 data-[state=open]:animate-dish-slide-up data-[state=closed]:animate-none touch-pan-y will-change-transform"
         >
-        {dish && (() => {
-          const av = getAvailability(dish.chef);
+        {renderDish && (() => {
+          const activeDish = renderDish;
+          const av = getAvailability(activeDish.chef);
           const closed = av.state === "closed" || av.state === "cutoff_passed";
-          const longDesc = (dish.description ?? "").length > 140;
+          const longDesc = (activeDish.description ?? "").length > 140;
           return (
             <>
               {/* Hidden a11y header */}
               <DialogHeader className="sr-only">
-                <DialogTitle>{dish.name}</DialogTitle>
-                <DialogDescription>by {dish.chef.name}</DialogDescription>
+                <DialogTitle>{activeDish.name}</DialogTitle>
+                <DialogDescription>by {activeDish.chef.name}</DialogDescription>
               </DialogHeader>
 
               {/* Hero image (full bleed) */}
               <div className="relative h-[44vh] sm:h-[46vh] shrink-0 bg-cocoa">
                 <img
-                  src={dish.photo_url ?? FALLBACK_DISH_IMG}
-                  alt={dish.name}
+                  src={activeDish.photo_url ?? FALLBACK_DISH_IMG}
+                  alt={activeDish.name}
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 to-transparent pointer-events-none" />
@@ -2275,7 +2300,7 @@ function DishDialog({
                   </button>
                   <div className="flex items-center gap-2.5">
                     <button
-                      onClick={() => toggleFav(dish.id)}
+                      onClick={() => toggleFav(activeDish.id)}
                       aria-label="Save"
                       className="w-11 h-11 rounded-full bg-white/95 backdrop-blur grid place-items-center shadow-lg active:scale-95 transition"
                     >
@@ -2310,56 +2335,56 @@ function DishDialog({
                   <div className="flex items-start justify-between gap-3 pt-2">
                     <div className="min-w-0">
                       <h2 className="font-display font-black text-2xl sm:text-[28px] text-cocoa leading-tight truncate">
-                        {dish.name}
+                        {activeDish.name}
                       </h2>
                       <div className="text-sm text-muted-foreground mt-0.5 truncate">
                         by{" "}
                         <button
-                          onClick={() => onOpenChefProfile(dish.chef)}
+                          onClick={() => onOpenChefProfile(activeDish.chef)}
                           className="font-semibold text-cocoa hover:text-leaf transition"
                         >
-                          {dish.chef.name}
+                          {activeDish.chef.name}
                         </button>
                       </div>
                     </div>
                     <div className="shrink-0 inline-flex items-center gap-1 bg-cream rounded-full px-2.5 py-1 border border-border">
                       <Star className="w-4 h-4 fill-turmeric text-turmeric" strokeWidth={2.5} />
                       <span className="text-sm font-black text-cocoa">
-                        {Number(dish.chef.rating).toFixed(1)}
+                        {Number(activeDish.chef.rating).toFixed(1)}
                       </span>
                     </div>
                   </div>
 
                   {/* Chef row with avatar + actions */}
                   <button
-                    onClick={() => onOpenChefProfile(dish.chef)}
+                    onClick={() => onOpenChefProfile(activeDish.chef)}
                     className="mt-4 w-full flex items-center justify-between gap-3 group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-12 h-12 rounded-full overflow-hidden bg-cream border border-border grid place-items-center shrink-0">
-                        {dish.chef.photo_url ? (
-                          <img src={dish.chef.photo_url} alt={dish.chef.name} className="w-full h-full object-cover" />
+                        {activeDish.chef.photo_url ? (
+                          <img src={activeDish.chef.photo_url} alt={activeDish.chef.name} className="w-full h-full object-cover" />
                         ) : (
                           <UserIcon className="w-5 h-5 text-cocoa/60" strokeWidth={2.5} />
                         )}
                       </div>
                       <div className="min-w-0 text-left">
                         <div className="font-bold text-cocoa text-sm truncate flex items-center gap-1">
-                          {dish.chef.name}
-                          {dish.chef.verified && <BadgeCheck className="w-3.5 h-3.5 text-leaf" />}
+                          {activeDish.chef.name}
+                          {activeDish.chef.verified && <BadgeCheck className="w-3.5 h-3.5 text-leaf" />}
                         </div>
                         <div className="text-[11px] text-muted-foreground truncate flex items-center gap-1">
                           <MapPin className="w-3 h-3 text-leaf" strokeWidth={2.5} />
-                          {dish.chef.area}
+                          {activeDish.chef.area}
                         </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      {dish.chef.bkash_number && (
+                      {activeDish.chef.bkash_number && (
                         <a
-                          href={`tel:${dish.chef.bkash_number}`}
+                          href={`tel:${activeDish.chef.bkash_number}`}
                           onClick={(e) => e.stopPropagation()}
-                          aria-label={`Call ${dish.chef.name}`}
+                          aria-label={`Call ${activeDish.chef.name}`}
                           className="w-10 h-10 rounded-full bg-cream border border-border grid place-items-center hover:bg-turmeric/20 transition"
                         >
                           <Phone className="w-4 h-4 text-cocoa" strokeWidth={2.5} />
@@ -2372,11 +2397,11 @@ function DishDialog({
                   </button>
 
                   {/* Description */}
-                  {dish.description && (
+                  {activeDish.description && (
                     <div className="mt-5">
                       <h3 className="font-display font-bold text-base text-cocoa mb-1.5">Description</h3>
                       <p className={`text-[14px] leading-relaxed text-cocoa/75 ${descExpanded ? "" : "line-clamp-3"}`}>
-                        {dish.description}
+                        {activeDish.description}
                       </p>
                       {longDesc && (
                         <button
@@ -2390,27 +2415,27 @@ function DishDialog({
                   )}
 
                   {/* Info chips: Ready in / Serves */}
-                  {(dish.prep_time_minutes || dish.serving_size) && (
+                  {(activeDish.prep_time_minutes || activeDish.serving_size) && (
                     <div className="mt-5 grid grid-cols-2 gap-3">
-                      {dish.prep_time_minutes ? (
+                      {activeDish.prep_time_minutes ? (
                         <div className="flex items-center gap-3 bg-cream rounded-2xl p-3 border border-border">
                           <div className="w-11 h-11 rounded-full bg-background grid place-items-center shrink-0 border border-border">
                             <Bike className="w-5 h-5 text-primary" strokeWidth={2.5} />
                           </div>
                           <div className="min-w-0">
                             <div className="text-[11px] text-muted-foreground font-semibold">Ready in</div>
-                            <div className="text-sm font-black text-cocoa truncate">~{dish.prep_time_minutes} min</div>
+                            <div className="text-sm font-black text-cocoa truncate">~{activeDish.prep_time_minutes} min</div>
                           </div>
                         </div>
                       ) : null}
-                      {dish.serving_size && (
+                      {activeDish.serving_size && (
                         <div className="flex items-center gap-3 bg-cream rounded-2xl p-3 border border-border">
                           <div className="w-11 h-11 rounded-full bg-background grid place-items-center shrink-0 border border-border">
                             <Utensils className="w-5 h-5 text-leaf" strokeWidth={2.5} />
                           </div>
                           <div className="min-w-0">
                             <div className="text-[11px] text-muted-foreground font-semibold">Serves</div>
-                            <div className="text-sm font-black text-cocoa truncate">{dish.serving_size}</div>
+                            <div className="text-sm font-black text-cocoa truncate">{activeDish.serving_size}</div>
                           </div>
                         </div>
                       )}
@@ -2418,15 +2443,15 @@ function DishDialog({
                   )}
 
                   {/* Diet & allergens */}
-                  {(dish.dietary_tags.length > 0 || dish.allergens.length > 0) && (
+                  {(activeDish.dietary_tags.length > 0 || activeDish.allergens.length > 0) && (
                     <div className="mt-5 space-y-3">
-                      {dish.dietary_tags.length > 0 && (
+                      {activeDish.dietary_tags.length > 0 && (
                         <div>
                           <div className="text-[10px] uppercase tracking-wide font-bold text-muted-foreground mb-1.5 flex items-center gap-1">
                             <Leaf className="w-3 h-3 text-leaf" strokeWidth={2.5} /> Diet
                           </div>
                           <div className="flex flex-wrap gap-1.5">
-                            {dish.dietary_tags.map((t) => (
+                            {activeDish.dietary_tags.map((t) => (
                               <span key={t} className="text-[11px] font-bold bg-leaf/10 text-leaf px-2.5 py-1 rounded-full">
                                 {t}
                               </span>
@@ -2434,13 +2459,13 @@ function DishDialog({
                           </div>
                         </div>
                       )}
-                      {dish.allergens.length > 0 && (
+                      {activeDish.allergens.length > 0 && (
                         <div>
                           <div className="text-[10px] uppercase tracking-wide font-bold text-muted-foreground mb-1.5 flex items-center gap-1">
                             <AlertTriangle className="w-3 h-3 text-destructive" strokeWidth={2.5} /> Contains
                           </div>
                           <div className="flex flex-wrap gap-1.5">
-                            {dish.allergens.map((t) => (
+                            {activeDish.allergens.map((t) => (
                               <span key={t} className="text-[11px] font-bold bg-destructive/10 text-destructive px-2.5 py-1 rounded-full">
                                 {t}
                               </span>
@@ -2498,11 +2523,11 @@ function DishDialog({
                 {/* Sticky CTA bar */}
                 <div className="px-4 sm:px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-background border-t border-border/60">
                     <button
-                      onClick={() => onAdd(dish, qty)}
+                      onClick={() => onAdd(activeDish, qty)}
                     disabled={closed}
                     className="w-full h-16 rounded-full bg-primary text-primary-foreground font-bold text-base flex items-center justify-between pl-6 pr-2 disabled:opacity-50 shadow-[0_15px_40px_-15px_color-mix(in_oklab,var(--primary)_70%,transparent)] active:scale-[0.99] transition"
                   >
-                    <span className="font-display font-black text-xl">৳{dish.price * qty}</span>
+                    <span className="font-display font-black text-xl">৳{activeDish.price * qty}</span>
                     <span className="h-12 px-5 rounded-full bg-background text-cocoa flex items-center gap-2 font-bold">
                       <ShoppingCart className="w-4 h-4" strokeWidth={2.5} />
                       {closed ? "Closed" : "Add to Cart"}
