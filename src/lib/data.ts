@@ -348,6 +348,7 @@ export async function broadcastJobToRiders(groupId: string, round = 1): Promise<
     current_lng: number | null;
   };
   let pool = (riders ?? []) as R[];
+  const onlinePool = pool;
 
   if (round === 1 || round === 2) {
     pool = pool.filter((r) => {
@@ -366,6 +367,7 @@ export async function broadcastJobToRiders(groupId: string, round = 1): Promise<
       const distances = [pickup, dropoff].filter(Boolean).map((p) => haversineKm(riderPos, p as [number, number]));
       return distances.length === 0 ? zones.length === 0 : Math.min(...distances) <= NEARBY_RIDER_RADIUS_KM;
     });
+    if (pool.length === 0) pool = onlinePool;
   }
   // Round 3+: all online riders
 
@@ -383,7 +385,7 @@ export async function broadcastJobToRiders(groupId: string, round = 1): Promise<
     return (Number(b.rating) - Number(a.rating)) || ((b.deliveries_done ?? 0) - (a.deliveries_done ?? 0));
   });
 
-  const offered = pool.slice(0, round === 1 ? 3 : pool.length).map((r) => r.id);
+  const offered = pool.map((r) => r.id);
 
   // IMPORTANT: keep `offered_to` empty so RLS allows ANY online rider to see
   // and claim the job (prevents the "I got the push but it doesn't show in
