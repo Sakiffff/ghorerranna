@@ -414,6 +414,15 @@ function CheckoutPage() {
           )}
         </section>
 
+        {/* Live delivery quote per chef */}
+        {pin && (
+          <section className="space-y-2">
+            {uniqueChefs.map((c) => (
+              <DeliveryQuoteCard key={c.id} quote={quotes[c.id] ?? null} loading={quoteLoading} />
+            ))}
+          </section>
+        )}
+
         {/* Totals */}
         <section className="bg-card rounded-2xl border border-border/60 shadow-sm p-4 space-y-1.5">
           <div className="flex justify-between text-sm">
@@ -422,7 +431,7 @@ function CheckoutPage() {
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">Delivery {method === "cod" ? "(pay rider)" : ""}</span>
-            <span className="font-semibold text-cocoa">৳{delivery}</span>
+            <span className="font-semibold text-cocoa">{pin ? `৳${delivery}` : "Pin location"}</span>
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">Platform fee</span>
