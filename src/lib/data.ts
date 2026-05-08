@@ -122,17 +122,24 @@ export function useCatalog() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [dishRes, chefRes] = await Promise.all([
+    const [dishRes, chefRes, offersRes] = await Promise.all([
       supabase
         .from("dishes")
         .select("*, chef:chefs!inner(*)")
         .eq("is_available", true)
         .order("created_at", { ascending: false }),
       supabase.from("chefs").select("*").order("created_at", { ascending: false }),
+      supabase
+        .from("dish_offers")
+        .select("id, dish_id, original_price, offer_price, expires_at")
+        .eq("active", true)
+        .gt("expires_at", new Date().toISOString()),
     ]);
+    const offerMap = new Map<string, { id: string; original_price: number; offer_price: number; expires_at: string }>();
+    for (const o of (offersRes.data ?? []) as Array<{ id: string; dish_id: string; original_price: number; offer_price: number; expires_at: string }>) {
+      offerMap.set(o.dish_id, { id: o.id, original_price: o.original_price, offer_price: o.offer_price, expires_at: o.expires_at });
+    }
     if (!chefRes.error && chefRes.data) {
-      // Compute founding ranks: first 20 real chefs by created_at ASC.
-      // Demo/showcase chefs (name starts with "DEMO") are excluded.
       const realChefsAsc = [...chefRes.data]
         .filter((c) => !String(c.name).toUpperCase().startsWith("DEMO"))
         .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
@@ -147,11 +154,16 @@ export function useCatalog() {
         const annotatedDishes = (dishRes.data as unknown as DishWithChef[]).map((d) => ({
           ...d,
           chef: { ...d.chef, founding_rank: rankMap.get(d.chef.id) ?? null },
+          offer: offerMap.get(d.id) ?? null,
         }));
         setDishes(annotatedDishes);
       }
     } else if (!dishRes.error && dishRes.data) {
-      setDishes(dishRes.data as unknown as DishWithChef[]);
+      const withOffers = (dishRes.data as unknown as DishWithChef[]).map((d) => ({
+        ...d,
+        offer: offerMap.get(d.id) ?? null,
+      }));
+      setDishes(withOffers);
     }
     setLoading(false);
   }, []);
