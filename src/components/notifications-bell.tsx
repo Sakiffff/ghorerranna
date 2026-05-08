@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import {
@@ -20,6 +21,7 @@ type Notif = {
 
 export function NotificationsBell() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [items, setItems] = useState<Notif[]>([]);
   const [open, setOpen] = useState(false);
 
@@ -83,15 +85,30 @@ export function NotificationsBell() {
           <div className="px-3 py-6 text-center text-sm text-muted-foreground">No notifications yet</div>
         ) : (
           <div className="space-y-1">
-            {items.map((n) => (
-              <div key={n.id} className={`px-3 py-2 rounded-md text-sm ${n.read ? "" : "bg-mango/10"}`}>
-                <div className="font-semibold">{n.title}</div>
-                {n.body && <div className="text-xs text-muted-foreground mt-0.5">{n.body}</div>}
-                <div className="text-[10px] text-muted-foreground mt-1">
-                  {new Date(n.created_at).toLocaleString()}
-                </div>
-              </div>
-            ))}
+            {items.map((n) => {
+              const target = (n.link && n.link.startsWith("/") ? n.link : "/") as string;
+              return (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={async () => {
+                    if (!n.read) {
+                      await supabase.from("notifications").update({ read: true }).eq("id", n.id);
+                      setItems((prev) => prev.map((i) => (i.id === n.id ? { ...i, read: true } : i)));
+                    }
+                    setOpen(false);
+                    navigate({ to: target as "/" });
+                  }}
+                  className={`w-full text-left px-3 py-2 rounded-md text-sm transition hover:bg-cream/60 ${n.read ? "" : "bg-mango/10"}`}
+                >
+                  <div className="font-semibold">{n.title}</div>
+                  {n.body && <div className="text-xs text-muted-foreground mt-0.5">{n.body}</div>}
+                  <div className="text-[10px] text-muted-foreground mt-1">
+                    {new Date(n.created_at).toLocaleString()}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         )}
       </DropdownMenuContent>
