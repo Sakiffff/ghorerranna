@@ -135,7 +135,8 @@ function CheckoutPage() {
         if (r) {
           next[r[0]] = r[1];
           // default to cheapest eligible option (already sorted walker→cyclist→scooter)
-          if (r[1].options.length > 0) nextSel[r[0]] = r[1].options[0].type;
+          const firstEligible = r[1].options.find((o) => o.eligible);
+          if (firstEligible) nextSel[r[0]] = firstEligible.type;
         }
       setQuotes(next);
       setSelected((prev) => ({ ...nextSel, ...prev })); // preserve user picks if still valid
