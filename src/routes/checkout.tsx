@@ -74,9 +74,7 @@ function CheckoutPage() {
   const navigate = useNavigate();
   const { cart, cartTotal, clear } = useCart();
 
-  const delivery = cart.length > 0 ? 60 : 0;
   const platformFee = cart.length > 0 ? 9 : 0;
-  const grand = cartTotal + delivery + platformFee;
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
