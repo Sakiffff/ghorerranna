@@ -2182,14 +2182,18 @@ function DishDialog({
     dragging.current = false;
     const h = contentRef.current?.offsetHeight ?? window.innerHeight;
     if (dragLastY.current > Math.min(140, h * 0.22)) {
-      // Clear inline transform so Radix's close keyframe (dish-slide-down)
-      // can run smoothly from current position to off-screen without conflict.
       const el = contentRef.current;
       if (el) {
-        el.style.transition = "";
-        el.style.transform = "";
+        // Smoothly continue from current drag position to fully off-screen,
+        // then unmount. Suppress Radix's own closing keyframe to avoid a
+        // snap-back flash.
+        el.style.animation = "none";
+        el.style.transition = "transform 320ms cubic-bezier(0.22,1,0.36,1)";
+        // Force reflow so the transition picks up the new transform.
+        void el.offsetHeight;
+        el.style.transform = `translate(-50%, ${h}px)`;
       }
-      onClose();
+      window.setTimeout(() => onClose(), 320);
     } else {
       setTransform(0, true);
     }
