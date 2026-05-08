@@ -143,13 +143,9 @@ export function TabSwipeLayout({ children }: { children: ReactNode }) {
     if (!passed) return;
     const idx = currentIdx;
     if (dx < 0 && idx < TAB_ORDER.length - 1) {
-      const to = TAB_ORDER[idx + 1];
-      if (to !== "/") startNavLoader(to);
-      navigate({ to });
+      navigate({ to: TAB_ORDER[idx + 1] });
     } else if (dx > 0 && idx > 0) {
-      const to = TAB_ORDER[idx - 1];
-      if (to !== "/") startNavLoader(to);
-      navigate({ to });
+      navigate({ to: TAB_ORDER[idx - 1] });
     }
   };
 
