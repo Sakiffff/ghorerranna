@@ -86,6 +86,14 @@ export function OffersPanel({ openDishId = null }: { openDishId?: string | null 
     load();
   }, []);
 
+  useEffect(() => {
+    if (!openDishId || offers.length === 0) return;
+    const match = offers.find((o) => o.dish_id === openDishId);
+    if (match) {
+      setActiveDish({ ...match.dish, price: match.offer_price, chef: match.chef });
+    }
+  }, [openDishId, offers]);
+
   const handleToggleFav = async (dishId: string) => {
     await toggleFavDB(dishId);
   };
