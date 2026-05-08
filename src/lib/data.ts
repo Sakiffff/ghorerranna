@@ -790,7 +790,7 @@ export function useRiderJobs(rider: RiderRow | null) {
       return;
     }
     const sel =
-      "*, chef:chefs(name, area, bkash_number, user_id), order_items(*), order:orders(id, customer_name, phone, location, address_area, address_road, address_house, address_landmark, delivery_fee, delivery_method, total)";
+      "*, chef:chefs(name, area, bkash_number, user_id, lat, lng), order_items(*), order:orders(id, customer_name, phone, location, address_area, address_road, address_house, address_landmark, address_lat, address_lng, delivery_fee, delivery_method, total)";
     const [{ data: avail }, { data: own }] = await Promise.all([
       supabase
         .from("order_groups")
@@ -804,17 +804,31 @@ export function useRiderJobs(rider: RiderRow | null) {
         .eq("rider_id", rider.id)
         .order("updated_at", { ascending: false }),
     ]);
-    // Zone-lock: filter by rider's chosen service zones (fallback: primary zone, then all).
-    const { areaMatchesZone } = await import("./zones");
-    const r = rider as RiderRow & { service_zones?: string[] | null };
+    // Zone-lock first, but still show jobs when GPS proves the rider is nearby.
+    const { areaMatchesZone, coordsForArea } = await import("./zones");
+    const { haversineKm } = await import("./routing");
+    const r = rider as RiderRow & { service_zones?: string[] };
     const svcZones = (r.service_zones && r.service_zones.length > 0)
       ? r.service_zones
       : (rider.zone ? [rider.zone] : []);
     const filteredAvail = ((avail ?? []) as unknown as RiderJob[]).filter((j) => {
       if (svcZones.length === 0) return true; // no zones set -> show all (legacy)
-      return svcZones.some(
+      const zoneMatch = svcZones.some(
         (z) => areaMatchesZone(j.chef?.area, z) || areaMatchesZone(j.order?.address_area, z)
       );
+      if (zoneMatch) return true;
+
+      const riderFallback = coordsForArea(rider.current_area || rider.zone || svcZones[0]);
+      const riderPos: [number, number] | null = rider.current_lat != null && rider.current_lng != null
+        ? [Number(rider.current_lat), Number(rider.current_lng)]
+        : riderFallback;
+      if (!riderPos) return false;
+      const chefAny = j.chef as typeof j.chef & { lat?: number | null; lng?: number | null };
+      const orderAny = j.order as typeof j.order & { address_lat?: number | null; address_lng?: number | null };
+      const pickup: [number, number] | null = chefAny.lat != null && chefAny.lng != null ? [Number(chefAny.lat), Number(chefAny.lng)] : coordsForArea(j.chef?.area);
+      const dropoff: [number, number] | null = orderAny.address_lat != null && orderAny.address_lng != null ? [Number(orderAny.address_lat), Number(orderAny.address_lng)] : coordsForArea(j.order?.address_area || j.order?.location);
+      const distances = [pickup, dropoff].filter(Boolean).map((p) => haversineKm(riderPos, p as [number, number]));
+      return distances.length > 0 && Math.min(...distances) <= NEARBY_RIDER_RADIUS_KM;
     });
     setAvailable(filteredAvail);
     setMine((own ?? []) as unknown as RiderJob[]);
