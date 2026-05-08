@@ -293,9 +293,8 @@ export async function advanceGroupStatus(groupId: string, current: OrderStatus) 
   const next = ORDER_FLOW[idx + 1];
   const { error } = await supabase.from("order_groups").update({ status: next }).eq("id", groupId);
   if (error) throw error;
-  if (next === "Cooking") {
-    broadcastJobToRiders(groupId).catch(console.error);
-  }
+  // Riders are NOT auto-notified when the chef marks "Cooking".
+  // The chef must explicitly tap "Find riders" to broadcast the job.
   // Notify customer of status change
   if (next === "Cooking" || next === "On the way" || next === "Delivered") {
     const { data: g } = await supabase
