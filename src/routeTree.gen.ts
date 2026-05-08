@@ -25,6 +25,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiPublicSslczSuccessRouteImport } from './routes/api/public/sslcz/success'
+import { Route as ApiPublicSslczIpnRouteImport } from './routes/api/public/sslcz/ipn'
 import { Route as ApiPublicSslczFailRouteImport } from './routes/api/public/sslcz/fail'
 import { Route as ApiPublicSslczCancelRouteImport } from './routes/api/public/sslcz/cancel'
 
@@ -108,6 +109,11 @@ const ApiPublicSslczSuccessRoute = ApiPublicSslczSuccessRouteImport.update({
   path: '/api/public/sslcz/success',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSslczIpnRoute = ApiPublicSslczIpnRouteImport.update({
+  id: '/api/public/sslcz/ipn',
+  path: '/api/public/sslcz/ipn',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSslczFailRoute = ApiPublicSslczFailRouteImport.update({
   id: '/api/public/sslcz/fail',
   path: '/api/public/sslcz/fail',
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/api/public/sslcz/cancel': typeof ApiPublicSslczCancelRoute
   '/api/public/sslcz/fail': typeof ApiPublicSslczFailRoute
+  '/api/public/sslcz/ipn': typeof ApiPublicSslczIpnRoute
   '/api/public/sslcz/success': typeof ApiPublicSslczSuccessRoute
 }
 export interface FileRoutesByTo {
@@ -157,6 +164,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/api/public/sslcz/cancel': typeof ApiPublicSslczCancelRoute
   '/api/public/sslcz/fail': typeof ApiPublicSslczFailRoute
+  '/api/public/sslcz/ipn': typeof ApiPublicSslczIpnRoute
   '/api/public/sslcz/success': typeof ApiPublicSslczSuccessRoute
 }
 export interface FileRoutesById {
@@ -178,6 +186,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/api/public/sslcz/cancel': typeof ApiPublicSslczCancelRoute
   '/api/public/sslcz/fail': typeof ApiPublicSslczFailRoute
+  '/api/public/sslcz/ipn': typeof ApiPublicSslczIpnRoute
   '/api/public/sslcz/success': typeof ApiPublicSslczSuccessRoute
 }
 export interface FileRouteTypes {
@@ -200,6 +209,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/api/public/sslcz/cancel'
     | '/api/public/sslcz/fail'
+    | '/api/public/sslcz/ipn'
     | '/api/public/sslcz/success'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -220,6 +230,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/api/public/sslcz/cancel'
     | '/api/public/sslcz/fail'
+    | '/api/public/sslcz/ipn'
     | '/api/public/sslcz/success'
   id:
     | '__root__'
@@ -240,6 +251,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/api/public/sslcz/cancel'
     | '/api/public/sslcz/fail'
+    | '/api/public/sslcz/ipn'
     | '/api/public/sslcz/success'
   fileRoutesById: FileRoutesById
 }
@@ -261,6 +273,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ApiPublicSslczCancelRoute: typeof ApiPublicSslczCancelRoute
   ApiPublicSslczFailRoute: typeof ApiPublicSslczFailRoute
+  ApiPublicSslczIpnRoute: typeof ApiPublicSslczIpnRoute
   ApiPublicSslczSuccessRoute: typeof ApiPublicSslczSuccessRoute
 }
 
@@ -378,6 +391,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSslczSuccessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sslcz/ipn': {
+      id: '/api/public/sslcz/ipn'
+      path: '/api/public/sslcz/ipn'
+      fullPath: '/api/public/sslcz/ipn'
+      preLoaderRoute: typeof ApiPublicSslczIpnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/sslcz/fail': {
       id: '/api/public/sslcz/fail'
       path: '/api/public/sslcz/fail'
@@ -413,6 +433,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ApiPublicSslczCancelRoute: ApiPublicSslczCancelRoute,
   ApiPublicSslczFailRoute: ApiPublicSslczFailRoute,
+  ApiPublicSslczIpnRoute: ApiPublicSslczIpnRoute,
   ApiPublicSslczSuccessRoute: ApiPublicSslczSuccessRoute,
 }
 export const routeTree = rootRouteImport
