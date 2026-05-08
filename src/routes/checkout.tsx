@@ -259,12 +259,12 @@ function CheckoutPage() {
     if (!pin) return toast.error("Please pin your location on the map");
     if (hasOutOfRange) return toast.error("One of your chefs is outside service range. Please choose a closer one.");
     if (quoteLoading || Object.keys(quotes).length === 0) return toast.error("Calculating delivery — try again in a moment");
-    if (method === "bkash" && trxId.trim().length < 6) return toast.error("Enter your bKash Transaction ID");
+    if (!/^01[0-9]{9}$/.test(senderNumber.trim())) return toast.error("Enter the bKash number you sent from");
+    if (trxId.trim().length < 6) return toast.error("Enter your bKash Transaction ID (TrxID)");
 
     setBusy(true);
     try {
       const locStr = `${house}, Road ${road}, ${area}${landmark ? " (" + landmark + ")" : ""} [${pin[0].toFixed(5)},${pin[1].toFixed(5)}]`;
-      // Worst-case expected distance/time across all chef groups for storage.
       const allQuotes = Object.values(quotes);
       const expectedDistanceKm = allQuotes.reduce((m, q) => Math.max(m, q.expectedKm), 0);
       const perGroup: Record<string, { riderType: RiderType; fee: number; etaMin: number }> = {};
@@ -280,41 +280,14 @@ function CheckoutPage() {
         if (opt.etaMin > expectedDurationMin) expectedDurationMin = opt.etaMin;
       }
 
-      if (method === "ssl") {
-        // Online payment via SSLCommerz — redirect to gateway.
-        const session = await createSslczSession({
-          data: {
-            customerName: name.trim(),
-            phone: phone.trim(),
-            location: locStr,
-            addressArea: area.trim(),
-            addressRoad: road.trim(),
-            addressHouse: house.trim(),
-            addressLandmark: landmark.trim(),
-            addressLat: pin[0],
-            addressLng: pin[1],
-            deliveryFee: delivery,
-            expectedDurationMin,
-            expectedDistanceKm,
-            riderSelections: perGroup,
-            items: cart.map((c) => ({ dishId: c.dish.id, chefId: c.chef.id, qty: c.qty })),
-            origin: window.location.origin,
-          },
-        });
-        // Cart will be cleared after successful payment via /orders page; clear now to avoid duplicate orders.
-        placedRef.current = true;
-        clear();
-        window.location.href = session.gatewayUrl;
-        return;
-      }
-
       await placeOrder({
         customerId: user.id,
         customerName: name.trim(),
         location: locStr,
-        trxId: method === "bkash" ? trxId.trim() : "COD",
+        trxId: trxId.trim(),
+        bkashSenderNumber: senderNumber.trim(),
         deliveryFee: delivery,
-        deliveryMethod: method,
+        deliveryMethod: "bkash",
         phone: phone.trim(),
         addressArea: area.trim(),
         addressRoad: road.trim(),
@@ -329,7 +302,7 @@ function CheckoutPage() {
       });
       placedRef.current = true;
       clear();
-      toast.success("Order placed! 🎉 The chef has been notified.");
+      toast.success("Order submitted! Awaiting payment verification by admin.");
       navigate({ to: "/orders" });
     } catch (e) {
       toast.error((e as Error).message);
