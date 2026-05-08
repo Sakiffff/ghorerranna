@@ -125,6 +125,7 @@ export const createSslczSession = createServerFn({ method: "POST" })
     form.set("ship_city", "Dhaka");
     form.set("ship_postcode", "1205");
     form.set("ship_country", "Bangladesh");
+    form.set("multi_card_name", "bkash");
 
     const r = await fetch(SSLCZ_SESSION_URL, {
       method: "POST",
