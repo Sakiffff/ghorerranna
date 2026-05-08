@@ -90,10 +90,23 @@ export type Quote = {
 
 export const RIDER_ORDER: RiderType[] = ["walker", "cyclist", "scooter"];
 
+// Dhaka traffic congestion multiplier on road-vehicle ETAs (OSRM ignores live traffic).
+function trafficFactor(now: Date, type: RiderType): number {
+  if (type === "walker") return 1; // walkers unaffected by traffic
+  const dhaka = new Date(now.getTime() + (6 * 60 + now.getTimezoneOffset()) * 60_000);
+  const h = dhaka.getHours();
+  if ((h >= 8 && h < 11) || (h >= 17 && h < 21)) return type === "scooter" ? 1.7 : 1.5;
+  if (h >= 11 && h < 17) return type === "scooter" ? 1.35 : 1.25;
+  if (h >= 21 && h < 24) return 1.1;
+  return 1.0;
+}
+
 export function computeOptions(
   km: number,
   orderValue: number,
   now: Date = new Date(),
+  /** Real driving duration in minutes from OSRM, if available. */
+  driveMin?: number | null,
 ): RiderOption[] {
   const surge = detectSurge(now);
   const big = orderValue >= BIG_ORDER_THRESHOLD ? BIG_ORDER_BONUS : 0;
@@ -114,7 +127,15 @@ export function computeOptions(
         floorApplied = true;
       }
     }
-    const etaMin = Math.max(1, Math.round((km / r.speedKmh) * 60) + PREP_MIN);
+    // ETA: prefer OSRM driving duration, scale per vehicle, add Dhaka traffic + prep.
+    let travelMin: number;
+    if (driveMin != null && driveMin > 0) {
+      const vehicleScale = type === "scooter" ? 1 : 25 / r.speedKmh;
+      travelMin = driveMin * vehicleScale * trafficFactor(now, type);
+    } else {
+      travelMin = (km / r.speedKmh) * 60 * trafficFactor(now, type);
+    }
+    const etaMin = Math.max(1, Math.round(travelMin + PREP_MIN));
     out.push({
       type,
       label: r.label,
@@ -133,7 +154,7 @@ export function computeOptions(
   return out;
 }
 
-export function computeQuote(km: number, orderValue: number, now?: Date): Quote {
-  const options = computeOptions(km, orderValue, now);
+export function computeQuote(km: number, orderValue: number, now?: Date, driveMin?: number | null): Quote {
+  const options = computeOptions(km, orderValue, now, driveMin);
   return { expectedKm: km, options, outOfRange: options.length === 0 };
 }
