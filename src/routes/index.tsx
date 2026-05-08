@@ -2503,8 +2503,11 @@ function DishDialog({
 
                 {/* Sticky CTA bar */}
                 <div className="px-4 sm:px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-background border-t border-border/60">
-                  <button
-                    onClick={() => onAdd(dish, qty)}
+                    <button
+                      onClick={() => {
+                        onAdd(dish, qty);
+                        closing.current = true;
+                      }}
                     disabled={closed}
                     className="w-full h-16 rounded-full bg-primary text-primary-foreground font-bold text-base flex items-center justify-between pl-6 pr-2 disabled:opacity-50 shadow-[0_15px_40px_-15px_color-mix(in_oklab,var(--primary)_70%,transparent)] active:scale-[0.99] transition"
                   >
