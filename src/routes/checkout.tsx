@@ -446,13 +446,23 @@ function CheckoutPage() {
             </button>
             <button
               type="button"
-              onClick={() => setMethod("bkash")}
+              onClick={() => setMethod("ssl")}
               className={`rounded-2xl border-2 p-3 text-left transition ${
+                method === "ssl" ? "border-leaf bg-leaf/5" : "border-border hover:border-leaf/50"
+              }`}
+            >
+              <div className="font-display font-bold text-leaf">💳 Pay online</div>
+              <div className="text-xs text-muted-foreground">bKash, Nagad, Rocket, Card</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMethod("bkash")}
+              className={`col-span-2 rounded-2xl border-2 p-3 text-left transition ${
                 method === "bkash" ? "border-[#E2136E] bg-[#E2136E]/5" : "border-border hover:border-[#E2136E]/50"
               }`}
             >
-              <div className="font-display font-bold text-[#E2136E]">bKash</div>
-              <div className="text-xs text-muted-foreground">Pay now via bKash</div>
+              <div className="font-display font-bold text-[#E2136E]">bKash (manual / Send Money)</div>
+              <div className="text-xs text-muted-foreground">Send to our number and paste TrxID</div>
             </button>
           </div>
 
