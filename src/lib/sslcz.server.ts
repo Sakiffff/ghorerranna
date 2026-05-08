@@ -165,7 +165,7 @@ async function recordPayment(args: {
     card_type: args.params.card_type ?? null,
     card_brand: args.params.card_brand ?? null,
     status: args.status,
-    raw: args.raw,
+    raw: args.raw as never,
   });
 }
 
