@@ -59,7 +59,8 @@ export function GlobalTabBar() {
 
   const go = (to: string) => {
     if (loc.pathname === to) return;
-    startNavLoader(to);
+    // Home must switch immediately; the first-visit loader can race the root route.
+    if (to !== "/") startNavLoader(to);
     navigate({ to });
   };
 
