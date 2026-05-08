@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   computeQuote,
   DEFAULT_PRICING,
@@ -95,6 +96,7 @@ export const getPricingConfig = createServerFn({ method: "GET" }).handler(async 
 });
 
 export const updatePricingConfig = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator(
     z.object({
       max_service_min: z.number().int().min(15).max(120).optional(),
