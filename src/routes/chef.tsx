@@ -31,6 +31,7 @@ import { ChefTabBar, type ChefTab } from "@/components/chef-tab-bar";
 import { ChefWallet } from "@/components/chef-wallet";
 import { MyDishesManager, STATUS_META, StatusTimeline } from "@/components/order-tracking";
 import logo from "@/assets/logo.png";
+import { KitchenLocationPicker } from "@/components/kitchen-location-picker";
 
 export const Route = createFileRoute("/chef")({
   head: () => ({
