@@ -232,6 +232,63 @@ export type Database = {
           },
         ]
       }
+      delivery_pricing_config: {
+        Row: {
+          base_bands: Json
+          batch_bonus_per_extra: number
+          effort_bonus_long: number
+          effort_bonus_mid: number
+          id: string
+          max_service_min: number
+          nearby_radius_km: number
+          singleton: boolean
+          speed_bonus_max: number
+          surge_busy: number
+          surge_cap: number
+          surge_very_busy: number
+          updated_at: string
+          weather_heavy: number
+          weather_light: number
+          weather_medium: number
+        }
+        Insert: {
+          base_bands?: Json
+          batch_bonus_per_extra?: number
+          effort_bonus_long?: number
+          effort_bonus_mid?: number
+          id?: string
+          max_service_min?: number
+          nearby_radius_km?: number
+          singleton?: boolean
+          speed_bonus_max?: number
+          surge_busy?: number
+          surge_cap?: number
+          surge_very_busy?: number
+          updated_at?: string
+          weather_heavy?: number
+          weather_light?: number
+          weather_medium?: number
+        }
+        Update: {
+          base_bands?: Json
+          batch_bonus_per_extra?: number
+          effort_bonus_long?: number
+          effort_bonus_mid?: number
+          id?: string
+          max_service_min?: number
+          nearby_radius_km?: number
+          singleton?: boolean
+          speed_bonus_max?: number
+          surge_busy?: number
+          surge_cap?: number
+          surge_very_busy?: number
+          updated_at?: string
+          weather_heavy?: number
+          weather_light?: number
+          weather_medium?: number
+        }
+        Relationships: []
+      }
       dishes: {
         Row: {
           allergens: string[]
@@ -391,6 +448,7 @@ export type Database = {
       }
       order_groups: {
         Row: {
+          batch_id: string | null
           chef_id: string
           delivered_at: string | null
           delivery_otp: string
@@ -406,6 +464,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          batch_id?: string | null
           chef_id: string
           delivered_at?: string | null
           delivery_otp?: string
@@ -421,6 +480,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          batch_id?: string | null
           chef_id?: string
           delivered_at?: string | null
           delivery_otp?: string
@@ -542,13 +602,17 @@ export type Database = {
           delivery_fee: number
           delivery_method: string
           discount: number
+          expected_distance_km: number | null
+          expected_duration_min: number | null
           id: string
           location: string
           phone: string | null
           platform_fee: number
           promo_code: string | null
+          surge_multiplier: number
           total: number
           trx_id: string
+          weather_fee: number
         }
         Insert: {
           address_area?: string | null
@@ -563,13 +627,17 @@ export type Database = {
           delivery_fee?: number
           delivery_method?: string
           discount?: number
+          expected_distance_km?: number | null
+          expected_duration_min?: number | null
           id?: string
           location: string
           phone?: string | null
           platform_fee?: number
           promo_code?: string | null
+          surge_multiplier?: number
           total: number
           trx_id: string
+          weather_fee?: number
         }
         Update: {
           address_area?: string | null
@@ -584,13 +652,17 @@ export type Database = {
           delivery_fee?: number
           delivery_method?: string
           discount?: number
+          expected_distance_km?: number | null
+          expected_duration_min?: number | null
           id?: string
           location?: string
           phone?: string | null
           platform_fee?: number
           promo_code?: string | null
+          surge_multiplier?: number
           total?: number
           trx_id?: string
+          weather_fee?: number
         }
         Relationships: []
       }
