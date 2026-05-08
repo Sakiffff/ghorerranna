@@ -3127,7 +3127,7 @@ function ChefSignupDialog({
 
             <label className="flex items-center gap-3 sm:gap-4 cursor-pointer rounded-2xl border-2 border-dashed border-border bg-cream/60 p-3 sm:p-4 hover:border-leaf hover:bg-cream transition">
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-background border border-border overflow-hidden grid place-items-center shrink-0">
-                {photoPreview ? <img src={photoPreview} alt="Kitchen" className="w-full h-full object-cover" /> : <span className="text-2xl sm:text-3xl">📸</span>}
+                {photoPreview ? <img src={photoPreview} alt="Kitchen" className="w-full h-full object-cover" /> : <Camera className="w-7 h-7 sm:w-8 sm:h-8 text-muted-foreground" />}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="font-bold text-cocoa text-sm sm:text-base truncate">{photoPreview ? "Change kitchen photo" : "Add a photo of you or your kitchen"}</div>
