@@ -206,14 +206,19 @@ export function AccountPanel({
   );
 }
 
-function Row({ icon, label, sub, onClick, highlight }: { icon: React.ReactNode; label: string; sub?: string; onClick: () => void; highlight?: boolean }) {
+function Row({ icon, label, sub, onClick, highlight, badge }: { icon: React.ReactNode; label: string; sub?: string; onClick: () => void; highlight?: boolean; badge?: number }) {
   return (
     <button
       onClick={onClick}
       className={`w-full flex items-center gap-3 px-3 py-3 text-left rounded-xl hover:bg-cream transition group ${highlight ? "text-leaf" : "text-cocoa"}`}
     >
-      <span className={`w-9 h-9 rounded-full grid place-items-center shrink-0 ${highlight ? "bg-leaf/15 text-leaf" : "bg-cream text-cocoa border border-border"}`}>
+      <span className={`relative w-9 h-9 rounded-full grid place-items-center shrink-0 ${highlight ? "bg-leaf/15 text-leaf" : "bg-cream text-cocoa border border-border"}`}>
         {icon}
+        {badge && badge > 0 ? (
+          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-leaf text-cream text-[10px] font-black border-2 border-card">
+            {badge > 9 ? "9+" : badge}
+          </span>
+        ) : null}
       </span>
       <span className="flex-1 min-w-0">
         <span className="block text-sm font-semibold truncate">{label}</span>
