@@ -473,6 +473,7 @@ export type Database = {
       order_groups: {
         Row: {
           batch_id: string | null
+          chef_earning: number
           chef_id: string
           delivered_at: string | null
           delivery_otp: string
@@ -482,6 +483,7 @@ export type Database = {
           offered_to: string[]
           order_id: string
           picked_up_at: string | null
+          rider_earning: number
           rider_id: string | null
           selected_rider_type: string | null
           status: Database["public"]["Enums"]["order_status"]
@@ -490,6 +492,7 @@ export type Database = {
         }
         Insert: {
           batch_id?: string | null
+          chef_earning?: number
           chef_id: string
           delivered_at?: string | null
           delivery_otp?: string
@@ -499,6 +502,7 @@ export type Database = {
           offered_to?: string[]
           order_id: string
           picked_up_at?: string | null
+          rider_earning?: number
           rider_id?: string | null
           selected_rider_type?: string | null
           status?: Database["public"]["Enums"]["order_status"]
@@ -507,6 +511,7 @@ export type Database = {
         }
         Update: {
           batch_id?: string | null
+          chef_earning?: number
           chef_id?: string
           delivered_at?: string | null
           delivery_otp?: string
@@ -516,6 +521,7 @@ export type Database = {
           offered_to?: string[]
           order_id?: string
           picked_up_at?: string | null
+          rider_earning?: number
           rider_id?: string | null
           selected_rider_type?: string | null
           status?: Database["public"]["Enums"]["order_status"]
@@ -625,7 +631,6 @@ export type Database = {
           address_road: string | null
           bkash_sender_number: string | null
           bkash_trx_id: string | null
-          chef_earning: number
           created_at: string
           customer_id: string
           customer_name: string
@@ -643,7 +648,6 @@ export type Database = {
           phone: string | null
           platform_fee: number
           promo_code: string | null
-          rider_earning: number
           surge_multiplier: number
           total: number
           trx_id: string
@@ -658,7 +662,6 @@ export type Database = {
           address_road?: string | null
           bkash_sender_number?: string | null
           bkash_trx_id?: string | null
-          chef_earning?: number
           created_at?: string
           customer_id: string
           customer_name: string
@@ -676,7 +679,6 @@ export type Database = {
           phone?: string | null
           platform_fee?: number
           promo_code?: string | null
-          rider_earning?: number
           surge_multiplier?: number
           total: number
           trx_id: string
@@ -691,7 +693,6 @@ export type Database = {
           address_road?: string | null
           bkash_sender_number?: string | null
           bkash_trx_id?: string | null
-          chef_earning?: number
           created_at?: string
           customer_id?: string
           customer_name?: string
@@ -709,7 +710,6 @@ export type Database = {
           phone?: string | null
           platform_fee?: number
           promo_code?: string | null
-          rider_earning?: number
           surge_multiplier?: number
           total?: number
           trx_id?: string
