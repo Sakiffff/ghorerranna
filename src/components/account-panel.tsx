@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
-import { useChefOrders, useMyRider } from "@/lib/data";
+import { useChefOrders, useMyRider, useRiderJobs } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
 import { Bell, ChefHat, LogOut, Pencil, ChevronRight, BadgeCheck, Bike } from "lucide-react";
 import { EnablePushButton } from "@/components/enable-push-button";
