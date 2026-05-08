@@ -459,6 +459,7 @@ export type Database = {
           order_id: string
           picked_up_at: string | null
           rider_id: string | null
+          selected_rider_type: string | null
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
           updated_at: string
@@ -475,6 +476,7 @@ export type Database = {
           order_id: string
           picked_up_at?: string | null
           rider_id?: string | null
+          selected_rider_type?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           subtotal: number
           updated_at?: string
@@ -491,6 +493,7 @@ export type Database = {
           order_id?: string
           picked_up_at?: string | null
           rider_id?: string | null
+          selected_rider_type?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
           updated_at?: string
