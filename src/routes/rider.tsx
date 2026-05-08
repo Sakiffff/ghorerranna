@@ -869,15 +869,36 @@ function RiderJobsView({
     };
   }, [rider.id, rider.is_online]);
 
-  // New-job sound alert
+  // New-job sound alert + "taken by another rider" detection
   const seenIds = useRef<Set<string>>(new Set());
+  const prevAvailIds = useRef<Set<string>>(new Set());
+  const selfAccepted = useRef<Set<string>>(new Set());
   const firstLoad = useRef(true);
   useEffect(() => {
+    const currentIds = new Set(available.map((j) => j.id));
     if (firstLoad.current) {
       available.forEach((j) => seenIds.current.add(j.id));
+      prevAvailIds.current = currentIds;
       firstLoad.current = false;
       return;
     }
+    // Detect rides that vanished because someone else claimed them
+    const vanished: string[] = [];
+    prevAvailIds.current.forEach((id) => {
+      if (!currentIds.has(id) && !selfAccepted.current.has(id)) {
+        vanished.push(id);
+      }
+    });
+    if (vanished.length > 0 && rider.is_online) {
+      toast.info(
+        vanished.length === 1
+          ? "Ride was accepted by another rider"
+          : `${vanished.length} rides were taken by other riders`,
+      );
+    }
+    selfAccepted.current.clear();
+    prevAvailIds.current = currentIds;
+
     const fresh = available.filter((j) => !seenIds.current.has(j.id));
     if (fresh.length > 0 && rider.is_online) {
       fresh.forEach((j) => seenIds.current.add(j.id));
