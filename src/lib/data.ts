@@ -35,6 +35,7 @@ export type RiderRow = {
   nid_number?: string | null;
   bike_type?: string | null;
   zone?: string | null;
+  service_zones?: string[] | null;
   deliveries_done?: number;
   gear_fund_collected?: number;
   gear_unlocked?: boolean;
@@ -312,9 +313,10 @@ export async function advanceGroupStatus(groupId: string, current: OrderStatus) 
 
 // ---- Auto-assignment ----
 const OFFER_WINDOW_SECONDS = 30;
+const NEARBY_RIDER_RADIUS_KM = 6;
 
 export async function broadcastJobToRiders(groupId: string, round = 1): Promise<void> {
-  const { areaMatchesZone } = await import("./zones");
+  const { areaMatchesZone, coordsForArea } = await import("./zones");
   const { haversineKm } = await import("./routing");
   const { data: group } = await supabase
     .from("order_groups")
@@ -327,15 +329,19 @@ export async function broadcastJobToRiders(groupId: string, round = 1): Promise<
   const chefLat = (group.chef as { lat?: number | null } | null)?.lat;
   const chefLng = (group.chef as { lng?: number | null } | null)?.lng;
   const orderArea = (group.order as { address_area?: string } | null)?.address_area ?? "";
+  const orderLat = (group.order as { address_lat?: number | null } | null)?.address_lat;
+  const orderLng = (group.order as { address_lng?: number | null } | null)?.address_lng;
 
   const { data: riders } = await supabase
     .from("riders")
-    .select("id, zone, is_online, deliveries_done, rating, current_lat, current_lng")
+    .select("id, zone, service_zones, current_area, is_online, deliveries_done, rating, current_lat, current_lng")
     .eq("is_online", true);
 
   type R = {
     id: string;
     zone: string | null;
+    service_zones?: string[] | null;
+    current_area?: string | null;
     deliveries_done: number;
     rating: number;
     current_lat: number | null;
@@ -344,7 +350,22 @@ export async function broadcastJobToRiders(groupId: string, round = 1): Promise<
   let pool = (riders ?? []) as R[];
 
   if (round === 1 || round === 2) {
-    pool = pool.filter((r) => r.zone && (areaMatchesZone(chefArea, r.zone) || areaMatchesZone(orderArea, r.zone)));
+    pool = pool.filter((r) => {
+      const zones = r.service_zones?.length ? r.service_zones : (r.zone ? [r.zone] : []);
+      const textMatch = zones.some((z) => areaMatchesZone(chefArea, z) || areaMatchesZone(orderArea, z));
+      if (textMatch) return true;
+
+      const riderFallback = coordsForArea(r.current_area || r.zone || zones[0]);
+      const riderPos: [number, number] | null = r.current_lat != null && r.current_lng != null
+        ? [Number(r.current_lat), Number(r.current_lng)]
+        : riderFallback;
+      if (!riderPos) return zones.length === 0;
+
+      const pickup: [number, number] | null = chefLat != null && chefLng != null ? [Number(chefLat), Number(chefLng)] : coordsForArea(chefArea);
+      const dropoff: [number, number] | null = orderLat != null && orderLng != null ? [Number(orderLat), Number(orderLng)] : coordsForArea(orderArea);
+      const distances = [pickup, dropoff].filter(Boolean).map((p) => haversineKm(riderPos, p as [number, number]));
+      return distances.length === 0 ? zones.length === 0 : Math.min(...distances) <= NEARBY_RIDER_RADIUS_KM;
+    });
   }
   // Round 3+: all online riders
 
@@ -372,7 +393,7 @@ export async function broadcastJobToRiders(groupId: string, round = 1): Promise<
   const expires = new Date(Date.now() + OFFER_WINDOW_SECONDS * 1000).toISOString();
   await supabase
     .from("order_groups")
-    .update({ offered_to: [], offer_round: round, offer_expires_at: expires })
+    .update({ offered_to: [], offer_round: round, offer_expires_at: expires, updated_at: new Date().toISOString() })
     .eq("id", groupId);
 
   // Push to offered riders
@@ -385,7 +406,7 @@ export async function broadcastJobToRiders(groupId: string, round = 1): Promise<
     const chefName = (gd as { chef?: { name?: string } } | null)?.chef?.name;
     const area = (gd as { chef?: { area?: string } } | null)?.chef?.area;
     const fee = (gd as { order?: { delivery_fee?: number } } | null)?.order?.delivery_fee;
-    notifyRidersJobOffered({ data: { groupId, riderIds: offered, chefName, area, fee } }).catch(() => {});
+    await notifyRidersJobOffered({ data: { groupId, riderIds: offered, chefName, area, fee } });
   }
 
   // Schedule fallback
