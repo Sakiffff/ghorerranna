@@ -187,6 +187,7 @@ export function KitchenLocationPicker({ value, onChange, area, height = 240, rea
           Stand at your kitchen door and tap <strong>Pin from my GPS</strong>, or tap the exact spot on the map. Riders use this pin to find you — accuracy here = faster, cheaper deliveries.
         </p>
       )}
+      </>)}
     </div>
   );
 }
