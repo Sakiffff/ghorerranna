@@ -35,7 +35,7 @@ export type RiderRow = {
   nid_number?: string | null;
   bike_type?: string | null;
   zone?: string | null;
-  service_zones?: string[] | null;
+  service_zones?: string[];
   deliveries_done?: number;
   gear_fund_collected?: number;
   gear_unlocked?: boolean;
