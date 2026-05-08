@@ -31,7 +31,7 @@ function formatRemaining(ms: number) {
   return `${m}m left`;
 }
 
-export function OffersPanel() {
+export function OffersPanel({ openDishId = null }: { openDishId?: string | null } = {}) {
   const [offers, setOffers] = useState<OfferDisplay[]>([]);
   const [loading, setLoading] = useState(true);
   const [, setTick] = useState(0);
