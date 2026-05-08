@@ -37,7 +37,7 @@ export function AccountPanel({
   const isChef = myChefs.length > 0;
   const isRider = !!rider;
   const chefPendingCount = orders.reduce(
-    (acc, o) => acc + o.order_groups.filter((g) => g.status === "Placed").length,
+    (acc, o) => acc + o.order_groups.filter((g) => g.status !== "Delivered").length,
     0,
   );
   const riderAvailableCount = availableJobs.length;
