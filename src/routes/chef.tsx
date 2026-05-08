@@ -17,6 +17,7 @@ import {
   BadgeCheck,
   ChevronRight,
   Bell,
+  Bike,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -493,11 +494,32 @@ function ChefOrderCard({
 
 function RiderSection({ group }: { group: DBOrderGroup }) {
   const [busy, setBusy] = useState(false);
+  const [searchingSince, setSearchingSince] = useState<number | null>(null);
+  const [, force] = useState(0);
   const rider = group.rider;
+
+  // Tick every second while searching, so the "give up" message appears.
+  useEffect(() => {
+    if (searchingSince == null) return;
+    const t = setInterval(() => force((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [searchingSince]);
+
+  // Stop searching once a rider is assigned.
+  useEffect(() => {
+    if (rider) setSearchingSince(null);
+  }, [rider]);
+
+  const GIVE_UP_MS = 90_000; // 90s
+  const elapsed = searchingSince ? Date.now() - searchingSince : 0;
+  const gaveUp = searchingSince != null && elapsed >= GIVE_UP_MS;
+  const searching = searchingSince != null && !gaveUp;
+
   const findRiders = async () => {
     setBusy(true);
     try {
       await broadcastJobToRiders(group.id, 1);
+      setSearchingSince(Date.now());
       toast.success("Looking for nearby riders…");
     } catch (e) {
       toast.error((e as Error).message);
@@ -511,15 +533,37 @@ function RiderSection({ group }: { group: DBOrderGroup }) {
       <div className="mt-3 rounded-xl border border-dashed border-border p-3 bg-cream/40">
         <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Delivery</div>
         <div className="text-xs text-cocoa font-semibold mt-0.5">No rider assigned yet</div>
-        <Button onClick={findRiders} disabled={busy} className="w-full mt-2 bg-mango hover:bg-turmeric text-cocoa rounded-full">
-          {busy ? "Notifying riders…" : "Find riders 🛵"}
-        </Button>
-        <div className="text-[10px] text-muted-foreground text-center mt-1.5">
-          Nearby online riders will be notified instantly.
-        </div>
+        {searching ? (
+          <div className="w-full mt-2 rounded-full bg-mango/20 border border-mango/40 text-cocoa font-semibold text-sm py-2.5 flex items-center justify-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin text-cocoa" />
+            <span>Finding riders…</span>
+          </div>
+        ) : (
+          <Button onClick={findRiders} disabled={busy} className="w-full mt-2 bg-mango hover:bg-turmeric text-cocoa rounded-full">
+            {busy ? (
+              <span className="inline-flex items-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin" /> Notifying riders…
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-2">
+                Find riders <Bike className="w-4 h-4" />
+              </span>
+            )}
+          </Button>
+        )}
+        {gaveUp ? (
+          <div className="mt-2 rounded-lg bg-destructive/10 border border-destructive/30 px-3 py-2 text-[11px] text-destructive font-semibold text-center">
+            No riders available right now — try again in a few minutes.
+          </div>
+        ) : (
+          <div className="text-[10px] text-muted-foreground text-center mt-1.5">
+            {searching ? "Pinging nearby online riders…" : "Nearby online riders will be notified instantly."}
+          </div>
+        )}
       </div>
     );
   }
+
 
   return (
     <div className="mt-3 rounded-xl border border-leaf/30 bg-leaf/5 p-3">
