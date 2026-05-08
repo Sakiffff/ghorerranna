@@ -3170,7 +3170,7 @@ function ChefSignupDialog({
 
             <div className="rounded-2xl border border-border bg-gradient-to-br from-cream to-cream/40 p-3 sm:p-4 space-y-3">
               <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-xl bg-mango/20 grid place-items-center text-base shrink-0">📍</span>
+                <span className="w-8 h-8 rounded-xl bg-mango/20 grid place-items-center shrink-0"><MapPin className="w-4 h-4 text-cocoa" /></span>
                 <div className="min-w-0">
                   <div className="font-display font-bold text-cocoa text-sm">Pin your kitchen <span className="text-destructive">*</span></div>
                   <div className="text-[11px] text-muted-foreground">Riders use this exact spot — accuracy = faster, cheaper deliveries.</div>
