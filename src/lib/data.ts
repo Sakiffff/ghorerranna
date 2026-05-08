@@ -364,10 +364,15 @@ export async function broadcastJobToRiders(groupId: string, round = 1): Promise<
 
   const offered = pool.slice(0, round === 1 ? 3 : pool.length).map((r) => r.id);
 
+  // IMPORTANT: keep `offered_to` empty so RLS allows ANY online rider to see
+  // and claim the job (prevents the "I got the push but it doesn't show in
+  // my dashboard" race when the rider isn't in the prioritized top-N or
+  // their `is_online`/zone state is stale). The `offered` list is still used
+  // below to deliver targeted push notifications to the best-matched riders.
   const expires = new Date(Date.now() + OFFER_WINDOW_SECONDS * 1000).toISOString();
   await supabase
     .from("order_groups")
-    .update({ offered_to: offered, offer_round: round, offer_expires_at: expires })
+    .update({ offered_to: [], offer_round: round, offer_expires_at: expires })
     .eq("id", groupId);
 
   // Push to offered riders
