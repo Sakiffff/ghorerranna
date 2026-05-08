@@ -22,13 +22,14 @@ export function GlobalTabBar() {
     }
     let active = true;
     const refresh = async () => {
-      const [{ count: u }, { count: o }] = await Promise.all([
+      const [{ count: u }, { data: activeGroups }] = await Promise.all([
         supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("read", false),
-        supabase.from("orders").select("id", { count: "exact", head: true }).eq("customer_id", user.id),
+        supabase.from("order_groups").select("order_id, orders!inner(customer_id)").eq("orders.customer_id", user.id).neq("status", "Delivered"),
       ]);
       if (active) {
         setUnread(u ?? 0);
-        setOrdersCount(o ?? 0);
+        const uniq = new Set((activeGroups ?? []).map((g: { order_id: string }) => g.order_id));
+        setOrdersCount(uniq.size);
       }
     };
     refresh();
