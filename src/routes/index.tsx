@@ -2013,16 +2013,15 @@ function ChefsGrid({
                       </span>
                     )}
                     {c.offer && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate({ to: "/offers", search: { dish: c.id } });
-                        }}
+                      <Link
+                        to="/offers"
+                        search={{ dish: c.id }}
+                        onClick={(e) => e.stopPropagation()}
                         className="absolute bottom-3 left-3 inline-flex items-center gap-1 bg-gradient-to-r from-primary to-mango text-cream text-[10px] font-black px-2.5 py-1 rounded-full shadow-lg hover:scale-105 transition"
                       >
                         <Sparkles className="w-3 h-3" />
                         OFFER · -{Math.round(((c.offer.original_price - c.offer.offer_price) / c.offer.original_price) * 100)}%
-                      </button>
+                      </Link>
                     )}
                     <button
                       onClick={(e) => {
