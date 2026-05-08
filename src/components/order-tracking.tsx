@@ -557,6 +557,15 @@ export function MyDishesManager({ chefId }: { chefId: string }) {
     } else {
       setDishes((data ?? []) as DishRow[]);
     }
+    const { data: off } = await supabase
+      .from("dish_offers")
+      .select("*")
+      .eq("chef_id", chefId)
+      .eq("active", true)
+      .gt("expires_at", new Date().toISOString());
+    const map: Record<string, DishOffer> = {};
+    for (const o of (off ?? []) as DishOffer[]) map[o.dish_id] = o;
+    setOffers(map);
     setLoading(false);
   };
 
