@@ -524,13 +524,26 @@ function EarningStat({ label, value }: { label: string; value: string }) {
 
 // ===================== My Dishes Manager =====================
 
+type DishOffer = {
+  id: string;
+  dish_id: string;
+  chef_id: string;
+  original_price: number;
+  offer_price: number;
+  starts_at: string;
+  expires_at: string;
+  active: boolean;
+};
+
 export function MyDishesManager({ chefId }: { chefId: string }) {
   const { user } = useAuth();
   const [dishes, setDishes] = useState<DishRow[]>([]);
+  const [offers, setOffers] = useState<Record<string, DishOffer>>({});
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<DishRow | null>(null);
   const [adding, setAdding] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<DishRow | null>(null);
+  const [offering, setOffering] = useState<DishRow | null>(null);
 
   const load = async () => {
     setLoading(true);
