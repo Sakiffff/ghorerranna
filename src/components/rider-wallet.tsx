@@ -4,27 +4,32 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Wallet, ArrowDownToLine, TrendingUp, TrendingDown } from "lucide-react";
+import { Wallet, ArrowDownToLine, TrendingUp } from "lucide-react";
 import type { RiderRow } from "@/lib/data";
-import { useWalletLedger } from "@/hooks/use-wallet-ledger";
+import { useEarnings, type EarningEntry } from "@/hooks/use-earnings";
 
 type Payout = { id: string; amount: number; status: string; requested_at: string };
 
 export function RiderWallet({ rider }: { rider: RiderRow }) {
-  const wallet = useWalletLedger("rider", rider.id);
   const [payouts, setPayouts] = useState<Payout[]>([]);
+  const [paidPayouts, setPaidPayouts] = useState<number>(0);
   const [amount, setAmount] = useState("");
   const [bkash, setBkash] = useState(rider.phone);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
 
   const loadPayouts = async () => {
-    const { data } = await supabase
+    const { data: reqs } = await supabase
       .from("rider_payouts")
       .select("id,amount,status,requested_at")
       .eq("rider_id", rider.id)
       .order("requested_at", { ascending: false });
-    setPayouts((data ?? []) as Payout[]);
+    setPayouts((reqs ?? []) as Payout[]);
+    setPaidPayouts(
+      (reqs ?? [])
+        .filter((p: Payout) => p.status === "paid")
+        .reduce((s: number, p: Payout) => s + p.amount, 0),
+    );
   };
 
   useEffect(() => {
@@ -46,13 +51,14 @@ export function RiderWallet({ rider }: { rider: RiderRow }) {
   const pendingWithdraw = payouts
     .filter((p) => p.status === "pending")
     .reduce((s, p) => s + p.amount, 0);
-  const available = Math.max(0, wallet.balance - pendingWithdraw);
+
+  const earnings = useEarnings("rider", rider.id, pendingWithdraw, paidPayouts);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const amt = Number(amount);
     if (!amt || amt < 50) return toast.error("Minimum withdrawal is ৳50");
-    if (amt > available) return toast.error(`You only have ৳${available} available`);
+    if (amt > earnings.available) return toast.error(`You only have ৳${earnings.available} available`);
     if (!bkash || bkash.length < 11) return toast.error("Enter a valid bKash number");
     setBusy(true);
     const { error } = await supabase.from("rider_payouts").insert({
@@ -73,7 +79,7 @@ export function RiderWallet({ rider }: { rider: RiderRow }) {
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Wallet className="w-4 h-4 text-leaf" />
-          <h2 className="font-display font-bold text-cocoa">Wallet</h2>
+          <h2 className="font-display font-bold text-cocoa">Earnings</h2>
         </div>
         <Button size="sm" variant="outline" onClick={() => setOpen((o) => !o)} className="rounded-full text-xs">
           <ArrowDownToLine className="w-3.5 h-3.5 mr-1" />
@@ -84,15 +90,15 @@ export function RiderWallet({ rider }: { rider: RiderRow }) {
       <div className="mt-3 grid grid-cols-3 gap-2">
         <div className="rounded-xl bg-cream/60 p-2.5 text-center">
           <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Available</div>
-          <div className="font-display font-black text-leaf text-lg leading-none mt-1">৳{available}</div>
+          <div className="font-display font-black text-leaf text-lg leading-none mt-1">৳{earnings.available}</div>
         </div>
         <div className="rounded-xl bg-cream/60 p-2.5 text-center">
-          <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Pending</div>
-          <div className="font-display font-black text-cocoa text-lg leading-none mt-1">৳{pendingWithdraw}</div>
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">This week</div>
+          <div className="font-display font-black text-cocoa text-lg leading-none mt-1">৳{earnings.thisWeek}</div>
         </div>
         <div className="rounded-xl bg-cream/60 p-2.5 text-center">
-          <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Earned</div>
-          <div className="font-display font-black text-cocoa text-lg leading-none mt-1">৳{wallet.earned}</div>
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Lifetime</div>
+          <div className="font-display font-black text-cocoa text-lg leading-none mt-1">৳{earnings.lifetime}</div>
         </div>
       </div>
 
@@ -103,10 +109,10 @@ export function RiderWallet({ rider }: { rider: RiderRow }) {
             <Input
               type="number"
               min={50}
-              max={available}
+              max={earnings.available}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              placeholder={`Up to ৳${available}`}
+              placeholder={`Up to ৳${earnings.available}`}
               className="mt-1 h-10 rounded-lg"
             />
           </div>
@@ -114,31 +120,27 @@ export function RiderWallet({ rider }: { rider: RiderRow }) {
             <Label className="text-xs font-bold text-cocoa">bKash number</Label>
             <Input value={bkash} onChange={(e) => setBkash(e.target.value)} placeholder="01XXXXXXXXX" className="mt-1 h-10 rounded-lg" />
           </div>
-          <Button type="submit" disabled={busy || available < 50} className="w-full bg-leaf hover:bg-leaf/90 text-cream rounded-full">
+          <Button type="submit" disabled={busy || earnings.available < 50} className="w-full bg-leaf hover:bg-leaf/90 text-cream rounded-full">
             {busy ? "Requesting…" : `Request ৳${amount || 0}`}
           </Button>
         </form>
       )}
 
-      {wallet.entries.length > 0 && (
+      {earnings.recent.length > 0 && (
         <div className="mt-3 space-y-1.5 text-xs">
-          <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Recent activity</div>
-          {wallet.entries.slice(0, 6).map((e) => (
-            <div key={e.id} className="flex items-center justify-between rounded-lg bg-cream/40 px-2.5 py-1.5">
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Recent earnings</div>
+          {earnings.recent.slice(0, 6).map((e: EarningEntry) => (
+            <div key={e.group_id} className="flex items-center justify-between rounded-lg bg-cream/40 px-2.5 py-1.5">
               <div className="flex items-center gap-2 min-w-0">
-                {e.type === "credit" ? (
-                  <TrendingUp className="w-3.5 h-3.5 text-leaf shrink-0" />
-                ) : (
-                  <TrendingDown className="w-3.5 h-3.5 text-destructive shrink-0" />
-                )}
+                <TrendingUp className="w-3.5 h-3.5 text-leaf shrink-0" />
                 <div className="min-w-0">
-                  <div className="font-bold text-cocoa truncate">{e.memo ?? e.category}</div>
-                  <div className="text-[10px] text-muted-foreground">{new Date(e.created_at).toLocaleDateString()}</div>
+                  <div className="font-bold text-cocoa truncate">{e.customer_name}</div>
+                  <div className="text-[10px] text-muted-foreground">
+                    {new Date(e.created_at).toLocaleDateString()}
+                  </div>
                 </div>
               </div>
-              <div className={`font-display font-black ${e.type === "credit" ? "text-leaf" : "text-destructive"}`}>
-                {e.type === "credit" ? "+" : "−"}৳{e.amount}
-              </div>
+              <div className="font-display font-black text-leaf">+৳{e.amount}</div>
             </div>
           ))}
         </div>

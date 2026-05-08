@@ -24,10 +24,6 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ApiPublicSslczSuccessRouteImport } from './routes/api/public/sslcz/success'
-import { Route as ApiPublicSslczIpnRouteImport } from './routes/api/public/sslcz/ipn'
-import { Route as ApiPublicSslczFailRouteImport } from './routes/api/public/sslcz/fail'
-import { Route as ApiPublicSslczCancelRouteImport } from './routes/api/public/sslcz/cancel'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -104,26 +100,6 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicSslczSuccessRoute = ApiPublicSslczSuccessRouteImport.update({
-  id: '/api/public/sslcz/success',
-  path: '/api/public/sslcz/success',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicSslczIpnRoute = ApiPublicSslczIpnRouteImport.update({
-  id: '/api/public/sslcz/ipn',
-  path: '/api/public/sslcz/ipn',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicSslczFailRoute = ApiPublicSslczFailRouteImport.update({
-  id: '/api/public/sslcz/fail',
-  path: '/api/public/sslcz/fail',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicSslczCancelRoute = ApiPublicSslczCancelRouteImport.update({
-  id: '/api/public/sslcz/cancel',
-  path: '/api/public/sslcz/cancel',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -141,10 +117,6 @@ export interface FileRoutesByFullPath {
   '/refund-policy': typeof RefundPolicyRoute
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
-  '/api/public/sslcz/cancel': typeof ApiPublicSslczCancelRoute
-  '/api/public/sslcz/fail': typeof ApiPublicSslczFailRoute
-  '/api/public/sslcz/ipn': typeof ApiPublicSslczIpnRoute
-  '/api/public/sslcz/success': typeof ApiPublicSslczSuccessRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -162,10 +134,6 @@ export interface FileRoutesByTo {
   '/refund-policy': typeof RefundPolicyRoute
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
-  '/api/public/sslcz/cancel': typeof ApiPublicSslczCancelRoute
-  '/api/public/sslcz/fail': typeof ApiPublicSslczFailRoute
-  '/api/public/sslcz/ipn': typeof ApiPublicSslczIpnRoute
-  '/api/public/sslcz/success': typeof ApiPublicSslczSuccessRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -184,10 +152,6 @@ export interface FileRoutesById {
   '/refund-policy': typeof RefundPolicyRoute
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
-  '/api/public/sslcz/cancel': typeof ApiPublicSslczCancelRoute
-  '/api/public/sslcz/fail': typeof ApiPublicSslczFailRoute
-  '/api/public/sslcz/ipn': typeof ApiPublicSslczIpnRoute
-  '/api/public/sslcz/success': typeof ApiPublicSslczSuccessRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -207,10 +171,6 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/rider'
     | '/terms'
-    | '/api/public/sslcz/cancel'
-    | '/api/public/sslcz/fail'
-    | '/api/public/sslcz/ipn'
-    | '/api/public/sslcz/success'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -228,10 +188,6 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/rider'
     | '/terms'
-    | '/api/public/sslcz/cancel'
-    | '/api/public/sslcz/fail'
-    | '/api/public/sslcz/ipn'
-    | '/api/public/sslcz/success'
   id:
     | '__root__'
     | '/'
@@ -249,10 +205,6 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/rider'
     | '/terms'
-    | '/api/public/sslcz/cancel'
-    | '/api/public/sslcz/fail'
-    | '/api/public/sslcz/ipn'
-    | '/api/public/sslcz/success'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -271,10 +223,6 @@ export interface RootRouteChildren {
   RefundPolicyRoute: typeof RefundPolicyRoute
   RiderRoute: typeof RiderRoute
   TermsRoute: typeof TermsRoute
-  ApiPublicSslczCancelRoute: typeof ApiPublicSslczCancelRoute
-  ApiPublicSslczFailRoute: typeof ApiPublicSslczFailRoute
-  ApiPublicSslczIpnRoute: typeof ApiPublicSslczIpnRoute
-  ApiPublicSslczSuccessRoute: typeof ApiPublicSslczSuccessRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -384,34 +332,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/sslcz/success': {
-      id: '/api/public/sslcz/success'
-      path: '/api/public/sslcz/success'
-      fullPath: '/api/public/sslcz/success'
-      preLoaderRoute: typeof ApiPublicSslczSuccessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/sslcz/ipn': {
-      id: '/api/public/sslcz/ipn'
-      path: '/api/public/sslcz/ipn'
-      fullPath: '/api/public/sslcz/ipn'
-      preLoaderRoute: typeof ApiPublicSslczIpnRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/sslcz/fail': {
-      id: '/api/public/sslcz/fail'
-      path: '/api/public/sslcz/fail'
-      fullPath: '/api/public/sslcz/fail'
-      preLoaderRoute: typeof ApiPublicSslczFailRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/sslcz/cancel': {
-      id: '/api/public/sslcz/cancel'
-      path: '/api/public/sslcz/cancel'
-      fullPath: '/api/public/sslcz/cancel'
-      preLoaderRoute: typeof ApiPublicSslczCancelRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -431,10 +351,6 @@ const rootRouteChildren: RootRouteChildren = {
   RefundPolicyRoute: RefundPolicyRoute,
   RiderRoute: RiderRoute,
   TermsRoute: TermsRoute,
-  ApiPublicSslczCancelRoute: ApiPublicSslczCancelRoute,
-  ApiPublicSslczFailRoute: ApiPublicSslczFailRoute,
-  ApiPublicSslczIpnRoute: ApiPublicSslczIpnRoute,
-  ApiPublicSslczSuccessRoute: ApiPublicSslczSuccessRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

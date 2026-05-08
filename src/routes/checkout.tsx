@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, MapPin, Smartphone, Copy, Check, Phone, User as UserIcon, Locate } from "lucide-react";
+import { ArrowLeft, MapPin, Copy, Check, Phone, User as UserIcon, Locate, Info } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,6 @@ import { useCart } from "@/lib/cart";
 import { placeOrder } from "@/lib/data";
 import { getAdminBkash } from "@/server/config.functions";
 import { quoteDelivery } from "@/lib/delivery.functions";
-import { createSslczSession } from "@/lib/sslcz.functions";
 import type { Quote, RiderType } from "@/lib/delivery-pricing";
 import { DeliveryQuoteCard } from "@/components/delivery-quote";
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
@@ -91,8 +90,8 @@ function CheckoutPage() {
   const [road, setRoad] = useState("");
   const [landmark, setLandmark] = useState("");
   const [pin, setPin] = useState<[number, number] | null>(null);
-  const [method, setMethod] = useState<"cod" | "bkash" | "ssl">("ssl");
   const [trxId, setTrxId] = useState("");
+  const [senderNumber, setSenderNumber] = useState("");
   const [adminBkash, setAdminBkash] = useState("");
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -260,12 +259,12 @@ function CheckoutPage() {
     if (!pin) return toast.error("Please pin your location on the map");
     if (hasOutOfRange) return toast.error("One of your chefs is outside service range. Please choose a closer one.");
     if (quoteLoading || Object.keys(quotes).length === 0) return toast.error("Calculating delivery — try again in a moment");
-    if (method === "bkash" && trxId.trim().length < 6) return toast.error("Enter your bKash Transaction ID");
+    if (!/^01[0-9]{9}$/.test(senderNumber.trim())) return toast.error("Enter the bKash number you sent from");
+    if (trxId.trim().length < 6) return toast.error("Enter your bKash Transaction ID (TrxID)");
 
     setBusy(true);
     try {
       const locStr = `${house}, Road ${road}, ${area}${landmark ? " (" + landmark + ")" : ""} [${pin[0].toFixed(5)},${pin[1].toFixed(5)}]`;
-      // Worst-case expected distance/time across all chef groups for storage.
       const allQuotes = Object.values(quotes);
       const expectedDistanceKm = allQuotes.reduce((m, q) => Math.max(m, q.expectedKm), 0);
       const perGroup: Record<string, { riderType: RiderType; fee: number; etaMin: number }> = {};
@@ -281,41 +280,14 @@ function CheckoutPage() {
         if (opt.etaMin > expectedDurationMin) expectedDurationMin = opt.etaMin;
       }
 
-      if (method === "ssl") {
-        // Online payment via SSLCommerz — redirect to gateway.
-        const session = await createSslczSession({
-          data: {
-            customerName: name.trim(),
-            phone: phone.trim(),
-            location: locStr,
-            addressArea: area.trim(),
-            addressRoad: road.trim(),
-            addressHouse: house.trim(),
-            addressLandmark: landmark.trim(),
-            addressLat: pin[0],
-            addressLng: pin[1],
-            deliveryFee: delivery,
-            expectedDurationMin,
-            expectedDistanceKm,
-            riderSelections: perGroup,
-            items: cart.map((c) => ({ dishId: c.dish.id, chefId: c.chef.id, qty: c.qty })),
-            origin: window.location.origin,
-          },
-        });
-        // Cart will be cleared after successful payment via /orders page; clear now to avoid duplicate orders.
-        placedRef.current = true;
-        clear();
-        window.location.href = session.gatewayUrl;
-        return;
-      }
-
       await placeOrder({
         customerId: user.id,
         customerName: name.trim(),
         location: locStr,
-        trxId: method === "bkash" ? trxId.trim() : "COD",
+        trxId: trxId.trim(),
+        bkashSenderNumber: senderNumber.trim(),
         deliveryFee: delivery,
-        deliveryMethod: method,
+        deliveryMethod: "bkash",
         phone: phone.trim(),
         addressArea: area.trim(),
         addressRoad: road.trim(),
@@ -330,7 +302,7 @@ function CheckoutPage() {
       });
       placedRef.current = true;
       clear();
-      toast.success("Order placed! 🎉 The chef has been notified.");
+      toast.success("Order submitted! Awaiting payment verification by admin.");
       navigate({ to: "/orders" });
     } catch (e) {
       toast.error((e as Error).message);
@@ -448,22 +420,65 @@ function CheckoutPage() {
           </div>
         </section>
 
-        {/* Payment — bKash only */}
+        {/* Payment — Manual bKash */}
         <section className="bg-card rounded-2xl border border-border/60 shadow-sm p-4 space-y-3">
-          <div className="font-display font-bold text-cocoa">Payment method</div>
-          <div className="rounded-2xl border-2 border-[#E2136E] bg-[#E2136E]/5 p-4 flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-[#E2136E] text-white font-display font-black flex items-center justify-center text-lg shrink-0">
-              bK
+          <div className="font-display font-bold text-cocoa">Pay with bKash</div>
+
+          <div className="rounded-2xl bg-[#E2136E] text-white p-4">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-white text-[#E2136E] font-display font-black flex items-center justify-center text-lg shrink-0">
+                bK
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-xs opacity-90 uppercase tracking-wider font-bold">Send Money to</div>
+                <div className="font-display font-black text-2xl tracking-wide">{adminBkash || "01XXXXXXXXX"}</div>
+              </div>
+              <button
+                type="button"
+                onClick={copy}
+                className="bg-white/20 hover:bg-white/30 rounded-full p-2 transition"
+                aria-label="Copy number"
+              >
+                {copied ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
+              </button>
             </div>
-            <div className="flex-1 min-w-0">
-              <div className="font-display font-bold text-[#E2136E] text-base">Pay with bKash</div>
-              <div className="text-xs text-muted-foreground">Fast & secure · Instant confirmation</div>
+            <div className="mt-3 bg-white/10 rounded-xl p-3 text-xs space-y-1">
+              <div className="font-bold">How to pay:</div>
+              <ol className="list-decimal list-inside space-y-0.5 opacity-90">
+                <li>Open bKash app → tap <b>Send Money</b></li>
+                <li>Send <b>৳{grand}</b> to <b>{adminBkash || "01XXXXXXXXX"}</b></li>
+                <li>Copy the TrxID from the confirmation SMS</li>
+                <li>Paste it below and submit your order</li>
+              </ol>
             </div>
-            <Check className="w-5 h-5 text-[#E2136E] shrink-0" />
           </div>
-          <p className="text-[11px] text-muted-foreground text-center">
-            You'll be redirected to bKash to complete payment securely.
-          </p>
+
+          <div>
+            <Label htmlFor="ck-sender" className="text-xs">Your bKash number (sender)</Label>
+            <Input
+              id="ck-sender"
+              value={senderNumber}
+              onChange={(e) => setSenderNumber(e.target.value)}
+              placeholder="01XXXXXXXXX"
+              inputMode="numeric"
+              maxLength={11}
+            />
+          </div>
+          <div>
+            <Label htmlFor="ck-trx" className="text-xs">bKash Transaction ID (TrxID)</Label>
+            <Input
+              id="ck-trx"
+              value={trxId}
+              onChange={(e) => setTrxId(e.target.value.toUpperCase())}
+              placeholder="e.g. 9A7B2K8X4Z"
+              maxLength={32}
+            />
+          </div>
+
+          <div className="flex items-start gap-2 text-[11px] text-muted-foreground bg-cream/40 rounded-lg p-2">
+            <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+            <span>Your order stays on hold until our team confirms the payment (usually within minutes).</span>
+          </div>
         </section>
 
         {/* Live delivery quote per chef */}
@@ -510,7 +525,7 @@ function CheckoutPage() {
           disabled={busy}
           className="w-full font-bold rounded-full py-6 text-base text-white bg-[#E2136E] hover:bg-[#c5105f]"
         >
-          {busy ? "Redirecting to bKash…" : `Pay ৳${grand} with bKash`}
+          {busy ? "Submitting…" : `I've Paid ৳${grand} — Submit Order`}
         </Button>
       </div>
     </div>
