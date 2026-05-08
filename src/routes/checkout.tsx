@@ -92,6 +92,45 @@ function CheckoutPage() {
   const seededRef = useRef(false);
   const placedRef = useRef(false);
 
+  // Per-chef quotes (sum to total delivery). Keyed by chef_id.
+  const [quotes, setQuotes] = useState<Record<string, Quote>>({});
+  const [quoteLoading, setQuoteLoading] = useState(false);
+
+  const uniqueChefs = useMemo(() => {
+    const m = new Map<string, { id: string }>();
+    for (const c of cart) m.set(c.chef.id, { id: c.chef.id });
+    return Array.from(m.values());
+  }, [cart]);
+
+  useEffect(() => {
+    if (!pin || uniqueChefs.length === 0) return;
+    let cancelled = false;
+    setQuoteLoading(true);
+    Promise.all(
+      uniqueChefs.map((c) =>
+        quoteDelivery({ data: { chefId: c.id, customerLat: pin[0], customerLng: pin[1] } })
+          .then((q) => [c.id, q] as const)
+          .catch(() => null),
+      ),
+    ).then((results) => {
+      if (cancelled) return;
+      const next: Record<string, Quote> = {};
+      for (const r of results) if (r) next[r[0]] = r[1];
+      setQuotes(next);
+      setQuoteLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pin, uniqueChefs]);
+
+  const delivery = useMemo(
+    () => Object.values(quotes).reduce((s, q) => s + (q?.outOfRange ? 0 : q.total), 0),
+    [quotes],
+  );
+  const hasOutOfRange = useMemo(() => Object.values(quotes).some((q) => q.outOfRange), [quotes]);
+  const grand = cartTotal + delivery + platformFee;
+
   // Empty cart guard — skip if we just placed the order (cart was cleared on success).
   useEffect(() => {
     if (placedRef.current) return;
