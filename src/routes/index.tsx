@@ -2116,7 +2116,7 @@ function ChefsGrid({
   );
 }
 
-function DishDialog({
+export function DishDialog({
   dish,
   onClose,
   onAdd,
