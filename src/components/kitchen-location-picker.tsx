@@ -58,9 +58,10 @@ export type KitchenLocationPickerProps = {
   onChange: (pos: [number, number] | null) => void;
   area?: string;
   height?: number;
+  readOnly?: boolean;
 };
 
-export function KitchenLocationPicker({ value, onChange, area, height = 240 }: KitchenLocationPickerProps) {
+export function KitchenLocationPicker({ value, onChange, area, height = 240, readOnly = false }: KitchenLocationPickerProps) {
   const [accuracy, setAccuracy] = useState<number | null>(null);
   const [locating, setLocating] = useState(false);
 
