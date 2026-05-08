@@ -2931,6 +2931,10 @@ function ChefSignupDialog({
       toast.error("Please fill kitchen name, area and bKash number");
       return;
     }
+    if (!pin) {
+      toast.error("Please pin your exact kitchen location on the map");
+      return;
+    }
     const valid = menu.filter((m) => m.name.trim() && Number(m.price) > 0);
     if (valid.length === 0) {
       toast.error("Add at least one dish with a price");
