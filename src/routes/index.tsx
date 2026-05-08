@@ -2191,7 +2191,7 @@ function DishDialog({
     const el = contentRef.current;
     if (!el) return;
     el.style.transition = withTransition ? "transform 240ms cubic-bezier(0.22,1,0.36,1)" : "none";
-    el.style.transform = `translate(-50%, ${Math.max(0, y)}px)`;
+    el.style.transform = `translate3d(-50%, ${Math.max(0, y)}px, 0)`;
   };
 
   const startDrag = (clientY: number, viaHandle: boolean) => {
@@ -2264,8 +2264,8 @@ function DishDialog({
           onTouchMove={onDragMove}
           onTouchEnd={onDragEnd}
           onTouchCancel={onDragEnd}
-          style={{ left: "50%", transform: "translateX(-50%)" }}
-          className="fixed z-50 w-full max-w-xl p-0 overflow-hidden max-h-[100vh] sm:max-h-[92vh] h-[100vh] sm:h-auto rounded-none sm:rounded-3xl border-0 shadow-2xl bg-transparent flex flex-col gap-0 top-auto bottom-0 data-[state=open]:animate-dish-slide-up data-[state=closed]:animate-none touch-pan-y"
+          style={{ left: "50%", transform: "translate3d(-50%, 0, 0)" }}
+          className="fixed z-50 w-full max-w-xl p-0 overflow-hidden max-h-[100vh] sm:max-h-[92vh] h-[100vh] sm:h-auto rounded-none sm:rounded-3xl border-0 shadow-2xl bg-transparent flex flex-col gap-0 top-auto bottom-0 data-[state=open]:animate-dish-slide-up data-[state=closed]:animate-none touch-pan-y will-change-transform"
         >
         {renderDish && (() => {
           const activeDish = renderDish;
