@@ -543,10 +543,16 @@ function CheckoutPage() {
           onClick={submit}
           disabled={busy}
           className={`w-full font-bold rounded-full py-6 text-base text-white ${
-            method === "bkash" ? "bg-[#E2136E] hover:bg-[#c5105f]" : "bg-cocoa hover:bg-leaf"
+            method === "bkash" ? "bg-[#E2136E] hover:bg-[#c5105f]" : method === "ssl" ? "bg-leaf hover:bg-leaf/90" : "bg-cocoa hover:bg-leaf"
           }`}
         >
-          {busy ? "Placing order…" : method === "cod" ? `Confirm & place order · ৳${grand}` : `Confirm payment · ৳${grand}`}
+          {busy
+            ? method === "ssl" ? "Redirecting to gateway…" : "Placing order…"
+            : method === "cod"
+              ? `Confirm & place order · ৳${grand}`
+              : method === "ssl"
+                ? `Pay online · ৳${grand}`
+                : `Confirm payment · ৳${grand}`}
         </Button>
       </div>
     </div>
