@@ -313,6 +313,42 @@ export type Database = {
         }
         Relationships: []
       }
+      dish_offers: {
+        Row: {
+          active: boolean
+          chef_id: string
+          created_at: string
+          dish_id: string
+          expires_at: string
+          id: string
+          offer_price: number
+          original_price: number
+          starts_at: string
+        }
+        Insert: {
+          active?: boolean
+          chef_id: string
+          created_at?: string
+          dish_id: string
+          expires_at: string
+          id?: string
+          offer_price: number
+          original_price: number
+          starts_at?: string
+        }
+        Update: {
+          active?: boolean
+          chef_id?: string
+          created_at?: string
+          dish_id?: string
+          expires_at?: string
+          id?: string
+          offer_price?: number
+          original_price?: number
+          starts_at?: string
+        }
+        Relationships: []
+      }
       dishes: {
         Row: {
           allergens: string[]
