@@ -3,6 +3,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { computeQuote, type Quote } from "./delivery-pricing";
 import { getRoute, haversineKm } from "./routing";
+import { coordsForArea } from "./zones";
 
 export const quoteDelivery = createServerFn({ method: "POST" })
   .inputValidator(
@@ -16,20 +17,32 @@ export const quoteDelivery = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Quote> => {
     const { data: chef } = await supabaseAdmin
       .from("chefs")
-      .select("lat, lng")
+      .select("lat, lng, area")
       .eq("id", data.chefId)
       .maybeSingle();
 
-    const chefLat = chef?.lat != null ? Number(chef.lat) : null;
-    const chefLng = chef?.lng != null ? Number(chef.lng) : null;
+    let chefLat = chef?.lat != null ? Number(chef.lat) : null;
+    let chefLng = chef?.lng != null ? Number(chef.lng) : null;
+
+    // Fallback: derive coordinates from chef's area when lat/lng missing
     if (chefLat == null || chefLng == null) {
-      // No chef coords — assume a 3km hyperlocal default so options still appear.
-      return computeQuote(3, data.orderValue);
+      const fallback = coordsForArea(chef?.area ?? null);
+      if (fallback) {
+        chefLat = fallback[0];
+        chefLng = fallback[1];
+      }
+    }
+
+    if (chefLat == null || chefLng == null) {
+      // Truly unknown chef location → mark out of range so customer is warned.
+      return { expectedKm: 0, options: [], outOfRange: true };
     }
 
     const from: [number, number] = [chefLat, chefLng];
     const to: [number, number] = [data.customerLat, data.customerLng];
     const route = await getRoute(from, to);
-    const km = route?.distanceKm ?? haversineKm(from, to);
-    return computeQuote(km, data.orderValue);
+    // Prefer real OSRM road distance + duration over straight-line.
+    const km = route?.distanceKm ?? haversineKm(from, to) * 1.3; // 1.3 = road-vs-crow correction
+    const driveMin = route?.durationMin ?? null;
+    return computeQuote(km, data.orderValue, undefined, driveMin);
   });
