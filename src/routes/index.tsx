@@ -478,7 +478,9 @@ function Index() {
       return;
     }
     if (!requireAuth()) return;
-    ctxAddToCart(d, qty);
+    // If the dish has an active offer, charge the discounted price
+    const effective = d.offer ? { ...d, price: d.offer.offer_price } : d;
+    ctxAddToCart(effective, qty);
   };
 
   const handleToggleFav = async (dishId: string) => {
