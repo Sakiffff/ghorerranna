@@ -29,6 +29,7 @@ import { DemandHeatmap } from "@/components/demand-heatmap";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { AdminShiftsCard } from "@/components/admin-shifts-card";
 import { AdminDeliveryPricing } from "@/components/admin-delivery-pricing";
+import { AdminFinanceDashboard } from "@/components/admin-finance";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -143,9 +144,10 @@ function AdminPage() {
       </header>
 
       <main className="max-w-7xl mx-auto p-4">
-        <Tabs defaultValue="payouts">
+        <Tabs defaultValue="finance">
           <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
-            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-10 sm:w-full sm:max-w-6xl">
+            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-11 sm:w-full sm:max-w-6xl">
+              <TabsTrigger value="finance">Finance</TabsTrigger>
               <TabsTrigger value="payouts">Payouts</TabsTrigger>
               <TabsTrigger value="chefs">Chefs</TabsTrigger>
               <TabsTrigger value="dishes">Dishes</TabsTrigger>
@@ -159,6 +161,9 @@ function AdminPage() {
             </TabsList>
           </div>
 
+          <TabsContent value="finance" className="mt-4">
+            <AdminFinanceDashboard />
+          </TabsContent>
           <TabsContent value="payouts" className="mt-4">
             <PayoutsTab adminId={user.id} />
           </TabsContent>
