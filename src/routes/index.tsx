@@ -52,6 +52,9 @@ import {
   Bike,
   ShoppingCart,
   Loader2,
+  Camera,
+  Wallet,
+  Rocket,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
@@ -3083,8 +3086,8 @@ function ChefSignupDialog({
         <div className="relative shrink-0 px-5 sm:px-7 pt-6 pb-5 bg-gradient-to-br from-mango/25 via-cream to-leaf/15 border-b border-border">
           <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-mango/20 blur-3xl pointer-events-none" />
           <div className="relative flex items-start gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-cocoa text-cream grid place-items-center text-2xl shrink-0 shadow-lg">
-              👩‍🍳
+            <div className="w-12 h-12 rounded-2xl bg-cocoa text-cream grid place-items-center shrink-0 shadow-lg">
+              <ChefHat className="w-6 h-6" />
             </div>
             <div className="flex-1 min-w-0">
               <DialogHeader className="space-y-1 text-left">
@@ -3100,10 +3103,10 @@ function ChefSignupDialog({
                   <span className="w-1.5 h-1.5 rounded-full bg-leaf" /> Free to list
                 </span>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-background/80 border border-border text-cocoa font-semibold">
-                  ⏱ ~5 min
+                  <Clock className="w-3 h-3" /> ~5 min
                 </span>
                 <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-background/80 border border-border text-cocoa font-semibold">
-                  💰 Keep what you earn
+                  <Wallet className="w-3 h-3" /> Keep what you earn
                 </span>
               </div>
             </div>
@@ -3124,7 +3127,7 @@ function ChefSignupDialog({
 
             <label className="flex items-center gap-3 sm:gap-4 cursor-pointer rounded-2xl border-2 border-dashed border-border bg-cream/60 p-3 sm:p-4 hover:border-leaf hover:bg-cream transition">
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-background border border-border overflow-hidden grid place-items-center shrink-0">
-                {photoPreview ? <img src={photoPreview} alt="Kitchen" className="w-full h-full object-cover" /> : <span className="text-2xl sm:text-3xl">📸</span>}
+                {photoPreview ? <img src={photoPreview} alt="Kitchen" className="w-full h-full object-cover" /> : <Camera className="w-7 h-7 sm:w-8 sm:h-8 text-muted-foreground" />}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="font-bold text-cocoa text-sm sm:text-base truncate">{photoPreview ? "Change kitchen photo" : "Add a photo of you or your kitchen"}</div>
@@ -3161,13 +3164,13 @@ function ChefSignupDialog({
               </div>
               <div className="sm:col-span-2">
                 <Label htmlFor="bio">A short note about your cooking (optional)</Label>
-                <Textarea id="bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} rows={2} placeholder="e.g. 20 years cooking biriyani for my family — now sharing it with you ❤️" />
+                <Textarea id="bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} rows={2} placeholder="e.g. 20 years cooking biriyani for my family — now sharing it with you" />
               </div>
             </div>
 
             <div className="rounded-2xl border border-border bg-gradient-to-br from-cream to-cream/40 p-3 sm:p-4 space-y-3">
               <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-xl bg-mango/20 grid place-items-center text-base shrink-0">📍</span>
+                <span className="w-8 h-8 rounded-xl bg-mango/20 grid place-items-center shrink-0"><MapPin className="w-4 h-4 text-cocoa" /></span>
                 <div className="min-w-0">
                   <div className="font-display font-bold text-cocoa text-sm">Pin your kitchen <span className="text-destructive">*</span></div>
                   <div className="text-[11px] text-muted-foreground">Riders use this exact spot — accuracy = faster, cheaper deliveries.</div>
@@ -3178,7 +3181,7 @@ function ChefSignupDialog({
 
             <div className="rounded-2xl border border-border bg-gradient-to-br from-cream to-cream/40 p-3 sm:p-4 space-y-3">
               <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-xl bg-mango/20 grid place-items-center text-base shrink-0">🕒</span>
+                <span className="w-8 h-8 rounded-xl bg-mango/20 grid place-items-center shrink-0"><Clock className="w-4 h-4 text-cocoa" /></span>
                 <div className="min-w-0">
                   <div className="font-display font-bold text-cocoa text-sm">Kitchen hours <span className="font-normal text-muted-foreground text-[11px]">(Asia/Dhaka)</span></div>
                   <div className="text-[11px] text-muted-foreground">When you're open & by when to order today.</div>
@@ -3243,7 +3246,10 @@ function ChefSignupDialog({
                     ) : (
                       <div className="aspect-[16/10] rounded-xl border-2 border-dashed border-leaf bg-background grid place-items-center hover:bg-leaf/5 transition">
                         <div className="text-center px-4">
-                          <div className="text-4xl mb-2">🍲📸</div>
+                          <div className="flex items-center justify-center gap-2 mb-2 text-leaf">
+                            <Utensils className="w-7 h-7" />
+                            <Camera className="w-7 h-7" />
+                          </div>
                           <div className="font-bold text-cocoa">Add a photo of this dish</div>
                           <div className="text-xs text-muted-foreground mt-1">Tap to upload from your phone</div>
                         </div>
@@ -3373,9 +3379,9 @@ function ChefSignupDialog({
                                 else n.add(t);
                                 updateMenu(i, { dietary: n });
                               }}
-                              className={`text-[10px] font-bold px-2 py-1 rounded-full border ${on ? "bg-leaf text-cream border-leaf" : "bg-background border-border text-muted-foreground"}`}
+                              className={`text-[10px] font-bold px-2 py-1 rounded-full border inline-flex items-center gap-1 ${on ? "bg-leaf text-cream border-leaf" : "bg-background border-border text-muted-foreground"}`}
                             >
-                              {on ? "✓ " : ""}
+                              {on ? <Check className="w-3 h-3" /> : null}
                               {t}
                             </button>
                           );
@@ -3401,7 +3407,7 @@ function ChefSignupDialog({
             disabled={busy}
             className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-5 sm:py-6 text-sm sm:text-base shadow-lg shadow-cocoa/20 transition-transform hover:scale-[1.01] disabled:hover:scale-100"
           >
-            {busy ? "Publishing your kitchen…" : "🚀 Publish my kitchen & start earning"}
+            {busy ? "Publishing your kitchen…" : (<><Rocket className="w-4 h-4 mr-2 inline-block" />Publish my kitchen & start earning</>)}
           </Button>
           <p className="text-[10px] sm:text-[11px] text-muted-foreground text-center mt-2">
             By publishing, you agree to keep your menu accurate & cook with care.
