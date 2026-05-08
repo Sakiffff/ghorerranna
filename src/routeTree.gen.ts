@@ -25,6 +25,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiPublicSslczSuccessRouteImport } from './routes/api/public/sslcz/success'
+import { Route as ApiPublicSslczFailRouteImport } from './routes/api/public/sslcz/fail'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -106,6 +107,11 @@ const ApiPublicSslczSuccessRoute = ApiPublicSslczSuccessRouteImport.update({
   path: '/api/public/sslcz/success',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSslczFailRoute = ApiPublicSslczFailRouteImport.update({
+  id: '/api/public/sslcz/fail',
+  path: '/api/public/sslcz/fail',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/refund-policy': typeof RefundPolicyRoute
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
+  '/api/public/sslcz/fail': typeof ApiPublicSslczFailRoute
   '/api/public/sslcz/success': typeof ApiPublicSslczSuccessRoute
 }
 export interface FileRoutesByTo {
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/refund-policy': typeof RefundPolicyRoute
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
+  '/api/public/sslcz/fail': typeof ApiPublicSslczFailRoute
   '/api/public/sslcz/success': typeof ApiPublicSslczSuccessRoute
 }
 export interface FileRoutesById {
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/refund-policy': typeof RefundPolicyRoute
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
+  '/api/public/sslcz/fail': typeof ApiPublicSslczFailRoute
   '/api/public/sslcz/success': typeof ApiPublicSslczSuccessRoute
 }
 export interface FileRouteTypes {
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/rider'
     | '/terms'
+    | '/api/public/sslcz/fail'
     | '/api/public/sslcz/success'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/rider'
     | '/terms'
+    | '/api/public/sslcz/fail'
     | '/api/public/sslcz/success'
   id:
     | '__root__'
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/rider'
     | '/terms'
+    | '/api/public/sslcz/fail'
     | '/api/public/sslcz/success'
   fileRoutesById: FileRoutesById
 }
@@ -235,6 +247,7 @@ export interface RootRouteChildren {
   RefundPolicyRoute: typeof RefundPolicyRoute
   RiderRoute: typeof RiderRoute
   TermsRoute: typeof TermsRoute
+  ApiPublicSslczFailRoute: typeof ApiPublicSslczFailRoute
   ApiPublicSslczSuccessRoute: typeof ApiPublicSslczSuccessRoute
 }
 
@@ -352,6 +365,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSslczSuccessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sslcz/fail': {
+      id: '/api/public/sslcz/fail'
+      path: '/api/public/sslcz/fail'
+      fullPath: '/api/public/sslcz/fail'
+      preLoaderRoute: typeof ApiPublicSslczFailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -371,6 +391,7 @@ const rootRouteChildren: RootRouteChildren = {
   RefundPolicyRoute: RefundPolicyRoute,
   RiderRoute: RiderRoute,
   TermsRoute: TermsRoute,
+  ApiPublicSslczFailRoute: ApiPublicSslczFailRoute,
   ApiPublicSslczSuccessRoute: ApiPublicSslczSuccessRoute,
 }
 export const routeTree = rootRouteImport
