@@ -153,12 +153,12 @@ export function AccountPanel({
           <div className="space-y-1">
             <Row icon={<Pencil className="w-4 h-4" />} label="Edit name" onClick={openEdit} />
             {isChef ? (
-              onOpenChefDash && <Row icon={<ChefHat className="w-4 h-4" />} label="Chef dashboard" sub="Manage your kitchen & orders" onClick={onOpenChefDash} />
+              onOpenChefDash && <Row icon={<ChefHat className="w-4 h-4" />} label="Chef dashboard" sub="Manage your kitchen & orders" onClick={onOpenChefDash} badge={chefPendingCount} />
             ) : (
               onBecomeChef && <Row icon={<ChefHat className="w-4 h-4" />} label="Become a Home Chef" sub="List your kitchen on Ghorer Ranna" highlight onClick={onBecomeChef} />
             )}
             {isRider && onOpenRiderDash && (
-              <Row icon={<Bike className="w-4 h-4" />} label="Rider dashboard" sub="View jobs, earnings & shifts" onClick={onOpenRiderDash} />
+              <Row icon={<Bike className="w-4 h-4" />} label="Rider dashboard" sub="View jobs, earnings & shifts" onClick={onOpenRiderDash} badge={riderAvailableCount} />
             )}
             <Row icon={<BadgeCheck className="w-4 h-4" />} label="Notifications" sub={unread > 0 ? `${unread} unread` : "All caught up"} onClick={() => { setTab("notifications"); markAllRead(); }} />
             <div className="pt-1 px-2"><EnablePushButton /></div>
