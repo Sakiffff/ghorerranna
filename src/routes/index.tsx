@@ -2252,7 +2252,7 @@ function DishDialog({
 
   return (
     <Dialog
-      open={!!dish}
+      open={!!renderDish}
       onOpenChange={(o) => {
         if (!o) closeSmoothly();
       }}
@@ -2267,23 +2267,24 @@ function DishDialog({
           style={{ left: "50%", transform: "translateX(-50%)" }}
           className="fixed z-50 w-full max-w-xl p-0 overflow-hidden max-h-[100vh] sm:max-h-[92vh] h-[100vh] sm:h-auto rounded-none sm:rounded-3xl border-0 shadow-2xl bg-transparent flex flex-col gap-0 top-auto bottom-0 data-[state=open]:animate-dish-slide-up data-[state=closed]:animate-none touch-pan-y"
         >
-        {dish && (() => {
-          const av = getAvailability(dish.chef);
+        {renderDish && (() => {
+          const activeDish = renderDish;
+          const av = getAvailability(activeDish.chef);
           const closed = av.state === "closed" || av.state === "cutoff_passed";
-          const longDesc = (dish.description ?? "").length > 140;
+          const longDesc = (activeDish.description ?? "").length > 140;
           return (
             <>
               {/* Hidden a11y header */}
               <DialogHeader className="sr-only">
-                <DialogTitle>{dish.name}</DialogTitle>
-                <DialogDescription>by {dish.chef.name}</DialogDescription>
+                <DialogTitle>{activeDish.name}</DialogTitle>
+                <DialogDescription>by {activeDish.chef.name}</DialogDescription>
               </DialogHeader>
 
               {/* Hero image (full bleed) */}
               <div className="relative h-[44vh] sm:h-[46vh] shrink-0 bg-cocoa">
                 <img
-                  src={dish.photo_url ?? FALLBACK_DISH_IMG}
-                  alt={dish.name}
+                  src={activeDish.photo_url ?? FALLBACK_DISH_IMG}
+                  alt={activeDish.name}
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 to-transparent pointer-events-none" />
