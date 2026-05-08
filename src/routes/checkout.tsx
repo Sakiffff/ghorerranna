@@ -262,6 +262,35 @@ function CheckoutPage() {
         perGroup[c.id] = { riderType: opt.type, fee: opt.fee, etaMin: opt.etaMin };
         if (opt.etaMin > expectedDurationMin) expectedDurationMin = opt.etaMin;
       }
+
+      if (method === "ssl") {
+        // Online payment via SSLCommerz — redirect to gateway.
+        const session = await createSslczSession({
+          data: {
+            customerName: name.trim(),
+            phone: phone.trim(),
+            location: locStr,
+            addressArea: area.trim(),
+            addressRoad: road.trim(),
+            addressHouse: house.trim(),
+            addressLandmark: landmark.trim(),
+            addressLat: pin[0],
+            addressLng: pin[1],
+            deliveryFee: delivery,
+            expectedDurationMin,
+            expectedDistanceKm,
+            riderSelections: perGroup,
+            items: cart.map((c) => ({ dishId: c.dish.id, chefId: c.chef.id, qty: c.qty })),
+            origin: window.location.origin,
+          },
+        });
+        // Cart will be cleared after successful payment via /orders page; clear now to avoid duplicate orders.
+        placedRef.current = true;
+        clear();
+        window.location.href = session.gatewayUrl;
+        return;
+      }
+
       await placeOrder({
         customerId: user.id,
         customerName: name.trim(),
