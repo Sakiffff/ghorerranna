@@ -1,0 +1,356 @@
+import { useEffect, useState, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { toast } from "sonner";
+import { Wallet, CheckCircle2, XCircle, Clock, DollarSign } from "lucide-react";
+
+type PendingOrder = {
+  id: string;
+  customer_name: string;
+  total: number;
+  delivery_fee: number;
+  platform_fee: number;
+  bkash_trx_id: string | null;
+  bkash_sender_number: string | null;
+  payment_status: string;
+  payment_submitted_at: string | null;
+  created_at: string;
+};
+
+type OrderGroup = {
+  id: string;
+  order_id: string;
+  chef_id: string;
+  rider_id: string | null;
+  subtotal: number;
+  chef_earning: number;
+  rider_earning: number;
+  status: string;
+  updated_at: string;
+  chefs: { name: string } | null;
+  riders: { name: string } | null;
+  orders: { customer_name: string; total: number; delivery_fee: number; payment_status: string };
+};
+
+function startOfWeek(): Date {
+  const d = new Date();
+  const day = d.getDay();
+  const diff = (day + 6) % 7;
+  d.setDate(d.getDate() - diff);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+function StatusBadge({ status }: { status: string }) {
+  if (status === "paid")
+    return <Badge className="bg-green-600 hover:bg-green-700 text-white">Paid</Badge>;
+  if (status === "rejected") return <Badge variant="destructive">Rejected</Badge>;
+  return <Badge className="bg-yellow-500 hover:bg-yellow-600 text-white">Pending</Badge>;
+}
+
+export function AdminFinanceDashboard() {
+  const { user } = useAuth();
+  const [pending, setPending] = useState<PendingOrder[]>([]);
+  const [groups, setGroups] = useState<OrderGroup[]>([]);
+  const [bkash, setBkash] = useState("");
+  const [savingBkash, setSavingBkash] = useState(false);
+  const [edits, setEdits] = useState<Record<string, { chef: string; rider: string }>>({});
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const [{ data: pend }, { data: gs }, { data: cfg }] = await Promise.all([
+      supabase
+        .from("orders")
+        .select("id, customer_name, total, delivery_fee, platform_fee, bkash_trx_id, bkash_sender_number, payment_status, payment_submitted_at, created_at")
+        .eq("payment_status", "pending")
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("order_groups")
+        .select("id, order_id, chef_id, rider_id, subtotal, chef_earning, rider_earning, status, updated_at, chefs(name), riders(name), orders!inner(customer_name, total, delivery_fee, payment_status)")
+        .eq("orders.payment_status", "paid")
+        .order("updated_at", { ascending: false })
+        .limit(100),
+      supabase.from("admin_finance_config").select("platform_bkash_number").maybeSingle(),
+    ]);
+    setPending((pend ?? []) as PendingOrder[]);
+    setGroups((gs ?? []) as unknown as OrderGroup[]);
+    if (cfg?.platform_bkash_number) setBkash(cfg.platform_bkash_number);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    load();
+    const ch = supabase
+      .channel("admin-finance")
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "order_groups" }, () => load())
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [load]);
+
+  const verify = async (id: string, status: "paid" | "rejected") => {
+    const { error } = await supabase
+      .from("orders")
+      .update({
+        payment_status: status,
+        payment_verified_at: new Date().toISOString(),
+        payment_verified_by: user?.id ?? null,
+      })
+      .eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success(status === "paid" ? "Payment marked as paid" : "Payment rejected");
+    load();
+  };
+
+  const saveBkash = async () => {
+    if (!/^01[0-9]{9}$/.test(bkash.trim())) return toast.error("Invalid bKash number");
+    setSavingBkash(true);
+    const { error } = await supabase
+      .from("admin_finance_config")
+      .update({ platform_bkash_number: bkash.trim() })
+      .eq("id", true);
+    setSavingBkash(false);
+    if (error) return toast.error(error.message);
+    toast.success("Platform bKash number updated");
+  };
+
+  const saveEarnings = async (g: OrderGroup) => {
+    const e = edits[g.id];
+    const chef = Number(e?.chef ?? g.chef_earning);
+    const rider = Number(e?.rider ?? g.rider_earning);
+    const { error } = await supabase
+      .from("order_groups")
+      .update({ chef_earning: chef, rider_earning: rider })
+      .eq("id", g.id);
+    if (error) return toast.error(error.message);
+    toast.success("Earnings saved");
+    setEdits((s) => {
+      const n = { ...s };
+      delete n[g.id];
+      return n;
+    });
+    load();
+  };
+
+  // Weekly aggregates
+  const weekStart = startOfWeek();
+  const weekly = groups.filter((g) => new Date(g.updated_at) >= weekStart);
+  const chefTotals = new Map<string, { name: string; total: number; orders: number }>();
+  const riderTotals = new Map<string, { name: string; total: number; orders: number }>();
+  let platformProfit = 0;
+  let totalOrderValue = 0;
+  for (const g of weekly) {
+    totalOrderValue += g.orders.total;
+    const chefName = g.chefs?.name ?? "—";
+    const ct = chefTotals.get(g.chef_id) ?? { name: chefName, total: 0, orders: 0 };
+    ct.total += g.chef_earning;
+    ct.orders += 1;
+    chefTotals.set(g.chef_id, ct);
+    if (g.rider_id) {
+      const riderName = g.riders?.name ?? "—";
+      const rt = riderTotals.get(g.rider_id) ?? { name: riderName, total: 0, orders: 0 };
+      rt.total += g.rider_earning;
+      rt.orders += 1;
+      riderTotals.set(g.rider_id, rt);
+    }
+    platformProfit += g.subtotal - g.chef_earning + (g.orders.delivery_fee - g.rider_earning);
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* KPIs */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <Card className="p-4">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground"><Clock className="w-3.5 h-3.5" />Pending payments</div>
+          <div className="text-2xl font-black text-yellow-600 mt-1">{pending.length}</div>
+        </Card>
+        <Card className="p-4">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground"><DollarSign className="w-3.5 h-3.5" />Week revenue</div>
+          <div className="text-2xl font-black mt-1">৳{totalOrderValue}</div>
+        </Card>
+        <Card className="p-4">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground"><Wallet className="w-3.5 h-3.5" />Week platform profit</div>
+          <div className="text-2xl font-black text-green-600 mt-1">৳{platformProfit}</div>
+        </Card>
+        <Card className="p-4">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground"><CheckCircle2 className="w-3.5 h-3.5" />Paid groups (week)</div>
+          <div className="text-2xl font-black mt-1">{weekly.length}</div>
+        </Card>
+      </div>
+
+      {/* Settings */}
+      <Card className="p-4 space-y-3">
+        <h3 className="font-display font-bold">Platform bKash number</h3>
+        <p className="text-xs text-muted-foreground">Customers will be shown this number at checkout to send money to.</p>
+        <div className="flex gap-2 items-end">
+          <div className="flex-1">
+            <Label className="text-xs">bKash number (Personal/Merchant)</Label>
+            <Input value={bkash} onChange={(e) => setBkash(e.target.value)} placeholder="01XXXXXXXXX" inputMode="numeric" maxLength={11} />
+          </div>
+          <Button onClick={saveBkash} disabled={savingBkash}>{savingBkash ? "Saving…" : "Save"}</Button>
+        </div>
+      </Card>
+
+      <Tabs defaultValue="pending">
+        <TabsList>
+          <TabsTrigger value="pending">Pending payments ({pending.length})</TabsTrigger>
+          <TabsTrigger value="earnings">Weekly earnings</TabsTrigger>
+          <TabsTrigger value="orders">All paid groups</TabsTrigger>
+        </TabsList>
+
+        {/* Pending payments */}
+        <TabsContent value="pending" className="mt-3">
+          <Card className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Submitted</TableHead>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Sender #</TableHead>
+                  <TableHead>TrxID</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {loading && <TableRow><TableCell colSpan={6} className="text-center py-6 text-muted-foreground">Loading…</TableCell></TableRow>}
+                {!loading && pending.length === 0 && (
+                  <TableRow><TableCell colSpan={6} className="text-center py-6 text-muted-foreground">No pending payments</TableCell></TableRow>
+                )}
+                {pending.map((p) => {
+                  const total = p.total + p.delivery_fee + p.platform_fee;
+                  return (
+                    <TableRow key={p.id}>
+                      <TableCell className="text-xs whitespace-nowrap">{new Date(p.payment_submitted_at ?? p.created_at).toLocaleString()}</TableCell>
+                      <TableCell className="font-medium">{p.customer_name}</TableCell>
+                      <TableCell className="font-bold">৳{total}</TableCell>
+                      <TableCell className="font-mono text-xs">{p.bkash_sender_number ?? "—"}</TableCell>
+                      <TableCell className="font-mono text-xs">{p.bkash_trx_id ?? "—"}</TableCell>
+                      <TableCell className="text-right space-x-2 whitespace-nowrap">
+                        <Button size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => verify(p.id, "paid")}>
+                          <CheckCircle2 className="w-3.5 h-3.5 mr-1" />Mark paid
+                        </Button>
+                        <Button size="sm" variant="destructive" onClick={() => verify(p.id, "rejected")}>
+                          <XCircle className="w-3.5 h-3.5 mr-1" />Reject
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </Card>
+        </TabsContent>
+
+        {/* Weekly earnings summary */}
+        <TabsContent value="earnings" className="mt-3 space-y-4">
+          <Card className="p-4">
+            <h3 className="font-display font-bold mb-3">Chef earnings (this week)</h3>
+            <Table>
+              <TableHeader>
+                <TableRow><TableHead>Chef</TableHead><TableHead>Orders</TableHead><TableHead className="text-right">Earnings</TableHead></TableRow>
+              </TableHeader>
+              <TableBody>
+                {Array.from(chefTotals.entries()).map(([id, t]) => (
+                  <TableRow key={id}>
+                    <TableCell className="font-medium">{t.name}</TableCell>
+                    <TableCell>{t.orders}</TableCell>
+                    <TableCell className="text-right font-bold text-green-600">৳{t.total}</TableCell>
+                  </TableRow>
+                ))}
+                {chefTotals.size === 0 && <TableRow><TableCell colSpan={3} className="text-center py-4 text-muted-foreground">No paid orders this week</TableCell></TableRow>}
+              </TableBody>
+            </Table>
+          </Card>
+
+          <Card className="p-4">
+            <h3 className="font-display font-bold mb-3">Rider earnings (this week)</h3>
+            <Table>
+              <TableHeader>
+                <TableRow><TableHead>Rider</TableHead><TableHead>Deliveries</TableHead><TableHead className="text-right">Earnings</TableHead></TableRow>
+              </TableHeader>
+              <TableBody>
+                {Array.from(riderTotals.entries()).map(([id, t]) => (
+                  <TableRow key={id}>
+                    <TableCell className="font-medium">{t.name}</TableCell>
+                    <TableCell>{t.orders}</TableCell>
+                    <TableCell className="text-right font-bold text-green-600">৳{t.total}</TableCell>
+                  </TableRow>
+                ))}
+                {riderTotals.size === 0 && <TableRow><TableCell colSpan={3} className="text-center py-4 text-muted-foreground">No deliveries this week</TableCell></TableRow>}
+              </TableBody>
+            </Table>
+          </Card>
+        </TabsContent>
+
+        {/* Per-order earning editor */}
+        <TabsContent value="orders" className="mt-3">
+          <Card className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Chef</TableHead>
+                  <TableHead>Rider</TableHead>
+                  <TableHead>Subtotal</TableHead>
+                  <TableHead>Chef ৳</TableHead>
+                  <TableHead>Rider ৳</TableHead>
+                  <TableHead></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {groups.map((g) => {
+                  const e = edits[g.id];
+                  return (
+                    <TableRow key={g.id}>
+                      <TableCell className="text-xs whitespace-nowrap">{new Date(g.updated_at).toLocaleDateString()}</TableCell>
+                      <TableCell>{g.orders.customer_name}</TableCell>
+                      <TableCell>{g.chefs?.name ?? "—"}</TableCell>
+                      <TableCell>{g.riders?.name ?? "—"}</TableCell>
+                      <TableCell>৳{g.subtotal}</TableCell>
+                      <TableCell>
+                        <Input
+                          className="w-20 h-8"
+                          type="number"
+                          value={e?.chef ?? String(g.chef_earning)}
+                          onChange={(ev) => setEdits((s) => ({ ...s, [g.id]: { chef: ev.target.value, rider: e?.rider ?? String(g.rider_earning) } }))}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Input
+                          className="w-20 h-8"
+                          type="number"
+                          value={e?.rider ?? String(g.rider_earning)}
+                          onChange={(ev) => setEdits((s) => ({ ...s, [g.id]: { chef: e?.chef ?? String(g.chef_earning), rider: ev.target.value } }))}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        {e && <Button size="sm" onClick={() => saveEarnings(g)}>Save</Button>}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+                {groups.length === 0 && (
+                  <TableRow><TableCell colSpan={8} className="text-center py-6 text-muted-foreground">No paid orders yet</TableCell></TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </Card>
+          <p className="text-xs text-muted-foreground mt-2">Tip: defaults can stay 0; assign chef + rider earnings here, then mark weekly payouts paid in the Payouts tab.</p>
+          <div className="text-xs text-muted-foreground mt-1">Status: <StatusBadge status="paid" /></div>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
