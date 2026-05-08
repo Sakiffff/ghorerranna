@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { coordsForArea } from "@/lib/zones";
 import { PremiumMap } from "@/components/premium-map";
@@ -112,10 +113,28 @@ export function LiveTrackingSheet({
   const currentIdx = ORDER_FLOW.indexOf(group.status);
   const isDelivered = group.status === "Delivered";
 
-  return (
-    <div className="fixed inset-0 z-[80] bg-black/60 animate-fade-in" onClick={onClose}>
+  // Lock background scroll while open
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
+  const stopTouch = (e: React.TouchEvent) => e.stopPropagation();
+
+  const sheet = (
+    <div
+      className="fixed inset-0 z-[80] bg-black/60 animate-fade-in"
+      onClick={onClose}
+      onTouchStart={stopTouch}
+      onTouchMove={stopTouch}
+      onTouchEnd={stopTouch}
+    >
       <div
-        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-xl bg-cream rounded-t-3xl shadow-2xl max-h-[92vh] overflow-y-auto animate-dish-slide-up"
+        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-xl bg-cream rounded-t-3xl shadow-2xl max-h-[92vh] overflow-y-auto animate-dish-slide-up overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -335,4 +354,7 @@ export function LiveTrackingSheet({
       </div>
     </div>
   );
+
+  if (typeof document === "undefined") return sheet;
+  return createPortal(sheet, document.body);
 }
