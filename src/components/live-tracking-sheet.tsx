@@ -308,9 +308,29 @@ export function LiveTrackingSheet({
                 </li>
               ))}
             </ul>
-            <div className="border-t border-border mt-2 pt-2 flex justify-between text-sm">
-              <span className="font-semibold text-cocoa">Subtotal</span>
-              <span className="font-display font-black text-cocoa">৳{group.subtotal}</span>
+            <div className="border-t border-border mt-2 pt-2 space-y-1 text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Subtotal</span>
+                <span className="text-cocoa font-semibold">৳{group.subtotal}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Delivery fee</span>
+                <span className="text-cocoa font-semibold">৳{order.delivery_fee ?? 0}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Platform fee</span>
+                <span className="text-cocoa font-semibold">৳9</span>
+              </div>
+              {order.discount > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Discount</span>
+                  <span className="text-leaf font-semibold">-৳{order.discount}</span>
+                </div>
+              )}
+              <div className="border-t border-dashed border-border pt-2 flex justify-between items-center">
+                <span className="font-display font-black text-cocoa">Total paid</span>
+                <span className="font-display font-black text-primary text-lg">৳{order.total}</span>
+              </div>
             </div>
           </div>
 
