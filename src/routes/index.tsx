@@ -3103,10 +3103,10 @@ function ChefSignupDialog({
                   <span className="w-1.5 h-1.5 rounded-full bg-leaf" /> Free to list
                 </span>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-background/80 border border-border text-cocoa font-semibold">
-                  ⏱ ~5 min
+                  <Clock className="w-3 h-3" /> ~5 min
                 </span>
                 <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-background/80 border border-border text-cocoa font-semibold">
-                  💰 Keep what you earn
+                  <Wallet className="w-3 h-3" /> Keep what you earn
                 </span>
               </div>
             </div>
