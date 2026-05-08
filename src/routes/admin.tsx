@@ -29,6 +29,7 @@ import { DemandHeatmap } from "@/components/demand-heatmap";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { AdminShiftsCard } from "@/components/admin-shifts-card";
 import { AdminDeliveryPricing } from "@/components/admin-delivery-pricing";
+import { AdminFinanceDashboard } from "@/components/admin-finance";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
