@@ -2902,12 +2902,14 @@ function ChefSignupDialog({
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState("");
   const [menu, setMenu] = useState<MenuDraft[]>([emptyMenuItem()]);
+  const [pin, setPin] = useState<[number, number] | null>(null);
 
   const reset = () => {
     setForm({ name: "", bio: "", area: "", bkash: "", open_time: "10:00", close_time: "22:00", order_cutoff_time: "20:00" });
     setPhotoFile(null);
     setPhotoPreview("");
     setMenu([emptyMenuItem()]);
+    setPin(null);
   };
 
   const updateMenu = (i: number, patch: Partial<MenuDraft>) =>
