@@ -182,13 +182,34 @@ export function AccountPanel({
           <div className="space-y-2 px-2">
             {notifs.length === 0 ? (
               <div className="px-3 py-12 text-center text-sm text-muted-foreground">No notifications yet</div>
-            ) : notifs.map((n) => (
-              <div key={n.id} className={`px-3 py-2.5 rounded-xl border ${n.read ? "border-border bg-card" : "border-mango/40 bg-mango/10"}`}>
-                <div className="font-semibold text-sm text-cocoa">{n.title}</div>
-                {n.body && <div className="text-xs text-muted-foreground mt-0.5">{n.body}</div>}
-                <div className="text-[10px] text-muted-foreground mt-1">{new Date(n.created_at).toLocaleString()}</div>
-              </div>
-            ))}
+            ) : notifs.map((n) => {
+              const target = (n.link && n.link.startsWith("/") ? n.link : "/") as string;
+              const handleOpen = async () => {
+                if (!n.read && user?.id) {
+                  await supabase.from("notifications").update({ read: true }).eq("id", n.id);
+                  setNotifs((p) => p.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
+                }
+                navigate({ to: target as "/" });
+              };
+              return (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={handleOpen}
+                  className={`w-full text-left px-3 py-2.5 rounded-xl border transition active:scale-[0.99] hover:shadow-sm ${n.read ? "border-border bg-card hover:bg-cream/60" : "border-mango/40 bg-mango/10 hover:bg-mango/15"}`}
+                >
+                  <div className="flex items-start gap-2">
+                    {!n.read && <span className="mt-1.5 w-2 h-2 rounded-full bg-leaf shrink-0" aria-hidden />}
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-sm text-cocoa">{n.title}</div>
+                      {n.body && <div className="text-xs text-muted-foreground mt-0.5">{n.body}</div>}
+                      <div className="text-[10px] text-muted-foreground mt-1">{new Date(n.created_at).toLocaleString()}</div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground opacity-60 mt-0.5 shrink-0" />
+                  </div>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>
