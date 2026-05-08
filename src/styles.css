@@ -193,7 +193,7 @@
   --animate-name-jump: name-jump 4.5s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
   --animate-name-wave: name-wave 6s ease-in-out infinite;
   --animate-dish-slide-up: dish-slide-up 380ms cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-dish-slide-down: dish-slide-down 260ms cubic-bezier(0.4, 0, 1, 1);
+  --animate-dish-slide-down: dish-slide-down 340ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes dish-slide-up {
@@ -202,7 +202,7 @@
 }
 @keyframes dish-slide-down {
   from { transform: translate(-50%, 0); opacity: 1; }
-  to { transform: translate(-50%, 100%); opacity: 0; }
+  to { transform: translate(-50%, 100%); opacity: 1; }
 }
 
 /* Gentle, warm wavy motion — letters undulate like a calm breeze */
