@@ -3164,7 +3164,7 @@ function ChefSignupDialog({
               </div>
               <div className="sm:col-span-2">
                 <Label htmlFor="bio">A short note about your cooking (optional)</Label>
-                <Textarea id="bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} rows={2} placeholder="e.g. 20 years cooking biriyani for my family — now sharing it with you ❤️" />
+                <Textarea id="bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} rows={2} placeholder="e.g. 20 years cooking biriyani for my family — now sharing it with you" />
               </div>
             </div>
 
