@@ -545,6 +545,7 @@ export type PlaceOrderInput = {
   customerName: string;
   location: string;
   trxId: string;
+  bkashSenderNumber?: string;
   deliveryFee: number;
   deliveryMethod: "cod" | "bkash";
   phone: string;
