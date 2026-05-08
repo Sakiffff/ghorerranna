@@ -174,6 +174,7 @@ export function useCatalog() {
       .channel("catalog")
       .on("postgres_changes", { event: "*", schema: "public", table: "dishes" }, () => load())
       .on("postgres_changes", { event: "*", schema: "public", table: "chefs" }, () => load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "dish_offers" }, () => load())
       .subscribe();
     return () => {
       supabase.removeChannel(ch);
