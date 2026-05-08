@@ -507,6 +507,10 @@ export type PlaceOrderInput = {
   addressLng?: number | null;
   promoCode?: string | null;
   discount?: number;
+  expectedDurationMin?: number;
+  expectedDistanceKm?: number;
+  surgeMultiplier?: number;
+  weatherFee?: number;
   items: { dish: DishRow; chef: ChefRow; qty: number }[];
 };
 
@@ -532,6 +536,10 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string> {
       address_lng: input.addressLng ?? null,
       promo_code: input.promoCode ?? null,
       discount: input.discount ?? 0,
+      expected_duration_min: input.expectedDurationMin ?? null,
+      expected_distance_km: input.expectedDistanceKm ?? null,
+      surge_multiplier: input.surgeMultiplier ?? 1.0,
+      weather_fee: input.weatherFee ?? 0,
     })
     .select("id")
     .single();
