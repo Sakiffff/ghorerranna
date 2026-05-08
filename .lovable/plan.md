@@ -1,107 +1,91 @@
-## Goal
+## Smart Hyperlocal Delivery Pricing Engine
 
-Get **Ghorer Ranna** ready for a real public launch in Dhaka. Two parts:
-1. **Ship the missing operational features** (most importantly delivery rider tracking) so orders actually get to people.
-2. **Add the growth hooks** that turn a curious visitor into a signed-up, paying customer.
+Currently delivery is a flat ৳60 hardcoded in checkout. We'll replace it with an estimate-based, hyperlocal pricing engine that's cheap for nearby orders, fair to riders, and resistant to abuse.
 
----
+### 1. Pricing model (estimate-based, not actual time)
 
-## Part 1 — Launch-readiness features
+Customer-facing breakdown shown at checkout & in order summary:
+- **Delivery Fee** (base + distance/time band)
+- **Busy Hour Fee** (only when surge active)
+- **Rain Support Fee** (only when weather active)
 
-### A. Delivery rider system (priority)
+Internal calculation uses the **expected** route from OSRM (already integrated in `src/lib/routing.ts`) — never actual rider completion time, to prevent abuse.
 
-Right now an order goes Placed → Cooking → On the way → Delivered, but there is no "rider" entity. We need:
+**Base bands (by expected duration from chef → customer):**
+| Expected time | Base fee |
+|---|---|
+| ≤ 10 min (≤ ~2 km) | ৳20 |
+| 10–20 min | ৳30 |
+| 20–35 min | ৳38 |
+| 35–50 min | ৳48 (long-zone, soft-discouraged) |
+| > 50 min | rejected at checkout — "outside service area" |
 
-- New role `rider` in `app_role` enum + a `riders` table (name, phone, vehicle, photo, current_lat/lng, is_online, current_chef_area).
-- New columns on `order_groups`: `rider_id`, `picked_up_at`, `delivered_at`, `delivery_otp` (4-digit code customer reads to rider on handover).
-- **Rider app view** (`/rider`): list of nearby "Cooking" orders ready for pickup → accept → "Picked up" → "Delivered (enter OTP)".
-- **Customer side**: when status = "On the way", show rider name, photo, phone (call button), and a live ETA. Optional: live location pin on a small Leaflet/OpenStreetMap map (free, no API key).
-- **Chef side**: see which rider accepted, call button.
-- Realtime: extend the existing `order_groups` realtime channel so rider assignment updates push instantly.
+**Surge multiplier** (applied to base only): 1.0 / 1.1 / 1.2 / 1.3 max.
+**Weather fee** (flat add-on): light rain +৳10, medium +৳15, heavy +৳20.
 
-### B. Things that are missing or half-built
+### 2. Rider payout (separate from customer price)
 
-| Area | Gap | Fix |
-|---|---|---|
-| Auth | Only email/password. Most BD users won't verify email. | Add **Google sign-in** + **phone/OTP** sign-in. |
-| Address | Free-text only. Riders can't find houses. | Add proper address form: area dropdown, road/house, landmark, optional pin-on-map. Save to a `customer_addresses` table for reuse. |
-| Payment | bKash trx ID is typed manually with zero verification. | Either (a) keep manual but add admin "verify payment" queue, or (b) add Cash-on-Delivery option as default to remove friction. Recommend **adding COD** for launch — bKash trust is low when typed by hand. |
-| Order receipts | No email/SMS confirmation. | Send order-placed and out-for-delivery notifications via the auth-email infra (and later SMS). |
-| Search | Works on dish name only. | Add "near me" sort using chef area vs. customer area. |
-| Refunds / disputes | Disputes table exists but no customer UI. | Add "Report a problem" button on delivered orders → opens dispute form. |
-| Stock | `daily_stock` exists in DB but UI ignores it. | Decrement on order, hide dish when 0, show "Only 2 left today" badge. |
-| Chef onboarding | Anyone can become a chef instantly. | Require admin approval before `verified=true` and dishes go live. |
-| Legal | No T&Cs, privacy, refund policy. | Add 3 static routes: `/terms`, `/privacy`, `/refund-policy`. Required before asking for payment. |
-| Trust | No "About / How it works" depth, no FAQ. | Add `/about` and `/faq` pages. |
-| Mobile polish | Cart/orders sheets are good but nav cramped on mobile. | Add bottom tab bar on mobile (Home, Orders, Cart, Account). |
+Rider earns the full delivery fee + weather fee + surge delta + effort bonus based on **expected** time band:
+- 20–35 min expected → +৳10
+- 35–50 min expected → +৳20
 
-### C. QA pass before launch
+Actual completion time is logged but only triggers a small bonus if it's *faster* than expected (rewards efficiency, never slowness).
 
-- Sign up two test accounts (customer + chef + rider) end-to-end on a real phone.
-- Place an order, advance through every status, leave a review, file a dispute, resolve it as admin.
-- Test on slow 3G (Dhaka reality).
-- Check empty states: no chefs in your area, no orders, no favorites.
+### 3. Hyperlocal matching
 
----
+- `cooks` listing & home feed: sort chefs by distance from user's saved address (already have `chefs.lat/lng` and `customer_addresses.lat/lng`); soft-filter chefs > ~6 km away.
+- `broadcastJobToRiders` (in `src/lib/data.ts`): rank riders by haversine distance to chef and offer to nearest 3 first, then expand.
 
-## Part 2 — Make people *want* to sign up
+### 4. Admin controls (new table + admin UI tab)
 
-The current homepage is pretty but doesn't give visitors a reason to create an account *before* they want to order. Add these growth hooks:
+New table `delivery_pricing_config` (single row, admin-editable):
+- base fee bands (json)
+- surge tiers & cap
+- weather fees
+- nearby radius (km)
+- effort bonus thresholds
 
-### 1. Browse-without-signup, gate at the right moment
-Already works — keep it. **Only** require sign-in at "Add to cart" (current behavior is good). Don't gate browsing.
+Edited live from `/admin` → new "Delivery Pricing" card. Changes apply immediately (server reads on each quote).
 
-### 2. Signup incentive — "৳100 off your first order"
-- Add `promo_codes` table + `customer_promos` (user_id, code, used_at).
-- Auto-issue `WELCOME100` to every new signup.
-- Show a sticky banner: *"Sign up and get ৳100 off your first meal"* on the home page for logged-out users.
+### 5. Server function: `quoteDelivery`
 
-### 3. Referral program
-- Each user gets a referral code (`profiles.referral_code`). When a friend signs up + orders, both get ৳100 credit.
-- Add a "Refer a friend" card in the orders sheet with one-tap WhatsApp share (BD-native channel).
+`src/lib/delivery.functions.ts` — given `{chef_id, customer_lat, customer_lng}`:
+1. Fetch config + chef coords.
+2. Call OSRM for expected duration/distance.
+3. Detect current surge (time-of-day rule: lunch 12–2, dinner 7–10 = busy).
+4. Optional weather fetch (Open-Meteo, free, no key) for chef area.
+5. Return `{ base, surge, surgeMultiplier, weather, weatherLabel, total, expectedMin, etaText }`.
 
-### 4. Social proof on the landing page
-- Live count: *"237 home-cooked meals delivered this week"*.
-- Top 3 chef cards with photo, rating, signature dish ("This week's favorites").
-- Real review carousel pulled from the `reviews` table.
+Checkout calls this on mount & whenever pin changes; cart shows the live quote.
 
-### 5. Urgency / scarcity (honest)
-- *"Cooking starts at 11am — order by 10:30 for lunch"* countdown badge.
-- *"Only 4 portions left"* on dishes with low stock (uses the `daily_stock` field once we wire it).
+### 6. Batch deliveries (lightweight v1)
 
-### 6. Story-led hero
-The current hero is good. Add a 30-second story strip below it:
-*"Meet Rashida Apa — feeding her 3 kids by cooking your dinner"* with a photo and a "See her menu" button. Humans buy from humans, not from grids.
+When chef marks "Find riders", check for other `Cooking` groups from same chef heading to customers within 1.5 km of each other & offered in last 5 min. If matched, mark `batch_id` on both groups so a rider sees them as one combined job with a small +৳15 bonus per extra stop. (Schema-only foundation; UI can iterate later.)
 
-### 7. Onboarding email (uses Lovable Auth Emails)
-Welcome email after signup with their ৳100 code, top 5 chefs near them, and "complete your profile" CTA.
+### 7. Abuse prevention
 
-### 8. WhatsApp ordering shortcut
-Click-to-WhatsApp button: "Order via WhatsApp" — opens a chat to your support number with cart pre-filled. Many older customers in Dhaka prefer this.
+- Payout always derived from **expected** route stored at order placement (`expected_duration_min`, `expected_distance_km` columns on `orders`).
+- Actual delivery time only used to compute *speed bonus* (max +৳5 if ≥ 20% faster than expected).
+- Slow deliveries never increase payout.
 
-### 9. Chef-side growth
-Chefs are your supply. Add `/cooks` landing page: *"Earn ৳15,000–40,000/month from your kitchen. We handle delivery and payments."* with a signup form. Without supply, demand churns.
+### Files to add/edit
 
----
+**New:**
+- `src/lib/delivery.functions.ts` — `quoteDelivery` server fn + helpers
+- `src/lib/delivery-pricing.ts` — pure pricing math (shared)
+- `src/components/delivery-quote.tsx` — breakdown UI
+- `src/components/admin-delivery-pricing.tsx` — admin editor card
 
-## Suggested rollout order
+**Edit:**
+- `src/routes/checkout.tsx` — replace ৳60 with live quote
+- `src/components/cart-panel.tsx` — show live delivery estimate
+- `src/lib/data.ts` — `placeOrder` accepts expected route fields; `broadcastJobToRiders` ranks by distance
+- `src/routes/admin.tsx` — mount admin pricing card
 
-```text
-Week 1  → Rider system + COD payment + address form + admin chef approval
-Week 2  → Promo codes + welcome ৳100 + referral + onboarding email
-Week 3  → Stock + ETA + WhatsApp shortcut + legal pages + FAQ
-Week 4  → Mobile bottom-tab nav + chef story strip + live social proof + soft launch
-```
+**Migration:** add `delivery_pricing_config` table (singleton, admin RW, public read), add `expected_duration_min`, `expected_distance_km`, `surge_multiplier`, `weather_fee` columns to `orders`, add `batch_id` to `order_groups`.
 
----
+### Out of scope (keep for later)
 
-## What I'll build first if you approve
-
-A focused first batch (1 chat turn each):
-
-1. **Rider system end-to-end** (DB + rider route + customer/chef UI updates).
-2. **Cash-on-Delivery + structured address form**.
-3. **Welcome promo + referral code system**.
-4. **Legal pages + FAQ + admin chef-approval gate**.
-
-Approve and I'll start with rider tracking — it's the single biggest blocker to telling real people to sign up.
+- Real-time GPS-based traffic (OSRM doesn't expose traffic; we use time-of-day surge as proxy).
+- Map provider swap to Google/Mapbox (OSRM works fine for v1; routing layer is already abstracted in `src/lib/routing.ts`).
+- Full multi-stop route optimization beyond pairwise batching.

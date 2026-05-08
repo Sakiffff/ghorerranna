@@ -9,6 +9,9 @@ import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { placeOrder } from "@/lib/data";
 import { getAdminBkash } from "@/server/config.functions";
+import { quoteDelivery } from "@/lib/delivery.functions";
+import type { Quote } from "@/lib/delivery-pricing";
+import { DeliveryQuoteCard } from "@/components/delivery-quote";
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -71,9 +74,7 @@ function CheckoutPage() {
   const navigate = useNavigate();
   const { cart, cartTotal, clear } = useCart();
 
-  const delivery = cart.length > 0 ? 60 : 0;
   const platformFee = cart.length > 0 ? 9 : 0;
-  const grand = cartTotal + delivery + platformFee;
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -90,6 +91,45 @@ function CheckoutPage() {
   const [locating, setLocating] = useState(false);
   const seededRef = useRef(false);
   const placedRef = useRef(false);
+
+  // Per-chef quotes (sum to total delivery). Keyed by chef_id.
+  const [quotes, setQuotes] = useState<Record<string, Quote>>({});
+  const [quoteLoading, setQuoteLoading] = useState(false);
+
+  const uniqueChefs = useMemo(() => {
+    const m = new Map<string, { id: string }>();
+    for (const c of cart) m.set(c.chef.id, { id: c.chef.id });
+    return Array.from(m.values());
+  }, [cart]);
+
+  useEffect(() => {
+    if (!pin || uniqueChefs.length === 0) return;
+    let cancelled = false;
+    setQuoteLoading(true);
+    Promise.all(
+      uniqueChefs.map((c) =>
+        quoteDelivery({ data: { chefId: c.id, customerLat: pin[0], customerLng: pin[1] } })
+          .then((q) => [c.id, q] as const)
+          .catch(() => null),
+      ),
+    ).then((results) => {
+      if (cancelled) return;
+      const next: Record<string, Quote> = {};
+      for (const r of results) if (r) next[r[0]] = r[1];
+      setQuotes(next);
+      setQuoteLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pin, uniqueChefs]);
+
+  const delivery = useMemo(
+    () => Object.values(quotes).reduce((s, q) => s + (q?.outOfRange ? 0 : q.total), 0),
+    [quotes],
+  );
+  const hasOutOfRange = useMemo(() => Object.values(quotes).some((q) => q.outOfRange), [quotes]);
+  const grand = cartTotal + delivery + platformFee;
 
   // Empty cart guard — skip if we just placed the order (cart was cleared on success).
   useEffect(() => {
@@ -161,11 +201,19 @@ function CheckoutPage() {
     if (!house.trim()) return toast.error("House/flat is required");
     if (!road.trim()) return toast.error("Road number is required");
     if (!pin) return toast.error("Please pin your location on the map");
+    if (hasOutOfRange) return toast.error("One of your chefs is outside service range. Please choose a closer one.");
+    if (quoteLoading || Object.keys(quotes).length === 0) return toast.error("Calculating delivery — try again in a moment");
     if (method === "bkash" && trxId.trim().length < 6) return toast.error("Enter your bKash Transaction ID");
 
     setBusy(true);
     try {
       const locStr = `${house}, Road ${road}, ${area}${landmark ? " (" + landmark + ")" : ""} [${pin[0].toFixed(5)},${pin[1].toFixed(5)}]`;
+      // Aggregate expected route across all chef groups (worst-case = max time/dist) for storage.
+      const allQuotes = Object.values(quotes);
+      const expectedDurationMin = allQuotes.reduce((m, q) => Math.max(m, q.expectedMin), 0);
+      const expectedDistanceKm = allQuotes.reduce((m, q) => Math.max(m, q.expectedKm), 0);
+      const surgeMultiplier = allQuotes.reduce((m, q) => Math.max(m, q.surgeMultiplier), 1);
+      const weatherFee = allQuotes.reduce((m, q) => Math.max(m, q.weatherFee), 0);
       await placeOrder({
         customerId: user.id,
         customerName: name.trim(),
@@ -180,6 +228,10 @@ function CheckoutPage() {
         addressLandmark: landmark.trim(),
         addressLat: pin[0],
         addressLng: pin[1],
+        expectedDurationMin,
+        expectedDistanceKm,
+        surgeMultiplier,
+        weatherFee,
         items: cart.map((c) => ({ dish: c.dish, chef: c.chef, qty: c.qty })),
       });
       placedRef.current = true;
@@ -362,6 +414,15 @@ function CheckoutPage() {
           )}
         </section>
 
+        {/* Live delivery quote per chef */}
+        {pin && (
+          <section className="space-y-2">
+            {uniqueChefs.map((c) => (
+              <DeliveryQuoteCard key={c.id} quote={quotes[c.id] ?? null} loading={quoteLoading} />
+            ))}
+          </section>
+        )}
+
         {/* Totals */}
         <section className="bg-card rounded-2xl border border-border/60 shadow-sm p-4 space-y-1.5">
           <div className="flex justify-between text-sm">
@@ -370,7 +431,7 @@ function CheckoutPage() {
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">Delivery {method === "cod" ? "(pay rider)" : ""}</span>
-            <span className="font-semibold text-cocoa">৳{delivery}</span>
+            <span className="font-semibold text-cocoa">{pin ? `৳${delivery}` : "Pin location"}</span>
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">Platform fee</span>
