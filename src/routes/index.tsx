@@ -2156,6 +2156,7 @@ export function DishDialog({
   const [qty, setQty] = useState(1);
   const [descExpanded, setDescExpanded] = useState(false);
   const [renderDish, setRenderDish] = useState<DishWithChef | null>(dish);
+  const [, setNowTick] = useState(0);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const dragStartY = useRef<number | null>(null);
@@ -2173,6 +2174,14 @@ export function DishDialog({
       setRenderDish(null);
     }
   }, [dish]);
+  // Re-render exactly when the open dish's offer expires so the ribbon, banner
+  // and discounted price disappear in place without needing a reload.
+  useEffect(() => {
+    const exp = renderDish?.offer ? new Date(renderDish.offer.expires_at).getTime() : 0;
+    if (!exp || exp <= Date.now()) return;
+    const id = window.setTimeout(() => setNowTick((x) => x + 1), exp - Date.now() + 100);
+    return () => window.clearTimeout(id);
+  }, [renderDish]);
 
   const closeSmoothly = () => {
     if (closing.current) return;
