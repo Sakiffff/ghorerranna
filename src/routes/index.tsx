@@ -2182,11 +2182,21 @@ function DishDialog({
     dragging.current = false;
     const h = contentRef.current?.offsetHeight ?? window.innerHeight;
     if (dragLastY.current > Math.min(140, h * 0.22)) {
-      setTransform(h, true);
+      const el = contentRef.current;
+      if (el) {
+        el.style.transition = "transform 320ms cubic-bezier(0.22,1,0.36,1)";
+        el.style.transform = `translate(-50%, ${h}px)`;
+        // Suppress Radix's closing keyframe so it doesn't snap back & replay.
+        el.style.animation = "none";
+      }
       window.setTimeout(() => {
-        if (contentRef.current) contentRef.current.style.transform = "";
+        if (contentRef.current) {
+          contentRef.current.style.transform = "";
+          contentRef.current.style.animation = "";
+          contentRef.current.style.transition = "";
+        }
         onClose();
-      }, 220);
+      }, 300);
     } else {
       setTransform(0, true);
     }
