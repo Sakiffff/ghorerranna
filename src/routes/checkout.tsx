@@ -420,22 +420,65 @@ function CheckoutPage() {
           </div>
         </section>
 
-        {/* Payment — bKash only */}
+        {/* Payment — Manual bKash */}
         <section className="bg-card rounded-2xl border border-border/60 shadow-sm p-4 space-y-3">
-          <div className="font-display font-bold text-cocoa">Payment method</div>
-          <div className="rounded-2xl border-2 border-[#E2136E] bg-[#E2136E]/5 p-4 flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-[#E2136E] text-white font-display font-black flex items-center justify-center text-lg shrink-0">
-              bK
+          <div className="font-display font-bold text-cocoa">Pay with bKash</div>
+
+          <div className="rounded-2xl bg-[#E2136E] text-white p-4">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-white text-[#E2136E] font-display font-black flex items-center justify-center text-lg shrink-0">
+                bK
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-xs opacity-90 uppercase tracking-wider font-bold">Send Money to</div>
+                <div className="font-display font-black text-2xl tracking-wide">{adminBkash || "01XXXXXXXXX"}</div>
+              </div>
+              <button
+                type="button"
+                onClick={copy}
+                className="bg-white/20 hover:bg-white/30 rounded-full p-2 transition"
+                aria-label="Copy number"
+              >
+                {copied ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
+              </button>
             </div>
-            <div className="flex-1 min-w-0">
-              <div className="font-display font-bold text-[#E2136E] text-base">Pay with bKash</div>
-              <div className="text-xs text-muted-foreground">Fast & secure · Instant confirmation</div>
+            <div className="mt-3 bg-white/10 rounded-xl p-3 text-xs space-y-1">
+              <div className="font-bold">How to pay:</div>
+              <ol className="list-decimal list-inside space-y-0.5 opacity-90">
+                <li>Open bKash app → tap <b>Send Money</b></li>
+                <li>Send <b>৳{grand}</b> to <b>{adminBkash || "01XXXXXXXXX"}</b></li>
+                <li>Copy the TrxID from the confirmation SMS</li>
+                <li>Paste it below and submit your order</li>
+              </ol>
             </div>
-            <Check className="w-5 h-5 text-[#E2136E] shrink-0" />
           </div>
-          <p className="text-[11px] text-muted-foreground text-center">
-            You'll be redirected to bKash to complete payment securely.
-          </p>
+
+          <div>
+            <Label htmlFor="ck-sender" className="text-xs">Your bKash number (sender)</Label>
+            <Input
+              id="ck-sender"
+              value={senderNumber}
+              onChange={(e) => setSenderNumber(e.target.value)}
+              placeholder="01XXXXXXXXX"
+              inputMode="numeric"
+              maxLength={11}
+            />
+          </div>
+          <div>
+            <Label htmlFor="ck-trx" className="text-xs">bKash Transaction ID (TrxID)</Label>
+            <Input
+              id="ck-trx"
+              value={trxId}
+              onChange={(e) => setTrxId(e.target.value.toUpperCase())}
+              placeholder="e.g. 9A7B2K8X4Z"
+              maxLength={32}
+            />
+          </div>
+
+          <div className="flex items-start gap-2 text-[11px] text-muted-foreground bg-cream/40 rounded-lg p-2">
+            <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+            <span>Your order stays on hold until our team confirms the payment (usually within minutes).</span>
+          </div>
         </section>
 
         {/* Live delivery quote per chef */}
