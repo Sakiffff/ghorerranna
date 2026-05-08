@@ -31,10 +31,16 @@ export function AccountPanel({
 }) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const { myChefs } = useChefOrders();
+  const { myChefs, orders } = useChefOrders();
   const { rider } = useMyRider();
+  const { available: availableJobs } = useRiderJobs(rider);
   const isChef = myChefs.length > 0;
   const isRider = !!rider;
+  const chefPendingCount = orders.reduce(
+    (acc, o) => acc + o.order_groups.filter((g) => g.status === "Placed").length,
+    0,
+  );
+  const riderAvailableCount = availableJobs.length;
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [notifs, setNotifs] = useState<Notif[]>([]);
   const [tab, setTab] = useState<"account" | "notifications">("account");
