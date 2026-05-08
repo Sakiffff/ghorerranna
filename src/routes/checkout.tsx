@@ -201,11 +201,19 @@ function CheckoutPage() {
     if (!house.trim()) return toast.error("House/flat is required");
     if (!road.trim()) return toast.error("Road number is required");
     if (!pin) return toast.error("Please pin your location on the map");
+    if (hasOutOfRange) return toast.error("One of your chefs is outside service range. Please choose a closer one.");
+    if (quoteLoading || Object.keys(quotes).length === 0) return toast.error("Calculating delivery — try again in a moment");
     if (method === "bkash" && trxId.trim().length < 6) return toast.error("Enter your bKash Transaction ID");
 
     setBusy(true);
     try {
       const locStr = `${house}, Road ${road}, ${area}${landmark ? " (" + landmark + ")" : ""} [${pin[0].toFixed(5)},${pin[1].toFixed(5)}]`;
+      // Aggregate expected route across all chef groups (worst-case = max time/dist) for storage.
+      const allQuotes = Object.values(quotes);
+      const expectedDurationMin = allQuotes.reduce((m, q) => Math.max(m, q.expectedMin), 0);
+      const expectedDistanceKm = allQuotes.reduce((m, q) => Math.max(m, q.expectedKm), 0);
+      const surgeMultiplier = allQuotes.reduce((m, q) => Math.max(m, q.surgeMultiplier), 1);
+      const weatherFee = allQuotes.reduce((m, q) => Math.max(m, q.weatherFee), 0);
       await placeOrder({
         customerId: user.id,
         customerName: name.trim(),
@@ -220,6 +228,10 @@ function CheckoutPage() {
         addressLandmark: landmark.trim(),
         addressLat: pin[0],
         addressLng: pin[1],
+        expectedDurationMin,
+        expectedDistanceKm,
+        surgeMultiplier,
+        weatherFee,
         items: cart.map((c) => ({ dish: c.dish, chef: c.chef, qty: c.qty })),
       });
       placedRef.current = true;
