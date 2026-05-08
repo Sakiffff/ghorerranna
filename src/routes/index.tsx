@@ -2581,9 +2581,9 @@ export function DishDialog({
                     className="w-full h-16 rounded-full bg-primary text-primary-foreground font-bold text-base flex items-center justify-between pl-6 pr-2 disabled:opacity-50 shadow-[0_15px_40px_-15px_color-mix(in_oklab,var(--primary)_70%,transparent)] active:scale-[0.99] transition"
                   >
                     <span className="flex items-baseline gap-2">
-                      <span className="font-display font-black text-xl">৳{(activeDish.offer?.offer_price ?? activeDish.price) * qty}</span>
-                      {activeDish.offer && (
-                        <span className="font-sans text-xs line-through opacity-70">৳{activeDish.offer.original_price * qty}</span>
+                      <span className="font-display font-black text-xl">৳{(liveOffer?.offer_price ?? activeDish.price) * qty}</span>
+                      {liveOffer && (
+                        <span className="font-sans text-xs line-through opacity-70">৳{liveOffer.original_price * qty}</span>
                       )}
                     </span>
                     <span className="h-12 px-5 rounded-full bg-background text-cocoa flex items-center gap-2 font-bold">
