@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { Tag, Sparkles, Gift, Clock, MapPin, Plus } from "lucide-react";
+import { Tag, Sparkles, Gift, Clock, MapPin } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
+import { useFavorites } from "@/lib/data";
+import { DishDialog } from "@/routes/index";
+import { ChefProfileSheet } from "@/components/chef-profile";
 import type { ChefRow, DishRow, DishWithChef } from "@/lib/types";
 
 type OfferRow = {
@@ -33,7 +35,10 @@ export function OffersPanel() {
   const [offers, setOffers] = useState<OfferDisplay[]>([]);
   const [loading, setLoading] = useState(true);
   const [, setTick] = useState(0);
+  const [activeDish, setActiveDish] = useState<DishWithChef | null>(null);
+  const [chefSheet, setChefSheet] = useState<ChefRow | null>(null);
   const { addToCart } = useCart();
+  const { favorites, toggle: toggleFavDB } = useFavorites();
 
   useEffect(() => {
     const t = setInterval(() => setTick((x) => x + 1), 60_000);
@@ -81,6 +86,17 @@ export function OffersPanel() {
     load();
   }, []);
 
+  const handleToggleFav = async (dishId: string) => {
+    await toggleFavDB(dishId);
+  };
+
+  // Build chef-grouped dishes for the chef sheet (only the offered dishes here)
+  const chefDishes: DishWithChef[] = chefSheet
+    ? offers
+        .filter((o) => o.chef_id === chefSheet.id)
+        .map((o) => ({ ...o.dish, price: o.offer_price, chef: o.chef }))
+    : [];
+
   return (
     <div className="px-5 pt-6 pb-24">
       <div className="mb-5">
@@ -118,9 +134,11 @@ export function OffersPanel() {
               chef: o.chef,
             };
             return (
-              <div
+              <button
                 key={o.id}
-                className="relative rounded-3xl overflow-hidden bg-card border border-border shadow-sm hover:shadow-md transition"
+                type="button"
+                onClick={() => setActiveDish(dishWithChef)}
+                className="w-full text-left relative rounded-3xl overflow-hidden bg-card border border-border shadow-sm hover:shadow-md active:scale-[0.99] transition"
               >
                 <div className="flex gap-3 p-3">
                   <div className="relative w-24 h-24 rounded-2xl overflow-hidden shrink-0 bg-cream">
@@ -148,9 +166,9 @@ export function OffersPanel() {
                       <span className="text-xs text-muted-foreground line-through">৳{o.original_price}</span>
                     </div>
 
-                    <div className="mt-auto flex items-center justify-between gap-2 pt-1.5">
+                    <div className="mt-auto pt-1.5">
                       <span
-                        className={`text-[10px] font-bold flex items-center gap-1 px-1.5 py-0.5 rounded-full ${
+                        className={`text-[10px] font-bold flex items-center gap-1 px-1.5 py-0.5 rounded-full w-fit ${
                           urgent
                             ? "bg-destructive/10 text-destructive"
                             : "bg-mango/20 text-cocoa"
@@ -159,21 +177,43 @@ export function OffersPanel() {
                         <Clock className="w-2.5 h-2.5" />
                         {formatRemaining(remaining)}
                       </span>
-                      <Button
-                        size="sm"
-                        onClick={() => addToCart(dishWithChef)}
-                        className="h-7 px-3 text-xs gap-1 rounded-full bg-cocoa hover:bg-leaf text-cream"
-                      >
-                        <Plus className="w-3 h-3" /> Add
-                      </Button>
                     </div>
                   </div>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
       )}
+
+      <DishDialog
+        dish={activeDish}
+        onClose={() => setActiveDish(null)}
+        onAdd={(d, qty) => {
+          for (let i = 0; i < qty; i++) addToCart(d);
+          setActiveDish(null);
+        }}
+        isFav={activeDish ? favorites.has(activeDish.id) : false}
+        toggleFav={handleToggleFav}
+        onOpenChefProfile={(chef) => {
+          setActiveDish(null);
+          setChefSheet(chef);
+        }}
+      />
+
+      <ChefProfileSheet
+        chef={chefSheet}
+        open={!!chefSheet}
+        onOpenChange={(o) => !o && setChefSheet(null)}
+        dishes={chefDishes}
+        favorites={favorites}
+        onToggleFav={handleToggleFav}
+        onAdd={(d) => addToCart(d)}
+        onSelectDish={(d) => {
+          setChefSheet(null);
+          setActiveDish(d);
+        }}
+      />
     </div>
   );
 }
