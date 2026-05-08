@@ -158,7 +158,16 @@ export function AccountPanel({
               onBecomeChef && <Row icon={<ChefHat className="w-4 h-4" />} label="Become a Home Chef" sub="List your kitchen on Ghorer Ranna" highlight onClick={onBecomeChef} />
             )}
             {isRider && onOpenRiderDash && (
-              <Row icon={<Bike className="w-4 h-4" />} label="Rider dashboard" sub="View jobs, earnings & shifts" onClick={onOpenRiderDash} badge={riderAvailableCount} />
+              <Row
+                icon={<Bike className="w-4 h-4" />}
+                label="Rider dashboard"
+                sub={riderAvailableCount > 0
+                  ? `${riderAvailableCount} new job${riderAvailableCount > 1 ? "s" : ""} available!`
+                  : "View jobs, earnings & shifts"}
+                onClick={onOpenRiderDash}
+                badge={riderAvailableCount}
+                pulse={riderAvailableCount > 0}
+              />
             )}
             <Row icon={<BadgeCheck className="w-4 h-4" />} label="Notifications" sub={unread > 0 ? `${unread} unread` : "All caught up"} onClick={() => { setTab("notifications"); markAllRead(); }} />
             <div className="pt-1 px-2"><EnablePushButton /></div>
