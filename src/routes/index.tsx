@@ -2156,6 +2156,7 @@ export function DishDialog({
   const [qty, setQty] = useState(1);
   const [descExpanded, setDescExpanded] = useState(false);
   const [renderDish, setRenderDish] = useState<DishWithChef | null>(dish);
+  const [, setNowTick] = useState(0);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const dragStartY = useRef<number | null>(null);
@@ -2173,6 +2174,14 @@ export function DishDialog({
       setRenderDish(null);
     }
   }, [dish]);
+  // Re-render exactly when the open dish's offer expires so the ribbon, banner
+  // and discounted price disappear in place without needing a reload.
+  useEffect(() => {
+    const exp = renderDish?.offer ? new Date(renderDish.offer.expires_at).getTime() : 0;
+    if (!exp || exp <= Date.now()) return;
+    const id = window.setTimeout(() => setNowTick((x) => x + 1), exp - Date.now() + 100);
+    return () => window.clearTimeout(id);
+  }, [renderDish]);
 
   const closeSmoothly = () => {
     if (closing.current) return;
@@ -2294,6 +2303,10 @@ export function DishDialog({
         >
         {renderDish && (() => {
           const activeDish = renderDish;
+          const liveOffer =
+            activeDish.offer && new Date(activeDish.offer.expires_at).getTime() > Date.now()
+              ? activeDish.offer
+              : null;
           const av = getAvailability(activeDish.chef);
           const closed = av.state === "closed" || av.state === "cutoff_passed";
           const longDesc = (activeDish.description ?? "").length > 140;
@@ -2380,17 +2393,17 @@ export function DishDialog({
                     </div>
                   </div>
 
-                  {activeDish.offer && (
+                  {liveOffer && (
                     <div className="mt-3 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 via-mango/15 to-turmeric/10 px-3 py-2.5 flex items-center gap-2.5">
                       <span className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-mango text-cream grid place-items-center shrink-0">
                         <Tag className="w-4 h-4" strokeWidth={2.5} />
                       </span>
                       <div className="flex-1 min-w-0 text-left">
                         <div className="text-[11px] font-black uppercase tracking-widest text-primary">
-                          Limited offer · -{Math.round(((activeDish.offer.original_price - activeDish.offer.offer_price) / activeDish.offer.original_price) * 100)}%
+                          Limited offer · -{Math.round(((liveOffer.original_price - liveOffer.offer_price) / liveOffer.original_price) * 100)}%
                         </div>
                         <div className="text-[11px] text-cocoa/80 truncate">
-                          Was <span className="line-through">৳{activeDish.offer.original_price}</span> · Now <span className="font-bold text-leaf">৳{activeDish.offer.offer_price}</span>
+                          Was <span className="line-through">৳{liveOffer.original_price}</span> · Now <span className="font-bold text-leaf">৳{liveOffer.offer_price}</span>
                         </div>
                       </div>
                     </div>
@@ -2568,9 +2581,9 @@ export function DishDialog({
                     className="w-full h-16 rounded-full bg-primary text-primary-foreground font-bold text-base flex items-center justify-between pl-6 pr-2 disabled:opacity-50 shadow-[0_15px_40px_-15px_color-mix(in_oklab,var(--primary)_70%,transparent)] active:scale-[0.99] transition"
                   >
                     <span className="flex items-baseline gap-2">
-                      <span className="font-display font-black text-xl">৳{(activeDish.offer?.offer_price ?? activeDish.price) * qty}</span>
-                      {activeDish.offer && (
-                        <span className="font-sans text-xs line-through opacity-70">৳{activeDish.offer.original_price * qty}</span>
+                      <span className="font-display font-black text-xl">৳{(liveOffer?.offer_price ?? activeDish.price) * qty}</span>
+                      {liveOffer && (
+                        <span className="font-sans text-xs line-through opacity-70">৳{liveOffer.original_price * qty}</span>
                       )}
                     </span>
                     <span className="h-12 px-5 rounded-full bg-background text-cocoa flex items-center gap-2 font-bold">

@@ -181,6 +181,19 @@ export function useCatalog() {
     };
   }, [load]);
 
+  // Auto-refresh when the soonest offer expires so ribbons/discounted prices
+  // disappear immediately without waiting for a row event or page reload.
+  useEffect(() => {
+    const now = Date.now();
+    const upcoming = dishes
+      .map((d) => (d.offer ? new Date(d.offer.expires_at).getTime() : Infinity))
+      .filter((t) => t > now && Number.isFinite(t));
+    if (upcoming.length === 0) return;
+    const delay = Math.max(500, Math.min(...upcoming) - now + 250);
+    const id = window.setTimeout(() => load(), delay);
+    return () => window.clearTimeout(id);
+  }, [dishes, load]);
+
   return { dishes, chefs, loading, reload: load };
 }
 

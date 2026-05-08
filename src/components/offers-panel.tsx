@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Tag, Sparkles, Gift, Clock, MapPin } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/lib/cart";
@@ -45,54 +45,90 @@ export function OffersPanel({ openDishId = null }: { openDishId?: string | null 
     return () => clearInterval(t);
   }, []);
 
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      const { data: rows } = await supabase
-        .from("dish_offers")
-        .select("*")
-        .eq("active", true)
-        .gt("expires_at", new Date().toISOString())
-        .order("expires_at", { ascending: true });
-      const offerRows = (rows ?? []) as OfferRow[];
-      if (offerRows.length === 0) {
-        setOffers([]);
-        setLoading(false);
-        return;
-      }
-      const dishIds = [...new Set(offerRows.map((o) => o.dish_id))];
-      const chefIds = [...new Set(offerRows.map((o) => o.chef_id))];
-      const [{ data: dishes }, { data: chefs }] = await Promise.all([
-        supabase.from("dishes").select("*").in("id", dishIds),
-        supabase.from("chefs").select("*").in("id", chefIds),
-      ]);
-      const dMap = new Map((dishes ?? []).map((d) => [d.id, d as DishRow]));
-      const cMap = new Map((chefs ?? []).map((c) => [c.id, c as ChefRow]));
-      const result: OfferDisplay[] = [];
-      for (const o of offerRows) {
-        const dish = dMap.get(o.dish_id);
-        const chef = cMap.get(o.chef_id);
-        if (!dish || !chef || !dish.is_available) continue;
-        result.push({
-          ...o,
-          dish,
-          chef,
-          pct: Math.round(((o.original_price - o.offer_price) / o.original_price) * 100),
-        });
-      }
-      setOffers(result);
+  const load = useCallback(async () => {
+    setLoading(true);
+    const { data: rows } = await supabase
+      .from("dish_offers")
+      .select("*")
+      .eq("active", true)
+      .gt("expires_at", new Date().toISOString())
+      .order("expires_at", { ascending: true });
+    const offerRows = (rows ?? []) as OfferRow[];
+    if (offerRows.length === 0) {
+      setOffers([]);
       setLoading(false);
-    };
-    load();
+      return;
+    }
+    const dishIds = [...new Set(offerRows.map((o) => o.dish_id))];
+    const chefIds = [...new Set(offerRows.map((o) => o.chef_id))];
+    const [{ data: dishes }, { data: chefs }] = await Promise.all([
+      supabase.from("dishes").select("*").in("id", dishIds),
+      supabase.from("chefs").select("*").in("id", chefIds),
+    ]);
+    const dMap = new Map((dishes ?? []).map((d) => [d.id, d as DishRow]));
+    const cMap = new Map((chefs ?? []).map((c) => [c.id, c as ChefRow]));
+    const result: OfferDisplay[] = [];
+    for (const o of offerRows) {
+      const dish = dMap.get(o.dish_id);
+      const chef = cMap.get(o.chef_id);
+      if (!dish || !chef || !dish.is_available) continue;
+      result.push({
+        ...o,
+        dish,
+        chef,
+        pct: Math.round(((o.original_price - o.offer_price) / o.original_price) * 100),
+      });
+    }
+    setOffers(result);
+    setLoading(false);
   }, []);
 
   useEffect(() => {
-    if (!openDishId || offers.length === 0) return;
-    const match = offers.find((o) => o.dish_id === openDishId);
+    load();
+    const ch = supabase
+      .channel("offers-panel")
+      .on("postgres_changes", { event: "*", schema: "public", table: "dish_offers" }, () => load())
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [load]);
+
+  // Drop expired offers from view as soon as they end, then refetch.
+  const visibleOffers = useMemo(
+    () => offers.filter((o) => new Date(o.expires_at).getTime() > Date.now()),
+    // re-evaluate on tick
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [offers],
+  );
+
+  useEffect(() => {
+    const now = Date.now();
+    const upcoming = offers
+      .map((o) => new Date(o.expires_at).getTime())
+      .filter((t) => t > now);
+    if (upcoming.length === 0) return;
+    const delay = Math.max(500, Math.min(...upcoming) - now + 250);
+    const id = window.setTimeout(() => load(), delay);
+    return () => window.clearTimeout(id);
+  }, [offers, load]);
+
+  // Close the dialog if the currently open offer expires.
+  useEffect(() => {
+    if (!activeDish) return;
+    const stillValid = offers.some(
+      (o) => o.dish_id === activeDish.id && new Date(o.expires_at).getTime() > Date.now(),
+    );
+    if (!stillValid) setActiveDish(null);
+  }, [offers, activeDish]);
+
+  useEffect(() => {
+    if (!openDishId || visibleOffers.length === 0) return;
+    const match = visibleOffers.find((o) => o.dish_id === openDishId);
     if (match) {
       setActiveDish({ ...match.dish, price: match.offer_price, chef: match.chef });
     }
-  }, [openDishId, offers]);
+  }, [openDishId, visibleOffers]);
 
   const handleToggleFav = async (dishId: string) => {
     await toggleFavDB(dishId);
@@ -100,7 +136,7 @@ export function OffersPanel({ openDishId = null }: { openDishId?: string | null 
 
   // Build chef-grouped dishes for the chef sheet (only the offered dishes here)
   const chefDishes: DishWithChef[] = chefSheet
-    ? offers
+    ? visibleOffers
         .filter((o) => o.chef_id === chefSheet.id)
         .map((o) => ({ ...o.dish, price: o.offer_price, chef: o.chef }))
     : [];
@@ -118,7 +154,7 @@ export function OffersPanel({ openDishId = null }: { openDishId?: string | null 
 
       {loading ? (
         <div className="text-sm text-muted-foreground text-center py-12">Loading delicious deals…</div>
-      ) : offers.length === 0 ? (
+      ) : visibleOffers.length === 0 ? (
         <div className="grid place-items-center text-center px-4 py-20 rounded-3xl bg-gradient-to-br from-cream via-mango/10 to-turmeric/10 border border-border">
           <div className="relative w-24 h-24 rounded-3xl bg-gradient-to-br from-primary/15 via-mango/30 to-turmeric/20 grid place-items-center mb-4 animate-float">
             <Gift className="w-10 h-10 text-primary" strokeWidth={2.2} />
@@ -133,7 +169,7 @@ export function OffersPanel({ openDishId = null }: { openDishId?: string | null 
         </div>
       ) : (
         <div className="space-y-3">
-          {offers.map((o) => {
+          {visibleOffers.map((o) => {
             const remaining = new Date(o.expires_at).getTime() - Date.now();
             const urgent = remaining < 3_600_000;
             const dishWithChef: DishWithChef = {
