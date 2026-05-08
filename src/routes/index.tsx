@@ -2136,12 +2136,38 @@ function DishDialog({
   const dragLastY = useRef(0);
   const dragging = useRef(false);
   const fromHandle = useRef(false);
+  const closing = useRef(false);
   useEffect(() => {
     if (dish) {
       setQty(1);
       setDescExpanded(false);
+      closing.current = false;
+      const el = contentRef.current;
+      if (el) {
+        el.style.transition = "";
+        el.style.animation = "";
+        el.style.transform = "translate(-50%, 0)";
+      }
     }
   }, [dish]);
+
+  const closeSmoothly = () => {
+    if (closing.current) return;
+    closing.current = true;
+    dragging.current = false;
+    const el = contentRef.current;
+    const h = el?.offsetHeight ?? window.innerHeight;
+    if (el) {
+      el.style.animation = "none";
+      el.style.transition = "transform 380ms cubic-bezier(0.22, 1, 0.36, 1)";
+      void el.offsetHeight;
+      el.style.transform = `translate(-50%, ${h + 24}px)`;
+    }
+    window.setTimeout(() => {
+      onClose();
+      closing.current = false;
+    }, 380);
+  };
 
   const setTransform = (y: number, withTransition = false) => {
     const el = contentRef.current;
@@ -2182,18 +2208,7 @@ function DishDialog({
     dragging.current = false;
     const h = contentRef.current?.offsetHeight ?? window.innerHeight;
     if (dragLastY.current > Math.min(140, h * 0.22)) {
-      const el = contentRef.current;
-      if (el) {
-        // Smoothly continue from current drag position to fully off-screen,
-        // then unmount. Suppress Radix's own closing keyframe to avoid a
-        // snap-back flash.
-        el.style.animation = "none";
-        el.style.transition = "transform 320ms cubic-bezier(0.22,1,0.36,1)";
-        // Force reflow so the transition picks up the new transform.
-        void el.offsetHeight;
-        el.style.transform = `translate(-50%, ${h}px)`;
-      }
-      window.setTimeout(() => onClose(), 320);
+      closeSmoothly();
     } else {
       setTransform(0, true);
     }
@@ -2221,7 +2236,7 @@ function DishDialog({
     <Dialog
       open={!!dish}
       onOpenChange={(o) => {
-        if (!o) onClose();
+        if (!o) closeSmoothly();
       }}
     >
       <DialogPrimitive.Portal>
@@ -2232,7 +2247,7 @@ function DishDialog({
           onTouchEnd={onDragEnd}
           onTouchCancel={onDragEnd}
           style={{ left: "50%", transform: "translateX(-50%)" }}
-          className="fixed z-50 w-full max-w-xl p-0 overflow-hidden max-h-[100vh] sm:max-h-[92vh] h-[100vh] sm:h-auto rounded-none sm:rounded-3xl border-0 shadow-2xl bg-transparent flex flex-col gap-0 top-auto bottom-0 data-[state=open]:animate-dish-slide-up data-[state=closed]:animate-dish-slide-down touch-pan-y"
+          className="fixed z-50 w-full max-w-xl p-0 overflow-hidden max-h-[100vh] sm:max-h-[92vh] h-[100vh] sm:h-auto rounded-none sm:rounded-3xl border-0 shadow-2xl bg-transparent flex flex-col gap-0 top-auto bottom-0 data-[state=open]:animate-dish-slide-up data-[state=closed]:animate-none touch-pan-y"
         >
         {dish && (() => {
           const av = getAvailability(dish.chef);
@@ -2258,7 +2273,7 @@ function DishDialog({
                 {/* Top action row */}
                 <div className="absolute top-4 inset-x-4 flex items-center justify-between">
                   <button
-                    onClick={onClose}
+                    onClick={closeSmoothly}
                     aria-label="Back"
                     className="w-11 h-11 rounded-full bg-white/95 backdrop-blur grid place-items-center shadow-lg active:scale-95 transition"
                   >
