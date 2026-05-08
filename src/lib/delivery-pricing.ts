@@ -169,5 +169,5 @@ export function computeOptions(
 
 export function computeQuote(km: number, orderValue: number, now?: Date, driveMin?: number | null): Quote {
   const options = computeOptions(km, orderValue, now, driveMin);
-  return { expectedKm: km, options, outOfRange: options.length === 0 };
+  return { expectedKm: km, options, outOfRange: !options.some((o) => o.eligible) };
 }
