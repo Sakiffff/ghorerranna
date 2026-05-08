@@ -132,9 +132,17 @@ export type DishRow = {
   meal_type?: string | null;
 };
 
+export type DishOffer = {
+  id: string;
+  original_price: number;
+  offer_price: number;
+  expires_at: string;
+};
+
 // Joined dish + chef for display
 export type DishWithChef = DishRow & {
   chef: ChefRow;
+  offer?: DishOffer | null;
 };
 
 export type CartItem = {
