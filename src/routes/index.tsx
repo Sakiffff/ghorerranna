@@ -2130,6 +2130,7 @@ function DishDialog({
 }) {
   const [qty, setQty] = useState(1);
   const [descExpanded, setDescExpanded] = useState(false);
+  const [renderDish, setRenderDish] = useState<DishWithChef | null>(dish);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const dragStartY = useRef<number | null>(null);
@@ -2139,9 +2140,12 @@ function DishDialog({
   const closing = useRef(false);
   useEffect(() => {
     if (dish) {
+      setRenderDish(dish);
       setQty(1);
       setDescExpanded(false);
       closing.current = false;
+    } else if (!closing.current) {
+      setRenderDish(null);
     }
   }, [dish]);
 
@@ -2150,17 +2154,37 @@ function DishDialog({
     closing.current = true;
     dragging.current = false;
     const el = contentRef.current;
-    const h = el?.offsetHeight ?? window.innerHeight;
-    if (el) {
-      el.style.animation = "none";
-      el.style.transition = "transform 380ms cubic-bezier(0.22, 1, 0.36, 1)";
-      void el.offsetHeight;
-      el.style.transform = `translate(-50%, ${h + 24}px)`;
-    }
-    window.setTimeout(() => {
+    const closeDuration = 420;
+    const finishClose = () => {
       onClose();
+      setRenderDish(null);
       closing.current = false;
-    }, 380);
+    };
+    if (el) {
+      const h = el.offsetHeight || window.innerHeight;
+      const fromTransform = getComputedStyle(el).transform;
+      const startTransform = fromTransform && fromTransform !== "none" ? fromTransform : "translate3d(0, 0, 0)";
+      const endTransform = `translate3d(${-el.offsetWidth / 2}px, ${h + 32}px, 0)`;
+      el.getAnimations().forEach((animation) => animation.cancel());
+      el.style.animation = "none";
+      el.style.transition = "none";
+      el.style.transform = startTransform;
+      const animation = el.animate([{ transform: startTransform }, { transform: endTransform }], {
+        duration: closeDuration,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "forwards",
+      });
+      let finished = false;
+      const safeFinish = () => {
+        if (finished) return;
+        finished = true;
+        finishClose();
+      };
+      animation.onfinish = safeFinish;
+      window.setTimeout(safeFinish, closeDuration + 80);
+      return;
+    }
+    window.setTimeout(finishClose, closeDuration);
   };
 
   const setTransform = (y: number, withTransition = false) => {
