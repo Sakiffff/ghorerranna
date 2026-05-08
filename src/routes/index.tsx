@@ -3086,8 +3086,8 @@ function ChefSignupDialog({
         <div className="relative shrink-0 px-5 sm:px-7 pt-6 pb-5 bg-gradient-to-br from-mango/25 via-cream to-leaf/15 border-b border-border">
           <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-mango/20 blur-3xl pointer-events-none" />
           <div className="relative flex items-start gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-cocoa text-cream grid place-items-center text-2xl shrink-0 shadow-lg">
-              👩‍🍳
+            <div className="w-12 h-12 rounded-2xl bg-cocoa text-cream grid place-items-center shrink-0 shadow-lg">
+              <ChefHat className="w-6 h-6" />
             </div>
             <div className="flex-1 min-w-0">
               <DialogHeader className="space-y-1 text-left">
