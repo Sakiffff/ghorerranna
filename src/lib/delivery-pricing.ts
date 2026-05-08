@@ -115,7 +115,7 @@ export function computeOptions(
   const out: RiderOption[] = [];
   for (const type of RIDER_ORDER) {
     const r = RIDER_RULES[type];
-    if (km > r.maxKm) continue;
+    const eligible = km <= r.maxKm;
     const distanceFee = Math.round(r.perKm * km);
     let surgeBonus = 0;
     if (surge.tier === "peak") surgeBonus = r.peakBonus;
@@ -129,7 +129,6 @@ export function computeOptions(
         floorApplied = true;
       }
     }
-    // ETA: prefer OSRM driving duration, scale per vehicle, add Dhaka traffic + prep.
     let travelMin: number;
     if (driveMin != null && driveMin > 0) {
       const vehicleScale = type === "scooter" ? 1 : 25 / r.speedKmh;
@@ -138,6 +137,16 @@ export function computeOptions(
       travelMin = (km / r.speedKmh) * 60 * trafficFactor(now, type);
     }
     const etaMin = Math.max(1, Math.round(travelMin + PREP_MIN));
+    let ineligibleReason: string | undefined;
+    if (!eligible) {
+      const over = (km - r.maxKm).toFixed(1);
+      if (type === "walker")
+        ineligibleReason = `Too far on foot — ${km.toFixed(1)} km exceeds the ${r.maxKm} km walking limit (+${over} km).`;
+      else if (type === "cyclist")
+        ineligibleReason = `Beyond cycling range — ${km.toFixed(1)} km exceeds the ${r.maxKm} km bicycle limit (+${over} km).`;
+      else
+        ineligibleReason = `Outside service range — ${km.toFixed(1)} km exceeds the ${r.maxKm} km maximum.`;
+    }
     out.push({
       type,
       label: r.label,
@@ -151,6 +160,8 @@ export function computeOptions(
       bigOrderBonus: big,
       floorApplied,
       surgeLabel: surge.label,
+      eligible,
+      ineligibleReason,
     });
   }
   return out;
