@@ -922,12 +922,14 @@ function RiderJobsView({
   const accept = async (groupId: string) => {
     try {
       const snap = available.find((j) => j.id === groupId) ?? null;
+      selfAccepted.current.add(groupId);
       await claimJob(groupId, rider.id);
       if (snap) setAcceptedSnapshot(snap);
       setActiveSheetId(groupId);
       toast.success("Ride accepted — head to the kitchen 🛵");
       onChange();
     } catch (e) {
+      selfAccepted.current.delete(groupId);
       toast.error((e as Error).message);
     }
   };
