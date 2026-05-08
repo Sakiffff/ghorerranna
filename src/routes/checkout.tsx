@@ -247,8 +247,9 @@ function CheckoutPage() {
       for (const c of uniqueChefs) {
         const q = quotes[c.id];
         if (!q || q.outOfRange) continue;
-        const sel = selected[c.id] ?? q.options[0]?.type;
-        const opt = q.options.find((o) => o.type === sel) ?? q.options[0];
+        const firstEligible = q.options.find((o) => o.eligible);
+        const sel = selected[c.id] ?? firstEligible?.type;
+        const opt = q.options.find((o) => o.type === sel && o.eligible) ?? firstEligible;
         if (!opt) continue;
         perGroup[c.id] = { riderType: opt.type, fee: opt.fee, etaMin: opt.etaMin };
         if (opt.etaMin > expectedDurationMin) expectedDurationMin = opt.etaMin;
