@@ -2957,7 +2957,7 @@ function ChefSignupDialog({
         chefId = existingChef.id;
         await supabase
           .from("chefs")
-          .update({ name: form.name.trim(), bio: form.bio.trim() || null, area: form.area.trim(), bkash_number: form.bkash.trim(), ...hoursPayload, ...(photo_url ? { photo_url } : {}) })
+          .update({ name: form.name.trim(), bio: form.bio.trim() || null, area: form.area.trim(), bkash_number: form.bkash.trim(), lat: pin[0], lng: pin[1], ...hoursPayload, ...(photo_url ? { photo_url } : {}) })
           .eq("id", chefId);
       } else {
         const { data: newChef, error } = await supabase
@@ -2969,6 +2969,8 @@ function ChefSignupDialog({
             area: form.area.trim(),
             bkash_number: form.bkash.trim(),
             photo_url,
+            lat: pin[0],
+            lng: pin[1],
             ...hoursPayload,
           })
           .select("id")
