@@ -1898,7 +1898,7 @@ function ChefsGrid({
             <div className="flex-1 min-w-0">
               <h3 className="font-display font-black text-cocoa text-xl sm:text-2xl leading-[1.1] tracking-tight">
                 First 20 chefs earn the{" "}
-                <span className="italic">Founding Chef</span> badge — for life.
+                <span className="italic inline-block px-2 py-0.5 rounded-md bg-gradient-to-r from-yellow-200 via-yellow-400 to-amber-500 text-cocoa shadow-md shadow-amber-500/40 ring-1 ring-amber-300/60 [background-size:200%_100%] animate-[shimmer_3s_linear_infinite]">Founding Chef</span>{" "}badge — for life.
               </h3>
               <p className="font-sans text-sm text-cocoa/75 mt-2 leading-relaxed max-w-md">
                 Permanent #1–#20 ranking, top search placement, 0% commission. Cook from home, get paid weekly.
