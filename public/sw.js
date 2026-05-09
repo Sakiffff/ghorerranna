@@ -1,15 +1,55 @@
-// Service worker for Ghorer Ranna push notifications
+// Service worker for Ghorer Ranna: push notifications + asset cache.
+// Bump CACHE_VERSION to invalidate old caches on deploy.
+const CACHE_VERSION = "v2";
+const ASSET_CACHE = `gr-assets-${CACHE_VERSION}`;
+
 self.addEventListener("install", (e) => {
   self.skipWaiting();
 });
 
-self.addEventListener("activate", (e) => {
-  e.waitUntil(self.clients.claim());
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    // Drop any caches from previous versions.
+    const names = await caches.keys();
+    await Promise.all(
+      names
+        .filter((n) => n.startsWith("gr-assets-") && n !== ASSET_CACHE)
+        .map((n) => caches.delete(n)),
+    );
+    await self.clients.claim();
+  })());
 });
 
-// No-op fetch handler — required for Chrome/Android to consider the app
-// installable and fire the `beforeinstallprompt` event.
-self.addEventListener("fetch", () => {});
+// Stale-while-revalidate for hashed static assets (JS/CSS/fonts/images).
+// Never cache HTML navigations (so deploys are picked up immediately) and
+// never cache API/auth/Supabase calls.
+const ASSET_RE = /\.(?:js|mjs|css|woff2?|ttf|otf|png|jpg|jpeg|webp|svg|ico)(?:\?.*)?$/i;
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  let url;
+  try { url = new URL(req.url); } catch { return; }
+
+  if (url.origin !== self.location.origin) return;
+  if (req.mode === "navigate") return; // let HTML pass through to network
+  if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith("/_server")) return;
+  if (!ASSET_RE.test(url.pathname)) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(ASSET_CACHE);
+    const cached = await cache.match(req);
+    const network = fetch(req).then((res) => {
+      if (res && res.ok && res.type === "basic") {
+        cache.put(req, res.clone()).catch(() => {});
+      }
+      return res;
+    }).catch(() => cached);
+    return cached || network;
+  })());
+});
 
 self.addEventListener("push", (event) => {
   let data = {};
