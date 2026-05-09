@@ -57,6 +57,8 @@ import {
   Rocket,
   Sparkles,
   Tag,
+  Facebook,
+  Instagram,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
