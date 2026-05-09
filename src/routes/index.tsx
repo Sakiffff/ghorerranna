@@ -2483,7 +2483,7 @@ export function DishDialog({
                       {activeDish.prep_time_minutes ? (
                         <div className="flex items-center gap-3 bg-cream rounded-2xl p-3 border border-border">
                           <div className="w-11 h-11 rounded-full bg-background grid place-items-center shrink-0 border border-border">
-                            <Bike className="w-5 h-5 text-primary" strokeWidth={2.5} />
+                            <Clock className="w-5 h-5 text-primary" strokeWidth={2.5} />
                           </div>
                           <div className="min-w-0">
                             <div className="text-[11px] text-muted-foreground font-semibold">Ready in</div>
