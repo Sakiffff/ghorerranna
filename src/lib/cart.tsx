@@ -1,7 +1,24 @@
-import { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from "react";
 import { toast } from "sonner";
 import type { CartItem, DishWithChef } from "@/lib/types";
 import { getAvailability, availabilityLabel } from "@/lib/availability";
+
+const CART_STORAGE_KEY = "gr_cart_v1";
+
+function loadCart(): CartItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (p) => p && p.dish && p.chef && typeof p.qty === "number" && p.qty > 0,
+    );
+  } catch {
+    return [];
+  }
+}
 
 type CartCtx = {
   cart: CartItem[];
