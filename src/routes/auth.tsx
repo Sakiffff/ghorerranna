@@ -13,8 +13,8 @@ import { BackButton } from "@/components/back-button";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — Ghorer Ranna" },
-      { name: "description", content: "Sign in or create an account to order home-cooked food across Dhaka." },
+      { title: "Log in — Ghorer Ranna" },
+      { name: "description", content: "Log in or create an account to order home-cooked food across Dhaka." },
     ],
   }),
   component: AuthPage,
@@ -46,7 +46,7 @@ function AuthPage() {
         <div className="bg-background border border-border rounded-3xl shadow-xl shadow-cocoa/10 p-6">
           <Tabs value={tab} onValueChange={(v) => setTab(v as "signin" | "signup")}>
             <TabsList className="grid w-full grid-cols-2 mb-6">
-              <TabsTrigger value="signin">Sign in</TabsTrigger>
+              <TabsTrigger value="signin">Log in</TabsTrigger>
               <TabsTrigger value="signup">Create account</TabsTrigger>
             </TabsList>
             <TabsContent value="signin">
@@ -108,7 +108,7 @@ function SignInForm() {
         <Input id="si-password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
       </div>
       <Button type="submit" disabled={busy} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-6">
-        {busy ? "Signing in…" : "Sign in"}
+        {busy ? "Logging in…" : "Log in"}
       </Button>
     </form>
   );

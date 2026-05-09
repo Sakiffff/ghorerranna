@@ -92,10 +92,10 @@ function AdminPage() {
     return (
       <div className="min-h-screen grid place-items-center p-6 text-center">
         <Card className="p-8 max-w-md">
-          <h1 className="text-2xl font-bold mb-2">Sign in required</h1>
+          <h1 className="text-2xl font-bold mb-2">Log in required</h1>
           <p className="text-muted-foreground mb-4">You must sign in to access the admin panel.</p>
           <Link to="/auth">
-            <Button>Sign in</Button>
+            <Button>Log in</Button>
           </Link>
         </Card>
       </div>

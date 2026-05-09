@@ -1005,7 +1005,7 @@ function Nav({
             </div>
             {!user && !authLoading && (
               <Link to="/auth" className="text-xs sm:text-sm font-semibold text-cocoa hover:text-leaf transition px-2 sm:px-3 py-2">
-                Sign in
+                Log in
               </Link>
             )}
           </div>

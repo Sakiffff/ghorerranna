@@ -117,10 +117,10 @@ export function AccountPanel({
   if (!user) {
     return (
       <div className="px-5 pt-12 pb-24 text-center">
-        <h1 className="font-display text-3xl font-black text-cocoa">Sign in</h1>
-        <p className="text-sm text-muted-foreground mt-1">Sign in to view your account.</p>
+        <h1 className="font-display text-3xl font-black text-cocoa">Log in</h1>
+        <p className="text-sm text-muted-foreground mt-1">Log in to view your account.</p>
         <Button onClick={() => navigate({ to: "/auth" })} className="mt-5 rounded-full bg-cocoa text-cream hover:bg-leaf">
-          Sign in
+          Log in
         </Button>
       </div>
     );
