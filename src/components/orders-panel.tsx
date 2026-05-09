@@ -137,7 +137,7 @@ export function OrdersPanel() {
                   key={o.id}
                   order={o}
                   onView={(g) => setDetails({ order: o, group: g })}
-                  onReorder={() => navigate({ to: "/" })}
+                  onReorder={() => handleReorder(o)}
                 />
               );
             }
