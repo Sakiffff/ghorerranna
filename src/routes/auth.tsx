@@ -80,13 +80,13 @@ function SignInForm() {
       const msg = error.message?.toLowerCase() ?? "";
       if (msg.includes("email not confirmed") || msg.includes("not confirmed")) {
         toast.error("Please check your email to confirm your address", {
-          description: "We sent you a confirmation link when you signed up. Click it, then sign in again.",
+          description: "We sent you a confirmation link when you signed up. Click it, then log in again.",
           duration: 8000,
         });
       } else if (msg.includes("invalid login") || msg.includes("invalid credentials")) {
         toast.error("We couldn't sign you in", {
           description:
-            "Either your email/password is incorrect — or you don't have an account yet. New here? Tap \"Create account\" first, then come back to sign in.",
+            "Either your email/password is incorrect — or you don't have an account yet. New here? Tap \"Create account\" first, then come back to log in.",
           duration: 9000,
         });
       } else {
@@ -140,7 +140,7 @@ function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
       toast.error(error.message);
       return;
     }
-    toast.success("Account created! Check your email to confirm, then sign in.");
+    toast.success("Account created! Check your email to confirm, then log in.");
     onSuccess();
   };
 

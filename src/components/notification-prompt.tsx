@@ -228,7 +228,7 @@ export function NotificationPrompt() {
         return;
       }
       if (!user) {
-        toast.success("Notifications allowed — sign in to start receiving offers");
+        toast.success("Notifications allowed — log in to start receiving offers");
         dismiss();
         return;
       }

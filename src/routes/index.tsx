@@ -422,7 +422,7 @@ function Index() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("signup") === "chef") {
       if (!user) {
-        toast("Please sign in first");
+        toast("Please log in first");
         navigate({ to: "/auth" });
       } else {
         setChefSignupOpenGlobal(true);
@@ -436,7 +436,7 @@ function Index() {
 
   const requireAuth = () => {
     if (!user) {
-      toast("Please sign in first", { description: "You need an account to do that." });
+      toast("Please log in first", { description: "You need an account to do that." });
       navigate({ to: "/auth" });
       return false;
     }
@@ -1401,7 +1401,7 @@ function ProfileMenu({
           <DialogHeader>
             <DialogTitle>Leaving so soon? 🥺</DialogTitle>
             <DialogDescription>
-              You'll lose your cart and have to sign in again to order. Tick the box if you really want to log out.
+              You'll lose your cart and have to log in again to order. Tick the box if you really want to log out.
             </DialogDescription>
           </DialogHeader>
           <label className="flex items-start gap-3 bg-cream rounded-xl p-3 border border-border cursor-pointer">
@@ -1420,7 +1420,7 @@ function ProfileMenu({
               onClick={() => setSignOutOpen(false)}
               className="bg-cocoa hover:bg-leaf text-cream font-bold flex-1"
             >
-              Stay signed in
+              Stay logged in
             </Button>
             <Button
               variant="ghost"
@@ -3056,7 +3056,7 @@ function ChefSignupDialog({
   const onTrigger = (e: React.MouseEvent) => {
     if (!user) {
       e.preventDefault();
-      toast("Please sign in first");
+      toast("Please log in first");
       navigate({ to: "/auth" });
     }
   };
@@ -3160,7 +3160,7 @@ function ChefSignupDialog({
       open={open}
       onOpenChange={(o) => {
         if (o && !user) {
-          toast("Please sign in first");
+          toast("Please log in first");
           navigate({ to: "/auth" });
           return;
         }
