@@ -3005,7 +3005,15 @@ function ChefSignupDialog({
     if (typeof window === "undefined") return null;
     try {
       const raw = window.localStorage.getItem(DRAFT_KEY);
-      return raw ? (JSON.parse(raw) as { form?: typeof emptyForm; menu?: MenuDraft[]; pin?: [number, number] | null }) : null;
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as { form?: typeof emptyForm; menu?: Array<Omit<MenuDraft, "dietary"> & { dietary?: unknown }>; pin?: [number, number] | null };
+      // dietary was a Set in memory but JSON.stringify writes it as {}.
+      // Rehydrate it back into a Set so .has()/Array.from() work again.
+      const menu = parsed.menu?.map((m) => ({
+        ...m,
+        dietary: new Set<string>(Array.isArray(m.dietary) ? (m.dietary as string[]) : []),
+      })) as MenuDraft[] | undefined;
+      return { ...parsed, menu };
     } catch {
       return null;
     }
@@ -3027,8 +3035,11 @@ function ChefSignupDialog({
     if (!hasContent) return;
     const t = window.setTimeout(() => {
       try {
-        // Strip File refs before persisting
-        const safeMenu = menu.map(({ photoFile: _pf, ...rest }) => rest);
+        // Strip File refs and convert Sets to arrays before persisting.
+        const safeMenu = menu.map(({ photoFile: _pf, dietary, ...rest }) => ({
+          ...rest,
+          dietary: Array.from(dietary),
+        }));
         window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, menu: safeMenu, pin }));
       } catch {
         /* quota / private mode — ignore */
