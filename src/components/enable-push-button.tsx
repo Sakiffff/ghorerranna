@@ -63,7 +63,7 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
 
   const enable = async () => {
     if (!user) {
-      toast.error("Please sign in to enable notifications");
+      toast.error("Please log in to enable notifications");
       return;
     }
     setStatus("loading");
