@@ -34,6 +34,23 @@ const Ctx = createContext<CartCtx | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  // Hydrate from localStorage after mount (avoid SSR mismatch)
+  useEffect(() => {
+    setCart(loadCart());
+    setHydrated(true);
+  }, []);
+
+  // Persist on every change (after hydration)
+  useEffect(() => {
+    if (!hydrated || typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      /* quota or privacy mode — ignore */
+    }
+  }, [cart, hydrated]);
 
   const addToCart = useCallback((d: DishWithChef, qty = 1) => {
     const av = getAvailability(d.chef);
