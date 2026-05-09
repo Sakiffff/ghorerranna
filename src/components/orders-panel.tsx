@@ -1,10 +1,23 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useAuth } from "@/lib/auth";
 import { useMyOrders, fetchMyReviewedGroups, type DBOrder, type DBOrderGroup } from "@/lib/data";
 import { useCart } from "@/lib/cart";
 import type { DishWithChef } from "@/lib/types";
-import { ClipboardList, MapPin, Navigation, Star, RotateCcw, X, Calendar, ChefHat, ArrowLeft, ShoppingBag, Receipt } from "lucide-react";
+import {
+  ClipboardList,
+  MapPin,
+  Navigation,
+  Star,
+  RotateCcw,
+  X,
+  Calendar,
+  ChefHat,
+  ArrowLeft,
+  ShoppingBag,
+  Receipt,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusTimeline, STATUS_META } from "@/components/order-tracking";
@@ -123,7 +136,10 @@ export function OrdersPanel() {
           </div>
           <div className="font-semibold text-cocoa">No orders yet</div>
           <p className="text-sm mt-1">Place your first order to track it live here.</p>
-          <Button onClick={() => navigate({ to: "/" })} className="mt-5 rounded-full bg-cocoa text-cream hover:bg-leaf">
+          <Button
+            onClick={() => navigate({ to: "/" })}
+            className="mt-5 rounded-full bg-cocoa text-cream hover:bg-leaf"
+          >
             Browse home chefs
           </Button>
         </div>
@@ -154,9 +170,14 @@ export function OrdersPanel() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="font-display font-black text-cocoa">৳{o.total + o.delivery_fee}</div>
+                    <div className="font-display font-black text-cocoa">
+                      ৳{o.total + o.delivery_fee}
+                    </div>
                     <div className="text-[10px] text-muted-foreground">
-                      {new Date(o.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      {new Date(o.created_at).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </div>
                   </div>
                 </div>
@@ -169,13 +190,17 @@ export function OrdersPanel() {
                       <div key={g.id} className="rounded-xl bg-background border border-border p-3">
                         <div className="flex items-center justify-between gap-2">
                           <div className="font-semibold text-cocoa text-sm">{g.chef.name}</div>
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_META[g.status].tone}`}>
+                          <span
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_META[g.status].tone}`}
+                          >
                             {g.status}
                           </span>
                         </div>
                         <ul className="text-xs text-muted-foreground mt-1 space-y-0.5">
                           {g.order_items.map((i) => (
-                            <li key={i.id}>{i.qty}× {i.dish_name}</li>
+                            <li key={i.id}>
+                              {i.qty}× {i.dish_name}
+                            </li>
                           ))}
                         </ul>
                         <StatusTimeline status={g.status} />
@@ -308,12 +333,47 @@ function DeliveredDetailsSheet({
   onReorder: () => void | Promise<void>;
 }) {
   const dt = new Date(order.created_at);
-  const dateLabel = dt.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const dateLabel = dt.toLocaleDateString([], {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
   const timeLabel = dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  const items = order.order_groups.flatMap((g) => g.order_items.map((i) => ({ ...i, _chef: g.chef.name })));
+  const items = order.order_groups.flatMap((g) =>
+    g.order_items.map((i) => ({ ...i, _chef: g.chef.name })),
+  );
   const itemsTotal = items.reduce((s, i) => s + i.price * i.qty, 0);
 
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const closing = useRef(false);
   const [busy, setBusy] = useState(false);
+  const closeSmoothly = () => {
+    if (closing.current) return;
+    closing.current = true;
+    const el = contentRef.current;
+    let finished = false;
+    const finishClose = () => {
+      if (finished) return;
+      finished = true;
+      onClose();
+      closing.current = false;
+    };
+    if (!el) {
+      finishClose();
+      return;
+    }
+    const h = el.offsetHeight || window.innerHeight;
+    el.getAnimations().forEach((animation) => animation.cancel());
+    el.animate(
+      [
+        { transform: "translate3d(-50%, 0, 0)", opacity: 1 },
+        { transform: `translate3d(-50%, ${h + 32}px, 0)`, opacity: 1 },
+      ],
+      { duration: 340, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" },
+    ).onfinish = finishClose;
+    window.setTimeout(finishClose, 430);
+  };
   const handleClick = async () => {
     if (busy) return;
     setBusy(true);
@@ -325,127 +385,155 @@ function DeliveredDetailsSheet({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[90] bg-black/60 flex items-end sm:items-center justify-center animate-in fade-in duration-150"
-      onClick={onClose}
-    >
-      <div
-        className="bg-background w-full sm:max-w-md h-[100vh] sm:h-auto sm:max-h-[88vh] sm:rounded-3xl flex flex-col overflow-hidden animate-dish-slide-up will-change-transform"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Yellow header */}
-        <div className="relative bg-gradient-to-br from-turmeric via-mango to-turmeric/80 px-5 pt-5 pb-7">
-          <div className="flex items-center justify-between">
-            <button
-              onClick={onClose}
-              className="inline-flex items-center gap-1.5 h-9 pl-2 pr-3 rounded-full bg-cocoa/10 hover:bg-cocoa/20 text-cocoa font-semibold text-sm backdrop-blur"
-              aria-label="Back"
-            >
-              <ArrowLeft className="w-4 h-4" /> Back
-            </button>
-            <button
-              onClick={onClose}
-              className="w-9 h-9 rounded-full grid place-items-center bg-cocoa/10 hover:bg-cocoa/20 text-cocoa"
-              aria-label="Close"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="mt-4">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-cocoa text-turmeric">
-              <span className="w-1.5 h-1.5 rounded-full bg-turmeric" /> Delivered
-            </span>
-            <h3 className="font-display font-black text-2xl text-cocoa mt-2">Order summary</h3>
-            <div className="text-[10px] uppercase tracking-widest text-cocoa/70 mt-0.5 font-bold">
-              ORD-{order.id.slice(0, 6).toUpperCase()}
-            </div>
-          </div>
-        </div>
-
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 pt-5 pb-6 -mt-4">
-          <div className="rounded-2xl bg-cream border border-turmeric/30 p-4 space-y-2.5 shadow-sm">
-            <div className="flex items-center gap-2 text-cocoa">
-              <div className="w-8 h-8 rounded-full bg-turmeric/30 grid place-items-center">
-                <ChefHat className="w-4 h-4 text-cocoa" />
-              </div>
-              <span className="font-display font-bold">{group.chef.name}</span>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-cocoa/70">
-              <Calendar className="w-3.5 h-3.5" /> {dateLabel} · {timeLabel}
-            </div>
-            <div className="flex items-start gap-2 text-xs text-cocoa/70">
-              <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0" /> {order.location}
-            </div>
-          </div>
-
-          <div className="mt-5">
-            <div className="text-xs font-black uppercase tracking-widest text-cocoa/60 mb-2 flex items-center gap-1.5">
-              <ShoppingBag className="w-3.5 h-3.5" /> Items
-            </div>
-            <ul className="space-y-2">
-              {items.map((i) => (
-                <li
-                  key={i.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl bg-background border border-border px-3.5 py-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-turmeric/20 text-cocoa grid place-items-center font-display font-black text-sm shrink-0">
-                      {i.qty}×
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-cocoa truncate">{i.dish_name}</div>
-                      <div className="text-[11px] text-muted-foreground truncate">{i._chef}</div>
-                    </div>
-                  </div>
-                  <div className="text-sm font-display font-black text-cocoa shrink-0">৳{i.price * i.qty}</div>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="mt-5 rounded-2xl bg-cream border border-border p-4 text-sm space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-cocoa/60 mb-1">
-              <Receipt className="w-3.5 h-3.5" /> Bill
-            </div>
-            <div className="flex justify-between text-muted-foreground">
-              <span>Items</span>
-              <span>৳{itemsTotal}</span>
-            </div>
-            <div className="flex justify-between text-muted-foreground">
-              <span>Delivery</span>
-              <span>৳{order.delivery_fee}</span>
-            </div>
-            {order.discount > 0 && (
-              <div className="flex justify-between text-leaf">
-                <span>Discount</span>
-                <span>−৳{order.discount}</span>
-              </div>
-            )}
-            <div className="flex justify-between font-display font-black text-cocoa text-base pt-2 border-t border-border mt-1">
-              <span>Total paid</span>
-              <span>৳{order.total + order.delivery_fee - (order.discount || 0)}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Sticky CTA */}
-        <div className="px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 border-t border-border bg-background">
-          <Button
-            onClick={handleClick}
-            disabled={busy}
-            className="w-full h-12 rounded-full bg-gradient-to-r from-turmeric to-mango text-cocoa hover:opacity-90 font-display font-black shadow-md disabled:opacity-70"
+    <DialogPrimitive.Root open onOpenChange={(open) => !open && closeSmoothly()}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay
+          className="fixed inset-0 z-[90] bg-black/60 data-[state=open]:animate-in data-[state=open]:fade-in-0"
+          onClick={closeSmoothly}
+        />
+        <DialogPrimitive.Content
+          asChild
+          onInteractOutside={(e) => {
+            e.preventDefault();
+            closeSmoothly();
+          }}
+          onEscapeKeyDown={(e) => {
+            e.preventDefault();
+            closeSmoothly();
+          }}
+        >
+          <div
+            ref={contentRef}
+            style={{ left: "50%", transform: "translate3d(-50%, 0, 0)" }}
+            className="fixed z-[91] w-full max-w-md h-[100dvh] sm:h-auto sm:max-h-[88dvh] top-auto bottom-0 rounded-none sm:rounded-t-3xl bg-background flex flex-col overflow-hidden shadow-2xl animate-dish-slide-up will-change-transform"
+            onClick={(e) => e.stopPropagation()}
           >
-            <RotateCcw className="w-4 h-4 mr-2" /> {busy ? "Adding to cart…" : "Re-order — add to cart"}
-          </Button>
-        </div>
-      </div>
-    </div>
+            {/* Yellow header */}
+            <div className="relative bg-gradient-to-br from-turmeric via-mango to-turmeric/80 px-5 pt-5 pb-7">
+              <div className="flex items-center justify-between">
+                <button
+                  onClick={closeSmoothly}
+                  className="inline-flex items-center gap-1.5 h-9 pl-2 pr-3 rounded-full bg-cocoa/10 hover:bg-cocoa/20 text-cocoa font-semibold text-sm backdrop-blur"
+                  aria-label="Back"
+                >
+                  <ArrowLeft className="w-4 h-4" /> Back
+                </button>
+                <button
+                  onClick={closeSmoothly}
+                  className="w-9 h-9 rounded-full grid place-items-center bg-cocoa/10 hover:bg-cocoa/20 text-cocoa"
+                  aria-label="Close"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="mt-4">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-cocoa text-turmeric">
+                  <span className="w-1.5 h-1.5 rounded-full bg-turmeric" /> Delivered
+                </span>
+                <h3 className="font-display font-black text-2xl text-cocoa mt-2">Order summary</h3>
+                <div className="text-[10px] uppercase tracking-widest text-cocoa/70 mt-0.5 font-bold">
+                  ORD-{order.id.slice(0, 6).toUpperCase()}
+                </div>
+              </div>
+            </div>
+
+            {/* Body */}
+            <div className="flex-1 overflow-y-auto px-5 pt-5 pb-6 -mt-4">
+              <div className="rounded-2xl bg-cream border border-turmeric/30 p-4 space-y-2.5 shadow-sm">
+                <div className="flex items-center gap-2 text-cocoa">
+                  <div className="w-8 h-8 rounded-full bg-turmeric/30 grid place-items-center">
+                    <ChefHat className="w-4 h-4 text-cocoa" />
+                  </div>
+                  <span className="font-display font-bold">{group.chef.name}</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-cocoa/70">
+                  <Calendar className="w-3.5 h-3.5" /> {dateLabel} · {timeLabel}
+                </div>
+                <div className="flex items-start gap-2 text-xs text-cocoa/70">
+                  <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0" /> {order.location}
+                </div>
+              </div>
+
+              <div className="mt-5">
+                <div className="text-xs font-black uppercase tracking-widest text-cocoa/60 mb-2 flex items-center gap-1.5">
+                  <ShoppingBag className="w-3.5 h-3.5" /> Items
+                </div>
+                <ul className="space-y-2">
+                  {items.map((i) => (
+                    <li
+                      key={i.id}
+                      className="flex items-center justify-between gap-3 rounded-2xl bg-background border border-border px-3.5 py-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-turmeric/20 text-cocoa grid place-items-center font-display font-black text-sm shrink-0">
+                          {i.qty}×
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-cocoa truncate">{i.dish_name}</div>
+                          <div className="text-[11px] text-muted-foreground truncate">
+                            {i._chef}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-sm font-display font-black text-cocoa shrink-0">
+                        ৳{i.price * i.qty}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-5 rounded-2xl bg-cream border border-border p-4 text-sm space-y-1.5">
+                <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-cocoa/60 mb-1">
+                  <Receipt className="w-3.5 h-3.5" /> Bill
+                </div>
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Items</span>
+                  <span>৳{itemsTotal}</span>
+                </div>
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Delivery</span>
+                  <span>৳{order.delivery_fee}</span>
+                </div>
+                {order.discount > 0 && (
+                  <div className="flex justify-between text-leaf">
+                    <span>Discount</span>
+                    <span>−৳{order.discount}</span>
+                  </div>
+                )}
+                <div className="flex justify-between font-display font-black text-cocoa text-base pt-2 border-t border-border mt-1">
+                  <span>Total paid</span>
+                  <span>৳{order.total + order.delivery_fee - (order.discount || 0)}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Sticky CTA */}
+            <div className="px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 border-t border-border bg-background">
+              <Button
+                onClick={handleClick}
+                disabled={busy}
+                className="w-full h-12 rounded-full bg-gradient-to-r from-turmeric to-mango text-cocoa hover:opacity-90 font-display font-black shadow-md disabled:opacity-70"
+              >
+                <RotateCcw className="w-4 h-4 mr-2" />{" "}
+                {busy ? "Adding to cart…" : "Re-order — add to cart"}
+              </Button>
+            </div>
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }
 
-function SimpleReviewDialog({ group, onClose }: { group: DBOrderGroup; onClose: (done: boolean) => void }) {
+function SimpleReviewDialog({
+  group,
+  onClose,
+}: {
+  group: DBOrderGroup;
+  onClose: (done: boolean) => void;
+}) {
   const { user } = useAuth();
   const [step, setStep] = useState<"chef" | "rider">("chef");
   const [chefRating, setChefRating] = useState(5);
@@ -493,19 +581,33 @@ function SimpleReviewDialog({ group, onClose }: { group: DBOrderGroup; onClose: 
   const setComment = isChef ? setChefComment : setRiderComment;
 
   return (
-    <div className="fixed inset-0 z-[90] bg-black/60 grid place-items-center p-4" onClick={() => onClose(false)}>
-      <div className="bg-background rounded-3xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="fixed inset-0 z-[90] bg-black/60 grid place-items-center p-4"
+      onClick={() => onClose(false)}
+    >
+      <div
+        className="bg-background rounded-3xl p-6 max-w-sm w-full"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between">
           <h3 className="font-display font-bold text-xl text-cocoa">
             {isChef ? `Rate ${group.chef.name}` : `Rate ${group.rider?.name ?? "your rider"}`}
           </h3>
-          {hasRider && <span className="text-[10px] font-bold text-muted-foreground">{isChef ? "1/2" : "2/2"}</span>}
+          {hasRider && (
+            <span className="text-[10px] font-bold text-muted-foreground">
+              {isChef ? "1/2" : "2/2"}
+            </span>
+          )}
         </div>
-        <p className="text-sm text-muted-foreground mt-1">{isChef ? "How was your meal?" : "How was the delivery?"}</p>
+        <p className="text-sm text-muted-foreground mt-1">
+          {isChef ? "How was your meal?" : "How was the delivery?"}
+        </p>
         <div className="flex gap-2 my-4 justify-center">
           {[1, 2, 3, 4, 5].map((n) => (
             <button key={n} onClick={() => setRating(n)} className="transition hover:scale-110">
-              <Star className={`w-8 h-8 ${n <= rating ? "fill-turmeric text-turmeric" : "text-border"}`} />
+              <Star
+                className={`w-8 h-8 ${n <= rating ? "fill-turmeric text-turmeric" : "text-border"}`}
+              />
             </button>
           ))}
         </div>
@@ -520,7 +622,11 @@ function SimpleReviewDialog({ group, onClose }: { group: DBOrderGroup; onClose: 
           <Button variant="outline" className="flex-1 rounded-full" onClick={() => onClose(false)}>
             {isChef ? "Cancel" : "Skip"}
           </Button>
-          <Button onClick={submit} disabled={busy} className="flex-1 bg-cocoa hover:bg-leaf text-cream rounded-full">
+          <Button
+            onClick={submit}
+            disabled={busy}
+            className="flex-1 bg-cocoa hover:bg-leaf text-cream rounded-full"
+          >
             {busy ? "Submitting…" : isChef ? (hasRider ? "Next →" : "Submit") : "Submit"}
           </Button>
         </div>
