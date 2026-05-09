@@ -75,6 +75,19 @@ export function AccountPanel({
       .then(({ data }) => setNotifs((data ?? []) as Notif[]));
   }, [user?.id]);
 
+  // Keep role+name cache fresh so next mount renders instantly with no flicker.
+  useEffect(() => {
+    if (!cacheKey) return;
+    try {
+      localStorage.setItem(
+        cacheKey,
+        JSON.stringify({ isChef: liveIsChef, isRider: liveIsRider, displayName }),
+      );
+    } catch {
+      /* ignore */
+    }
+  }, [cacheKey, liveIsChef, liveIsRider, displayName]);
+
   if (!user) {
     return (
       <div className="px-5 pt-12 pb-24 text-center">
