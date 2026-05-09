@@ -108,7 +108,7 @@ export function AccountPanel({
     }
   }, [cacheKey, rolesLoading, liveIsChef, liveIsRider, displayName]);
 
-  if (authLoading && !user) return <AccountPanelSkeleton />;
+  if ((authLoading && !user) || (user && rolesLoading && !activeCached)) return <AccountPanelSkeleton />;
 
   if (!user) {
     return (
@@ -280,6 +280,31 @@ export function AccountPanel({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+function AccountPanelSkeleton() {
+  return (
+    <div className="pt-6 pb-24" aria-busy="true" aria-label="Loading account">
+      <div className="px-5">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-14 w-14 rounded-full" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <Skeleton className="h-5 w-36 rounded-full" />
+            <Skeleton className="h-3 w-48 rounded-full" />
+            <Skeleton className="h-5 w-24 rounded-full" />
+          </div>
+        </div>
+      </div>
+      <div className="px-5 pt-4">
+        <Skeleton className="h-11 w-full rounded-full" />
+      </div>
+      <div className="px-3 pt-3 space-y-2">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-[60px] w-full rounded-xl" />
+        ))}
+      </div>
     </div>
   );
 }
