@@ -246,18 +246,22 @@ export function useChefOrders() {
   const { user } = useAuth();
   const [myChefs, setMyChefs] = useState<ChefRow[]>([]);
   const [orders, setOrders] = useState<DBOrder[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     if (!user) {
       setMyChefs([]);
       setOrders([]);
+      setLoading(false);
       return;
     }
+    setLoading(true);
     const { data: chefData } = await supabase.from("chefs").select("*").eq("user_id", user.id);
     const ownChefs = (chefData ?? []) as ChefRow[];
     setMyChefs(ownChefs);
     if (ownChefs.length === 0) {
       setOrders([]);
+      setLoading(false);
       return;
     }
     const chefIds = ownChefs.map((c) => c.id);
@@ -297,6 +301,7 @@ export function useChefOrders() {
       }
     }
     setOrders(Array.from(orderMap.values()));
+    setLoading(false);
   }, [user]);
 
   useEffect(() => {
@@ -312,7 +317,7 @@ export function useChefOrders() {
     };
   }, [user, load]);
 
-  return { myChefs, orders, reload: load };
+  return { myChefs, orders, loading, reload: load };
 }
 
 export async function advanceGroupStatus(groupId: string, current: OrderStatus) {
