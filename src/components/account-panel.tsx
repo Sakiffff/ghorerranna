@@ -34,14 +34,27 @@ export function AccountPanel({
   const { myChefs, orders } = useChefOrders();
   const { rider } = useMyRider();
   const { available: availableJobs } = useRiderJobs(rider);
-  const isChef = myChefs.length > 0;
-  const isRider = !!rider;
+  const cacheKey = user?.id ? `ghorer:account-roles:${user.id}` : null;
+  const [cached] = useState(() => {
+    if (typeof window === "undefined" || !cacheKey) return null;
+    try {
+      const raw = localStorage.getItem(cacheKey);
+      return raw ? (JSON.parse(raw) as { isChef: boolean; isRider: boolean; displayName: string | null }) : null;
+    } catch {
+      return null;
+    }
+  });
+  const liveIsChef = myChefs.length > 0;
+  const liveIsRider = !!rider;
+  // Use cache to avoid initial flicker; once live data loads, prefer live values.
+  const isChef = myChefs.length > 0 ? true : (cached?.isChef ?? false);
+  const isRider = !!rider ? true : (cached?.isRider ?? false);
   const chefPendingCount = orders.reduce(
     (acc, o) => acc + o.order_groups.filter((g) => g.status !== "Delivered").length,
     0,
   );
   const riderAvailableCount = availableJobs.length;
-  const [displayName, setDisplayName] = useState<string | null>(null);
+  const [displayName, setDisplayName] = useState<string | null>(cached?.displayName ?? null);
   const [notifs, setNotifs] = useState<Notif[]>([]);
   const [tab, setTab] = useState<"account" | "notifications">("account");
   const [editOpen, setEditOpen] = useState(false);
@@ -61,6 +74,19 @@ export function AccountPanel({
       .limit(30)
       .then(({ data }) => setNotifs((data ?? []) as Notif[]));
   }, [user?.id]);
+
+  // Keep role+name cache fresh so next mount renders instantly with no flicker.
+  useEffect(() => {
+    if (!cacheKey) return;
+    try {
+      localStorage.setItem(
+        cacheKey,
+        JSON.stringify({ isChef: liveIsChef, isRider: liveIsRider, displayName }),
+      );
+    } catch {
+      /* ignore */
+    }
+  }, [cacheKey, liveIsChef, liveIsRider, displayName]);
 
   if (!user) {
     return (
