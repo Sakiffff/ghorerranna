@@ -2000,7 +2000,25 @@ function ChefsGrid({
     Dinner: Moon,
     Snack: Cookie,
   };
-  const displayItems = items;
+  const PAGE = 12;
+  const [visibleCount, setVisibleCount] = useState(PAGE);
+  // Reset window when the filtered list identity changes (e.g. new search/filter).
+  useEffect(() => { setVisibleCount(PAGE); }, [items]);
+  const displayItems = useMemo(() => items.slice(0, visibleCount), [items, visibleCount]);
+  const hasMore = visibleCount < items.length;
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!hasMore) return;
+    const el = sentinelRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        setVisibleCount((n) => Math.min(n + PAGE, items.length));
+      }
+    }, { rootMargin: "600px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasMore, items.length]);
   const isEmpty = items.length === 0;
   const emptyLabel = cuisine !== "All" ? cuisine : search ? `"${search}"` : "your filters";
   const toggleDietary = (t: string) => {
