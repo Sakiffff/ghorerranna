@@ -1809,6 +1809,151 @@ function FeaturedKitchensRow({
   );
 }
 
+// Memoized dish card — only re-renders when its own props change.
+// Heavy list item; kept outside ChefsGrid so React.memo actually applies.
+const DishCard = memo(function DishCard({
+  c,
+  isFav,
+  toggleFav,
+  onSelect,
+  onSelectChef,
+  onAdd,
+}: {
+  c: DishWithChef;
+  isFav: boolean;
+  toggleFav: (id: string) => void;
+  onSelect: (d: DishWithChef) => void;
+  onSelectChef: (chef: ChefRow) => void;
+  onAdd: (d: DishWithChef) => void;
+}) {
+  const av = getAvailability(c.chef);
+  const closed = av.state === "closed" || av.state === "cutoff_passed";
+  return (
+    <article className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition">
+      <div className="relative aspect-[5/4] overflow-hidden cursor-pointer" onClick={() => onSelect(c)}>
+        <img
+          src={c.photo_url ?? FALLBACK_DISH_IMG}
+          alt={c.name}
+          loading="lazy"
+          decoding="async"
+          width={640}
+          height={512}
+          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+        />
+        {c.chef.name.toUpperCase().startsWith("DEMO") && (
+          <span className="absolute top-3 left-3 bg-cocoa text-cream text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shadow-md">
+            🎬 Demo kitchen
+          </span>
+        )}
+        {!c.chef.name.toUpperCase().startsWith("DEMO") && c.dietary_tags.length > 0 && (
+          <span className="absolute top-3 left-3 bg-background/95 backdrop-blur text-[10px] font-bold px-2.5 py-1 rounded-full text-cocoa">
+            {c.dietary_tags[0]}
+          </span>
+        )}
+        {c.offer && (
+          <Link
+            to="/offers"
+            search={{ dish: c.id }}
+            onClick={(e) => e.stopPropagation()}
+            className="absolute bottom-3 left-3 inline-flex items-center gap-1 bg-gradient-to-r from-primary to-mango text-cream text-[10px] font-black px-2.5 py-1 rounded-full shadow-lg hover:scale-105 transition"
+          >
+            <Sparkles className="w-3 h-3" />
+            OFFER · -{Math.round(((c.offer.original_price - c.offer.offer_price) / c.offer.original_price) * 100)}%
+          </Link>
+        )}
+        <button
+          onClick={(e) => { e.stopPropagation(); toggleFav(c.id); }}
+          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-background/95 grid place-items-center hover:bg-primary transition"
+          aria-label="Save to favorites"
+        >
+          <Heart className={`w-4 h-4 ${isFav ? "fill-red-500 text-red-500" : "text-cocoa"}`} />
+        </button>
+      </div>
+      <div className="p-5">
+        <div className="flex items-start justify-between gap-3">
+          <h3
+            onClick={() => onSelect(c)}
+            className="font-sans font-semibold text-[17px] text-cocoa leading-snug tracking-tight cursor-pointer line-clamp-2 flex-1"
+          >
+            {c.name}
+          </h3>
+          <div className="text-right shrink-0">
+            {c.offer ? (
+              <>
+                <div className="font-sans font-bold text-2xl text-leaf leading-none tracking-tight">৳{c.offer.offer_price}</div>
+                <div className="text-xs text-muted-foreground line-through mt-0.5">৳{c.offer.original_price}</div>
+              </>
+            ) : (
+              <div className="font-sans font-bold text-2xl text-cocoa leading-none tracking-tight">৳{c.price}</div>
+            )}
+            {c.serving_size && (
+              <div className="text-[10px] text-muted-foreground mt-1 max-w-[110px] leading-tight">{c.serving_size}</div>
+            )}
+          </div>
+        </div>
+        <button
+          onClick={(e) => { e.stopPropagation(); onSelectChef(c.chef); }}
+          className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-cocoa transition group/by"
+        >
+          <span>by</span>
+          <span className="font-sans font-semibold text-leaf group-hover/by:underline">{c.chef.name}</span>
+          {c.chef.verified && <BadgeCheck className="w-3.5 h-3.5 text-leaf" />}
+          <FoundingChefBadge chef={c.chef} />
+        </button>
+        <div className="mt-4 flex items-center gap-2 text-xs flex-wrap">
+          <span className="inline-flex items-center gap-1 bg-turmeric/15 text-cocoa font-semibold px-2.5 py-1 rounded-full">
+            <Star className="w-3 h-3 fill-turmeric text-turmeric" />
+            {Number(c.chef.rating).toFixed(1)}
+            <span className="text-muted-foreground font-normal">({c.chef.rating_count})</span>
+          </span>
+          {c.prep_time_minutes ? (
+            <span className="inline-flex items-center gap-1 bg-leaf/10 text-leaf font-semibold px-2.5 py-1 rounded-full">
+              <Clock className="w-3 h-3" />~{c.prep_time_minutes}m
+            </span>
+          ) : null}
+          <span className="inline-flex items-center gap-1 text-muted-foreground font-medium px-1">
+            <MapPin className="w-3 h-3" />
+            {c.chef.area}
+          </span>
+        </div>
+        {av.state !== "unset" && (
+          <div className={`mt-3 text-[11px] font-bold px-2.5 py-1 rounded-full border inline-flex items-center gap-1.5 ${
+            av.state === "open"
+              ? "bg-leaf/10 text-leaf border-leaf/30"
+              : av.state === "cutoff_passed"
+                ? "bg-mango/15 text-cocoa border-mango/40"
+                : "bg-destructive/10 text-destructive border-destructive/30"
+          }`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${av.state === "open" ? "bg-leaf animate-pulse" : "bg-current opacity-60"}`} />
+            {availabilityLabel(av)}
+          </div>
+        )}
+        <button
+          onClick={() => onAdd(c)}
+          disabled={closed && !isDemoDish(c.id)}
+          className="mt-4 w-full bg-primary text-primary-foreground font-bold py-3 rounded-full hover:bg-cocoa hover:text-cream transition disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {isDemoDish(c.id) ? "Sign up to list yours" : closed ? "Not accepting orders now" : "Add to cart"}
+        </button>
+      </div>
+    </article>
+  );
+});
+
+function DishCardSkeleton() {
+  return (
+    <div className="bg-card rounded-3xl overflow-hidden border border-border animate-pulse">
+      <div className="aspect-[5/4] bg-cream" />
+      <div className="p-5 space-y-3">
+        <div className="h-5 bg-cream rounded w-3/4" />
+        <div className="h-4 bg-cream rounded w-1/2" />
+        <div className="h-3 bg-cream rounded w-2/3" />
+        <div className="h-10 bg-cream rounded-full mt-4" />
+      </div>
+    </div>
+  );
+}
+
 function ChefsGrid({
   items,
   allChefs,
