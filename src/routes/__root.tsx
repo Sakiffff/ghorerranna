@@ -6,6 +6,7 @@ import { ExitConfirmDialog } from "@/components/exit-confirm";
 import { NotificationPrompt } from "@/components/notification-prompt";
 import { GlobalTabBar } from "@/components/global-tab-bar";
 import { TabSwipeLayout } from "@/components/tab-swipe-layout";
+import { RoutePrefetcher } from "@/components/route-prefetcher";
 import logo from "@/assets/logo.png";
 
 import appCss from "../styles.css?url";
