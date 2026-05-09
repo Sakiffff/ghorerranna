@@ -141,18 +141,36 @@ export function AccountPanel({
   const openEdit = async () => {
     const { data } = await supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle();
     setEditName(data?.display_name ?? "");
+    setNewPassword("");
+    setConfirmPassword("");
     setEditOpen(true);
   };
 
   const save = async () => {
     const trimmed = editName.trim();
     if (!trimmed) return toast.error("Name can't be empty");
+    if (newPassword || confirmPassword) {
+      if (newPassword.length < 6) return toast.error("Password must be at least 6 characters");
+      if (newPassword !== confirmPassword) return toast.error("Passwords do not match");
+    }
     setSaving(true);
     const { error } = await supabase.from("profiles").update({ display_name: trimmed }).eq("id", user.id);
-    setSaving(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      setSaving(false);
+      return toast.error(error.message);
+    }
     setDisplayName(trimmed);
-    toast.success("Name updated");
+    if (newPassword) {
+      const { error: pwErr } = await supabase.auth.updateUser({ password: newPassword });
+      if (pwErr) {
+        setSaving(false);
+        return toast.error(pwErr.message);
+      }
+      toast.success("Profile & password updated");
+    } else {
+      toast.success("Profile updated");
+    }
+    setSaving(false);
     setEditOpen(false);
   };
 
