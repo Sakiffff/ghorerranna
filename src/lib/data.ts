@@ -198,13 +198,30 @@ export function useCatalog() {
 }
 
 // ---- Orders (customer side) ----
+const ORDERS_CACHE_KEY = (uid: string) => `gr.orders.cache.${uid}`;
+
 export function useMyOrders() {
   const { user } = useAuth();
-  const [orders, setOrders] = useState<DBOrder[]>([]);
+  const userId = user?.id ?? null;
+  // Hydrate synchronously from localStorage so the panel doesn't flash
+  // an empty state on mount when the user actually has orders.
+  const [orders, setOrders] = useState<DBOrder[]>(() => {
+    if (typeof window === "undefined" || !userId) return [];
+    try {
+      const raw = window.localStorage.getItem(ORDERS_CACHE_KEY(userId));
+      return raw ? (JSON.parse(raw) as DBOrder[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [loading, setLoading] = useState(orders.length === 0);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!user) {
       setOrders([]);
+      setLoadedUserId(null);
+      setLoading(false);
       return;
     }
     const { data, error } = await supabase
@@ -214,8 +231,28 @@ export function useMyOrders() {
       )
       .eq("customer_id", user.id)
       .order("created_at", { ascending: false });
-    if (!error && data) setOrders(data as unknown as DBOrder[]);
+    if (!error && data) {
+      const list = data as unknown as DBOrder[];
+      setOrders(list);
+      try {
+        window.localStorage.setItem(ORDERS_CACHE_KEY(user.id), JSON.stringify(list));
+      } catch { /* quota */ }
+    }
+    setLoadedUserId(user.id);
+    setLoading(false);
   }, [user]);
+
+  // Re-hydrate cache when the active user changes (e.g. after login)
+  useEffect(() => {
+    if (!userId) {
+      setOrders([]);
+      return;
+    }
+    try {
+      const raw = window.localStorage.getItem(ORDERS_CACHE_KEY(userId));
+      if (raw) setOrders(JSON.parse(raw) as DBOrder[]);
+    } catch { /* ignore */ }
+  }, [userId]);
 
   useEffect(() => {
     load();
@@ -238,7 +275,8 @@ export function useMyOrders() {
     };
   }, [user, load]);
 
-  return { orders, reload: load };
+  const isLoading = loading || (!!userId && loadedUserId !== userId);
+  return { orders, loading: isLoading, reload: load };
 }
 
 // ---- Chef inbox (orders for kitchens I own) ----
