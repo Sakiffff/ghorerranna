@@ -754,17 +754,22 @@ export function useMyProfile() {
 // ---- Rider helpers ----
 export function useMyRider() {
   const { user } = useAuth();
+  const userId = user?.id ?? null;
   const [rider, setRider] = useState<RiderRow | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!user) {
       setRider(null);
+      setLoadedUserId(null);
       setLoading(false);
       return;
     }
+    setLoading(true);
     const { data } = await supabase.from("riders").select("*").eq("user_id", user.id).maybeSingle();
     setRider((data as RiderRow) ?? null);
+    setLoadedUserId(user.id);
     setLoading(false);
   }, [user]);
 
@@ -790,7 +795,7 @@ export function useMyRider() {
     };
   }, [user]);
 
-  return { rider, loading, reload: load };
+  return { rider, loading: loading || loadedUserId !== userId, reload: load };
 }
 
 export async function upsertRider(userId: string, patch: Partial<RiderRow> & { name: string; phone: string }) {
