@@ -66,6 +66,8 @@ export function AccountPanel({
   const [tab, setTab] = useState<"account" | "notifications">("account");
   const [editOpen, setEditOpen] = useState(false);
   const [editName, setEditName] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -139,18 +141,36 @@ export function AccountPanel({
   const openEdit = async () => {
     const { data } = await supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle();
     setEditName(data?.display_name ?? "");
+    setNewPassword("");
+    setConfirmPassword("");
     setEditOpen(true);
   };
 
   const save = async () => {
     const trimmed = editName.trim();
     if (!trimmed) return toast.error("Name can't be empty");
+    if (newPassword || confirmPassword) {
+      if (newPassword.length < 6) return toast.error("Password must be at least 6 characters");
+      if (newPassword !== confirmPassword) return toast.error("Passwords do not match");
+    }
     setSaving(true);
     const { error } = await supabase.from("profiles").update({ display_name: trimmed }).eq("id", user.id);
-    setSaving(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      setSaving(false);
+      return toast.error(error.message);
+    }
     setDisplayName(trimmed);
-    toast.success("Name updated");
+    if (newPassword) {
+      const { error: pwErr } = await supabase.auth.updateUser({ password: newPassword });
+      if (pwErr) {
+        setSaving(false);
+        return toast.error(pwErr.message);
+      }
+      toast.success("Profile & password updated");
+    } else {
+      toast.success("Profile updated");
+    }
+    setSaving(false);
     setEditOpen(false);
   };
 
@@ -203,7 +223,7 @@ export function AccountPanel({
       <div className="px-3 pt-3">
         {tab === "account" ? (
           <div className="space-y-1">
-            <Row icon={<Pencil className="w-4 h-4" />} label="Edit name" onClick={openEdit} />
+            <Row icon={<Pencil className="w-4 h-4" />} label="Edit profile" onClick={openEdit} />
             {isChef ? (
               onOpenChefDash && <Row icon={<ChefHat className="w-4 h-4" />} label="Chef dashboard" sub="Manage your kitchen & orders" onClick={onOpenChefDash} badge={chefPendingCount} />
             ) : (
@@ -269,12 +289,24 @@ export function AccountPanel({
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit your name</DialogTitle>
-            <DialogDescription>This is how chefs and riders will see you.</DialogDescription>
+            <DialogTitle>Edit profile</DialogTitle>
+            <DialogDescription>Update your display name or change your password.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-2">
-            <Label htmlFor="edit-name-acct">Display name</Label>
-            <Input id="edit-name-acct" value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="e.g. Rafiq Ahmed" autoFocus />
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-name-acct">Display name</Label>
+              <Input id="edit-name-acct" value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="e.g. Rafiq Ahmed" autoFocus />
+            </div>
+            <div className="space-y-2 pt-2 border-t border-border">
+              <Label htmlFor="edit-pw-new">New password <span className="text-muted-foreground font-normal">(optional)</span></Label>
+              <Input id="edit-pw-new" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Leave blank to keep current" autoComplete="new-password" />
+              {newPassword && (
+                <>
+                  <Label htmlFor="edit-pw-confirm">Confirm new password</Label>
+                  <Input id="edit-pw-confirm" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter new password" autoComplete="new-password" />
+                </>
+              )}
+            </div>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setEditOpen(false)}>Cancel</Button>
