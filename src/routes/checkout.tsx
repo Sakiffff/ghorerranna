@@ -359,28 +359,7 @@ function CheckoutPage() {
             </Button>
           </div>
           <div className="h-[260px] w-full">
-            <MapContainer center={center} zoom={pin ? 15 : 12} className="h-full w-full" scrollWheelZoom>
-              <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a>'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              />
-              <PickerEvents onPick={onPickMap} />
-              <Recenter pos={pin} />
-              {pin && (
-                <Marker
-                  position={pin}
-                  icon={pinIcon}
-                  draggable
-                  eventHandlers={{
-                    dragend: async (e) => {
-                      const m = e.target as L.Marker;
-                      const ll = m.getLatLng();
-                      onPickMap(ll.lat, ll.lng);
-                    },
-                  }}
-                />
-              )}
-            </MapContainer>
+            <CheckoutMap center={center} pin={pin} onPickMap={onPickMap} />
           </div>
           <div className="px-4 py-2 text-[11px] text-muted-foreground border-t border-border/60">
             {pin ? `Pinned: ${pin[0].toFixed(5)}, ${pin[1].toFixed(5)}` : "No location pinned yet"}
