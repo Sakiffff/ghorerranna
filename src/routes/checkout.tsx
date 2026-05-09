@@ -12,10 +12,7 @@ import { getAdminBkash } from "@/server/config.functions";
 import { quoteDelivery } from "@/lib/delivery.functions";
 import type { Quote, RiderType } from "@/lib/delivery-pricing";
 import { DeliveryQuoteCard } from "@/components/delivery-quote";
-import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-import logoUrl from "@/assets/logo.png";
+import { CheckoutMap } from "@/components/checkout-map";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -28,36 +25,6 @@ export const Route = createFileRoute("/checkout")({
 });
 
 const DHAKA: [number, number] = [23.7806, 90.4193];
-
-const pinIcon = L.divIcon({
-  className: "",
-  html: `<div style="position:relative;width:44px;height:54px;filter:drop-shadow(0 8px 14px rgba(0,0,0,0.35))">
-    <svg width="44" height="54" viewBox="0 0 44 54" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M22 2C11.5 2 3 10.4 3 20.8c0 13.6 16.4 29.4 18.1 31a1.4 1.4 0 0 0 1.9 0C24.6 50.2 41 34.4 41 20.8 41 10.4 32.5 2 22 2Z" fill="#F09603" stroke="#ffffff" stroke-width="2.5"/>
-      <circle cx="22" cy="20" r="11" fill="#ffffff"/>
-    </svg>
-    <img src="${logoUrl}" alt="" style="position:absolute;top:9px;left:11px;width:22px;height:22px;border-radius:50%;object-fit:contain;pointer-events:none"/>
-  </div>`,
-  iconSize: [44, 54],
-  iconAnchor: [22, 50],
-});
-
-function PickerEvents({ onPick }: { onPick: (lat: number, lng: number) => void }) {
-  useMapEvents({
-    click(e) {
-      onPick(e.latlng.lat, e.latlng.lng);
-    },
-  });
-  return null;
-}
-
-function Recenter({ pos }: { pos: [number, number] | null }) {
-  const map = useMap();
-  useEffect(() => {
-    if (pos) map.setView(pos, Math.max(map.getZoom(), 15));
-  }, [pos, map]);
-  return null;
-}
 
 async function reverseGeocode(lat: number, lng: number): Promise<string> {
   try {
