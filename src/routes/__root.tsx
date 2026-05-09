@@ -110,7 +110,29 @@ function RootShell({ children }: { children: React.ReactNode }) {
         <HeadContent />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{window.__bipEvent=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bipEvent=e;window.dispatchEvent(new Event('__bipReady'));},{capture:true});window.addEventListener('appinstalled',function(){window.__bipEvent=null;});if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration('/').then(function(r){if(!r)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});}).catch(function(){});}}catch(_){}})();`,
+            __html: `(function(){try{
+/* Force real mobile viewport on Samsung Internet / desktop-mode quirks.
+ * Some Samsung Browser configurations ("Desktop site", certain zoom/scale
+ * settings) report a layout viewport much wider than the physical screen,
+ * which makes Tailwind md: utilities trigger on a phone. Detect the
+ * mismatch and pin the viewport to the real device width. */
+function fixVP(){
+  try {
+    var meta = document.querySelector('meta[name=viewport]');
+    if (!meta) return;
+    var sw = (window.screen && window.screen.width) ? window.screen.width : 0;
+    var iw = window.innerWidth || document.documentElement.clientWidth || 0;
+    var ua = navigator.userAgent || '';
+    var isPhoneUA = /Mobi|Android|iPhone|iPod|SamsungBrowser/i.test(ua);
+    if (!isPhoneUA) return;
+    if (sw && sw < 600 && iw > sw + 40) {
+      meta.setAttribute('content','width='+sw+', initial-scale=1, viewport-fit=cover');
+    }
+  } catch(_){}
+}
+fixVP();
+window.addEventListener('orientationchange', function(){ setTimeout(fixVP, 50); });
+window.__bipEvent=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bipEvent=e;window.dispatchEvent(new Event('__bipReady'));},{capture:true});window.addEventListener('appinstalled',function(){window.__bipEvent=null;});if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration('/').then(function(r){if(!r)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});}).catch(function(){});}}catch(_){}})();`,
           }}
         />
       </head>
