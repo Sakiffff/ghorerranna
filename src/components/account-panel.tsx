@@ -5,6 +5,7 @@ import { useChefOrders, useMyRider, useRiderJobs } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
 import { Bell, ChefHat, LogOut, Pencil, ChevronRight, BadgeCheck, Bike } from "lucide-react";
 import { EnablePushButton } from "@/components/enable-push-button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -29,26 +30,19 @@ export function AccountPanel({
   onBecomeChef?: () => void;
   onOpenRiderDash?: () => void;
 }) {
-  const { user, signOut } = useAuth();
+  const { user, signOut, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const { myChefs, orders } = useChefOrders();
-  const { rider } = useMyRider();
+  const { myChefs, orders, loading: chefsLoading } = useChefOrders();
+  const { rider, loading: riderLoading } = useMyRider();
   const { available: availableJobs } = useRiderJobs(rider);
   const cacheKey = user?.id ? `ghorer:account-roles:${user.id}` : null;
-  const [cached] = useState(() => {
-    if (typeof window === "undefined" || !cacheKey) return null;
-    try {
-      const raw = localStorage.getItem(cacheKey);
-      return raw ? (JSON.parse(raw) as { isChef: boolean; isRider: boolean; displayName: string | null }) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [cached, setCached] = useState<{ isChef: boolean; isRider: boolean; displayName: string | null } | null>(null);
   const liveIsChef = myChefs.length > 0;
   const liveIsRider = !!rider;
-  // Use cache to avoid initial flicker; once live data loads, prefer live values.
-  const isChef = myChefs.length > 0 ? true : (cached?.isChef ?? false);
-  const isRider = !!rider ? true : (cached?.isRider ?? false);
+  const rolesLoading = authLoading || chefsLoading || riderLoading;
+  // Use cache while live role queries are loading; once loaded, prefer live values.
+  const isChef = chefsLoading ? (cached?.isChef ?? false) : liveIsChef;
+  const isRider = riderLoading ? (cached?.isRider ?? false) : liveIsRider;
   const chefPendingCount = orders.reduce(
     (acc, o) => acc + o.order_groups.filter((g) => g.status !== "Delivered").length,
     0,
@@ -60,6 +54,19 @@ export function AccountPanel({
   const [editOpen, setEditOpen] = useState(false);
   const [editName, setEditName] = useState("");
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!cacheKey || typeof window === "undefined") {
+      setCached(null);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(cacheKey);
+      setCached(raw ? (JSON.parse(raw) as { isChef: boolean; isRider: boolean; displayName: string | null }) : null);
+    } catch {
+      setCached(null);
+    }
+  }, [cacheKey]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -77,7 +84,7 @@ export function AccountPanel({
 
   // Keep role+name cache fresh so next mount renders instantly with no flicker.
   useEffect(() => {
-    if (!cacheKey) return;
+    if (!cacheKey || rolesLoading) return;
     try {
       localStorage.setItem(
         cacheKey,
@@ -86,7 +93,9 @@ export function AccountPanel({
     } catch {
       /* ignore */
     }
-  }, [cacheKey, liveIsChef, liveIsRider, displayName]);
+  }, [cacheKey, rolesLoading, liveIsChef, liveIsRider, displayName]);
+
+  if (authLoading && !user) return <AccountPanelSkeleton />;
 
   if (!user) {
     return (
