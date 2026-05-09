@@ -1313,14 +1313,49 @@ function BroadcastTab() {
     subscribers?: number;
   } | null>(null);
   const [subCount, setSubCount] = useState<number | null>(null);
+  const [subscribers, setSubscribers] = useState<
+    { user_id: string; display_name: string | null; phone: string | null; devices: number }[]
+  >([]);
+  const [showList, setShowList] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { count } = await supabase
+      const { data, count } = await supabase
         .from("push_subscriptions")
-        .select("*", { count: "exact", head: true });
-      if (!cancelled) setSubCount(count ?? 0);
+        .select("user_id", { count: "exact" });
+      if (cancelled) return;
+      setSubCount(count ?? 0);
+
+      const counts = new Map<string, number>();
+      for (const r of (data ?? []) as { user_id: string }[]) {
+        if (!r.user_id) continue;
+        counts.set(r.user_id, (counts.get(r.user_id) ?? 0) + 1);
+      }
+      const ids = Array.from(counts.keys());
+      if (ids.length === 0) {
+        setSubscribers([]);
+        return;
+      }
+      const { data: profs } = await supabase
+        .from("profiles")
+        .select("id, display_name, phone")
+        .in("id", ids);
+      if (cancelled) return;
+      const profMap = new Map<string, { display_name: string | null; phone: string | null }>();
+      for (const p of (profs ?? []) as { id: string; display_name: string | null; phone: string | null }[]) {
+        profMap.set(p.id, { display_name: p.display_name, phone: p.phone });
+      }
+      const list = ids.map((uid) => ({
+        user_id: uid,
+        display_name: profMap.get(uid)?.display_name ?? null,
+        phone: profMap.get(uid)?.phone ?? null,
+        devices: counts.get(uid) ?? 0,
+      }));
+      list.sort((a, b) =>
+        (a.display_name ?? "zzz").localeCompare(b.display_name ?? "zzz", undefined, { sensitivity: "base" }),
+      );
+      setSubscribers(list);
     })();
     return () => {
       cancelled = true;
@@ -1355,11 +1390,41 @@ function BroadcastTab() {
       <p className="text-sm text-muted-foreground mb-2">
         Sends a push to every user who has enabled notifications, and also saves it as an in-app notification.
       </p>
-      <div className={`mb-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold ${
-        subCount === 0 ? "bg-destructive/10 text-destructive" : "bg-leaf/10 text-leaf"
-      }`}>
-        {subCount === null ? "Loading subscribers…" : `${subCount} device${subCount === 1 ? "" : "s"} subscribed`}
+      <div className="mb-4 flex items-center gap-2 flex-wrap">
+        <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold ${
+          subCount === 0 ? "bg-destructive/10 text-destructive" : "bg-leaf/10 text-leaf"
+        }`}>
+          {subCount === null ? "Loading subscribers…" : `${subCount} device${subCount === 1 ? "" : "s"} subscribed`}
+        </div>
+        {subscribers.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowList((v) => !v)}
+            className="text-xs font-semibold text-primary underline-offset-2 hover:underline"
+          >
+            {showList ? "Hide" : `View ${subscribers.length} user${subscribers.length === 1 ? "" : "s"}`}
+          </button>
+        )}
       </div>
+      {showList && subscribers.length > 0 && (
+        <div className="mb-4 border border-border rounded-xl overflow-hidden bg-background/60">
+          <div className="max-h-64 overflow-y-auto divide-y divide-border">
+            {subscribers.map((s) => (
+              <div key={s.user_id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                <div className="min-w-0">
+                  <div className="font-semibold text-foreground truncate">
+                    {s.display_name || <span className="italic text-muted-foreground">No name</span>}
+                  </div>
+                  {s.phone && <div className="text-xs text-muted-foreground truncate">{s.phone}</div>}
+                </div>
+                <div className="text-xs text-muted-foreground shrink-0">
+                  {s.devices} device{s.devices === 1 ? "" : "s"}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {subCount === 0 && (
         <p className="text-xs text-muted-foreground mb-4">
           No users have enabled push notifications yet. Ask them to tap "Yes, notify me" on the prompt or use the bell icon in the account menu, then try again.
