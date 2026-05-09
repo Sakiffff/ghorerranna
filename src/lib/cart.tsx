@@ -1,12 +1,30 @@
-import { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from "react";
 import { toast } from "sonner";
 import type { CartItem, DishWithChef } from "@/lib/types";
 import { getAvailability, availabilityLabel } from "@/lib/availability";
+
+const CART_STORAGE_KEY = "gr_cart_v1";
+
+function loadCart(): CartItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (p) => p && p.dish && p.chef && typeof p.qty === "number" && p.qty > 0,
+    );
+  } catch {
+    return [];
+  }
+}
 
 type CartCtx = {
   cart: CartItem[];
   cartCount: number;
   cartTotal: number;
+  hydrated: boolean;
   addToCart: (d: DishWithChef, qty?: number) => boolean;
   updateQty: (id: string, delta: number) => void;
   removeItem: (id: string) => void;
@@ -17,6 +35,23 @@ const Ctx = createContext<CartCtx | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  // Hydrate from localStorage after mount (avoid SSR mismatch)
+  useEffect(() => {
+    setCart(loadCart());
+    setHydrated(true);
+  }, []);
+
+  // Persist on every change (after hydration)
+  useEffect(() => {
+    if (!hydrated || typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      /* quota or privacy mode — ignore */
+    }
+  }, [cart, hydrated]);
 
   const addToCart = useCallback((d: DishWithChef, qty = 1) => {
     const av = getAvailability(d.chef);
@@ -51,7 +86,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const cartTotal = cart.reduce((s, c) => s + c.qty * c.dish.price, 0);
 
   return (
-    <Ctx.Provider value={{ cart, cartCount, cartTotal, addToCart, updateQty, removeItem, clear }}>
+    <Ctx.Provider value={{ cart, cartCount, cartTotal, hydrated, addToCart, updateQty, removeItem, clear }}>
       {children}
     </Ctx.Provider>
   );

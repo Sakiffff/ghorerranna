@@ -46,7 +46,7 @@ async function reverseGeocode(lat: number, lng: number): Promise<string> {
 function CheckoutPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { cart, cartTotal, clear } = useCart();
+  const { cart, cartTotal, clear, hydrated: cartHydrated } = useCart();
 
   const platformFee = cart.length > 0 ? 9 : 0;
 
@@ -137,10 +137,13 @@ function CheckoutPage() {
   const grand = cartTotal + delivery + platformFee;
 
   // Empty cart guard — skip if we just placed the order (cart was cleared on success).
+  // Wait for cart hydration from localStorage before redirecting, otherwise we'd
+  // bounce back to /cart on every fresh navigation to /checkout.
   useEffect(() => {
     if (placedRef.current) return;
+    if (!cartHydrated) return;
     if (cart.length === 0) navigate({ to: "/cart" });
-  }, [cart.length, navigate]);
+  }, [cart.length, cartHydrated, navigate]);
 
   // Pre-fill name from auth metadata
   useEffect(() => {
