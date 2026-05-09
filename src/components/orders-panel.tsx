@@ -305,7 +305,7 @@ function DeliveredDetailsSheet({
   order: DBOrder;
   group: DBOrderGroup;
   onClose: () => void;
-  onReorder: () => void;
+  onReorder: () => void | Promise<void>;
 }) {
   const dt = new Date(order.created_at);
   const dateLabel = dt.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", year: "numeric" });
