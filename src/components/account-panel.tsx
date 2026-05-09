@@ -21,6 +21,18 @@ type Notif = {
   created_at: string;
 };
 
+type AccountCache = { isChef: boolean; isRider: boolean; displayName: string | null };
+
+function readAccountCache(cacheKey: string | null): AccountCache | null {
+  if (typeof window === "undefined" || !cacheKey) return null;
+  try {
+    const raw = localStorage.getItem(cacheKey);
+    return raw ? (JSON.parse(raw) as AccountCache) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AccountPanel({
   onOpenChefDash,
   onBecomeChef,
@@ -36,19 +48,20 @@ export function AccountPanel({
   const { rider, loading: riderLoading } = useMyRider();
   const { available: availableJobs } = useRiderJobs(rider);
   const cacheKey = user?.id ? `ghorer:account-roles:${user.id}` : null;
-  const [cached, setCached] = useState<{ isChef: boolean; isRider: boolean; displayName: string | null } | null>(null);
+  const [cached, setCached] = useState<AccountCache | null>(() => readAccountCache(cacheKey));
+  const activeCached = cached ?? readAccountCache(cacheKey);
   const liveIsChef = myChefs.length > 0;
   const liveIsRider = !!rider;
   const rolesLoading = authLoading || chefsLoading || riderLoading;
   // Use cache while live role queries are loading; once loaded, prefer live values.
-  const isChef = chefsLoading ? (cached?.isChef ?? false) : liveIsChef;
-  const isRider = riderLoading ? (cached?.isRider ?? false) : liveIsRider;
+  const isChef = chefsLoading ? (activeCached?.isChef ?? false) : liveIsChef;
+  const isRider = riderLoading ? (activeCached?.isRider ?? false) : liveIsRider;
   const chefPendingCount = orders.reduce(
     (acc, o) => acc + o.order_groups.filter((g) => g.status !== "Delivered").length,
     0,
   );
   const riderAvailableCount = availableJobs.length;
-  const [displayName, setDisplayName] = useState<string | null>(cached?.displayName ?? null);
+  const [displayName, setDisplayName] = useState<string | null>(activeCached?.displayName ?? null);
   const [notifs, setNotifs] = useState<Notif[]>([]);
   const [tab, setTab] = useState<"account" | "notifications">("account");
   const [editOpen, setEditOpen] = useState(false);
