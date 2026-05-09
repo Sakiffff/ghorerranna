@@ -82,6 +82,10 @@ export function AccountPanel({
   }, [cacheKey]);
 
   useEffect(() => {
+    if (!displayName && activeCached?.displayName) setDisplayName(activeCached.displayName);
+  }, [activeCached?.displayName, displayName]);
+
+  useEffect(() => {
     if (!user?.id) return;
     supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle().then(({ data }) => {
       setDisplayName(data?.display_name ?? null);
@@ -108,7 +112,7 @@ export function AccountPanel({
     }
   }, [cacheKey, rolesLoading, liveIsChef, liveIsRider, displayName]);
 
-  if ((authLoading && !user) || (user && rolesLoading && !activeCached)) return <AccountPanelSkeleton />;
+  if ((authLoading && !user) || (user && rolesLoading && !(activeCached?.isChef || activeCached?.isRider))) return <AccountPanelSkeleton />;
 
   if (!user) {
     return (
