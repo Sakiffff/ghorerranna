@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
 import { useMyOrders, fetchMyReviewedGroups, type DBOrder, type DBOrderGroup } from "@/lib/data";
@@ -313,7 +313,32 @@ function DeliveredDetailsSheet({
   const items = order.order_groups.flatMap((g) => g.order_items.map((i) => ({ ...i, _chef: g.chef.name })));
   const itemsTotal = items.reduce((s, i) => s + i.price * i.qty, 0);
 
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const closing = useRef(false);
   const [busy, setBusy] = useState(false);
+  const closeSmoothly = () => {
+    if (closing.current) return;
+    closing.current = true;
+    const el = contentRef.current;
+    const finishClose = () => {
+      onClose();
+      closing.current = false;
+    };
+    if (!el) {
+      finishClose();
+      return;
+    }
+    const h = el.offsetHeight || window.innerHeight;
+    el.getAnimations().forEach((animation) => animation.cancel());
+    el.animate(
+      [
+        { transform: "translate3d(-50%, 0, 0)", opacity: 1 },
+        { transform: `translate3d(-50%, ${h + 32}px, 0)`, opacity: 1 },
+      ],
+      { duration: 340, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" },
+    ).onfinish = finishClose;
+    window.setTimeout(finishClose, 430);
+  };
   const handleClick = async () => {
     if (busy) return;
     setBusy(true);
@@ -326,25 +351,27 @@ function DeliveredDetailsSheet({
 
   return (
     <div
-      className="fixed inset-0 z-[90] bg-black/60 flex items-end sm:items-center justify-center animate-in fade-in duration-150"
-      onClick={onClose}
+      className="fixed inset-0 z-[90] bg-black/60 animate-in fade-in duration-150"
+      onClick={closeSmoothly}
     >
       <div
-        className="bg-background w-full sm:max-w-md h-[100vh] sm:h-auto sm:max-h-[88vh] sm:rounded-3xl flex flex-col overflow-hidden animate-dish-slide-up will-change-transform"
+        ref={contentRef}
+        style={{ left: "50%", transform: "translate3d(-50%, 0, 0)" }}
+        className="fixed z-[91] w-full max-w-md h-[100dvh] sm:h-auto sm:max-h-[88dvh] top-auto bottom-0 rounded-none sm:rounded-t-3xl bg-background flex flex-col overflow-hidden shadow-2xl animate-dish-slide-up will-change-transform"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Yellow header */}
         <div className="relative bg-gradient-to-br from-turmeric via-mango to-turmeric/80 px-5 pt-5 pb-7">
           <div className="flex items-center justify-between">
             <button
-              onClick={onClose}
+              onClick={closeSmoothly}
               className="inline-flex items-center gap-1.5 h-9 pl-2 pr-3 rounded-full bg-cocoa/10 hover:bg-cocoa/20 text-cocoa font-semibold text-sm backdrop-blur"
               aria-label="Back"
             >
               <ArrowLeft className="w-4 h-4" /> Back
             </button>
             <button
-              onClick={onClose}
+              onClick={closeSmoothly}
               className="w-9 h-9 rounded-full grid place-items-center bg-cocoa/10 hover:bg-cocoa/20 text-cocoa"
               aria-label="Close"
             >
