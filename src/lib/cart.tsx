@@ -24,6 +24,7 @@ type CartCtx = {
   cart: CartItem[];
   cartCount: number;
   cartTotal: number;
+  hydrated: boolean;
   addToCart: (d: DishWithChef, qty?: number) => boolean;
   updateQty: (id: string, delta: number) => void;
   removeItem: (id: string) => void;
