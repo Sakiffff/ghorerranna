@@ -149,6 +149,10 @@
     border-color: var(--color-border);
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   html, body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -159,6 +163,10 @@
     touch-action: pan-y;
     overscroll-behavior-y: auto;
     -webkit-overflow-scrolling: touch;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
   }
 
   body {
