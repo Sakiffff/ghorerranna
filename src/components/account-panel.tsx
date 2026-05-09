@@ -5,6 +5,7 @@ import { useChefOrders, useMyRider, useRiderJobs } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
 import { Bell, ChefHat, LogOut, Pencil, ChevronRight, BadgeCheck, Bike } from "lucide-react";
 import { EnablePushButton } from "@/components/enable-push-button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,18 @@ type Notif = {
   created_at: string;
 };
 
+type AccountCache = { isChef: boolean; isRider: boolean; displayName: string | null };
+
+function readAccountCache(cacheKey: string | null): AccountCache | null {
+  if (typeof window === "undefined" || !cacheKey) return null;
+  try {
+    const raw = localStorage.getItem(cacheKey);
+    return raw ? (JSON.parse(raw) as AccountCache) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AccountPanel({
   onOpenChefDash,
   onBecomeChef,
@@ -29,37 +42,48 @@ export function AccountPanel({
   onBecomeChef?: () => void;
   onOpenRiderDash?: () => void;
 }) {
-  const { user, signOut } = useAuth();
+  const { user, signOut, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const { myChefs, orders } = useChefOrders();
-  const { rider } = useMyRider();
+  const { myChefs, orders, loading: chefsLoading } = useChefOrders();
+  const { rider, loading: riderLoading } = useMyRider();
   const { available: availableJobs } = useRiderJobs(rider);
   const cacheKey = user?.id ? `ghorer:account-roles:${user.id}` : null;
-  const [cached] = useState(() => {
-    if (typeof window === "undefined" || !cacheKey) return null;
-    try {
-      const raw = localStorage.getItem(cacheKey);
-      return raw ? (JSON.parse(raw) as { isChef: boolean; isRider: boolean; displayName: string | null }) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [cached, setCached] = useState<AccountCache | null>(() => readAccountCache(cacheKey));
+  const activeCached = cached ?? readAccountCache(cacheKey);
   const liveIsChef = myChefs.length > 0;
   const liveIsRider = !!rider;
-  // Use cache to avoid initial flicker; once live data loads, prefer live values.
-  const isChef = myChefs.length > 0 ? true : (cached?.isChef ?? false);
-  const isRider = !!rider ? true : (cached?.isRider ?? false);
+  const rolesLoading = authLoading || chefsLoading || riderLoading;
+  // Use cache while live role queries are loading; once loaded, prefer live values.
+  const isChef = chefsLoading ? (activeCached?.isChef ?? false) : liveIsChef;
+  const isRider = riderLoading ? (activeCached?.isRider ?? false) : liveIsRider;
   const chefPendingCount = orders.reduce(
     (acc, o) => acc + o.order_groups.filter((g) => g.status !== "Delivered").length,
     0,
   );
   const riderAvailableCount = availableJobs.length;
-  const [displayName, setDisplayName] = useState<string | null>(cached?.displayName ?? null);
+  const [displayName, setDisplayName] = useState<string | null>(activeCached?.displayName ?? null);
   const [notifs, setNotifs] = useState<Notif[]>([]);
   const [tab, setTab] = useState<"account" | "notifications">("account");
   const [editOpen, setEditOpen] = useState(false);
   const [editName, setEditName] = useState("");
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!cacheKey || typeof window === "undefined") {
+      setCached(null);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(cacheKey);
+      setCached(raw ? (JSON.parse(raw) as { isChef: boolean; isRider: boolean; displayName: string | null }) : null);
+    } catch {
+      setCached(null);
+    }
+  }, [cacheKey]);
+
+  useEffect(() => {
+    if (!displayName && activeCached?.displayName) setDisplayName(activeCached.displayName);
+  }, [activeCached?.displayName, displayName]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -77,7 +101,7 @@ export function AccountPanel({
 
   // Keep role+name cache fresh so next mount renders instantly with no flicker.
   useEffect(() => {
-    if (!cacheKey) return;
+    if (!cacheKey || rolesLoading) return;
     try {
       localStorage.setItem(
         cacheKey,
@@ -86,7 +110,9 @@ export function AccountPanel({
     } catch {
       /* ignore */
     }
-  }, [cacheKey, liveIsChef, liveIsRider, displayName]);
+  }, [cacheKey, rolesLoading, liveIsChef, liveIsRider, displayName]);
+
+  if ((authLoading && !user) || (user && rolesLoading && !(activeCached?.isChef || activeCached?.isRider))) return <AccountPanelSkeleton />;
 
   if (!user) {
     return (
@@ -258,6 +284,31 @@ export function AccountPanel({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+function AccountPanelSkeleton() {
+  return (
+    <div className="pt-6 pb-24" aria-busy="true" aria-label="Loading account">
+      <div className="px-5">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-14 w-14 rounded-full" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <Skeleton className="h-5 w-36 rounded-full" />
+            <Skeleton className="h-3 w-48 rounded-full" />
+            <Skeleton className="h-5 w-24 rounded-full" />
+          </div>
+        </div>
+      </div>
+      <div className="px-5 pt-4">
+        <Skeleton className="h-11 w-full rounded-full" />
+      </div>
+      <div className="px-3 pt-3 space-y-2">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-[60px] w-full rounded-xl" />
+        ))}
+      </div>
     </div>
   );
 }

@@ -9,10 +9,11 @@ import { startNavLoader } from "@/lib/nav-loader";
 export function GlobalTabBar() {
   const navigate = useNavigate();
   const loc = useLocation();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { cartCount } = useCart();
   const [unread, setUnread] = useState(0);
   const [ordersCount, setOrdersCount] = useState(0);
+  const [pendingAuthPath, setPendingAuthPath] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user?.id) {
@@ -50,7 +51,19 @@ export function GlobalTabBar() {
     : path === "/" ? "home"
     : null;
 
-  const requireAuth = () => {
+  useEffect(() => {
+    if (!pendingAuthPath || authLoading) return;
+    const target = pendingAuthPath;
+    setPendingAuthPath(null);
+    navigate({ to: user ? target : "/auth" });
+  }, [pendingAuthPath, authLoading, user, navigate]);
+
+  const requireAuth = (target: string) => {
+    if (authLoading) {
+      setPendingAuthPath(target);
+      startNavLoader(target);
+      return false;
+    }
     if (!user) {
       navigate({ to: "/auth" });
       return false;
@@ -85,8 +98,8 @@ export function GlobalTabBar() {
       }}
       onOffers={() => go("/offers")}
       onCart={() => go("/cart")}
-      onOrders={() => requireAuth() && go("/orders")}
-      onAccount={() => requireAuth() && go("/account")}
+      onOrders={() => requireAuth("/orders") && go("/orders")}
+      onAccount={() => requireAuth("/account") && go("/account")}
     />
   );
 }

@@ -244,20 +244,28 @@ export function useMyOrders() {
 // ---- Chef inbox (orders for kitchens I own) ----
 export function useChefOrders() {
   const { user } = useAuth();
+  const userId = user?.id ?? null;
   const [myChefs, setMyChefs] = useState<ChefRow[]>([]);
   const [orders, setOrders] = useState<DBOrder[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!user) {
       setMyChefs([]);
       setOrders([]);
+      setLoadedUserId(null);
+      setLoading(false);
       return;
     }
+    setLoading(true);
     const { data: chefData } = await supabase.from("chefs").select("*").eq("user_id", user.id);
     const ownChefs = (chefData ?? []) as ChefRow[];
     setMyChefs(ownChefs);
     if (ownChefs.length === 0) {
       setOrders([]);
+      setLoadedUserId(user.id);
+      setLoading(false);
       return;
     }
     const chefIds = ownChefs.map((c) => c.id);
@@ -297,6 +305,8 @@ export function useChefOrders() {
       }
     }
     setOrders(Array.from(orderMap.values()));
+    setLoadedUserId(user.id);
+    setLoading(false);
   }, [user]);
 
   useEffect(() => {
@@ -312,7 +322,7 @@ export function useChefOrders() {
     };
   }, [user, load]);
 
-  return { myChefs, orders, reload: load };
+  return { myChefs, orders, loading: loading || loadedUserId !== userId, reload: load };
 }
 
 export async function advanceGroupStatus(groupId: string, current: OrderStatus) {
@@ -744,17 +754,22 @@ export function useMyProfile() {
 // ---- Rider helpers ----
 export function useMyRider() {
   const { user } = useAuth();
+  const userId = user?.id ?? null;
   const [rider, setRider] = useState<RiderRow | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!user) {
       setRider(null);
+      setLoadedUserId(null);
       setLoading(false);
       return;
     }
+    setLoading(true);
     const { data } = await supabase.from("riders").select("*").eq("user_id", user.id).maybeSingle();
     setRider((data as RiderRow) ?? null);
+    setLoadedUserId(user.id);
     setLoading(false);
   }, [user]);
 
@@ -780,7 +795,7 @@ export function useMyRider() {
     };
   }, [user]);
 
-  return { rider, loading, reload: load };
+  return { rider, loading: loading || loadedUserId !== userId, reload: load };
 }
 
 export async function upsertRider(userId: string, patch: Partial<RiderRow> & { name: string; phone: string }) {
