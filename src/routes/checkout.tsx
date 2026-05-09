@@ -46,7 +46,7 @@ async function reverseGeocode(lat: number, lng: number): Promise<string> {
 function CheckoutPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { cart, cartTotal, clear } = useCart();
+  const { cart, cartTotal, clear, hydrated: cartHydrated } = useCart();
 
   const platformFee = cart.length > 0 ? 9 : 0;
 
