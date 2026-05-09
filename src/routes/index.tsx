@@ -3035,8 +3035,11 @@ function ChefSignupDialog({
     if (!hasContent) return;
     const t = window.setTimeout(() => {
       try {
-        // Strip File refs before persisting
-        const safeMenu = menu.map(({ photoFile: _pf, ...rest }) => rest);
+        // Strip File refs and convert Sets to arrays before persisting.
+        const safeMenu = menu.map(({ photoFile: _pf, dietary, ...rest }) => ({
+          ...rest,
+          dietary: Array.from(dietary),
+        }));
         window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, menu: safeMenu, pin }));
       } catch {
         /* quota / private mode — ignore */
