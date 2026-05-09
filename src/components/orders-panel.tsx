@@ -2,13 +2,55 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
 import { useMyOrders, fetchMyReviewedGroups, type DBOrder, type DBOrderGroup } from "@/lib/data";
-import { ClipboardList, MapPin, Navigation, Star, RotateCcw, X, Calendar, ChefHat } from "lucide-react";
+import { useCart } from "@/lib/cart";
+import type { DishWithChef } from "@/lib/types";
+import { ClipboardList, MapPin, Navigation, Star, RotateCcw, X, Calendar, ChefHat, ArrowLeft, ShoppingBag, Receipt } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusTimeline, STATUS_META } from "@/components/order-tracking";
 import { LiveTrackingSheet } from "@/components/live-tracking-sheet";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
+async function reorderToCart(
+  order: DBOrder,
+  addToCart: (d: DishWithChef, qty?: number) => boolean,
+): Promise<number> {
+  const items = order.order_groups.flatMap((g) => g.order_items);
+  const dishIds = Array.from(new Set(items.map((i) => i.dish_id).filter((x): x is string => !!x)));
+  if (dishIds.length === 0) {
+    toast.error("These items are no longer available");
+    return 0;
+  }
+  const { data, error } = await supabase
+    .from("dishes")
+    .select("*, chef:chefs!inner(*)")
+    .in("id", dishIds)
+    .eq("is_available", true);
+  if (error || !data) {
+    toast.error("Couldn't load items. Try again.");
+    return 0;
+  }
+  const map = new Map<string, DishWithChef>();
+  for (const d of data as unknown as DishWithChef[]) map.set(d.id, d);
+  let added = 0;
+  let skipped = 0;
+  for (const it of items) {
+    const dish = it.dish_id ? map.get(it.dish_id) : null;
+    if (!dish) {
+      skipped++;
+      continue;
+    }
+    if (addToCart(dish, it.qty)) added++;
+    else skipped++;
+  }
+  if (added === 0) {
+    toast.error("None of these items are available right now");
+  } else if (skipped > 0) {
+    toast.message(`${added} item${added > 1 ? "s" : ""} added · ${skipped} unavailable`);
+  }
+  return added;
+}
 
 function OrdersSkeleton() {
   return (
