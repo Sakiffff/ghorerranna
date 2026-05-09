@@ -354,10 +354,23 @@ function DeliveredDetailsSheet({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[90] bg-black/60 animate-in fade-in duration-150"
-      onClick={closeSmoothly}
-    >
+    <DialogPrimitive.Root open onOpenChange={(open) => !open && closeSmoothly()}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay
+          className="fixed inset-0 z-[90] bg-black/60 data-[state=open]:animate-in data-[state=open]:fade-in-0"
+          onClick={closeSmoothly}
+        />
+        <DialogPrimitive.Content
+          asChild
+          onInteractOutside={(e) => {
+            e.preventDefault();
+            closeSmoothly();
+          }}
+          onEscapeKeyDown={(e) => {
+            e.preventDefault();
+            closeSmoothly();
+          }}
+        >
       <div
         ref={contentRef}
         style={{ left: "50%", transform: "translate3d(-50%, 0, 0)" }}
@@ -472,7 +485,9 @@ function DeliveredDetailsSheet({
           </Button>
         </div>
       </div>
-    </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }
 
