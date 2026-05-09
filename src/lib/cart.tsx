@@ -86,7 +86,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const cartTotal = cart.reduce((s, c) => s + c.qty * c.dish.price, 0);
 
   return (
-    <Ctx.Provider value={{ cart, cartCount, cartTotal, addToCart, updateQty, removeItem, clear }}>
+    <Ctx.Provider value={{ cart, cartCount, cartTotal, hydrated, addToCart, updateQty, removeItem, clear }}>
       {children}
     </Ctx.Provider>
   );
