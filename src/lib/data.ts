@@ -244,14 +244,17 @@ export function useMyOrders() {
 // ---- Chef inbox (orders for kitchens I own) ----
 export function useChefOrders() {
   const { user } = useAuth();
+  const userId = user?.id ?? null;
   const [myChefs, setMyChefs] = useState<ChefRow[]>([]);
   const [orders, setOrders] = useState<DBOrder[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!user) {
       setMyChefs([]);
       setOrders([]);
+      setLoadedUserId(null);
       setLoading(false);
       return;
     }
@@ -261,6 +264,7 @@ export function useChefOrders() {
     setMyChefs(ownChefs);
     if (ownChefs.length === 0) {
       setOrders([]);
+      setLoadedUserId(user.id);
       setLoading(false);
       return;
     }
@@ -301,6 +305,7 @@ export function useChefOrders() {
       }
     }
     setOrders(Array.from(orderMap.values()));
+    setLoadedUserId(user.id);
     setLoading(false);
   }, [user]);
 
@@ -317,7 +322,7 @@ export function useChefOrders() {
     };
   }, [user, load]);
 
-  return { myChefs, orders, loading, reload: load };
+  return { myChefs, orders, loading: loading || loadedUserId !== userId, reload: load };
 }
 
 export async function advanceGroupStatus(groupId: string, current: OrderStatus) {
