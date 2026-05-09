@@ -32,6 +32,26 @@ export const Route = createFileRoute("/cooks")({
 });
 
 function CooksPage() {
+  const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (authLoading || !user) return;
+    let cancelled = false;
+    supabase
+      .from("chefs")
+      .select("id")
+      .eq("user_id", user.id)
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled && data?.id) navigate({ to: "/chef", replace: true });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, authLoading, navigate]);
+
   return (
     <div className="min-h-screen bg-cream overflow-hidden">
       <LegalHeader />
