@@ -3652,6 +3652,26 @@ function Footer() {
           <p className="mt-4 text-muted-foreground max-w-sm text-sm">
             Bangladesh's first home-cooked food platform. Real food, real cooks, real flavors.
           </p>
+          <div className="mt-4 flex items-center gap-3">
+            <a
+              href="https://www.facebook.com/profile.php?id=61588968040424"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Ghorer Ranna on Facebook"
+              className="grid place-items-center w-10 h-10 rounded-full bg-background border border-cocoa/10 text-cocoa hover:bg-mango hover:border-mango hover:scale-110 transition-all shadow-sm"
+            >
+              <Facebook className="w-[18px] h-[18px]" />
+            </a>
+            <a
+              href="https://www.instagram.com/ghorerranna_app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Ghorer Ranna on Instagram"
+              className="grid place-items-center w-10 h-10 rounded-full bg-background border border-cocoa/10 text-cocoa hover:bg-mango hover:border-mango hover:scale-110 transition-all shadow-sm"
+            >
+              <Instagram className="w-[18px] h-[18px]" />
+            </a>
+          </div>
         </div>
         <div>
           <div className="font-display font-bold text-cocoa mb-3">For Eaters</div>
