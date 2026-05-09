@@ -234,10 +234,7 @@ export function OrdersPanel() {
           order={details.order}
           group={details.group}
           onClose={() => setDetails(null)}
-          onReorder={() => {
-            setDetails(null);
-            navigate({ to: "/" });
-          }}
+          onReorder={() => handleReorder(details.order)}
         />
       )}
     </div>
