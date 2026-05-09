@@ -66,6 +66,8 @@ export function AccountPanel({
   const [tab, setTab] = useState<"account" | "notifications">("account");
   const [editOpen, setEditOpen] = useState(false);
   const [editName, setEditName] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
