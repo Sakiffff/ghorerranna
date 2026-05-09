@@ -289,12 +289,24 @@ export function AccountPanel({
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit your name</DialogTitle>
-            <DialogDescription>This is how chefs and riders will see you.</DialogDescription>
+            <DialogTitle>Edit profile</DialogTitle>
+            <DialogDescription>Update your display name or change your password.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-2">
-            <Label htmlFor="edit-name-acct">Display name</Label>
-            <Input id="edit-name-acct" value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="e.g. Rafiq Ahmed" autoFocus />
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-name-acct">Display name</Label>
+              <Input id="edit-name-acct" value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="e.g. Rafiq Ahmed" autoFocus />
+            </div>
+            <div className="space-y-2 pt-2 border-t border-border">
+              <Label htmlFor="edit-pw-new">New password <span className="text-muted-foreground font-normal">(optional)</span></Label>
+              <Input id="edit-pw-new" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Leave blank to keep current" autoComplete="new-password" />
+              {newPassword && (
+                <>
+                  <Label htmlFor="edit-pw-confirm">Confirm new password</Label>
+                  <Input id="edit-pw-confirm" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter new password" autoComplete="new-password" />
+                </>
+              )}
+            </div>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setEditOpen(false)}>Cancel</Button>
