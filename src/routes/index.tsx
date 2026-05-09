@@ -3516,7 +3516,8 @@ function ChefSignupDialog({
             By publishing, you agree to keep your menu accurate & cook with care.
           </p>
         </div>
-      </DialogContent>
+      </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
     </Dialog>
 
   );
