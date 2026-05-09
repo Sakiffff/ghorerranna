@@ -79,11 +79,20 @@ function OrdersSkeleton() {
 export function OrdersPanel() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const { addToCart } = useCart();
   const { orders, loading: ordersLoading } = useMyOrders();
   const [reviewedGroups, setReviewedGroups] = useState<Set<string>>(new Set());
   const [tracking, setTracking] = useState<{ order: DBOrder; group: DBOrderGroup } | null>(null);
   const [reviewing, setReviewing] = useState<{ order: DBOrder; group: DBOrderGroup } | null>(null);
   const [details, setDetails] = useState<{ order: DBOrder; group: DBOrderGroup } | null>(null);
+
+  const handleReorder = async (order: DBOrder) => {
+    const added = await reorderToCart(order, addToCart);
+    if (added > 0) {
+      setDetails(null);
+      navigate({ to: "/cart" });
+    }
+  };
 
   useEffect(() => {
     if (user) fetchMyReviewedGroups(user.id).then(setReviewedGroups);
