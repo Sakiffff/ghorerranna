@@ -133,6 +133,7 @@ function RootComponent() {
         <Toaster position="top-center" richColors />
         <ExitConfirmDialog />
         <NotificationPrompt />
+        <RoutePrefetcher />
       </CartProvider>
     </AuthProvider>
   );
