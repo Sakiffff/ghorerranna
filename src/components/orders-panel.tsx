@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useAuth } from "@/lib/auth";
 import { useMyOrders, fetchMyReviewedGroups, type DBOrder, type DBOrderGroup } from "@/lib/data";
 import { useCart } from "@/lib/cart";
@@ -320,7 +321,10 @@ function DeliveredDetailsSheet({
     if (closing.current) return;
     closing.current = true;
     const el = contentRef.current;
+    let finished = false;
     const finishClose = () => {
+      if (finished) return;
+      finished = true;
       onClose();
       closing.current = false;
     };
