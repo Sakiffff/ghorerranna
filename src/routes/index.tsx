@@ -475,19 +475,18 @@ function Index() {
     });
   }, [dishes, search, cuisine, filter, dietary, showFavsOnly, favorites]);
 
-  const addToCart = (d: DishWithChef, qty = 1) => {
+  const addToCart = useCallback((d: DishWithChef, qty = 1) => {
     if (isDemoDish(d.id)) {
       toast("This is a demo kitchen preview", { description: "Sign up to list your own home kitchen like this." });
       navigate({ to: "/auth" });
       return;
     }
     if (!requireAuth()) return;
-    // If the dish has an active offer, charge the discounted price
     const effective = d.offer ? { ...d, price: d.offer.offer_price } : d;
     ctxAddToCart(effective, qty);
-  };
+  }, [navigate, requireAuth, ctxAddToCart]);
 
-  const handleToggleFav = async (dishId: string) => {
+  const handleToggleFav = useCallback(async (dishId: string) => {
     if (isDemoDish(dishId)) {
       toast("Demo preview only", { description: "Real kitchens can be saved after they go live." });
       return;
@@ -495,7 +494,7 @@ function Index() {
     if (!requireAuth()) return;
     const added = await toggleFavDB(dishId);
     toast(added ? "Saved to favorites ❤️" : "Removed from favorites");
-  };
+  }, [requireAuth, toggleFavDB]);
 
   const handleReorder = (group: DBOrderGroup) => {
     // Find each dish in current catalog & add to cart
