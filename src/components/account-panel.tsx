@@ -223,7 +223,7 @@ export function AccountPanel({
       <div className="px-3 pt-3">
         {tab === "account" ? (
           <div className="space-y-1">
-            <Row icon={<Pencil className="w-4 h-4" />} label="Edit name" onClick={openEdit} />
+            <Row icon={<Pencil className="w-4 h-4" />} label="Edit profile" onClick={openEdit} />
             {isChef ? (
               onOpenChefDash && <Row icon={<ChefHat className="w-4 h-4" />} label="Chef dashboard" sub="Manage your kitchen & orders" onClick={onOpenChefDash} badge={chefPendingCount} />
             ) : (
