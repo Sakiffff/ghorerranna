@@ -3173,7 +3173,18 @@ function ChefSignupDialog({
           {children}
         </DialogTrigger>
       ) : null}
-      <DialogContent className="p-0 gap-0 max-w-2xl w-[calc(100vw-1rem)] sm:w-full max-h-[92vh] sm:max-h-[90vh] overflow-hidden flex flex-col rounded-3xl">
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/70 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+        <DialogPrimitive.Content
+          style={{ left: "50%", transform: "translate3d(-50%, 0, 0)" }}
+          className="fixed z-50 w-full max-w-2xl p-0 overflow-hidden max-h-[100vh] sm:max-h-[92vh] h-[100vh] sm:h-auto rounded-none sm:rounded-3xl border-0 shadow-2xl bg-background flex flex-col gap-0 top-auto bottom-0 data-[state=open]:animate-dish-slide-up data-[state=closed]:animate-dish-slide-down will-change-transform"
+        >
+        <DialogPrimitive.Close
+          aria-label="Close"
+          className="absolute right-4 top-4 z-10 w-9 h-9 rounded-full bg-background/90 backdrop-blur grid place-items-center shadow-md active:scale-95 transition"
+        >
+          <X className="w-4 h-4 text-cocoa" />
+        </DialogPrimitive.Close>
         {/* Polished gradient header */}
         <div className="relative shrink-0 px-5 sm:px-7 pt-6 pb-5 bg-gradient-to-br from-mango/25 via-cream to-leaf/15 border-b border-border">
           <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-mango/20 blur-3xl pointer-events-none" />
