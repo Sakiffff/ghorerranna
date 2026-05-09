@@ -132,6 +132,11 @@ function fixVP(){
 }
 fixVP();
 window.addEventListener('orientationchange', function(){ setTimeout(fixVP, 50); });
+function isChunkErr(msg){if(!msg)return false;msg=String(msg);return msg.indexOf('Failed to fetch dynamically imported module')!==-1||msg.indexOf('error loading dynamically imported module')!==-1||msg.indexOf('Importing a module script failed')!==-1||/ChunkLoadError/i.test(msg)||/Loading chunk [\\w-]+ failed/i.test(msg)||/Loading CSS chunk/i.test(msg);}
+function recoverStale(){try{if(sessionStorage.getItem('__gr_stale_reload')==='1')return;sessionStorage.setItem('__gr_stale_reload','1');var done=function(){try{location.reload();}catch(_){}};var tasks=[];if(window.caches&&caches.keys){tasks.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}).catch(function(){}));}if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){tasks.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}).catch(function(){}));}Promise.all(tasks).then(done,done);setTimeout(done,1500);}catch(_){try{location.reload();}catch(__){}}}
+window.addEventListener('error',function(e){if(isChunkErr(e&&(e.message||(e.error&&e.error.message))))recoverStale();});
+window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;var m=r&&(r.message||r);if(isChunkErr(m))recoverStale();});
+setTimeout(function(){try{sessionStorage.removeItem('__gr_stale_reload');}catch(_){}},10000);
 window.__bipEvent=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bipEvent=e;window.dispatchEvent(new Event('__bipReady'));},{capture:true});window.addEventListener('appinstalled',function(){window.__bipEvent=null;});if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration('/').then(function(r){if(!r)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});}).catch(function(){});}}catch(_){}})();`,
           }}
         />
