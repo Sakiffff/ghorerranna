@@ -2989,7 +2989,8 @@ function ChefSignupDialog({
     onOpenChangeProp?.(o);
   };
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({
+  const DRAFT_KEY = "ghorer:chef-signup-draft:v1";
+  const emptyForm = {
     name: "",
     bio: "",
     area: "",
@@ -2997,18 +2998,54 @@ function ChefSignupDialog({
     open_time: "10:00",
     close_time: "22:00",
     order_cutoff_time: "20:00",
-  });
+  };
+  // Hydrate from localStorage so a session refresh / accidental close
+  // doesn't lose the user's progress mid-listing.
+  const initialDraft = (() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = window.localStorage.getItem(DRAFT_KEY);
+      return raw ? (JSON.parse(raw) as { form?: typeof emptyForm; menu?: MenuDraft[]; pin?: [number, number] | null }) : null;
+    } catch {
+      return null;
+    }
+  })();
+  const [form, setForm] = useState({ ...emptyForm, ...(initialDraft?.form ?? {}) });
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState("");
-  const [menu, setMenu] = useState<MenuDraft[]>([emptyMenuItem()]);
-  const [pin, setPin] = useState<[number, number] | null>(null);
+  const [menu, setMenu] = useState<MenuDraft[]>(
+    initialDraft?.menu && initialDraft.menu.length > 0 ? initialDraft.menu : [emptyMenuItem()]
+  );
+  const [pin, setPin] = useState<[number, number] | null>(initialDraft?.pin ?? null);
+
+  // Auto-save draft (text fields only — File objects can't be serialized).
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const hasContent =
+      form.name.trim() || form.bio.trim() || form.area.trim() || form.bkash.trim() ||
+      pin || menu.some((m) => m.name.trim() || Number(m.price) > 0);
+    if (!hasContent) return;
+    const t = window.setTimeout(() => {
+      try {
+        // Strip File refs before persisting
+        const safeMenu = menu.map(({ photoFile: _pf, ...rest }) => rest);
+        window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, menu: safeMenu, pin }));
+      } catch {
+        /* quota / private mode — ignore */
+      }
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, [form, menu, pin]);
 
   const reset = () => {
-    setForm({ name: "", bio: "", area: "", bkash: "", open_time: "10:00", close_time: "22:00", order_cutoff_time: "20:00" });
+    setForm(emptyForm);
     setPhotoFile(null);
     setPhotoPreview("");
     setMenu([emptyMenuItem()]);
     setPin(null);
+    if (typeof window !== "undefined") {
+      try { window.localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+    }
   };
 
   const updateMenu = (i: number, patch: Partial<MenuDraft>) =>
