@@ -1841,7 +1841,7 @@ const DishCard = memo(function DishCard({
           height={480}
           widthHint={640}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-          className="w-full h-full object-contain group-hover:scale-[1.03] transition duration-500"
+          className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
         />
         {c.chef.name.toUpperCase().startsWith("DEMO") && (
           <span className="absolute top-3 left-3 bg-cocoa text-cream text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shadow-md">
