@@ -99,8 +99,7 @@ export function SmartImage({
         alt={alt}
         loading={priority ? "eager" : "lazy"}
         decoding={priority ? "sync" : "async"}
-        // @ts-expect-error fetchPriority is valid HTML but typed loosely
-        fetchpriority={priority ? "high" : "auto"}
+        fetchPriority={priority ? "high" : "auto"}
         width={width}
         height={height}
         onLoad={() => setLoaded(true)}
