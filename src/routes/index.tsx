@@ -76,6 +76,7 @@ import {
 import { CUISINES, DIETARY_TAGS, type Cuisine, type CartItem, type DishWithChef, type ChefRow } from "@/lib/types";
 import { getAvailability, availabilityLabel } from "@/lib/availability";
 import { FoundingChefBadge } from "@/components/founding-badge";
+import { SmartImage } from "@/components/smart-image";
 import { LanguageToggle } from "@/components/language-toggle";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { InstallAppButton } from "@/components/install-app-button";
@@ -1747,10 +1748,13 @@ function FeaturedKitchensRow({
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-mango/30 to-turmeric/20">
                   {chef.photo_url ? (
-                    <img
+                    <SmartImage
                       src={chef.photo_url}
                       alt={chef.name}
-                      loading="lazy"
+                      width={384}
+                      height={288}
+                      widthHint={480}
+                      sizes="(max-width: 640px) 50vw, 200px"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : chefDishPhotos.length > 0 ? (
@@ -1829,14 +1833,14 @@ const DishCard = memo(function DishCard({
   const closed = av.state === "closed" || av.state === "cutoff_passed";
   return (
     <article className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition">
-      <div className="relative aspect-[5/4] overflow-hidden cursor-pointer" onClick={() => onSelect(c)}>
-        <img
+      <div className="relative aspect-[5/4] overflow-hidden cursor-pointer bg-muted" onClick={() => onSelect(c)}>
+        <SmartImage
           src={c.photo_url ?? FALLBACK_DISH_IMG}
           alt={c.name}
-          loading="lazy"
-          decoding="async"
           width={640}
           height={512}
+          widthHint={640}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
           className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
         />
         {c.chef.name.toUpperCase().startsWith("DEMO") && (
