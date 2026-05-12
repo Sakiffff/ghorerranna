@@ -1833,15 +1833,15 @@ const DishCard = memo(function DishCard({
   const closed = av.state === "closed" || av.state === "cutoff_passed";
   return (
     <article className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition">
-      <div className="relative aspect-[5/4] overflow-hidden cursor-pointer bg-muted" onClick={() => onSelect(c)}>
+      <div className="relative aspect-[4/3] overflow-hidden cursor-pointer bg-cream" onClick={() => onSelect(c)}>
         <SmartImage
           src={c.photo_url ?? FALLBACK_DISH_IMG}
           alt={c.name}
           width={640}
-          height={512}
+          height={480}
           widthHint={640}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+          className="w-full h-full object-contain group-hover:scale-[1.03] transition duration-500"
         />
         {c.chef.name.toUpperCase().startsWith("DEMO") && (
           <span className="absolute top-3 left-3 bg-cocoa text-cream text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shadow-md">
@@ -1946,7 +1946,7 @@ const DishCard = memo(function DishCard({
 function DishCardSkeleton() {
   return (
     <div className="bg-card rounded-3xl overflow-hidden border border-border animate-pulse">
-      <div className="aspect-[5/4] bg-cream" />
+      <div className="aspect-[4/3] bg-cream" />
       <div className="p-5 space-y-3">
         <div className="h-5 bg-cream rounded w-3/4" />
         <div className="h-4 bg-cream rounded w-1/2" />

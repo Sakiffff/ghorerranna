@@ -25,7 +25,8 @@ function transformedUrl(url: string, width: number, quality = 75) {
   if (!isSupabaseStorage(url)) return url;
   const swapped = url.replace("/object/public/", "/render/image/public/");
   const sep = swapped.includes("?") ? "&" : "?";
-  return `${swapped}${sep}width=${width}&quality=${quality}&resize=cover`;
+  // No resize mode → preserves the uploaded aspect ratio (just downscales width).
+  return `${swapped}${sep}width=${width}&quality=${quality}`;
 }
 
 function buildSrcSet(url: string) {
