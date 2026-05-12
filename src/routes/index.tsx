@@ -1748,10 +1748,13 @@ function FeaturedKitchensRow({
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-mango/30 to-turmeric/20">
                   {chef.photo_url ? (
-                    <img
+                    <SmartImage
                       src={chef.photo_url}
                       alt={chef.name}
-                      loading="lazy"
+                      width={384}
+                      height={288}
+                      widthHint={480}
+                      sizes="(max-width: 640px) 50vw, 200px"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : chefDishPhotos.length > 0 ? (
