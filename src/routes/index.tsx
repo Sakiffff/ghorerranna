@@ -1829,14 +1829,14 @@ const DishCard = memo(function DishCard({
   const closed = av.state === "closed" || av.state === "cutoff_passed";
   return (
     <article className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition">
-      <div className="relative aspect-[5/4] overflow-hidden cursor-pointer" onClick={() => onSelect(c)}>
-        <img
+      <div className="relative aspect-[5/4] overflow-hidden cursor-pointer bg-muted" onClick={() => onSelect(c)}>
+        <SmartImage
           src={c.photo_url ?? FALLBACK_DISH_IMG}
           alt={c.name}
-          loading="lazy"
-          decoding="async"
           width={640}
           height={512}
+          widthHint={640}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
           className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
         />
         {c.chef.name.toUpperCase().startsWith("DEMO") && (
