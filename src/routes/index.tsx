@@ -1946,7 +1946,7 @@ const DishCard = memo(function DishCard({
 function DishCardSkeleton() {
   return (
     <div className="bg-card rounded-3xl overflow-hidden border border-border animate-pulse">
-      <div className="aspect-[5/4] bg-cream" />
+      <div className="aspect-[4/3] bg-cream" />
       <div className="p-5 space-y-3">
         <div className="h-5 bg-cream rounded w-3/4" />
         <div className="h-4 bg-cream rounded w-1/2" />
