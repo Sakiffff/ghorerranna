@@ -188,7 +188,15 @@ export function OffersPanel({ openDishId = null }: { openDishId?: string | null 
                 <div className="flex gap-3 p-3">
                   <div className="relative w-24 h-24 rounded-2xl overflow-hidden shrink-0 bg-cream">
                     {o.dish.photo_url ? (
-                      <img src={o.dish.photo_url} alt={o.dish.name} className="w-full h-full object-cover" />
+                      <SmartImage
+                        src={o.dish.photo_url}
+                        alt={o.dish.name}
+                        width={96}
+                        height={96}
+                        widthHint={192}
+                        sizes="96px"
+                        className="w-full h-full object-cover"
+                      />
                     ) : (
                       <div className="w-full h-full grid place-items-center text-3xl">🍽️</div>
                     )}
