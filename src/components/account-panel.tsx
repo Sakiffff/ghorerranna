@@ -326,10 +326,10 @@ export function AccountPanel({
       </div>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit profile</DialogTitle>
-            <DialogDescription>Update your display name or change your password.</DialogDescription>
+            <DialogDescription>Update your name, password, or meal reminder times.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -345,6 +345,35 @@ export function AccountPanel({
                   <Input id="edit-pw-confirm" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter new password" autoComplete="new-password" />
                 </>
               )}
+            </div>
+            <div className="space-y-3 pt-3 border-t border-border">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-semibold text-sm text-cocoa">Meal reminders</div>
+                  <div className="text-[11px] text-muted-foreground">We'll ping you ~45–60 min before each meal so it's hot & ready.</div>
+                </div>
+                <Switch checked={mealEnabled} onCheckedChange={setMealEnabled} />
+              </div>
+              {mealEnabled && (["breakfast", "lunch", "dinner"] as const).map((m) => (
+                <div key={m} className="rounded-xl border border-border bg-cream/40 p-2.5">
+                  <div className="text-xs font-semibold text-cocoa capitalize mb-1.5">{m}</div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="time"
+                      value={meals[m].start}
+                      onChange={(e) => setMeals((s) => ({ ...s, [m]: { ...s[m], start: e.target.value } }))}
+                      className="flex-1 rounded-lg border border-border bg-card px-2 py-1.5 text-sm text-cocoa focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    <span className="text-cocoa/60 text-xs">to</span>
+                    <input
+                      type="time"
+                      value={meals[m].end}
+                      onChange={(e) => setMeals((s) => ({ ...s, [m]: { ...s[m], end: e.target.value } }))}
+                      className="flex-1 rounded-lg border border-border bg-card px-2 py-1.5 text-sm text-cocoa focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
           <DialogFooter>
