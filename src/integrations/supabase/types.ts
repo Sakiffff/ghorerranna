@@ -476,6 +476,66 @@ export type Database = {
           },
         ]
       }
+      meal_preferences: {
+        Row: {
+          breakfast_end: string | null
+          breakfast_last_sent_date: string | null
+          breakfast_lead_minutes: number
+          breakfast_start: string | null
+          created_at: string
+          dinner_end: string | null
+          dinner_last_sent_date: string | null
+          dinner_lead_minutes: number
+          dinner_start: string | null
+          enabled: boolean
+          lunch_end: string | null
+          lunch_last_sent_date: string | null
+          lunch_lead_minutes: number
+          lunch_start: string | null
+          timezone: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          breakfast_end?: string | null
+          breakfast_last_sent_date?: string | null
+          breakfast_lead_minutes?: number
+          breakfast_start?: string | null
+          created_at?: string
+          dinner_end?: string | null
+          dinner_last_sent_date?: string | null
+          dinner_lead_minutes?: number
+          dinner_start?: string | null
+          enabled?: boolean
+          lunch_end?: string | null
+          lunch_last_sent_date?: string | null
+          lunch_lead_minutes?: number
+          lunch_start?: string | null
+          timezone?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          breakfast_end?: string | null
+          breakfast_last_sent_date?: string | null
+          breakfast_lead_minutes?: number
+          breakfast_start?: string | null
+          created_at?: string
+          dinner_end?: string | null
+          dinner_last_sent_date?: string | null
+          dinner_lead_minutes?: number
+          dinner_start?: string | null
+          enabled?: boolean
+          lunch_end?: string | null
+          lunch_last_sent_date?: string | null
+          lunch_lead_minutes?: number
+          lunch_start?: string | null
+          timezone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string | null
