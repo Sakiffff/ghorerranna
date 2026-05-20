@@ -4,6 +4,7 @@ import { AuthProvider } from "@/lib/auth";
 import { CartProvider } from "@/lib/cart";
 import { ExitConfirmDialog } from "@/components/exit-confirm";
 import { NotificationPrompt } from "@/components/notification-prompt";
+import { MealPrefsOnboarding } from "@/components/meal-prefs-onboarding";
 import { GlobalTabBar } from "@/components/global-tab-bar";
 import { TabSwipeLayout } from "@/components/tab-swipe-layout";
 import { RoutePrefetcher } from "@/components/route-prefetcher";
