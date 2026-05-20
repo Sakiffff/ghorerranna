@@ -11,6 +11,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogD
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { getMyMealPrefs, saveMyMealPrefs } from "@/lib/meal-prefs.functions";
+import { Switch } from "@/components/ui/switch";
 
 type Notif = {
   id: string;
