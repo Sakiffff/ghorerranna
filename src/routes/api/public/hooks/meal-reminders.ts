@@ -95,7 +95,7 @@ export const Route = createFileRoute("/api/public/hooks/meal-reminders")({
         }
 
         const now = new Date();
-        const WINDOW = 16; // minutes
+        const WINDOW = 5; // minutes — cron fires every minute, small window keeps reminders close to target time
         let sent = 0;
 
         for (const row of rows ?? []) {
