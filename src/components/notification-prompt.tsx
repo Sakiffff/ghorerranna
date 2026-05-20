@@ -320,7 +320,7 @@ export function NotificationPrompt() {
         <button
           onClick={() => setOpen(true)}
           aria-label="Turn on notifications"
-          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-[90] group flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-xl shadow-primary/40 hover:scale-105 active:scale-95 transition animate-in slide-in-from-bottom-4 fade-in duration-500"
+          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 group flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-xl shadow-primary/40 hover:scale-105 active:scale-95 transition animate-in slide-in-from-bottom-4 fade-in duration-500"
         >
           <span className="relative grid place-items-center w-7 h-7 rounded-full bg-white/20">
             <Bell className="w-4 h-4" />
