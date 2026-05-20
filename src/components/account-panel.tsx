@@ -152,6 +152,18 @@ export function AccountPanel({
     setNewPassword("");
     setConfirmPassword("");
     setEditOpen(true);
+    try {
+      const { prefs } = await getMyMealPrefs();
+      if (prefs) {
+        setMealEnabled(!!prefs.enabled);
+        const t = (v: string | null, fb: string) => (v ? v.slice(0, 5) : fb);
+        setMeals({
+          breakfast: { start: t(prefs.breakfast_start, "08:00"), end: t(prefs.breakfast_end, "10:00") },
+          lunch: { start: t(prefs.lunch_start, "13:00"), end: t(prefs.lunch_end, "15:00") },
+          dinner: { start: t(prefs.dinner_start, "20:00"), end: t(prefs.dinner_end, "22:00") },
+        });
+      }
+    } catch { /* ignore */ }
   };
 
   const save = async () => {
@@ -168,19 +180,23 @@ export function AccountPanel({
       return toast.error(error.message);
     }
     setDisplayName(trimmed);
-    if (newPassword) {
-      const { error: pwErr } = await supabase.auth.updateUser({ password: newPassword });
-      if (pwErr) {
-        setSaving(false);
-        return toast.error(pwErr.message);
-      }
-      toast.success("Profile & password updated");
-    } else {
-      toast.success("Profile updated");
+    try {
+      await saveMyMealPrefs({
+        data: {
+          breakfast_start: mealEnabled ? meals.breakfast.start : null,
+          breakfast_end: mealEnabled ? meals.breakfast.end : null,
+          lunch_start: mealEnabled ? meals.lunch.start : null,
+          lunch_end: mealEnabled ? meals.lunch.end : null,
+          dinner_start: mealEnabled ? meals.dinner.start : null,
+          dinner_end: mealEnabled ? meals.dinner.end : null,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka",
+          enabled: mealEnabled,
+        },
+      });
+    } catch (e: any) {
+      setSaving(false);
+      return toast.error(e?.message || "Could not save meal times");
     }
-    setSaving(false);
-    setEditOpen(false);
-  };
 
   return (
     <div className="pt-6 pb-24">
