@@ -24,6 +24,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicHooksMealRemindersRouteImport } from './routes/api/public/hooks/meal-reminders'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -100,6 +101,12 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksMealRemindersRoute =
+  ApiPublicHooksMealRemindersRouteImport.update({
+    id: '/api/public/hooks/meal-reminders',
+    path: '/api/public/hooks/meal-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -117,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/refund-policy': typeof RefundPolicyRoute
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
+  '/api/public/hooks/meal-reminders': typeof ApiPublicHooksMealRemindersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -134,6 +142,7 @@ export interface FileRoutesByTo {
   '/refund-policy': typeof RefundPolicyRoute
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
+  '/api/public/hooks/meal-reminders': typeof ApiPublicHooksMealRemindersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -152,6 +161,7 @@ export interface FileRoutesById {
   '/refund-policy': typeof RefundPolicyRoute
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
+  '/api/public/hooks/meal-reminders': typeof ApiPublicHooksMealRemindersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/rider'
     | '/terms'
+    | '/api/public/hooks/meal-reminders'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/rider'
     | '/terms'
+    | '/api/public/hooks/meal-reminders'
   id:
     | '__root__'
     | '/'
@@ -205,6 +217,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/rider'
     | '/terms'
+    | '/api/public/hooks/meal-reminders'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -223,6 +236,7 @@ export interface RootRouteChildren {
   RefundPolicyRoute: typeof RefundPolicyRoute
   RiderRoute: typeof RiderRoute
   TermsRoute: typeof TermsRoute
+  ApiPublicHooksMealRemindersRoute: typeof ApiPublicHooksMealRemindersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -332,6 +346,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/meal-reminders': {
+      id: '/api/public/hooks/meal-reminders'
+      path: '/api/public/hooks/meal-reminders'
+      fullPath: '/api/public/hooks/meal-reminders'
+      preLoaderRoute: typeof ApiPublicHooksMealRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -351,6 +372,7 @@ const rootRouteChildren: RootRouteChildren = {
   RefundPolicyRoute: RefundPolicyRoute,
   RiderRoute: RiderRoute,
   TermsRoute: TermsRoute,
+  ApiPublicHooksMealRemindersRoute: ApiPublicHooksMealRemindersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
