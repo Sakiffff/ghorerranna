@@ -99,41 +99,43 @@ export function MealPrefsOnboarding() {
 
   return (
     <Dialog open={open} onOpenChange={(v) => !saving && setOpen(v)}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto bg-cream">
-        <DialogHeader>
-          <DialogTitle className="font-display text-2xl text-cocoa">
+      <DialogContent
+        className="w-[calc(100%-1.5rem)] max-w-[420px] max-h-[88vh] overflow-y-auto bg-cream p-5 rounded-2xl border-amber-200/60 shadow-xl"
+      >
+        <DialogHeader className="space-y-1.5">
+          <DialogTitle className="font-display text-[22px] leading-tight text-cocoa text-center">
             When do you usually eat?
           </DialogTitle>
-          <DialogDescription className="text-sm text-cocoa/70">
-            Home-cooked food takes ~1 hour to prepare. We'll remind you to order in time so it's hot and ready exactly when you want it.
+          <DialogDescription className="text-[13px] leading-snug text-cocoa/70 text-center px-1">
+            Home-cooked food takes ~1 hour to prepare. We'll remind you in time so it's hot &amp; ready.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3 mt-2">
+        <div className="space-y-2.5 mt-3">
           {(Object.keys(META) as Meal[]).map((meal) => {
             const M = META[meal];
             return (
               <div
                 key={meal}
-                className={`rounded-2xl p-3 bg-gradient-to-br ${M.tint} border border-amber-300/40 shadow-sm`}
+                className={`rounded-xl p-3 bg-gradient-to-br ${M.tint} border border-amber-300/50 shadow-sm`}
               >
-                <div className="flex items-center gap-2 mb-2">
-                  <M.icon className="w-4 h-4 text-cocoa" />
-                  <span className="font-semibold text-cocoa">{M.label}</span>
+                <div className="flex items-center gap-1.5 mb-2">
+                  <M.icon className="w-4 h-4 text-cocoa shrink-0" />
+                  <span className="font-semibold text-cocoa text-sm">{M.label}</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                   <input
                     type="time"
                     value={times[meal].start}
                     onChange={(e) => update(meal, "start", e.target.value)}
-                    className="flex-1 rounded-lg border border-amber-300/60 bg-white/80 px-3 py-2 text-sm text-cocoa focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full min-w-0 rounded-lg border border-amber-300/60 bg-white/90 px-2 py-2 text-sm text-cocoa text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
                   />
-                  <span className="text-cocoa/60 text-xs">to</span>
+                  <span className="text-cocoa/60 text-xs px-0.5">to</span>
                   <input
                     type="time"
                     value={times[meal].end}
                     onChange={(e) => update(meal, "end", e.target.value)}
-                    className="flex-1 rounded-lg border border-amber-300/60 bg-white/80 px-3 py-2 text-sm text-cocoa focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full min-w-0 rounded-lg border border-amber-300/60 bg-white/90 px-2 py-2 text-sm text-cocoa text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>
@@ -141,16 +143,16 @@ export function MealPrefsOnboarding() {
           })}
         </div>
 
-        <div className="flex items-center gap-2 mt-2 text-[11px] text-cocoa/60">
-          <Clock className="w-3 h-3" />
-          Reminders go out ~45–60 min before each window.
+        <div className="flex items-center justify-center gap-1.5 mt-3 text-[11px] text-cocoa/60">
+          <Clock className="w-3 h-3 shrink-0" />
+          <span>Reminders go out ~45–60 min before each window.</span>
         </div>
 
         <div className="flex gap-2 mt-3">
-          <Button variant="ghost" onClick={skip} disabled={saving} className="flex-1">
+          <Button variant="ghost" onClick={skip} disabled={saving} className="flex-1 text-cocoa/70">
             Not now
           </Button>
-          <Button onClick={save} disabled={saving} className="flex-1 bg-primary text-primary-foreground">
+          <Button onClick={save} disabled={saving} className="flex-1 bg-primary text-primary-foreground shadow-md">
             {saving ? "Saving…" : "Save"}
           </Button>
         </div>
