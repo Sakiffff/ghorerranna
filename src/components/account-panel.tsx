@@ -11,6 +11,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogD
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { getMyMealPrefs, saveMyMealPrefs } from "@/lib/meal-prefs.functions";
+import { Switch } from "@/components/ui/switch";
 
 type Notif = {
   id: string;
@@ -69,6 +71,12 @@ export function AccountPanel({
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
+  const [mealEnabled, setMealEnabled] = useState(true);
+  const [meals, setMeals] = useState({
+    breakfast: { start: "08:00", end: "10:00" },
+    lunch: { start: "13:00", end: "15:00" },
+    dinner: { start: "20:00", end: "22:00" },
+  });
 
   useEffect(() => {
     if (!cacheKey || typeof window === "undefined") {
@@ -144,6 +152,18 @@ export function AccountPanel({
     setNewPassword("");
     setConfirmPassword("");
     setEditOpen(true);
+    try {
+      const { prefs } = await getMyMealPrefs();
+      if (prefs) {
+        setMealEnabled(!!prefs.enabled);
+        const t = (v: string | null, fb: string) => (v ? v.slice(0, 5) : fb);
+        setMeals({
+          breakfast: { start: t(prefs.breakfast_start, "08:00"), end: t(prefs.breakfast_end, "10:00") },
+          lunch: { start: t(prefs.lunch_start, "13:00"), end: t(prefs.lunch_end, "15:00") },
+          dinner: { start: t(prefs.dinner_start, "20:00"), end: t(prefs.dinner_end, "22:00") },
+        });
+      }
+    } catch { /* ignore */ }
   };
 
   const save = async () => {
@@ -160,19 +180,38 @@ export function AccountPanel({
       return toast.error(error.message);
     }
     setDisplayName(trimmed);
+    try {
+      await saveMyMealPrefs({
+        data: {
+          breakfast_start: mealEnabled ? meals.breakfast.start : null,
+          breakfast_end: mealEnabled ? meals.breakfast.end : null,
+          lunch_start: mealEnabled ? meals.lunch.start : null,
+          lunch_end: mealEnabled ? meals.lunch.end : null,
+          dinner_start: mealEnabled ? meals.dinner.start : null,
+          dinner_end: mealEnabled ? meals.dinner.end : null,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka",
+          enabled: mealEnabled,
+        },
+      });
+    } catch (e: any) {
+      setSaving(false);
+      return toast.error(e?.message || "Could not save meal times");
+    }
     if (newPassword) {
       const { error: pwErr } = await supabase.auth.updateUser({ password: newPassword });
       if (pwErr) {
         setSaving(false);
         return toast.error(pwErr.message);
       }
-      toast.success("Profile & password updated");
+      toast.success("Profile & meal times updated");
     } else {
       toast.success("Profile updated");
     }
     setSaving(false);
     setEditOpen(false);
   };
+
+
 
   return (
     <div className="pt-6 pb-24">
@@ -287,10 +326,10 @@ export function AccountPanel({
       </div>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit profile</DialogTitle>
-            <DialogDescription>Update your display name or change your password.</DialogDescription>
+            <DialogDescription>Update your name, password, or meal reminder times.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -306,6 +345,35 @@ export function AccountPanel({
                   <Input id="edit-pw-confirm" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter new password" autoComplete="new-password" />
                 </>
               )}
+            </div>
+            <div className="space-y-3 pt-3 border-t border-border">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-semibold text-sm text-cocoa">Meal reminders</div>
+                  <div className="text-[11px] text-muted-foreground">We'll ping you ~45–60 min before each meal so it's hot & ready.</div>
+                </div>
+                <Switch checked={mealEnabled} onCheckedChange={setMealEnabled} />
+              </div>
+              {mealEnabled && (["breakfast", "lunch", "dinner"] as const).map((m) => (
+                <div key={m} className="rounded-xl border border-border bg-cream/40 p-2.5">
+                  <div className="text-xs font-semibold text-cocoa capitalize mb-1.5">{m}</div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="time"
+                      value={meals[m].start}
+                      onChange={(e) => setMeals((s) => ({ ...s, [m]: { ...s[m], start: e.target.value } }))}
+                      className="flex-1 rounded-lg border border-border bg-card px-2 py-1.5 text-sm text-cocoa focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    <span className="text-cocoa/60 text-xs">to</span>
+                    <input
+                      type="time"
+                      value={meals[m].end}
+                      onChange={(e) => setMeals((s) => ({ ...s, [m]: { ...s[m], end: e.target.value } }))}
+                      className="flex-1 rounded-lg border border-border bg-card px-2 py-1.5 text-sm text-cocoa focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
           <DialogFooter>
