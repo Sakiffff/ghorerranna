@@ -28,9 +28,18 @@ export function MealPrefsOnboarding() {
   const [times, setTimes] = useState(DEFAULTS);
 
   useEffect(() => {
-    if (loading || !user || checked) return;
+    if (loading || !user) return;
+    if (typeof window === "undefined") return;
+
     let cancel = false;
-    (async () => {
+
+    const evaluate = async (force = false) => {
+      // Only show meal-prefs onboarding once notifications are actually granted —
+      // otherwise reminders can't fire and the dialog is just noise.
+      const granted =
+        "Notification" in window && Notification.permission === "granted";
+      if (!granted) return;
+      if (checked && !force) return;
       try {
         const { prefs } = await getMyMealPrefs();
         if (cancel) return;
@@ -40,9 +49,18 @@ export function MealPrefsOnboarding() {
       } finally {
         if (!cancel) setChecked(true);
       }
-    })();
+    };
+
+    evaluate();
+
+    // When the user enables notifications later (via the prompt or the
+    // "Get deal alerts" CTA or the account toggle), re-evaluate so the
+    // meal-prefs dialog pops right after they opt in.
+    const onEnabled = () => evaluate(true);
+    window.addEventListener("gr:notifications-enabled", onEnabled);
     return () => {
       cancel = true;
+      window.removeEventListener("gr:notifications-enabled", onEnabled);
     };
   }, [user, loading, checked]);
 
