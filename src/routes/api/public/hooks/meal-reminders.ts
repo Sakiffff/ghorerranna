@@ -116,9 +116,10 @@ export const Route = createFileRoute("/api/public/hooks/meal-reminders")({
             const { title, body } = COPY[meal];
             try {
               await sendPush(row.user_id, title, body, `meal-${meal}-${ymd}`);
-              await supabaseAdmin
-                .from("meal_preferences")
-                .update({ [`${meal}_last_sent_date`]: ymd })
+              const patch: Record<string, string> = {};
+              patch[`${meal}_last_sent_date`] = ymd;
+              await (supabaseAdmin.from("meal_preferences") as any)
+                .update(patch)
                 .eq("user_id", row.user_id);
               sent++;
             } catch (e) {
