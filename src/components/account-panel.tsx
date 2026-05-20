@@ -71,6 +71,12 @@ export function AccountPanel({
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
+  const [mealEnabled, setMealEnabled] = useState(true);
+  const [meals, setMeals] = useState({
+    breakfast: { start: "08:00", end: "10:00" },
+    lunch: { start: "13:00", end: "15:00" },
+    dinner: { start: "20:00", end: "22:00" },
+  });
 
   useEffect(() => {
     if (!cacheKey || typeof window === "undefined") {
