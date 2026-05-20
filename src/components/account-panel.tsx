@@ -197,6 +197,21 @@ export function AccountPanel({
       setSaving(false);
       return toast.error(e?.message || "Could not save meal times");
     }
+    if (newPassword) {
+      const { error: pwErr } = await supabase.auth.updateUser({ password: newPassword });
+      if (pwErr) {
+        setSaving(false);
+        return toast.error(pwErr.message);
+      }
+      toast.success("Profile & meal times updated");
+    } else {
+      toast.success("Profile updated");
+    }
+    setSaving(false);
+    setEditOpen(false);
+  };
+
+
 
   return (
     <div className="pt-6 pb-24">
