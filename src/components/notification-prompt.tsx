@@ -235,6 +235,11 @@ export function NotificationPrompt() {
       await ensurePushSubscriptionSaved();
       toast.success("You're in! 🔔 We'll send you the tasty stuff.");
       setShowFloating(false);
+      try {
+        window.dispatchEvent(new Event("gr:notifications-enabled"));
+      } catch {
+        /* ignore */
+      }
       dismiss();
     } catch (e: unknown) {
       console.error(e);
