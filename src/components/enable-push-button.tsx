@@ -92,6 +92,11 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
         },
       });
       setStatus("on");
+      try {
+        window.dispatchEvent(new Event("gr:notifications-enabled"));
+      } catch {
+        /* ignore */
+      }
       toast.success("Notifications enabled 🔔");
     } catch (e: any) {
       console.error(e);
