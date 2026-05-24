@@ -1686,9 +1686,12 @@ function RotatingDishImages({ photos, alt }: { photos: string[]; alt: string }) 
       {photos.map((src, i) => (
         <img
           key={src + i}
-          src={src}
+          src={getOptimizedImageUrl(src, { width: 360, height: 270 })}
+          srcSet={getOptimizedImageSrcSet(src, [240, 360, 480], { height: 270 })}
+          sizes="12rem"
           alt={alt}
           loading="lazy"
+          decoding="async"
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
             i === idx ? "opacity-100" : "opacity-0"
           }`}
@@ -1749,9 +1752,12 @@ function FeaturedKitchensRow({
                 <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-mango/30 to-turmeric/20">
                   {chef.photo_url ? (
                     <img
-                      src={chef.photo_url}
+                      src={getOptimizedImageUrl(chef.photo_url, { width: 384, height: 288 })}
+                      srcSet={getOptimizedImageSrcSet(chef.photo_url, [240, 384], { height: 288 })}
+                      sizes="12rem"
                       alt={chef.name}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : chefDishPhotos.length > 0 ? (
