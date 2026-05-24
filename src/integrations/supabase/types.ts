@@ -1163,6 +1163,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      complete_delivery: {
+        Args: { _group_id: string; _otp: string }
+        Returns: undefined
+      }
       get_public_profiles: {
         Args: { _ids: string[] }
         Returns: {
