@@ -1148,7 +1148,7 @@ function RidersTab() {
       </Card>
 
       {docs && (
-        <DocsModal docs={docs} onClose={() => setDocs(null)} verify={verify} />
+        <RiderDocsModal docs={docs} onClose={() => setDocs(null)} onVerify={verify} />
       )}
     </div>
   );
