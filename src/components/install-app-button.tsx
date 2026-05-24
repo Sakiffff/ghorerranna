@@ -21,7 +21,10 @@ function isStandalone() {
   if (typeof window === "undefined") return false;
   return (
     window.matchMedia?.("(display-mode: standalone)").matches ||
-    (window.navigator as any).standalone === true
+    window.matchMedia?.("(display-mode: fullscreen)").matches ||
+    window.matchMedia?.("(display-mode: minimal-ui)").matches ||
+    (window.navigator as any).standalone === true ||
+    document.referrer.startsWith("android-app://")
   );
 }
 
