@@ -152,7 +152,7 @@ export function ChefProfileSheet({
                     <button onClick={() => onSelectDish(d)} className="shrink-0 cursor-pointer">
                       <img
                         src={getOptimizedImageUrl(d.photo_url, { width: 160, height: 160 }) || FALLBACK_DISH_IMG}
-                        srcSet={getOptimizedImageSrcSet(d.photo_url, [120, 160, 240], { height: 160 })}
+                        srcSet={getOptimizedImageSrcSet(d.photo_url, [120, 160, 240], {})}
                         sizes="5rem"
                         alt={d.name}
                         loading="lazy"
