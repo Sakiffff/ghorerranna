@@ -643,87 +643,39 @@ export type PlaceOrderInput = {
 };
 
 export async function placeOrder(input: PlaceOrderInput): Promise<string> {
-  const total = input.items.reduce((s, i) => s + i.dish.price * i.qty, 0);
-  const { data: ord, error: ordErr } = await supabase
-    .from("orders")
-    .insert({
-      customer_id: input.customerId,
-      customer_name: input.customerName,
+  const { placeOrderFn } = await import("./orders.functions");
+  const riderSelections: Record<string, { riderType: "walker" | "cyclist" | "scooter" }> = {};
+  for (const [chefId, sel] of Object.entries(input.riderSelections ?? {})) {
+    riderSelections[chefId] = { riderType: sel.riderType };
+  }
+  const result = await placeOrderFn({
+    data: {
+      customerName: input.customerName,
       location: input.location,
-      trx_id: input.trxId,
-      total,
-      delivery_fee: input.deliveryFee,
-      platform_fee: 9,
-      delivery_method: input.deliveryMethod,
-      bkash_sender_number: input.bkashSenderNumber ?? null,
-      bkash_trx_id: input.deliveryMethod === "bkash" ? input.trxId : null,
-      payment_status: "pending",
-      payment_submitted_at: input.deliveryMethod === "bkash" ? new Date().toISOString() : null,
+      trxId: input.trxId ?? "",
+      bkashSenderNumber: input.bkashSenderNumber ?? null,
+      deliveryMethod: input.deliveryMethod,
       phone: input.phone,
-      address_area: input.addressArea,
-      address_road: input.addressRoad ?? null,
-      address_house: input.addressHouse ?? null,
-      address_landmark: input.addressLandmark ?? null,
-      address_lat: input.addressLat ?? null,
-      address_lng: input.addressLng ?? null,
-      promo_code: input.promoCode ?? null,
-      discount: input.discount ?? 0,
-      expected_duration_min: input.expectedDurationMin ?? null,
-      expected_distance_km: input.expectedDistanceKm ?? null,
-      surge_multiplier: input.surgeMultiplier ?? 1.0,
-      weather_fee: input.weatherFee ?? 0,
-    })
-    .select("id")
-    .single();
-  if (ordErr || !ord) throw ordErr ?? new Error("Order failed");
-
-  // Group by chef
-  const groups = new Map<string, { chef: ChefRow; items: typeof input.items; subtotal: number }>();
-  for (const it of input.items) {
-    const g = groups.get(it.chef.id) ?? { chef: it.chef, items: [], subtotal: 0 };
-    g.items.push(it);
-    g.subtotal += it.dish.price * it.qty;
-    groups.set(it.chef.id, g);
-  }
-
-  const groupInserts = Array.from(groups.values()).map((g) => ({
-    order_id: ord.id,
-    chef_id: g.chef.id,
-    subtotal: g.subtotal,
-    selected_rider_type: input.riderSelections?.[g.chef.id]?.riderType ?? null,
-  }));
-  const { data: insertedGroups, error: gErr } = await supabase
-    .from("order_groups")
-    .insert(groupInserts)
-    .select("id, chef_id");
-  if (gErr || !insertedGroups) throw gErr ?? new Error("Group insert failed");
-
-  const itemRows = insertedGroups.flatMap((ig) => {
-    const g = groups.get(ig.chef_id)!;
-    return g.items.map((it) => ({
-      group_id: ig.id,
-      dish_id: it.dish.id,
-      dish_name: it.dish.name,
-      price: it.dish.price,
-      qty: it.qty,
-    }));
+      addressArea: input.addressArea,
+      addressRoad: input.addressRoad ?? null,
+      addressHouse: input.addressHouse ?? null,
+      addressLandmark: input.addressLandmark ?? null,
+      addressLat: input.addressLat ?? null,
+      addressLng: input.addressLng ?? null,
+      promoCode: input.promoCode ?? null,
+      expectedDurationMin: input.expectedDurationMin ?? null,
+      expectedDistanceKm: input.expectedDistanceKm ?? null,
+      surgeMultiplier: input.surgeMultiplier ?? null,
+      weatherFee: input.weatherFee ?? null,
+      riderSelections,
+      items: input.items.map((i) => ({ dishId: i.dish.id, qty: i.qty })),
+    },
   });
-  const { error: iErr } = await supabase.from("order_items").insert(itemRows);
-  if (iErr) throw iErr;
 
-  // Mark promo as used
-  if (input.promoCode) {
-    await supabase
-      .from("customer_promos")
-      .update({ used_at: new Date().toISOString(), used_order_id: ord.id })
-      .eq("user_id", input.customerId)
-      .eq("code", input.promoCode);
-  }
+  // Notify chefs — fire and forget
+  notifyChefsNewOrder({ data: { orderId: result.orderId } }).catch(() => {});
 
-  // Notify chefs (housewives) — fire and forget
-  notifyChefsNewOrder({ data: { orderId: ord.id } }).catch(() => {});
-
-  return ord.id;
+  return result.orderId;
 }
 
 // ---- Customer addresses ----
