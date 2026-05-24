@@ -1160,7 +1160,24 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      profiles_public: {
+        Row: {
+          avatar_url: string | null
+          display_name: string | null
+          id: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          display_name?: string | null
+          id?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          display_name?: string | null
+          id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {
@@ -1184,6 +1201,10 @@ export type Database = {
       }
       rider_can_access_order: {
         Args: { _order_id: string; _user_id: string }
+        Returns: boolean
+      }
+      user_can_see_rider: {
+        Args: { _rider_id: string; _user_id: string }
         Returns: boolean
       }
     }
