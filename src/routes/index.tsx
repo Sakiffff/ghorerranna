@@ -3142,8 +3142,7 @@ function ChefSignupDialog({
         chefId = newChef.id;
       }
 
-      // Add chef role (idempotent via unique constraint)
-      await supabase.from("user_roles").insert({ user_id: user.id, role: "chef" }).select().maybeSingle();
+      // Chef role is granted automatically by the grant_chef_role_on_insert trigger on chefs.
 
       // Upload + insert dishes
       for (const m of valid) {
