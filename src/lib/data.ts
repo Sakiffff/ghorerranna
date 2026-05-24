@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { ChefRow, DishRow, DishWithChef } from "./types";
 import { useAuth } from "./auth";
+import { compressImageForUpload } from "./image";
 import {
   notifyChefsNewOrder,
   notifyChefRiderAssigned,
@@ -605,9 +606,10 @@ export function useIsAdmin() {
 
 // ---- Image upload helper ----
 export async function uploadImage(bucket: "chef-photos" | "dish-photos", userId: string, file: File): Promise<string> {
-  const ext = file.name.split(".").pop() || "jpg";
+  const optimized = await compressImageForUpload(file);
+  const ext = optimized.name.split(".").pop() || "jpg";
   const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert: false, contentType: file.type });
+  const { error } = await supabase.storage.from(bucket).upload(path, optimized, { upsert: false, contentType: optimized.type });
   if (error) throw error;
   const { data } = supabase.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;

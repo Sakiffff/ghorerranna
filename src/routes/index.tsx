@@ -81,6 +81,7 @@ import { NotificationsBell } from "@/components/notifications-bell";
 import { InstallAppButton } from "@/components/install-app-button";
 import { OffersSheet } from "@/components/offers-sheet";
 import { AccountSheet } from "@/components/account-sheet";
+import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "@/lib/image";
 import { useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminBkash } from "@/server/config.functions";
@@ -785,64 +786,21 @@ function Nav({
   const shortLocation = location.split(",")[0]?.trim() || location;
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    // Hysteresis-based scroll handler with auto-snap through the dead zone.
-    // - Collapse header once user scrolls past COLLAPSE_AT
-    // - Expand header only when scrolled back above EXPAND_AT
-    // - If the user stops scrolling inside the dead zone, auto-snap in their
-    //   last scroll direction so they never linger where the header would flicker.
     const COLLAPSE_AT = 90;
     const EXPAND_AT = 30;
-    const SNAP_ABOVE = COLLAPSE_AT + 20; // snap-down target
-    const SNAP_BELOW = EXPAND_AT - 20;   // snap-up target (>=0)
-    let lastY = window.scrollY;
-    let lastDir: 1 | -1 = 1;
-    let snapTimer: ReturnType<typeof setTimeout> | null = null;
-    let snapping = false;
-
-    const clearSnap = () => {
-      if (snapTimer) {
-        clearTimeout(snapTimer);
-        snapTimer = null;
-      }
-    };
-
-    const scheduleSnap = (y: number) => {
-      clearSnap();
-      // Only snap when inside the ambiguous zone
-      if (y <= EXPAND_AT || y >= COLLAPSE_AT) return;
-      snapTimer = setTimeout(() => {
-        snapping = true;
-        const target = lastDir === 1 ? SNAP_ABOVE : Math.max(0, SNAP_BELOW);
-        window.scrollTo({ top: target, behavior: "smooth" });
-        // release snapping flag after the smooth scroll likely finishes
-        setTimeout(() => {
-          snapping = false;
-        }, 500);
-      }, 120);
-    };
 
     const onScroll = () => {
       const y = window.scrollY;
-      const dy = y - lastY;
-      if (dy !== 0) lastDir = dy > 0 ? 1 : -1;
-      lastY = y;
-
-      // Hysteresis to prevent flicker
       setScrolled((prev) => {
         if (!prev && y > COLLAPSE_AT) return true;
         if (prev && y < EXPAND_AT) return false;
         return prev;
       });
-
-      if (!snapping) scheduleSnap(y);
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      clearSnap();
-    };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   // Build autocomplete suggestions: dishes, chefs, areas
@@ -1685,9 +1643,12 @@ function RotatingDishImages({ photos, alt }: { photos: string[]; alt: string }) 
       {photos.map((src, i) => (
         <img
           key={src + i}
-          src={src}
+          src={getOptimizedImageUrl(src, { width: 360, height: 270 })}
+          srcSet={getOptimizedImageSrcSet(src, [240, 360, 480], {})}
+          sizes="12rem"
           alt={alt}
           loading="lazy"
+          decoding="async"
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
             i === idx ? "opacity-100" : "opacity-0"
           }`}
@@ -1748,9 +1709,12 @@ function FeaturedKitchensRow({
                 <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-mango/30 to-turmeric/20">
                   {chef.photo_url ? (
                     <img
-                      src={chef.photo_url}
+                      src={getOptimizedImageUrl(chef.photo_url, { width: 384, height: 288 })}
+                      srcSet={getOptimizedImageSrcSet(chef.photo_url, [240, 384], {})}
+                      sizes="12rem"
                       alt={chef.name}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : chefDishPhotos.length > 0 ? (
@@ -1831,9 +1795,12 @@ const DishCard = memo(function DishCard({
     <article className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition">
       <div className="relative aspect-[5/4] overflow-hidden cursor-pointer" onClick={() => onSelect(c)}>
         <img
-          src={c.photo_url ?? FALLBACK_DISH_IMG}
+          src={getOptimizedImageUrl(c.photo_url, { width: 640, height: 512 }) || FALLBACK_DISH_IMG}
+          srcSet={getOptimizedImageSrcSet(c.photo_url, [320, 480, 640], {})}
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           alt={c.name}
-          loading="lazy"
+          loading="eager"
+          fetchPriority="high"
           decoding="async"
           width={640}
           height={512}
@@ -2366,8 +2333,12 @@ export function DishDialog({
               {/* Hero image (full bleed) */}
               <div className="relative h-[44vh] sm:h-[46vh] shrink-0 bg-cocoa">
                 <img
-                  src={activeDish.photo_url ?? FALLBACK_DISH_IMG}
+                  src={getOptimizedImageUrl(activeDish.photo_url, { width: 900, height: 700 }) || FALLBACK_DISH_IMG}
+                  srcSet={getOptimizedImageSrcSet(activeDish.photo_url, [480, 720, 900], {})}
+                  sizes="(min-width: 640px) 36rem, 100vw"
                   alt={activeDish.name}
+                  loading="eager"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 to-transparent pointer-events-none" />
@@ -2461,7 +2432,7 @@ export function DishDialog({
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-12 h-12 rounded-full overflow-hidden bg-cream border border-border grid place-items-center shrink-0">
                         {activeDish.chef.photo_url ? (
-                          <img src={activeDish.chef.photo_url} alt={activeDish.chef.name} className="w-full h-full object-cover" />
+                          <img src={getOptimizedImageUrl(activeDish.chef.photo_url, { width: 96, height: 96 })} alt={activeDish.chef.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                         ) : (
                           <UserIcon className="w-5 h-5 text-cocoa/60" strokeWidth={2.5} />
                         )}

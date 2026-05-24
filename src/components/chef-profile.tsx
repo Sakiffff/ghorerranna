@@ -6,6 +6,7 @@ import { fetchReviewsForChef, type ReviewRow } from "@/lib/data";
 import type { ChefRow, DishWithChef } from "@/lib/types";
 import { getAvailability, availabilityLabel, formatTime12 } from "@/lib/availability";
 import { FoundingChefBadge } from "@/components/founding-badge";
+import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "@/lib/image";
 
 export function ChefProfileSheet({
   chef,
@@ -66,14 +67,14 @@ export function ChefProfileSheet({
 
         <div className="relative -mx-4 sm:-mx-6 h-36 sm:h-40 bg-gradient-to-br from-mango via-primary to-leaf overflow-hidden">
           {chef.photo_url && (
-            <img src={chef.photo_url} alt={chef.name} className="w-full h-full object-cover opacity-80" />
+            <img src={getOptimizedImageUrl(chef.photo_url, { width: 640, height: 220 })} alt={chef.name} loading="lazy" decoding="async" className="w-full h-full object-cover opacity-80" />
           )}
         </div>
 
         <div className="-mt-12 relative">
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-background border-4 border-background overflow-hidden shadow-xl grid place-items-center">
             {chef.photo_url ? (
-              <img src={chef.photo_url} alt={chef.name} className="w-full h-full object-cover" />
+              <img src={getOptimizedImageUrl(chef.photo_url, { width: 160, height: 160 })} alt={chef.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
             ) : (
               <Utensils className="w-10 h-10 text-turmeric" strokeWidth={2} />
             )}
@@ -150,8 +151,12 @@ export function ChefProfileSheet({
                   <div key={d.id} className="flex gap-3 bg-cream rounded-2xl p-3 border border-border">
                     <button onClick={() => onSelectDish(d)} className="shrink-0 cursor-pointer">
                       <img
-                        src={d.photo_url ?? FALLBACK_DISH_IMG}
+                        src={getOptimizedImageUrl(d.photo_url, { width: 160, height: 160 }) || FALLBACK_DISH_IMG}
+                        srcSet={getOptimizedImageSrcSet(d.photo_url, [120, 160, 240], {})}
+                        sizes="5rem"
                         alt={d.name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-20 h-20 rounded-xl object-cover"
                       />
                     </button>
