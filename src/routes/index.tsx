@@ -786,64 +786,21 @@ function Nav({
   const shortLocation = location.split(",")[0]?.trim() || location;
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    // Hysteresis-based scroll handler with auto-snap through the dead zone.
-    // - Collapse header once user scrolls past COLLAPSE_AT
-    // - Expand header only when scrolled back above EXPAND_AT
-    // - If the user stops scrolling inside the dead zone, auto-snap in their
-    //   last scroll direction so they never linger where the header would flicker.
     const COLLAPSE_AT = 90;
     const EXPAND_AT = 30;
-    const SNAP_ABOVE = COLLAPSE_AT + 20; // snap-down target
-    const SNAP_BELOW = EXPAND_AT - 20;   // snap-up target (>=0)
-    let lastY = window.scrollY;
-    let lastDir: 1 | -1 = 1;
-    let snapTimer: ReturnType<typeof setTimeout> | null = null;
-    let snapping = false;
-
-    const clearSnap = () => {
-      if (snapTimer) {
-        clearTimeout(snapTimer);
-        snapTimer = null;
-      }
-    };
-
-    const scheduleSnap = (y: number) => {
-      clearSnap();
-      // Only snap when inside the ambiguous zone
-      if (y <= EXPAND_AT || y >= COLLAPSE_AT) return;
-      snapTimer = setTimeout(() => {
-        snapping = true;
-        const target = lastDir === 1 ? SNAP_ABOVE : Math.max(0, SNAP_BELOW);
-        window.scrollTo({ top: target, behavior: "smooth" });
-        // release snapping flag after the smooth scroll likely finishes
-        setTimeout(() => {
-          snapping = false;
-        }, 500);
-      }, 120);
-    };
 
     const onScroll = () => {
       const y = window.scrollY;
-      const dy = y - lastY;
-      if (dy !== 0) lastDir = dy > 0 ? 1 : -1;
-      lastY = y;
-
-      // Hysteresis to prevent flicker
       setScrolled((prev) => {
         if (!prev && y > COLLAPSE_AT) return true;
         if (prev && y < EXPAND_AT) return false;
         return prev;
       });
-
-      if (!snapping) scheduleSnap(y);
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      clearSnap();
-    };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   // Build autocomplete suggestions: dishes, chefs, areas
