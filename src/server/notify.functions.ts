@@ -103,11 +103,34 @@ export const notifyChefsNewOrder = createServerFn({ method: "POST" })
     return { notified: rows.length };
   });
 
+async function userIsRiderForGroup(groupId: string, userId: string): Promise<boolean> {
+  const { data } = await supabaseAdmin
+    .from("order_groups")
+    .select("riders!inner(user_id)")
+    .eq("id", groupId)
+    .maybeSingle();
+  const riderUserId = (data as { riders?: { user_id?: string } } | null)?.riders?.user_id;
+  return riderUserId === userId;
+}
+
+async function userIsChefForGroup(groupId: string, userId: string): Promise<boolean> {
+  const { data } = await supabaseAdmin
+    .from("order_groups")
+    .select("chefs!inner(user_id)")
+    .eq("id", groupId)
+    .maybeSingle();
+  const chefUserId = (data as { chefs?: { user_id?: string } } | null)?.chefs?.user_id;
+  return chefUserId === userId;
+}
+
 /** Rider claimed a job — notify the chef. */
 export const notifyChefRiderAssigned = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ groupId: z.string().uuid(), riderName: z.string().max(120).optional() }).parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    if (!(await userIsRiderForGroup(data.groupId, context.userId)) && !(await isAdmin(context.userId))) {
+      throw new Error("Forbidden");
+    }
     const { userId } = await chefUserIdsForGroup(data.groupId);
     if (!userId) return { notified: 0 };
     await deliver(
@@ -124,7 +147,10 @@ export const notifyChefRiderAssigned = createServerFn({ method: "POST" })
 export const notifyChefPickedUp = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ groupId: z.string().uuid() }).parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    if (!(await userIsRiderForGroup(data.groupId, context.userId)) && !(await isAdmin(context.userId))) {
+      throw new Error("Forbidden");
+    }
     const { userId } = await chefUserIdsForGroup(data.groupId);
     if (!userId) return { notified: 0 };
     await deliver(
@@ -149,7 +175,10 @@ export const notifyRidersJobOffered = createServerFn({ method: "POST" })
       fee: z.number().int().nonnegative().optional(),
     }).parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    if (!(await userIsChefForGroup(data.groupId, context.userId)) && !(await isAdmin(context.userId))) {
+      throw new Error("Forbidden");
+    }
     // Map rider IDs → user IDs
     const { data: rows } = await supabaseAdmin
       .from("riders")
@@ -178,7 +207,12 @@ export const notifyCustomerStatusChange = createServerFn({ method: "POST" })
       riderName: z.string().max(120).optional(),
     }).parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const isRider = await userIsRiderForGroup(data.groupId, context.userId);
+    const isChef = await userIsChefForGroup(data.groupId, context.userId);
+    if (!isRider && !isChef && !(await isAdmin(context.userId))) {
+      throw new Error("Forbidden");
+    }
     const { data: g } = await supabaseAdmin
       .from("order_groups")
       .select("order_id, orders!inner(customer_id)")
