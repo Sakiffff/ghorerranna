@@ -1687,7 +1687,7 @@ function RotatingDishImages({ photos, alt }: { photos: string[]; alt: string }) 
         <img
           key={src + i}
           src={getOptimizedImageUrl(src, { width: 360, height: 270 })}
-          srcSet={getOptimizedImageSrcSet(src, [240, 360, 480], { height: 270 })}
+          srcSet={getOptimizedImageSrcSet(src, [240, 360, 480], {})}
           sizes="12rem"
           alt={alt}
           loading="lazy"
@@ -1753,7 +1753,7 @@ function FeaturedKitchensRow({
                   {chef.photo_url ? (
                     <img
                       src={getOptimizedImageUrl(chef.photo_url, { width: 384, height: 288 })}
-                      srcSet={getOptimizedImageSrcSet(chef.photo_url, [240, 384], { height: 288 })}
+                      srcSet={getOptimizedImageSrcSet(chef.photo_url, [240, 384], {})}
                       sizes="12rem"
                       alt={chef.name}
                       loading="lazy"
@@ -1839,7 +1839,7 @@ const DishCard = memo(function DishCard({
       <div className="relative aspect-[5/4] overflow-hidden cursor-pointer" onClick={() => onSelect(c)}>
         <img
           src={getOptimizedImageUrl(c.photo_url, { width: 640, height: 512 }) || FALLBACK_DISH_IMG}
-          srcSet={getOptimizedImageSrcSet(c.photo_url, [320, 480, 640], { height: 512 })}
+          srcSet={getOptimizedImageSrcSet(c.photo_url, [320, 480, 640], {})}
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           alt={c.name}
           loading="eager"
@@ -2377,7 +2377,7 @@ export function DishDialog({
               <div className="relative h-[44vh] sm:h-[46vh] shrink-0 bg-cocoa">
                 <img
                   src={getOptimizedImageUrl(activeDish.photo_url, { width: 900, height: 700 }) || FALLBACK_DISH_IMG}
-                  srcSet={getOptimizedImageSrcSet(activeDish.photo_url, [480, 720, 900], { height: 700 })}
+                  srcSet={getOptimizedImageSrcSet(activeDish.photo_url, [480, 720, 900], {})}
                   sizes="(min-width: 640px) 36rem, 100vw"
                   alt={activeDish.name}
                   loading="eager"
