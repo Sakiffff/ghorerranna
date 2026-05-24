@@ -81,6 +81,7 @@ import { NotificationsBell } from "@/components/notifications-bell";
 import { InstallAppButton } from "@/components/install-app-button";
 import { OffersSheet } from "@/components/offers-sheet";
 import { AccountSheet } from "@/components/account-sheet";
+import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "@/lib/image";
 import { useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminBkash } from "@/server/config.functions";
@@ -1831,9 +1832,12 @@ const DishCard = memo(function DishCard({
     <article className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition">
       <div className="relative aspect-[5/4] overflow-hidden cursor-pointer" onClick={() => onSelect(c)}>
         <img
-          src={c.photo_url ?? FALLBACK_DISH_IMG}
+          src={getOptimizedImageUrl(c.photo_url, { width: 640, height: 512 }) || FALLBACK_DISH_IMG}
+          srcSet={getOptimizedImageSrcSet(c.photo_url, [320, 480, 640], { height: 512 })}
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           alt={c.name}
-          loading="lazy"
+          loading="eager"
+          fetchPriority="high"
           decoding="async"
           width={640}
           height={512}
