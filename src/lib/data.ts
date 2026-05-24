@@ -943,12 +943,14 @@ export async function adminReassignJob(groupId: string) {
   await broadcastJobToRiders(groupId, 1);
 }
 
-export async function completeDelivery(groupId: string, otpInput: string, expectedOtp: string) {
-  if (otpInput.trim() !== expectedOtp) throw new Error("OTP doesn't match. Ask the customer for the 4-digit code.");
-  const { error } = await supabase
-    .from("order_groups")
-    .update({ status: "Delivered" as OrderStatus, delivered_at: new Date().toISOString() })
-    .eq("id", groupId);
-  if (error) throw error;
+export async function completeDelivery(groupId: string, otpInput: string, _expectedOtp?: string) {
+  // OTP is validated server-side inside the complete_delivery() definer RPC.
+  // The client never compares the OTP locally — that check could be bypassed
+  // by calling the table update directly.
+  const { error } = await supabase.rpc("complete_delivery", {
+    _group_id: groupId,
+    _otp: otpInput.trim(),
+  });
+  if (error) throw new Error(error.message || "OTP doesn't match. Ask the customer for the 4-digit code.");
   notifyCustomerForGroup(groupId, "Order delivered ✅", "Enjoy your home-cooked meal! Tap to rate your experience.").catch(() => {});
 }
