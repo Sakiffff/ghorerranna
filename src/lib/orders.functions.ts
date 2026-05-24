@@ -56,19 +56,17 @@ export const placeOrderFn = createServerFn({ method: "POST" })
     const dishIds = Array.from(new Set(data.items.map((i) => i.dishId)));
     const { data: dishRows, error: dishErr } = await supabaseAdmin
       .from("dishes")
-      .select("id, price, name, chef_id, active")
+      .select("id, price, name, chef_id, is_available")
       .in("id", dishIds);
     if (dishErr) throw new Error(dishErr.message);
-    const dishById = new Map(
-      (dishRows ?? []).map((d) => [
-        d.id as string,
-        d as { id: string; price: number; name: string; chef_id: string; active: boolean },
-      ]),
+    type DishLite = { id: string; price: number; name: string; chef_id: string; is_available: boolean };
+    const dishById = new Map<string, DishLite>(
+      ((dishRows ?? []) as DishLite[]).map((d) => [d.id, d]),
     );
     for (const item of data.items) {
       const dish = dishById.get(item.dishId);
       if (!dish) throw new Error("Invalid dish in cart");
-      if (dish.active === false) throw new Error(`Dish "${dish.name}" is no longer available`);
+      if (dish.is_available === false) throw new Error(`Dish "${dish.name}" is no longer available`);
     }
 
     // 2) Authoritative total = sum(db_price * qty)
