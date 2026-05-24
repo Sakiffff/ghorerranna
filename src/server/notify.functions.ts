@@ -207,7 +207,12 @@ export const notifyCustomerStatusChange = createServerFn({ method: "POST" })
       riderName: z.string().max(120).optional(),
     }).parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const isRider = await userIsRiderForGroup(data.groupId, context.userId);
+    const isChef = await userIsChefForGroup(data.groupId, context.userId);
+    if (!isRider && !isChef && !(await isAdmin(context.userId))) {
+      throw new Error("Forbidden");
+    }
     const { data: g } = await supabaseAdmin
       .from("order_groups")
       .select("order_id, orders!inner(customer_id)")
