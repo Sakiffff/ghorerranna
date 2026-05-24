@@ -18,12 +18,16 @@ type MQL = {
 const mqls = new Map<string, MQL>();
 
 function setStandalone(value: boolean) {
-  const mql = mqls.get("(display-mode: standalone)");
-  if (mql) {
-    mql.matches = value;
-    mql.listeners.forEach((cb) => cb({ matches: value, media: mql.media }));
+  // Ensure the MQL exists so the state is observable when matchMedia is later called.
+  let mql = mqls.get("(display-mode: standalone)");
+  if (!mql) {
+    window.matchMedia("(display-mode: standalone)");
+    mql = mqls.get("(display-mode: standalone)")!;
   }
+  mql.matches = value;
+  mql.listeners.forEach((cb) => cb({ matches: value, media: mql!.media }));
 }
+
 
 beforeEach(() => {
   mqls.clear();
