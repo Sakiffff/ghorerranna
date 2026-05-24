@@ -2376,8 +2376,12 @@ export function DishDialog({
               {/* Hero image (full bleed) */}
               <div className="relative h-[44vh] sm:h-[46vh] shrink-0 bg-cocoa">
                 <img
-                  src={activeDish.photo_url ?? FALLBACK_DISH_IMG}
+                  src={getOptimizedImageUrl(activeDish.photo_url, { width: 900, height: 700 }) || FALLBACK_DISH_IMG}
+                  srcSet={getOptimizedImageSrcSet(activeDish.photo_url, [480, 720, 900], { height: 700 })}
+                  sizes="(min-width: 640px) 36rem, 100vw"
                   alt={activeDish.name}
+                  loading="eager"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 to-transparent pointer-events-none" />
@@ -2471,7 +2475,7 @@ export function DishDialog({
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-12 h-12 rounded-full overflow-hidden bg-cream border border-border grid place-items-center shrink-0">
                         {activeDish.chef.photo_url ? (
-                          <img src={activeDish.chef.photo_url} alt={activeDish.chef.name} className="w-full h-full object-cover" />
+                          <img src={getOptimizedImageUrl(activeDish.chef.photo_url, { width: 96, height: 96 })} alt={activeDish.chef.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                         ) : (
                           <UserIcon className="w-5 h-5 text-cocoa/60" strokeWidth={2.5} />
                         )}
