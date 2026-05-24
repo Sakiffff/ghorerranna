@@ -83,9 +83,9 @@ export const Route = createFileRoute("/api/public/hooks/meal-reminders")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        // Auth: require Supabase anon/publishable key in `apikey` header (canonical pg_cron pattern)
+        // Auth: require server-only MEAL_REMINDER_SECRET (never bundled into frontend)
         const apiKey = request.headers.get("apikey") ?? request.headers.get("x-api-key");
-        const expected = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
+        const expected = process.env.MEAL_REMINDER_SECRET;
         if (!apiKey || !expected || apiKey !== expected) {
           return new Response("Unauthorized", { status: 401 });
         }
