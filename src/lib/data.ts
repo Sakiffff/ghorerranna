@@ -558,7 +558,7 @@ export async function fetchReviewsForChef(chefId: string): Promise<ReviewRow[]> 
   // Hydrate display names separately (no FK relationship in PostgREST cache)
   if (reviews.length > 0) {
     const ids = Array.from(new Set(reviews.map((r) => r.customer_id)));
-    const { data: profs } = await supabase.from("profiles").select("id, display_name").in("id", ids);
+    const { data: profs } = await supabase.rpc("get_public_profiles", { _ids: ids });
     const map = new Map((profs ?? []).map((p) => [p.id, p.display_name]));
     return reviews.map((r) => ({ ...r, profiles: { display_name: map.get(r.customer_id) ?? null } }));
   }

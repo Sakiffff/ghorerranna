@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { ShieldCheck, Upload, CheckCircle2, Clock } from "lucide-react";
@@ -24,6 +23,30 @@ export function RiderVerification({
   onChange: () => void;
 }) {
   const [busy, setBusy] = useState<Slot | null>(null);
+  const [signed, setSigned] = useState<Record<Slot, string | null>>({
+    nid_front_url: null,
+    nid_back_url: null,
+    selfie_url: null,
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const out: Record<Slot, string | null> = {
+        nid_front_url: null,
+        nid_back_url: null,
+        selfie_url: null,
+      };
+      for (const s of SLOTS) {
+        const path = rider[s.key];
+        if (!path) continue;
+        const { data } = await supabase.storage.from("rider-docs").createSignedUrl(path, 600);
+        out[s.key] = data?.signedUrl ?? null;
+      }
+      if (!cancelled) setSigned(out);
+    })();
+    return () => { cancelled = true; };
+  }, [rider]);
 
   const upload = async (slot: Slot, file: File) => {
     if (file.size > 5 * 1024 * 1024) return toast.error("Max 5MB");
@@ -35,8 +58,7 @@ export function RiderVerification({
       setBusy(null);
       return toast.error(upErr.message);
     }
-    const { data: pub } = supabase.storage.from("rider-docs").getPublicUrl(path);
-    const patch: Record<string, string> = { [slot]: pub.publicUrl };
+    const patch: Record<string, string> = { [slot]: path };
     const { error } = await supabase.from("riders").update(patch as never).eq("id", rider.id);
     setBusy(null);
     if (error) return toast.error(error.message);
