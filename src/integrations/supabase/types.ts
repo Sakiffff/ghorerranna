@@ -1163,6 +1163,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_public_profiles: {
+        Args: { _ids: string[] }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1184,6 +1192,10 @@ export type Database = {
       }
       rider_can_access_order: {
         Args: { _order_id: string; _user_id: string }
+        Returns: boolean
+      }
+      user_can_see_rider: {
+        Args: { _rider_id: string; _user_id: string }
         Returns: boolean
       }
     }

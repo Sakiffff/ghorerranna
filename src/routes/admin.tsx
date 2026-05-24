@@ -1148,51 +1148,7 @@ function RidersTab() {
       </Card>
 
       {docs && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 grid place-items-center p-4"
-          onClick={() => setDocs(null)}
-        >
-          <Card className="max-w-2xl w-full p-5" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <h3 className="font-bold text-lg">{docs.name} · documents</h3>
-                <p className="text-xs text-muted-foreground">NID: {docs.nid_number ?? "—"}</p>
-              </div>
-              <Button size="sm" variant="outline" onClick={() => setDocs(null)}>Close</Button>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {[
-                { label: "NID front", url: docs.nid_front_url },
-                { label: "NID back", url: docs.nid_back_url },
-                { label: "Selfie", url: docs.selfie_url },
-              ].map((d) => (
-                <div key={d.label}>
-                  <div className="text-xs font-bold mb-1">{d.label}</div>
-                  {d.url ? (
-                    <a href={d.url} target="_blank" rel="noreferrer">
-                      <img src={d.url} alt={d.label} className="w-full h-40 object-cover rounded-lg border" />
-                    </a>
-                  ) : (
-                    <div className="h-40 grid place-items-center rounded-lg border border-dashed text-xs text-muted-foreground">
-                      Not uploaded
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-            <div className="flex gap-2 justify-end mt-4">
-              {docs.verified ? (
-                <Button variant="outline" onClick={() => { verify(docs.id, false); setDocs(null); }}>
-                  Revoke verification
-                </Button>
-              ) : (
-                <Button onClick={() => { verify(docs.id, true); setDocs(null); }}>
-                  Approve & verify
-                </Button>
-              )}
-            </div>
-          </Card>
-        </div>
+        <RiderDocsModal docs={docs} onClose={() => setDocs(null)} onVerify={verify} />
       )}
     </div>
   );
@@ -1455,5 +1411,80 @@ function BroadcastTab() {
         )}
       </div>
     </Card>
+  );
+}
+
+function RiderDocsModal({
+  docs,
+  onClose,
+  onVerify,
+}: {
+  docs: RiderAdmin;
+  onClose: () => void;
+  onVerify: (id: string, verified: boolean) => void;
+}) {
+  const [urls, setUrls] = useState<{ label: string; url: string | null }[]>([
+    { label: "NID front", url: null },
+    { label: "NID back", url: null },
+    { label: "Selfie", url: null },
+  ]);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const items = [
+        { label: "NID front", path: docs.nid_front_url },
+        { label: "NID back", path: docs.nid_back_url },
+        { label: "Selfie", path: docs.selfie_url },
+      ];
+      const resolved = await Promise.all(
+        items.map(async (it) => {
+          if (!it.path) return { label: it.label, url: null };
+          const { data } = await supabase.storage.from("rider-docs").createSignedUrl(it.path, 600);
+          return { label: it.label, url: data?.signedUrl ?? null };
+        }),
+      );
+      if (!cancelled) setUrls(resolved);
+    })();
+    return () => { cancelled = true; };
+  }, [docs]);
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 grid place-items-center p-4" onClick={onClose}>
+      <Card className="max-w-2xl w-full p-5" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h3 className="font-bold text-lg">{docs.name} · documents</h3>
+            <p className="text-xs text-muted-foreground">NID: {docs.nid_number ?? "—"}</p>
+          </div>
+          <Button size="sm" variant="outline" onClick={onClose}>Close</Button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {urls.map((d) => (
+            <div key={d.label}>
+              <div className="text-xs font-bold mb-1">{d.label}</div>
+              {d.url ? (
+                <a href={d.url} target="_blank" rel="noreferrer">
+                  <img src={d.url} alt={d.label} className="w-full h-40 object-cover rounded-lg border" />
+                </a>
+              ) : (
+                <div className="h-40 grid place-items-center rounded-lg border border-dashed text-xs text-muted-foreground">
+                  Not uploaded
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        <div className="flex gap-2 justify-end mt-4">
+          {docs.verified ? (
+            <Button variant="outline" onClick={() => { onVerify(docs.id, false); onClose(); }}>
+              Revoke verification
+            </Button>
+          ) : (
+            <Button onClick={() => { onVerify(docs.id, true); onClose(); }}>
+              Approve & verify
+            </Button>
+          )}
+        </div>
+      </Card>
+    </div>
   );
 }
