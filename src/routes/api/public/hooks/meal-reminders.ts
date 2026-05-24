@@ -82,7 +82,13 @@ async function sendPush(userId: string, title: string, body: string, tag: string
 export const Route = createFileRoute("/api/public/hooks/meal-reminders")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        // Auth: require Supabase anon/publishable key in `apikey` header (canonical pg_cron pattern)
+        const apiKey = request.headers.get("apikey") ?? request.headers.get("x-api-key");
+        const expected = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
+        if (!apiKey || !expected || apiKey !== expected) {
+          return new Response("Unauthorized", { status: 401 });
+        }
         const subject = process.env.VAPID_SUBJECT || "mailto:hello@ghorerranna.app";
         webpush.setVapidDetails(subject, VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY!);
 
