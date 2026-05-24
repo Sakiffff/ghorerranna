@@ -174,8 +174,8 @@ export const placeOrderFn = createServerFn({ method: "POST" })
         discount,
         expected_duration_min: data.expectedDurationMin ?? null,
         expected_distance_km: data.expectedDistanceKm ?? null,
-        surge_multiplier: data.surgeMultiplier ?? 1.0,
-        weather_fee: data.weatherFee ?? 0,
+        surge_multiplier: 1.0,
+        weather_fee: 0,
       })
       .select("id")
       .single();
