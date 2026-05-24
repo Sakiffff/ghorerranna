@@ -64,10 +64,11 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    if (isStandalone()) {
-      setInstalled(true);
-      return;
-    }
+    // Re-evaluate standalone on every relevant lifecycle event so the button
+    // reappears after the user uninstalls the PWA and returns to the site.
+    const recomputeInstalled = () => setInstalled(isStandalone());
+    recomputeInstalled();
+
     const pre = (typeof window !== "undefined" ? (window as any).__bipEvent : null) as BIPEvent | null;
     if (pre) setDeferred(pre);
 
@@ -83,12 +84,16 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
       e.preventDefault();
       (window as any).__bipEvent = e;
       setDeferred(e as BIPEvent);
+      // If the browser is offering an install prompt, the app is definitely
+      // NOT currently installed in this browser profile — clear stale state.
+      setInstalled(false);
       if (!recentlyDismissed) setShow(true);
     };
     const onBIPReady = () => {
       const ev = (window as any).__bipEvent as BIPEvent | null;
       if (ev) {
         setDeferred(ev);
+        setInstalled(false);
         if (!recentlyDismissed) setShow(true);
       }
     };
@@ -103,14 +108,26 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
     window.addEventListener("__bipReady", onBIPReady);
     window.addEventListener("appinstalled", onInstalled);
 
+    // Live display-mode tracking — flips back to false after uninstall.
+    const mql = typeof window !== "undefined" ? window.matchMedia?.("(display-mode: standalone)") : null;
+    mql?.addEventListener?.("change", recomputeInstalled);
+    window.addEventListener("pageshow", recomputeInstalled);
+    window.addEventListener("focus", recomputeInstalled);
+    document.addEventListener("visibilitychange", recomputeInstalled);
+
     if ((isIOS() || isAndroid()) && !recentlyDismissed) setShow(true);
 
     return () => {
       window.removeEventListener("beforeinstallprompt", onBIP);
       window.removeEventListener("__bipReady", onBIPReady);
       window.removeEventListener("appinstalled", onInstalled);
+      mql?.removeEventListener?.("change", recomputeInstalled);
+      window.removeEventListener("pageshow", recomputeInstalled);
+      window.removeEventListener("focus", recomputeInstalled);
+      document.removeEventListener("visibilitychange", recomputeInstalled);
     };
   }, []);
+
 
   if (installed) return null;
   if (!alwaysShow && !show && !deferred && !isIOS() && !isAndroid()) return null;
