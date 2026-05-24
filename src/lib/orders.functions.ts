@@ -24,8 +24,6 @@ const placeOrderSchema = z.object({
   promoCode: z.string().trim().max(40).optional().nullable(),
   expectedDurationMin: z.number().int().nonnegative().max(1000).optional().nullable(),
   expectedDistanceKm: z.number().nonnegative().max(200).optional().nullable(),
-  surgeMultiplier: z.number().min(0.5).max(5).optional().nullable(),
-  weatherFee: z.number().int().min(0).max(200).optional().nullable(),
   riderSelections: z
     .record(
       z.string().uuid(),
