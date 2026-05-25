@@ -1794,7 +1794,7 @@ const DishCard = memo(function DishCard({
       <div className="relative aspect-[5/4] overflow-hidden cursor-pointer" onClick={() => onSelect(c)}>
         <img
           src={getOptimizedImageUrl(c.photo_url, { width: 640, height: 512 }) || FALLBACK_DISH_IMG}
-          srcSet={getOptimizedImageSrcSet(c.photo_url, [320, 480, 640], {})}
+          srcSet={getOptimizedImageSrcSet(c.photo_url, [320, 480, 640], { aspectRatio: 5 / 4 })}
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           alt={c.name}
           loading="eager"
