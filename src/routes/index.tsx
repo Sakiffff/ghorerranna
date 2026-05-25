@@ -1708,7 +1708,7 @@ function FeaturedKitchensRow({
                   {chef.photo_url ? (
                     <img
                       src={getOptimizedImageUrl(chef.photo_url, { width: 384, height: 288 })}
-                      srcSet={getOptimizedImageSrcSet(chef.photo_url, [240, 384], {})}
+                      srcSet={getOptimizedImageSrcSet(chef.photo_url, [240, 384], { aspectRatio: 4 / 3 })}
                       sizes="12rem"
                       alt={chef.name}
                       loading="lazy"
