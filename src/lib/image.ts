@@ -17,9 +17,15 @@ export function getOptimizedImageUrl(src: string | null | undefined, options: Op
     if (!url.pathname.includes(STORAGE_PUBLIC_SEGMENT)) return src;
     url.pathname = url.pathname.replace(STORAGE_PUBLIC_SEGMENT, STORAGE_RENDER_SEGMENT);
     url.searchParams.set("width", String(options.width));
-    if (options.height) url.searchParams.set("height", String(options.height));
     url.searchParams.set("quality", String(options.quality ?? 74));
-    url.searchParams.set("resize", options.resize ?? "cover");
+    // Only apply server-side cropping when an explicit height is provided.
+    // Without a height, Supabase's `resize=cover` defaults to a square crop,
+    // which visibly zooms photos. We instead let the image keep its natural
+    // aspect ratio and rely on CSS `object-cover` in the container to crop.
+    if (options.height) {
+      url.searchParams.set("height", String(options.height));
+      if (options.resize) url.searchParams.set("resize", options.resize);
+    }
     return url.toString();
   } catch {
     return src;
