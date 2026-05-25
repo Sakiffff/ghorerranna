@@ -1642,7 +1642,7 @@ function RotatingDishImages({ photos, alt }: { photos: string[]; alt: string }) 
         <img
           key={src + i}
           src={getOptimizedImageUrl(src, { width: 360, height: 270 })}
-          srcSet={getOptimizedImageSrcSet(src, [240, 360, 480], {})}
+          srcSet={getOptimizedImageSrcSet(src, [240, 360, 480], { aspectRatio: 4 / 3 })}
           sizes="12rem"
           alt={alt}
           loading="lazy"
