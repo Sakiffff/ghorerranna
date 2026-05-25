@@ -18,13 +18,15 @@ export function getOptimizedImageUrl(src: string | null | undefined, options: Op
     url.pathname = url.pathname.replace(STORAGE_PUBLIC_SEGMENT, STORAGE_RENDER_SEGMENT);
     url.searchParams.set("width", String(options.width));
     url.searchParams.set("quality", String(options.quality ?? 74));
-    // Only apply server-side cropping when an explicit height is provided.
-    // Without a height, Supabase's `resize=cover` defaults to a square crop,
-    // which visibly zooms photos. We instead let the image keep its natural
-    // aspect ratio and rely on CSS `object-cover` in the container to crop.
+    // When an explicit height is given, default to `cover` so the server
+    // returns the exact aspect ratio the card container expects. Without
+    // this, srcSet variants would return the photo's natural aspect ratio
+    // and CSS `object-cover` would re-crop them to a visibly different
+    // composition than the `src` fallback — producing a "zoomed" look on
+    // high-DPR devices that pick a srcSet variant.
     if (options.height) {
       url.searchParams.set("height", String(options.height));
-      if (options.resize) url.searchParams.set("resize", options.resize);
+      url.searchParams.set("resize", options.resize ?? "cover");
     }
     return url.toString();
   } catch {
@@ -32,14 +34,32 @@ export function getOptimizedImageUrl(src: string | null | undefined, options: Op
   }
 }
 
+type SrcSetOptions = Omit<OptimizedImageOptions, "width" | "height"> & {
+  /**
+   * Aspect ratio (width / height) the container will display the image at.
+   * When provided, every srcSet variant is server-cropped to this ratio so
+   * the browser-picked variant matches the CSS container's aspect — no
+   * surprise zoom from object-cover re-cropping a natural-aspect image.
+   *
+   * Omit only for cases where the image should keep its natural aspect
+   * ratio (e.g. avatars on a square container that perfectly matches the
+   * source).
+   */
+  aspectRatio?: number;
+};
+
 export function getOptimizedImageSrcSet(
   src: string | null | undefined,
   widths: number[],
-  options: Omit<OptimizedImageOptions, "width">,
+  options: SrcSetOptions,
 ): string | undefined {
   if (!src) return undefined;
+  const { aspectRatio, ...rest } = options;
   const entries = widths
-    .map((width) => `${getOptimizedImageUrl(src, { ...options, width })} ${width}w`)
+    .map((width) => {
+      const height = aspectRatio ? Math.round(width / aspectRatio) : undefined;
+      return `${getOptimizedImageUrl(src, { ...rest, width, height })} ${width}w`;
+    })
     .filter(Boolean);
   return entries.length ? entries.join(", ") : undefined;
 }
