@@ -2332,7 +2332,7 @@ export function DishDialog({
               <div className="relative h-[44vh] sm:h-[46vh] shrink-0 bg-cocoa">
                 <img
                   src={getOptimizedImageUrl(activeDish.photo_url, { width: 900, height: 700 }) || FALLBACK_DISH_IMG}
-                  srcSet={getOptimizedImageSrcSet(activeDish.photo_url, [480, 720, 900], {})}
+                  srcSet={getOptimizedImageSrcSet(activeDish.photo_url, [480, 720, 900], { aspectRatio: 900 / 700 })}
                   sizes="(min-width: 640px) 36rem, 100vw"
                   alt={activeDish.name}
                   loading="eager"
