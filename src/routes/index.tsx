@@ -847,8 +847,8 @@ function Nav({
   };
 
   return (
-    <header className={`backdrop-blur-md bg-background/85 border-b border-border/60 transition-shadow duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${scrolled ? "shadow-sm" : ""}`}>
-      <div className={`max-w-7xl mx-auto px-3 sm:px-5 transition-[padding] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[padding] ${scrolled ? "py-2" : "py-2.5 sm:py-3"}`}>
+    <header className={`backdrop-blur-md bg-background/85 border-b border-border/60 ${scrolled ? "shadow-sm" : ""}`}>
+      <div className={`max-w-7xl mx-auto px-3 sm:px-5 ${scrolled ? "py-2" : "py-2.5 sm:py-3"}`}>
         {/* Top row: logo + actions (or logo + inline search when scrolled on mobile) */}
         <div className="flex items-center justify-between gap-2 sm:gap-3">
           <Link to="/" className="flex items-center gap-2 shrink-0" translate="no">
@@ -857,13 +857,11 @@ function Nav({
               alt="Ghorer Ranna logo"
               width={44}
               height={44}
-              className={`rounded-2xl shadow-md object-contain transition-[width,height] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width,height] ${scrolled ? "w-9 h-9" : "w-9 h-9 sm:w-11 sm:h-11"}`}
+              className={`rounded-2xl shadow-md object-contain ${scrolled ? "w-9 h-9" : "w-9 h-9 sm:w-11 sm:h-11"}`}
             />
             <div
-              className={`leading-tight flex flex-col wordmark-stack overflow-hidden transition-[max-width,opacity] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[max-width,opacity] ${
-                scrolled
-                  ? "max-w-0 opacity-0 md:max-w-[200px] md:opacity-100"
-                  : "max-w-[200px] opacity-100"
+              className={`leading-tight flex flex-col wordmark-stack ${
+                scrolled ? "hidden md:flex" : "flex"
               }`}
               translate="no"
             >
@@ -872,24 +870,24 @@ function Nav({
             </div>
           </Link>
 
-          {/* Inline search beside logo when scrolled (mobile) — always mounted, animates */}
-          <div
-            className={`md:hidden overflow-hidden transition-[max-width,opacity,margin] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[max-width,opacity] ${
-              scrolled ? "flex-1 max-w-full opacity-100 ml-1" : "flex-[0] max-w-0 opacity-0 ml-0"
-            }`}
-            aria-hidden={!scrolled}
-          >
-            <SearchField
-              search={search}
-              setSearch={setSearch}
-              searchFocused={searchFocused}
-              setSearchFocused={setSearchFocused}
-              showSuggest={showSuggest && scrolled}
-              setShowSuggest={setShowSuggest}
-              suggestions={suggestions}
-              pickSuggestion={pickSuggestion}
-            />
-          </div>
+          {/* Inline search beside logo when scrolled (mobile) — mount only when scrolled to avoid layout thrash */}
+          {scrolled && (
+            <div
+              data-testid="inline-search-mobile"
+              className="md:hidden flex-1 ml-1 motion-safe:animate-fade-in"
+            >
+              <SearchField
+                search={search}
+                setSearch={setSearch}
+                searchFocused={searchFocused}
+                setSearchFocused={setSearchFocused}
+                showSuggest={showSuggest && scrolled}
+                setShowSuggest={setShowSuggest}
+                suggestions={suggestions}
+                pickSuggestion={pickSuggestion}
+              />
+            </div>
+          )}
 
           {/* Desktop search inline */}
           <div className="hidden md:flex flex-1 max-w-2xl items-center gap-2">
@@ -911,12 +909,12 @@ function Nav({
             />
           </div>
 
-          {/* Right-side actions — fade out on mobile when scrolled */}
+          {/* Right-side actions — hidden on mobile when scrolled */}
           <div
-            className={`flex items-center gap-1 sm:gap-2 shrink-0 min-w-0 overflow-hidden transition-[max-width,opacity] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[max-width,opacity] ${
-              scrolled ? "max-w-0 opacity-0 md:max-w-none md:opacity-100" : "max-w-[260px] opacity-100"
+            data-testid="header-actions"
+            className={`items-center gap-1 sm:gap-2 shrink-0 min-w-0 ${
+              scrolled ? "hidden md:flex" : "flex"
             }`}
-            aria-hidden={scrolled}
           >
             <InstallAppButton alwaysShow />
             <LanguageToggle />
@@ -970,31 +968,31 @@ function Nav({
           </div>
         </div>
 
-        {/* Mobile search row — collapses on scroll */}
-        <div
-          className={`md:hidden flex items-center gap-2 overflow-hidden transition-[max-height,margin-top,opacity] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[max-height,opacity] ${
-            scrolled ? "max-h-0 mt-0 opacity-0 pointer-events-none" : "max-h-20 mt-2.5 opacity-100"
-          }`}
-          aria-hidden={scrolled}
-        >
-          <SearchField
-            search={search}
-            setSearch={setSearch}
-            searchFocused={searchFocused}
-            setSearchFocused={setSearchFocused}
-            showSuggest={showSuggest && !scrolled}
-            setShowSuggest={setShowSuggest}
-            suggestions={suggestions}
-            pickSuggestion={pickSuggestion}
-          />
-          <LocationPill
-            location={location}
-            shortLocation={shortLocation}
-            locating={locating}
-            onRefresh={onRefreshLocation}
-            compact
-          />
-        </div>
+        {/* Mobile search row — hidden on scroll (unmounted to avoid animating layout) */}
+        {!scrolled && (
+          <div
+            data-testid="mobile-search-row"
+            className="md:hidden flex items-center gap-2 mt-2.5"
+          >
+            <SearchField
+              search={search}
+              setSearch={setSearch}
+              searchFocused={searchFocused}
+              setSearchFocused={setSearchFocused}
+              showSuggest={showSuggest && !scrolled}
+              setShowSuggest={setShowSuggest}
+              suggestions={suggestions}
+              pickSuggestion={pickSuggestion}
+            />
+            <LocationPill
+              location={location}
+              shortLocation={shortLocation}
+              locating={locating}
+              onRefresh={onRefreshLocation}
+              compact
+            />
+          </div>
+        )}
       </div>
     </header>
   );
