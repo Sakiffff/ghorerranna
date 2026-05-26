@@ -1,17 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { computeQuote, type Quote } from "./delivery-pricing";
 import { getRoute, haversineKm } from "./routing";
 import { coordsForArea } from "./zones";
 
 export const quoteDelivery = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator(
     z.object({
       chefId: z.string().uuid(),
-      customerLat: z.number(),
-      customerLng: z.number(),
-      orderValue: z.number().min(0).default(0),
+      customerLat: z.number().min(-90).max(90),
+      customerLng: z.number().min(-180).max(180),
+      orderValue: z.number().min(0).max(10_000_000).default(0),
     }).parse,
   )
   .handler(async ({ data }): Promise<Quote> => {
