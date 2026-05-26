@@ -3184,6 +3184,8 @@ function ChefSignupDialog({
   };
 
   return (
+    <>
+    <FoundingUnlockModal open={foundingOpen} onOpenChange={setFoundingOpen} />
     <Dialog
       open={open}
       onOpenChange={(o) => {
