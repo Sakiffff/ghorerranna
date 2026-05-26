@@ -33,6 +33,7 @@ import { ChefWallet } from "@/components/chef-wallet";
 import { MyDishesManager, STATUS_META, StatusTimeline } from "@/components/order-tracking";
 import logo from "@/assets/logo.png";
 import { KitchenLocationPicker } from "@/components/kitchen-location-picker";
+import { FoundingShareBanner, FoundingUnlockModal } from "@/components/founding-unlock";
 
 export const Route = createFileRoute("/chef")({
   head: () => ({
@@ -267,7 +268,12 @@ function HomeTab({
         </button>
       </div>
 
+      <div className="px-4 mt-4">
+        <FoundingShareBannerWithModal />
+      </div>
+
       <div className="px-4 mt-4 grid grid-cols-3 gap-2">
+
         <Stat label="Active" value={active.length.toString()} icon={<ClipboardList className="w-4 h-4" />} />
         <Stat label="Delivered" value={done.length.toString()} icon={<BadgeCheck className="w-4 h-4" />} />
         <Stat label="Rating" value={Number(chef.rating ?? 0).toFixed(1)} icon={<Star className="w-4 h-4" />} />
@@ -946,3 +952,14 @@ function EditChefDialog({
     </div>
   );
 }
+
+function FoundingShareBannerWithModal() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <FoundingShareBanner onOpenFull={() => setOpen(true)} />
+      <FoundingUnlockModal open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+

@@ -141,25 +141,10 @@ export function useCatalog() {
       offerMap.set(o.dish_id, { id: o.id, original_price: o.original_price, offer_price: o.offer_price, expires_at: o.expires_at });
     }
     if (!chefRes.error && chefRes.data) {
-      const realChefsAsc = [...chefRes.data]
-        .filter((c) => !String(c.name).toUpperCase().startsWith("DEMO"))
-        .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
-      const rankMap = new Map<string, number>();
-      realChefsAsc.slice(0, 20).forEach((c, i) => rankMap.set(c.id, i + 1));
-      const annotatedChefs = chefRes.data.map((c) => ({
-        ...c,
-        founding_rank: rankMap.get(c.id) ?? null,
-      })) as ChefRow[];
-      setChefs(annotatedChefs);
-      if (!dishRes.error && dishRes.data) {
-        const annotatedDishes = (dishRes.data as unknown as DishWithChef[]).map((d) => ({
-          ...d,
-          chef: { ...d.chef, founding_rank: rankMap.get(d.chef.id) ?? null },
-          offer: offerMap.get(d.id) ?? null,
-        }));
-        setDishes(annotatedDishes);
-      }
-    } else if (!dishRes.error && dishRes.data) {
+      // founding_rank now lives on the chefs row (assigned by claim_founding_rank).
+      setChefs(chefRes.data as ChefRow[]);
+    }
+    if (!dishRes.error && dishRes.data) {
       const withOffers = (dishRes.data as unknown as DishWithChef[]).map((d) => ({
         ...d,
         offer: offerMap.get(d.id) ?? null,

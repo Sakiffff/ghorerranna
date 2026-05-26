@@ -76,6 +76,7 @@ import {
 import { CUISINES, DIETARY_TAGS, type Cuisine, type CartItem, type DishWithChef, type ChefRow } from "@/lib/types";
 import { getAvailability, availabilityLabel } from "@/lib/availability";
 import { FoundingChefBadge } from "@/components/founding-badge";
+import { FoundingUnlockModal, useFoundingStatus } from "@/components/founding-unlock";
 import { LanguageToggle } from "@/components/language-toggle";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { InstallAppButton } from "@/components/install-app-button";
@@ -2011,34 +2012,8 @@ function ChefsGrid({
         </div>
 
         {/* Founding chef perks banner */}
-        <div className="mb-6 relative overflow-hidden rounded-3xl bg-gradient-to-br from-mango via-turmeric to-mango/90 p-5 sm:p-6 shadow-lg shadow-mango/20">
-          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-cream/20 blur-2xl pointer-events-none" />
-          <div className="absolute -bottom-12 -left-8 w-36 h-36 rounded-full bg-leaf/20 blur-2xl pointer-events-none" />
-          <div className="relative flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
-            <div className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-cocoa text-cream px-2.5 py-1 text-[10px] font-black uppercase tracking-widest">
-                <span className="w-1.5 h-1.5 rounded-full bg-mango animate-pulse" />
-                Limited
-              </span>
-              <span className="text-xs font-bold text-cocoa/70 sm:hidden">20 spots only</span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="font-display font-black text-cocoa text-xl sm:text-2xl leading-[1.1] tracking-tight">
-                First 20 chefs earn the{" "}
-                <span className="italic inline-block px-2 py-0.5 rounded-md bg-gradient-to-r from-yellow-200 via-yellow-400 to-amber-500 text-cocoa shadow-md shadow-amber-500/40 ring-1 ring-amber-300/60 [background-size:200%_100%] animate-[shimmer_3s_linear_infinite]">Founding Chef</span>{" "}badge — for life.
-              </h3>
-              <p className="font-sans text-sm text-cocoa/75 mt-2 leading-relaxed max-w-md">
-                Permanent #1–#20 ranking, top search placement, 0% commission. Cook from home, get paid weekly.
-              </p>
-            </div>
-            <ChefSignupDialog>
-              <button className="group inline-flex items-center justify-center gap-2 bg-cocoa text-cream font-bold px-6 py-3.5 rounded-full hover:bg-cocoa/90 active:scale-95 transition-all shrink-0 text-sm shadow-xl shadow-cocoa/20">
-                Claim my spot
-                <span className="transition-transform group-hover:translate-x-0.5">→</span>
-              </button>
-            </ChefSignupDialog>
-          </div>
-        </div>
+        <FoundingHeroBanner />
+
 
         <FeaturedKitchensRow chefs={allChefs} dishes={displayItems} onSelectChef={onSelectChef} />
 
@@ -3003,6 +2978,7 @@ function ChefSignupDialog({
     onOpenChangeProp?.(o);
   };
   const [busy, setBusy] = useState(false);
+  const [foundingOpen, setFoundingOpen] = useState(false);
   const DRAFT_KEY = "ghorer:chef-signup-draft:v1";
   const emptyForm = {
     name: "",
@@ -3172,6 +3148,8 @@ function ChefSignupDialog({
       toast.success(`Welcome, ${form.name}! 🎉`, { description: `${valid.length} dish(es) live on Ghorer Ranna.` });
       setOpen(false);
       reset();
+      // Show the founding-chef unlock modal right after a successful publish.
+      setTimeout(() => setFoundingOpen(true), 250);
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -3180,6 +3158,8 @@ function ChefSignupDialog({
   };
 
   return (
+    <>
+    <FoundingUnlockModal open={foundingOpen} onOpenChange={setFoundingOpen} />
     <Dialog
       open={open}
       onOpenChange={(o) => {
@@ -3543,7 +3523,7 @@ function ChefSignupDialog({
       </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </Dialog>
-
+    </>
   );
 }
 
@@ -3709,3 +3689,79 @@ function Footer() {
     </footer>
   );
 }
+
+/* ----------------------------- Founding hero banner ----------------------------- */
+function FoundingHeroBanner() {
+  const { user } = useAuth();
+  const { data: status } = useFoundingStatus(!!user);
+  const [openShare, setOpenShare] = useState(false);
+
+  // Logged-in chef whose founding badge is still pending — show share CTA
+  if (user && status?.hasChef && !status.unlocked && !status.capReached) {
+    return (
+      <>
+        <button
+          onClick={() => setOpenShare(true)}
+          className="w-full text-left mb-6 relative overflow-hidden rounded-3xl bg-gradient-to-br from-mango via-turmeric to-mango/90 p-5 sm:p-6 shadow-lg shadow-mango/20 active:scale-[0.99] transition"
+        >
+          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-cream/20 blur-2xl pointer-events-none" />
+          <div className="absolute -bottom-12 -left-8 w-36 h-36 rounded-full bg-leaf/20 blur-2xl pointer-events-none" />
+          <div className="relative flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+            <div className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-cocoa text-cream px-2.5 py-1 text-[10px] font-black uppercase tracking-widest">
+                <span className="w-1.5 h-1.5 rounded-full bg-mango animate-pulse" />
+                Almost there
+              </span>
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-display font-black text-cocoa text-xl sm:text-2xl leading-[1.1] tracking-tight">
+                Share to <span className="italic inline-block px-2 py-0.5 rounded-md bg-cocoa text-mango shadow-md">{status.remaining} more {status.remaining === 1 ? "person" : "people"}</span> to unlock your{" "}
+                <span className="italic inline-block px-2 py-0.5 rounded-md bg-gradient-to-r from-yellow-200 via-yellow-400 to-amber-500 text-cocoa shadow-md shadow-amber-500/40">Founding Chef</span>{" "}badge
+              </h3>
+              <p className="font-sans text-sm text-cocoa/75 mt-2 leading-relaxed max-w-md">
+                {status.shareCount}/{status.required} unique people have opened your link so far.
+              </p>
+            </div>
+            <span className="inline-flex items-center justify-center gap-2 bg-cocoa text-cream font-bold px-6 py-3.5 rounded-full shrink-0 text-sm shadow-xl shadow-cocoa/20">
+              Open share kit →
+            </span>
+          </div>
+        </button>
+        <FoundingUnlockModal open={openShare} onOpenChange={setOpenShare} />
+      </>
+    );
+  }
+
+  // Default — the original public banner for everyone else
+  return (
+    <div className="mb-6 relative overflow-hidden rounded-3xl bg-gradient-to-br from-mango via-turmeric to-mango/90 p-5 sm:p-6 shadow-lg shadow-mango/20">
+      <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-cream/20 blur-2xl pointer-events-none" />
+      <div className="absolute -bottom-12 -left-8 w-36 h-36 rounded-full bg-leaf/20 blur-2xl pointer-events-none" />
+      <div className="relative flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+        <div className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-cocoa text-cream px-2.5 py-1 text-[10px] font-black uppercase tracking-widest">
+            <span className="w-1.5 h-1.5 rounded-full bg-mango animate-pulse" />
+            Limited
+          </span>
+          <span className="text-xs font-bold text-cocoa/70 sm:hidden">20 spots only</span>
+        </div>
+        <div className="flex-1 min-w-0">
+          <h3 className="font-display font-black text-cocoa text-xl sm:text-2xl leading-[1.1] tracking-tight">
+            First 20 chefs earn the{" "}
+            <span className="italic inline-block px-2 py-0.5 rounded-md bg-gradient-to-r from-yellow-200 via-yellow-400 to-amber-500 text-cocoa shadow-md shadow-amber-500/40 ring-1 ring-amber-300/60 [background-size:200%_100%] animate-[shimmer_3s_linear_infinite]">Founding Chef</span>{" "}badge — for life.
+          </h3>
+          <p className="font-sans text-sm text-cocoa/75 mt-2 leading-relaxed max-w-md">
+            Permanent #1–#20 ranking, top search placement, 0% commission. Cook from home, get paid weekly.
+          </p>
+        </div>
+        <ChefSignupDialog>
+          <button className="group inline-flex items-center justify-center gap-2 bg-cocoa text-cream font-bold px-6 py-3.5 rounded-full hover:bg-cocoa/90 active:scale-95 transition-all shrink-0 text-sm shadow-xl shadow-cocoa/20">
+            Claim my spot
+            <span className="transition-transform group-hover:translate-x-0.5">→</span>
+          </button>
+        </ChefSignupDialog>
+      </div>
+    </div>
+  );
+}
+
