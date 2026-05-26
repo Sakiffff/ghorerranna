@@ -952,3 +952,14 @@ function EditChefDialog({
     </div>
   );
 }
+
+function FoundingShareBannerWithModal() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <FoundingShareBanner onOpenFull={() => setOpen(true)} />
+      <FoundingUnlockModal open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
