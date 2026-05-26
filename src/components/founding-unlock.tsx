@@ -277,7 +277,12 @@ export function FoundingUnlockModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="p-0 max-w-md overflow-hidden border-mango/40 [&>button]:hidden">
+      <DialogContent
+        className="p-0 w-[calc(100vw-1.5rem)] max-w-md overflow-hidden border-mango/40 [&>button]:hidden rounded-3xl max-h-[92vh] overflow-y-auto"
+        onPointerDownOutside={(e) => e.preventDefault()}
+        onInteractOutside={(e) => e.preventDefault()}
+        onEscapeKeyDown={(e) => e.preventDefault()}
+      >
         <DialogHeader className="sr-only">
           <DialogTitle>Unlock your Founding Chef badge</DialogTitle>
         </DialogHeader>
