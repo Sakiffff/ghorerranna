@@ -3715,13 +3715,16 @@ function FoundingHeroBanner() {
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-display font-black text-cocoa text-xl sm:text-2xl leading-[1.1] tracking-tight">
-                Share to <span className="italic inline-block px-2 py-0.5 rounded-md bg-cocoa text-mango shadow-md">{status.remaining} more {status.remaining === 1 ? "person" : "people"}</span> to unlock your{" "}
+                Share once on{" "}
+                <span className="italic inline-block px-2 py-0.5 rounded-md bg-cocoa text-mango shadow-md">Facebook</span>{" "}
+                to unlock your{" "}
                 <span className="italic inline-block px-2 py-0.5 rounded-md bg-gradient-to-r from-yellow-200 via-yellow-400 to-amber-500 text-cocoa shadow-md shadow-amber-500/40">Founding Chef</span>{" "}badge
               </h3>
               <p className="font-sans text-sm text-cocoa/75 mt-2 leading-relaxed max-w-md">
-                {status.shareCount}/{status.required} unique people have opened your link so far.
+                One post about Ghorer Ranna and your badge is yours — forever.
               </p>
             </div>
+
             <span className="inline-flex items-center justify-center gap-2 bg-cocoa text-cream font-bold px-6 py-3.5 rounded-full shrink-0 text-sm shadow-xl shadow-cocoa/20">
               Open share kit →
             </span>
