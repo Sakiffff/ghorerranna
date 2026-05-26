@@ -3549,7 +3549,7 @@ function ChefSignupDialog({
       </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </Dialog>
-
+    </>
   );
 }
 
