@@ -154,23 +154,24 @@ export function FoundingShareCard({
       <div className="absolute -top-20 -right-20 w-60 h-60 rounded-full bg-mango/25 blur-3xl pointer-events-none" />
       <div className="absolute -bottom-24 -left-16 w-56 h-56 rounded-full bg-turmeric/20 blur-3xl pointer-events-none" />
 
-      <div className="relative p-5 sm:p-6 space-y-5">
-        <div className="text-center space-y-2">
+      <div className="relative p-4 sm:p-6 space-y-5">
+        <div className="text-center space-y-2.5 pr-8">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-cocoa text-cream px-3 py-1 text-[10px] font-black uppercase tracking-widest">
             <Sparkles className="w-3 h-3 text-mango" />
             Your kitchen is live
           </div>
-          <h2 className="font-display font-black text-2xl sm:text-3xl text-cocoa leading-[1.1]">
-            Spread the word, unlock your{" "}
-            <span className="italic inline-block px-2 py-0.5 rounded-md bg-gradient-to-r from-yellow-200 via-yellow-400 to-amber-500 text-cocoa shadow-md shadow-amber-500/40">
+          <h2 className="font-display font-black text-xl sm:text-2xl text-cocoa leading-[1.15] text-balance">
+            Unlock your{" "}
+            <span className="italic whitespace-nowrap inline-block px-2 py-0.5 rounded-md bg-gradient-to-r from-yellow-200 via-yellow-400 to-amber-500 text-cocoa shadow-md shadow-amber-500/40">
               Founding&nbsp;Chef
             </span>{" "}
             badge
           </h2>
-          <p className="text-xs text-cocoa/70 max-w-sm mx-auto">
-            Share your kitchen link with {status.required} different people. When {status.required} unique people open it, your founding badge unlocks automatically.
+          <p className="text-xs text-cocoa/70 max-w-sm mx-auto leading-relaxed">
+            Share your kitchen link with {status.required} different people. When {status.required} unique people open it, your badge unlocks automatically.
           </p>
         </div>
+
 
         <ProgressDots count={Math.min(status.shareCount, status.required)} required={status.required} />
 
@@ -277,7 +278,12 @@ export function FoundingUnlockModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="p-0 max-w-md overflow-hidden border-mango/40 [&>button]:hidden">
+      <DialogContent
+        className="p-0 w-[calc(100vw-1.5rem)] max-w-md overflow-hidden border-mango/40 [&>button]:hidden rounded-3xl max-h-[92vh] overflow-y-auto"
+        onPointerDownOutside={(e) => e.preventDefault()}
+        onInteractOutside={(e) => e.preventDefault()}
+        onEscapeKeyDown={(e) => e.preventDefault()}
+      >
         <DialogHeader className="sr-only">
           <DialogTitle>Unlock your Founding Chef badge</DialogTitle>
         </DialogHeader>
