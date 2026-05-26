@@ -59,6 +59,7 @@ import {
   Tag,
   Facebook,
   Instagram,
+  Trophy,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
@@ -3695,6 +3696,32 @@ function FoundingHeroBanner() {
   const { user } = useAuth();
   const { data: status } = useFoundingStatus(!!user);
   const [openShare, setOpenShare] = useState(false);
+
+  // Logged-in chef who already unlocked their founding badge — celebrate it
+  if (user && status?.hasChef && status.unlocked && status.rank) {
+    return (
+      <div className="mb-6 relative overflow-hidden rounded-3xl bg-gradient-to-br from-mango via-turmeric to-amber-500 p-5 sm:p-6 shadow-lg shadow-mango/30">
+        <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-cream/25 blur-2xl pointer-events-none" />
+        <div className="absolute -bottom-12 -left-8 w-36 h-36 rounded-full bg-cocoa/10 blur-2xl pointer-events-none" />
+        <div className="relative flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+          <div className="w-14 h-14 rounded-full bg-cocoa text-mango flex items-center justify-center shrink-0 shadow-xl shadow-cocoa/30">
+            <Trophy className="w-7 h-7" strokeWidth={2.5} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-cocoa text-cream px-2.5 py-1 text-[10px] font-black uppercase tracking-widest mb-2">
+              Unlocked for life
+            </span>
+            <h3 className="font-display font-black text-cocoa text-2xl sm:text-3xl leading-[1.05] tracking-tight">
+              Founding Chef #{status.rank}
+            </h3>
+            <p className="font-sans text-sm text-cocoa/75 mt-1.5 leading-relaxed max-w-md">
+              Permanent ranking, top search placement, 0% commission — yours, forever.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Logged-in chef whose founding badge is still pending — show share CTA
   if (user && status?.hasChef && !status.unlocked && !status.capReached) {
