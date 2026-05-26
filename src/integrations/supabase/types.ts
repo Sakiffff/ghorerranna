@@ -126,6 +126,7 @@ export type Database = {
           disabled: boolean
           founding_rank: number | null
           founding_share_code: string | null
+          founding_shared_at: string | null
           founding_unlocked: boolean
           founding_unlocked_at: string | null
           id: string
@@ -149,6 +150,7 @@ export type Database = {
           disabled?: boolean
           founding_rank?: number | null
           founding_share_code?: string | null
+          founding_shared_at?: string | null
           founding_unlocked?: boolean
           founding_unlocked_at?: string | null
           id?: string
@@ -172,6 +174,7 @@ export type Database = {
           disabled?: boolean
           founding_rank?: number | null
           founding_share_code?: string | null
+          founding_shared_at?: string | null
           founding_unlocked?: boolean
           founding_unlocked_at?: string | null
           id?: string
@@ -1247,6 +1250,7 @@ export type Database = {
         Args: { _order_id: string; _user_id: string }
         Returns: boolean
       }
+      mark_founding_shared: { Args: { _chef_id: string }; Returns: undefined }
       rider_can_access_group: {
         Args: { _group_id: string; _user_id: string }
         Returns: boolean
