@@ -124,6 +124,10 @@ export type Database = {
           close_time: string | null
           created_at: string
           disabled: boolean
+          founding_rank: number | null
+          founding_share_code: string | null
+          founding_unlocked: boolean
+          founding_unlocked_at: string | null
           id: string
           lat: number | null
           lng: number | null
@@ -143,6 +147,10 @@ export type Database = {
           close_time?: string | null
           created_at?: string
           disabled?: boolean
+          founding_rank?: number | null
+          founding_share_code?: string | null
+          founding_unlocked?: boolean
+          founding_unlocked_at?: string | null
           id?: string
           lat?: number | null
           lng?: number | null
@@ -162,6 +170,10 @@ export type Database = {
           close_time?: string | null
           created_at?: string
           disabled?: boolean
+          founding_rank?: number | null
+          founding_share_code?: string | null
+          founding_unlocked?: boolean
+          founding_unlocked_at?: string | null
           id?: string
           lat?: number | null
           lng?: number | null
@@ -472,6 +484,41 @@ export type Database = {
             columns: ["dish_id"]
             isOneToOne: false
             referencedRelation: "dishes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      founding_share_visits: {
+        Row: {
+          chef_id: string
+          created_at: string
+          fingerprint: string
+          id: string
+          ip_hash: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          chef_id: string
+          created_at?: string
+          fingerprint: string
+          id?: string
+          ip_hash?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          chef_id?: string
+          created_at?: string
+          fingerprint?: string
+          id?: string
+          ip_hash?: string | null
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "founding_share_visits_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs"
             referencedColumns: ["id"]
           },
         ]
@@ -1163,10 +1210,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_founding_rank: {
+        Args: { _chef_id: string }
+        Returns: {
+          message: string
+          rank: number
+          share_count: number
+          unlocked: boolean
+        }[]
+      }
       complete_delivery: {
         Args: { _group_id: string; _otp: string }
         Returns: undefined
       }
+      gen_founding_share_code: { Args: never; Returns: string }
       get_public_profiles: {
         Args: { _ids: string[] }
         Returns: {
