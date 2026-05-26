@@ -3004,6 +3004,7 @@ function ChefSignupDialog({
     onOpenChangeProp?.(o);
   };
   const [busy, setBusy] = useState(false);
+  const [foundingOpen, setFoundingOpen] = useState(false);
   const DRAFT_KEY = "ghorer:chef-signup-draft:v1";
   const emptyForm = {
     name: "",
@@ -3173,6 +3174,8 @@ function ChefSignupDialog({
       toast.success(`Welcome, ${form.name}! 🎉`, { description: `${valid.length} dish(es) live on Ghorer Ranna.` });
       setOpen(false);
       reset();
+      // Show the founding-chef unlock modal right after a successful publish.
+      setTimeout(() => setFoundingOpen(true), 250);
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
