@@ -1,4 +1,6 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
 import { CartProvider } from "@/lib/cart";
@@ -151,19 +153,24 @@ window.__bipEvent=null;window.addEventListener('beforeinstallprompt',function(e)
 }
 
 function RootComponent() {
+  const [queryClient] = useState(() => new QueryClient({
+    defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } },
+  }));
   return (
-    <AuthProvider>
-      <CartProvider>
-        <TabSwipeLayout>
-          <Outlet />
-        </TabSwipeLayout>
-        <GlobalTabBar />
-        <Toaster position="top-center" richColors />
-        <ExitConfirmDialog />
-        <NotificationPrompt />
-        <MealPrefsOnboarding />
-        <RoutePrefetcher />
-      </CartProvider>
-    </AuthProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <CartProvider>
+          <TabSwipeLayout>
+            <Outlet />
+          </TabSwipeLayout>
+          <GlobalTabBar />
+          <Toaster position="top-center" richColors />
+          <ExitConfirmDialog />
+          <NotificationPrompt />
+          <MealPrefsOnboarding />
+          <RoutePrefetcher />
+        </CartProvider>
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }
