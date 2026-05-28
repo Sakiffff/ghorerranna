@@ -19,7 +19,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { toast } from "sonner";
-import { ShieldCheck, Loader2, ArrowLeft, Send } from "lucide-react";
+import { ShieldCheck, Loader2, ArrowLeft, Send, Trash2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { adminDeleteUser } from "@/lib/admin.functions";
 import { sendPushToUsers } from "@/server/push.functions";
 import { notifyChefPayoutPaid } from "@/server/notify.functions";
 import { LiveRiderMap } from "@/components/live-rider-map";
@@ -412,10 +414,13 @@ function DishesTab() {
 
 /* ---------------- Users ---------------- */
 function UsersTab() {
+  const { user } = useAuth();
+  const deleteUserFn = useServerFn(adminDeleteUser);
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
   const [roles, setRoles] = useState<RoleRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -460,6 +465,23 @@ function UsersTab() {
     else {
       toast.success("Admin role revoked");
       load();
+    }
+  };
+
+  const deleteUser = async (userId: string, name: string) => {
+    const confirmed = window.confirm(
+      `Permanently delete ${name || userId.slice(0, 8)}?\n\nThis wipes their profile, orders, kitchen, dishes, rider profile, reviews and everything else. They will need to sign up again to use the app. This cannot be undone.`,
+    );
+    if (!confirmed) return;
+    setDeletingId(userId);
+    try {
+      await deleteUserFn({ data: { userId } });
+      toast.success("User deleted");
+      load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to delete user");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -527,15 +549,34 @@ function UsersTab() {
                     {new Date(p.created_at).toLocaleDateString()}
                   </TableCell>
                   <TableCell className="text-right">
-                    {isAdmin ? (
-                      <Button size="sm" variant="outline" onClick={() => revokeAdmin(p.id)}>
-                        Revoke admin
-                      </Button>
-                    ) : (
-                      <Button size="sm" onClick={() => grantAdmin(p.id)}>
-                        Make admin
-                      </Button>
-                    )}
+                    <div className="flex justify-end gap-2">
+                      {isAdmin ? (
+                        <Button size="sm" variant="outline" onClick={() => revokeAdmin(p.id)}>
+                          Revoke admin
+                        </Button>
+                      ) : (
+                        <Button size="sm" onClick={() => grantAdmin(p.id)}>
+                          Make admin
+                        </Button>
+                      )}
+                      {user?.id !== p.id && (
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          disabled={deletingId === p.id}
+                          onClick={() => deleteUser(p.id, p.display_name ?? "")}
+                        >
+                          {deletingId === p.id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <>
+                              <Trash2 className="w-3.5 h-3.5 mr-1" />
+                              Delete user
+                            </>
+                          )}
+                        </Button>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               );
