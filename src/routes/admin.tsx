@@ -468,6 +468,23 @@ function UsersTab() {
     }
   };
 
+  const deleteUser = async (userId: string, name: string) => {
+    const confirmed = window.confirm(
+      `Permanently delete ${name || userId.slice(0, 8)}?\n\nThis wipes their profile, orders, kitchen, dishes, rider profile, reviews and everything else. They will need to sign up again to use the app. This cannot be undone.`,
+    );
+    if (!confirmed) return;
+    setDeletingId(userId);
+    try {
+      await deleteUserFn({ data: { userId } });
+      toast.success("User deleted");
+      load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to delete user");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   if (loading) return <Loading />;
 
   const filtered = profiles.filter(
