@@ -19,7 +19,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { toast } from "sonner";
-import { ShieldCheck, Loader2, ArrowLeft, Send } from "lucide-react";
+import { ShieldCheck, Loader2, ArrowLeft, Send, Trash2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { adminDeleteUser } from "@/lib/admin.functions";
 import { sendPushToUsers } from "@/server/push.functions";
 import { notifyChefPayoutPaid } from "@/server/notify.functions";
 import { LiveRiderMap } from "@/components/live-rider-map";
