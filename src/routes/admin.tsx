@@ -414,10 +414,13 @@ function DishesTab() {
 
 /* ---------------- Users ---------------- */
 function UsersTab() {
+  const { user } = useAuth();
+  const deleteUserFn = useServerFn(adminDeleteUser);
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
   const [roles, setRoles] = useState<RoleRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
