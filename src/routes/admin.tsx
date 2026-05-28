@@ -549,15 +549,34 @@ function UsersTab() {
                     {new Date(p.created_at).toLocaleDateString()}
                   </TableCell>
                   <TableCell className="text-right">
-                    {isAdmin ? (
-                      <Button size="sm" variant="outline" onClick={() => revokeAdmin(p.id)}>
-                        Revoke admin
-                      </Button>
-                    ) : (
-                      <Button size="sm" onClick={() => grantAdmin(p.id)}>
-                        Make admin
-                      </Button>
-                    )}
+                    <div className="flex justify-end gap-2">
+                      {isAdmin ? (
+                        <Button size="sm" variant="outline" onClick={() => revokeAdmin(p.id)}>
+                          Revoke admin
+                        </Button>
+                      ) : (
+                        <Button size="sm" onClick={() => grantAdmin(p.id)}>
+                          Make admin
+                        </Button>
+                      )}
+                      {user?.id !== p.id && (
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          disabled={deletingId === p.id}
+                          onClick={() => deleteUser(p.id, p.display_name ?? "")}
+                        >
+                          {deletingId === p.id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <>
+                              <Trash2 className="w-3.5 h-3.5 mr-1" />
+                              Delete user
+                            </>
+                          )}
+                        </Button>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               );
