@@ -1965,7 +1965,7 @@ function ChefsGrid({
     Dinner: Moon,
     Snack: Cookie,
   };
-  const PAGE = 12;
+  const PAGE = 18;
   const [visibleCount, setVisibleCount] = useState(PAGE);
   // Reset window when the filtered list identity changes (e.g. new search/filter).
   useEffect(() => { setVisibleCount(PAGE); }, [items]);
@@ -1978,9 +1978,11 @@ function ChefsGrid({
     if (!el || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {
-        setVisibleCount((n) => Math.min(n + PAGE, items.length));
+        // Reveal two pages at once so the user almost never sees a skeleton
+        // band while scrolling — images keep streaming in behind the fold.
+        setVisibleCount((n) => Math.min(n + PAGE * 2, items.length));
       }
-    }, { rootMargin: "600px 0px" });
+    }, { rootMargin: "1600px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, [hasMore, items.length]);
