@@ -1794,16 +1794,14 @@ const DishCard = memo(function DishCard({
   return (
     <article className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition">
       <div className="relative aspect-[5/4] overflow-hidden cursor-pointer" onClick={() => onSelect(c)}>
-        <img
-          src={getOptimizedImageUrl(c.photo_url, { width: 640, height: 512 }) || FALLBACK_DISH_IMG}
-          srcSet={getOptimizedImageSrcSet(c.photo_url, [320, 480, 640], { aspectRatio: 5 / 4 })}
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+        <DishImage
+          src={c.photo_url}
           alt={c.name}
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
           width={640}
           height={512}
+          srcSetWidths={[320, 480, 640]}
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          eager
           className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
         />
         {c.chef.name.toUpperCase().startsWith("DEMO") && (
