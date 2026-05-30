@@ -64,6 +64,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
 import { ChefProfileSheet, FALLBACK_DISH_IMG } from "@/components/chef-profile";
+import { DishImage } from "@/components/dish-image";
 import { useAuth } from "@/lib/auth";
 import {
   useCatalog,
@@ -1794,16 +1795,14 @@ const DishCard = memo(function DishCard({
   return (
     <article className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition">
       <div className="relative aspect-[5/4] overflow-hidden cursor-pointer" onClick={() => onSelect(c)}>
-        <img
-          src={getOptimizedImageUrl(c.photo_url, { width: 640, height: 512 }) || FALLBACK_DISH_IMG}
-          srcSet={getOptimizedImageSrcSet(c.photo_url, [320, 480, 640], { aspectRatio: 5 / 4 })}
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+        <DishImage
+          src={c.photo_url}
           alt={c.name}
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
           width={640}
           height={512}
+          srcSetWidths={[320, 480, 640]}
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          eager
           className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
         />
         {c.chef.name.toUpperCase().startsWith("DEMO") && (
@@ -1966,7 +1965,7 @@ function ChefsGrid({
     Dinner: Moon,
     Snack: Cookie,
   };
-  const PAGE = 12;
+  const PAGE = 18;
   const [visibleCount, setVisibleCount] = useState(PAGE);
   // Reset window when the filtered list identity changes (e.g. new search/filter).
   useEffect(() => { setVisibleCount(PAGE); }, [items]);
@@ -1979,9 +1978,11 @@ function ChefsGrid({
     if (!el || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {
-        setVisibleCount((n) => Math.min(n + PAGE, items.length));
+        // Reveal two pages at once so the user almost never sees a skeleton
+        // band while scrolling — images keep streaming in behind the fold.
+        setVisibleCount((n) => Math.min(n + PAGE * 2, items.length));
       }
-    }, { rootMargin: "600px 0px" });
+    }, { rootMargin: "1600px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, [hasMore, items.length]);
@@ -2112,7 +2113,7 @@ function ChefsGrid({
                   onAdd={onAdd}
                 />
               ))}
-              {hasMore && Array.from({ length: Math.min(PAGE, items.length - visibleCount) }).map((_, i) => (
+              {hasMore && Array.from({ length: Math.min(3, items.length - visibleCount) }).map((_, i) => (
                 <DishCardSkeleton key={`sk-${i}`} />
               ))}
             </div>
