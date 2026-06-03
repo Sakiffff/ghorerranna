@@ -178,12 +178,17 @@ export function OrdersPanel() {
           {orders.map((o) => {
             const allDelivered = o.order_groups.every((g) => g.status === "Delivered");
             if (allDelivered) {
+              const primary = o.order_groups[0];
+              const canReviewPrimary = primary && !reviewedGroups.has(primary.id);
               return (
                 <DeliveredOrderCard
                   key={o.id}
                   order={o}
+                  canReview={!!canReviewPrimary}
                   onView={(g) => setDetails({ order: o, group: g })}
                   onReorder={() => handleReorder(o)}
+                  onDelete={() => setDeleting(o)}
+                  onRate={() => primary && setReviewing({ order: o, group: primary })}
                 />
               );
             }
