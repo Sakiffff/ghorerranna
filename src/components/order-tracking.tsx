@@ -49,6 +49,7 @@ export const STATUS_META: Record<
   Cooking: { icon: Flame, tone: "bg-primary text-primary-foreground", label: "Cooking now" },
   "On the way": { icon: Bike, tone: "bg-leaf text-cream", label: "Out for delivery" },
   Delivered: { icon: PackageCheck, tone: "bg-cocoa text-cream", label: "Delivered" },
+  Cancelled: { icon: CircleDot, tone: "bg-destructive text-destructive-foreground", label: "Cancelled" },
 };
 
 export function StatusTimeline({ status }: { status: OrderStatus }) {

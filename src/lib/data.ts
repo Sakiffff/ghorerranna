@@ -11,7 +11,7 @@ import {
   notifyCustomerStatusChange,
 } from "@/lib/notify.functions";
 
-export type OrderStatus = "Placed" | "Cooking" | "On the way" | "Delivered";
+export type OrderStatus = "Placed" | "Cooking" | "On the way" | "Delivered" | "Cancelled";
 export const ORDER_FLOW: OrderStatus[] = ["Placed", "Cooking", "On the way", "Delivered"];
 
 export type DBOrderItem = {
@@ -61,6 +61,10 @@ export type DBOrderGroup = {
   rider?: RiderRow | null;
   order_items: DBOrderItem[];
   selected_rider_type?: string | null;
+  cancellation_reason?: string | null;
+  cancelled_by?: string | null;
+  cancelled_at?: string | null;
+  rider_hidden_at?: string | null;
 };
 export type DBOrder = {
   id: string;
@@ -321,6 +325,10 @@ export function useChefOrders() {
         chef: g.chef,
         rider: g.rider,
         order_items: g.order_items,
+        cancellation_reason: g.cancellation_reason ?? null,
+        cancelled_by: g.cancelled_by ?? null,
+        cancelled_at: g.cancelled_at ?? null,
+        rider_hidden_at: g.rider_hidden_at ?? null,
       };
       if (existing) {
         existing.order_groups.push(grp);
