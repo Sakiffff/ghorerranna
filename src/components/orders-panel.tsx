@@ -105,17 +105,35 @@ export function OrdersPanel() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { addToCart } = useCart();
-  const { orders, loading: ordersLoading } = useMyOrders();
+  const { orders, loading: ordersLoading, reload } = useMyOrders();
   const [reviewedGroups, setReviewedGroups] = useState<Set<string>>(new Set());
   const [tracking, setTracking] = useState<{ order: DBOrder; group: DBOrderGroup } | null>(null);
   const [reviewing, setReviewing] = useState<{ order: DBOrder; group: DBOrderGroup } | null>(null);
   const [details, setDetails] = useState<{ order: DBOrder; group: DBOrderGroup } | null>(null);
+  const [deleting, setDeleting] = useState<DBOrder | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   const handleReorder = async (order: DBOrder) => {
     const added = await reorderToCart(order, addToCart);
     if (added > 0) {
       setDetails(null);
       navigate({ to: "/cart" });
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!deleting) return;
+    setDeleteBusy(true);
+    try {
+      await deleteMyOrderFn({ data: { orderId: deleting.id } });
+      toast.success("Order deleted");
+      setDetails(null);
+      setDeleting(null);
+      reload();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't delete order");
+    } finally {
+      setDeleteBusy(false);
     }
   };
 
