@@ -38,6 +38,7 @@ import {
   type RiderJob,
   type RiderRow,
 } from "@/lib/data";
+import { riderCancelClaimFn, riderHideDeliveryFn } from "@/lib/cancel.functions";
 import { ZONES, coordsForArea } from "@/lib/zones";
 import { supabase } from "@/integrations/supabase/client";
 import { RiderWallet } from "@/components/rider-wallet";
@@ -804,8 +805,10 @@ function RiderJobsView({
   // Filter out malformed jobs (missing chef/order embed) so a single bad row can't crash the screen.
   const safeMine = mine.filter((j) => j && j.chef && j.order);
   const safeAvail = available.filter((j) => j && j.chef && j.order);
-  const active = safeMine.filter((j) => j.status !== "Delivered");
-  const done = safeMine.filter((j) => j.status === "Delivered");
+  // Hide rides the rider deleted; also exclude cancelled ones from active.
+  const safeMineVisible = safeMine.filter((j) => !j.rider_hidden_at);
+  const active = safeMineVisible.filter((j) => j.status !== "Delivered" && j.status !== "Cancelled");
+  const done = safeMineVisible.filter((j) => j.status === "Delivered");
   const sheetJob = activeSheetId
     ? ((acceptedSnapshot && acceptedSnapshot.id === activeSheetId ? acceptedSnapshot : null)
         ?? mine.find((j) => j.id === activeSheetId)
