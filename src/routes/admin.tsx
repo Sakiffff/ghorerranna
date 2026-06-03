@@ -1084,6 +1084,7 @@ function RidersTab() {
       <LiveRiderMap />
       {user && <RiderPayoutsCard adminId={user.id} />}
       <UnassignedJobsCard />
+      <ActiveDeliveriesCard />
 
       <div className="flex items-center gap-2 flex-wrap">
         <button
