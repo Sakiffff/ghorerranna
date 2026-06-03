@@ -228,9 +228,10 @@ export function OrdersPanel() {
                 <div className="mt-3 space-y-3">
                   {o.order_groups.map((g) => {
                     const canReview = g.status === "Delivered" && !reviewedGroups.has(g.id);
-                    const isLive = g.status !== "Delivered";
+                    const isLive = g.status !== "Delivered" && g.status !== "Cancelled";
+                    const isCancelled = g.status === "Cancelled";
                     return (
-                      <div key={g.id} className="rounded-xl bg-background border border-border p-3">
+                      <div key={g.id} className="rounded-xl bg-background border border-border p-3" data-testid={`customer-group-${g.id}`}>
                         <div className="flex items-center justify-between gap-2">
                           <div className="font-semibold text-cocoa text-sm">{g.chef.name}</div>
                           <span
@@ -246,7 +247,19 @@ export function OrdersPanel() {
                             </li>
                           ))}
                         </ul>
-                        <StatusTimeline status={g.status} />
+                        {isCancelled ? (
+                          <div
+                            data-testid="customer-cancellation-message"
+                            className="mt-2 rounded-lg bg-destructive/10 border border-destructive/30 px-3 py-2 text-[12px] text-cocoa"
+                          >
+                            <div className="font-bold text-destructive">Your order has been cancelled by the chef.</div>
+                            {g.cancellation_reason && (
+                              <div className="mt-1">They left a message: <span className="italic">"{g.cancellation_reason}"</span></div>
+                            )}
+                          </div>
+                        ) : (
+                          <StatusTimeline status={g.status} />
+                        )}
                         <div className="flex gap-2 mt-3">
                           {isLive && (
                             <Button
