@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { ShieldCheck, Loader2, ArrowLeft, Send, Trash2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { adminDeleteUser } from "@/lib/admin.functions";
+import { adminDeleteOrderGroupFn } from "@/lib/admin-delete-delivery.functions";
 import { sendPushToUsers } from "@/lib/push.functions";
 import { notifyChefPayoutPaid } from "@/lib/notify.functions";
 import { LiveRiderMap } from "@/components/live-rider-map";
@@ -1083,6 +1084,7 @@ function RidersTab() {
       <LiveRiderMap />
       {user && <RiderPayoutsCard adminId={user.id} />}
       <UnassignedJobsCard />
+      <ActiveDeliveriesCard />
 
       <div className="flex items-center gap-2 flex-wrap">
         <button
@@ -1287,6 +1289,111 @@ function UnassignedJobsCard() {
                 }}
               >
                 Open globally
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+    </Card>
+  );
+}
+
+
+/* ---------------- Active Deliveries (admin) ---------------- */
+type ActiveDeliveryRow = {
+  id: string;
+  status: string;
+  picked_up_at: string | null;
+  created_at?: string;
+  updated_at: string;
+  chef: { name: string | null; area: string | null } | null;
+  order: { customer_name: string | null; address_area: string | null } | null;
+  rider: { name: string | null; phone: string | null } | null;
+};
+
+function ActiveDeliveriesCard() {
+  const [rows, setRows] = useState<ActiveDeliveryRow[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const deleteDelivery = useServerFn(adminDeleteOrderGroupFn);
+
+  const load = async () => {
+    const { data } = await supabase
+      .from("order_groups")
+      .select(
+        "id, status, picked_up_at, updated_at, chef:chefs(name, area), order:orders(customer_name, address_area), rider:riders(name, phone)",
+      )
+      .in("status", ["Placed", "Cooking", "On the way"])
+      .order("updated_at", { ascending: false })
+      .limit(50);
+    setRows((data ?? []) as unknown as ActiveDeliveryRow[]);
+  };
+
+  useEffect(() => {
+    load();
+    const ch = supabase
+      .channel("admin-active-deliveries")
+      .on("postgres_changes", { event: "*", schema: "public", table: "order_groups" }, () => load())
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, []);
+
+  const onDelete = async (id: string) => {
+    if (!window.confirm("Permanently delete this delivery and all its data? This cannot be undone.")) return;
+    setBusy(id);
+    try {
+      await deleteDelivery({ data: { groupId: id } });
+      toast.success("Delivery wiped");
+      setRows((prev) => prev.filter((r) => r.id !== id));
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <Card className="p-4">
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="font-bold text-cocoa">Active deliveries ({rows.length})</h3>
+        <span className="text-xs text-muted-foreground">Placed / Cooking / On the way</span>
+      </div>
+      {rows.length === 0 ? (
+        <div className="text-xs text-muted-foreground">No active deliveries right now.</div>
+      ) : (
+        <div className="space-y-2">
+          {rows.map((r) => (
+            <div key={r.id} className="flex items-center gap-2 text-xs bg-background border border-border rounded-lg px-3 py-2">
+              <Badge
+                variant="outline"
+                className={
+                  r.status === "On the way"
+                    ? "bg-leaf/10 text-leaf border-leaf/30"
+                    : r.status === "Cooking"
+                    ? "bg-mango/10 text-mango border-mango/30"
+                    : ""
+                }
+              >
+                {r.status}
+              </Badge>
+              <div className="flex-1 min-w-0">
+                <div className="font-bold text-cocoa truncate">
+                  {r.chef?.name ?? "?"} → {r.order?.customer_name ?? "?"}
+                </div>
+                <div className="text-muted-foreground truncate">
+                  {r.chef?.area ?? "?"} → {r.order?.address_area ?? "?"} · Rider: {r.rider?.name ?? "unassigned"}
+                </div>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                className="text-destructive border-destructive/40 hover:bg-destructive/10"
+                disabled={busy === r.id}
+                onClick={() => onDelete(r.id)}
+              >
+                <Trash2 className="w-3.5 h-3.5 mr-1" />
+                {busy === r.id ? "…" : "Delete"}
               </Button>
             </div>
           ))}
