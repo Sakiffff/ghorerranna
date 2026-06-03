@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
-import { getVapidPublicKey, savePushSubscription } from "@/server/push.functions";
+import { getVapidPublicKey, savePushSubscription } from "@/lib/push.functions";
 
 // Short cooldown so dismissing doesn't immediately re-pop on the same screen,
 // but coming back to the homepage from anywhere re-shows it.

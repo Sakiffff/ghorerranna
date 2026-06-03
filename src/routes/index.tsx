@@ -87,7 +87,7 @@ import { AccountSheet } from "@/components/account-sheet";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "@/lib/image";
 import { useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
-import { getAdminBkash } from "@/server/config.functions";
+import { getAdminBkash } from "@/lib/config.functions";
 import heroThali from "@/assets/hero-thali.jpg";
 import demoBiriyani from "@/assets/demo-biriyani.jpg";
 import demoIlish from "@/assets/demo-ilish.jpg";

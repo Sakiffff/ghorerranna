@@ -6,7 +6,7 @@ import {
   getVapidPublicKey,
   savePushSubscription,
   removePushSubscription,
-} from "@/server/push.functions";
+} from "@/lib/push.functions";
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);

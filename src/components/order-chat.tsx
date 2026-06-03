@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MessageCircle, Send, X, Phone } from "lucide-react";
 import { toast } from "sonner";
-import { notifyChatMessage } from "@/server/chat.functions";
+import { notifyChatMessage } from "@/lib/chat.functions";
 
 type Msg = {
   id: string;

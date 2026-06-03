@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { placeOrder } from "@/lib/data";
-import { getAdminBkash } from "@/server/config.functions";
+import { getAdminBkash } from "@/lib/config.functions";
 import { quoteDelivery } from "@/lib/delivery.functions";
 import type { Quote, RiderType } from "@/lib/delivery-pricing";
 import { DeliveryQuoteCard } from "@/components/delivery-quote";
