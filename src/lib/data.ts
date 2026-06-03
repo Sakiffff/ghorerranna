@@ -825,13 +825,21 @@ export function useRiderJobs(rider: RiderRow | null) {
     }
     const sel =
       "*, chef:chefs(name, area, bkash_number, user_id, lat, lng), order_items(*), order:orders(id, customer_name, phone, location, address_area, address_road, address_house, address_landmark, address_lat, address_lng, delivery_fee, delivery_method, total)";
+    // Only show available jobs when the rider is ONLINE and the chef has
+    // actually tapped "Find riders" (which bumps offer_round to >= 1).
+    // Otherwise riders would see — and be pinged about — orders the chef
+    // hasn't yet requested delivery for.
+    const availPromise = rider.is_online
+      ? supabase
+          .from("order_groups")
+          .select(sel)
+          .is("rider_id", null)
+          .eq("status", "Cooking")
+          .gt("offer_round", 0)
+          .order("updated_at", { ascending: true })
+      : Promise.resolve({ data: [] as unknown[] });
     const [{ data: avail }, { data: own }] = await Promise.all([
-      supabase
-        .from("order_groups")
-        .select(sel)
-        .is("rider_id", null)
-        .eq("status", "Cooking")
-        .order("updated_at", { ascending: true }),
+      availPromise,
       supabase
         .from("order_groups")
         .select(sel)
