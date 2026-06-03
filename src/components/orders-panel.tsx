@@ -17,12 +17,24 @@ import {
   ArrowLeft,
   ShoppingBag,
   Receipt,
+  Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusTimeline, STATUS_META } from "@/components/order-tracking";
 import { LiveTrackingSheet } from "@/components/live-tracking-sheet";
 import { supabase } from "@/integrations/supabase/client";
+import { deleteMyOrderFn } from "@/lib/orders-delete.functions";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 
 async function reorderToCart(
@@ -93,17 +105,35 @@ export function OrdersPanel() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { addToCart } = useCart();
-  const { orders, loading: ordersLoading } = useMyOrders();
+  const { orders, loading: ordersLoading, reload } = useMyOrders();
   const [reviewedGroups, setReviewedGroups] = useState<Set<string>>(new Set());
   const [tracking, setTracking] = useState<{ order: DBOrder; group: DBOrderGroup } | null>(null);
   const [reviewing, setReviewing] = useState<{ order: DBOrder; group: DBOrderGroup } | null>(null);
   const [details, setDetails] = useState<{ order: DBOrder; group: DBOrderGroup } | null>(null);
+  const [deleting, setDeleting] = useState<DBOrder | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   const handleReorder = async (order: DBOrder) => {
     const added = await reorderToCart(order, addToCart);
     if (added > 0) {
       setDetails(null);
       navigate({ to: "/cart" });
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!deleting) return;
+    setDeleteBusy(true);
+    try {
+      await deleteMyOrderFn({ data: { orderId: deleting.id } });
+      toast.success("Order deleted");
+      setDetails(null);
+      setDeleting(null);
+      reload();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't delete order");
+    } finally {
+      setDeleteBusy(false);
     }
   };
 
@@ -148,12 +178,17 @@ export function OrdersPanel() {
           {orders.map((o) => {
             const allDelivered = o.order_groups.every((g) => g.status === "Delivered");
             if (allDelivered) {
+              const primary = o.order_groups[0];
+              const canReviewPrimary = primary && !reviewedGroups.has(primary.id);
               return (
                 <DeliveredOrderCard
                   key={o.id}
                   order={o}
+                  canReview={!!canReviewPrimary}
                   onView={(g) => setDetails({ order: o, group: g })}
                   onReorder={() => handleReorder(o)}
+                  onDelete={() => setDeleting(o)}
+                  onRate={() => primary && setReviewing({ order: o, group: primary })}
                 />
               );
             }
@@ -169,7 +204,7 @@ export function OrdersPanel() {
                       <MapPin className="w-3 h-3" /> {o.location}
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right flex flex-col items-end gap-1">
                     <div className="font-display font-black text-cocoa">
                       ৳{o.total + o.delivery_fee}
                     </div>
@@ -179,6 +214,14 @@ export function OrdersPanel() {
                         minute: "2-digit",
                       })}
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => setDeleting(o)}
+                      className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-destructive hover:underline"
+                      aria-label="Delete order"
+                    >
+                      <Trash2 className="w-3 h-3" /> Delete
+                    </button>
                   </div>
                 </div>
 
@@ -260,26 +303,60 @@ export function OrdersPanel() {
           group={details.group}
           onClose={() => setDetails(null)}
           onReorder={() => handleReorder(details.order)}
+          onDelete={() => setDeleting(details.order)}
         />
       )}
+
+      <AlertDialog open={!!deleting} onOpenChange={(o) => !o && !deleteBusy && setDeleting(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this order?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This permanently removes the order, its items, chats and any reviews you left.
+              This action can't be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteBusy}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleteBusy}
+              onClick={(e) => {
+                e.preventDefault();
+                confirmDelete();
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleteBusy ? "Deleting…" : "Delete order"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
 
 function DeliveredOrderCard({
   order,
+  canReview,
   onView,
   onReorder,
+  onDelete,
+  onRate,
 }: {
   order: DBOrder;
+  canReview: boolean;
   onView: (group: DBOrderGroup) => void;
   onReorder: () => void;
+  onDelete: () => void;
+  onRate: () => void;
 }) {
   // Use the first delivered group as the primary chef summary
   const primary = order.order_groups[0];
   const dt = new Date(order.created_at);
   const dateLabel = dt.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
   const timeLabel = dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+  const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
   return (
     <button
@@ -317,6 +394,45 @@ function DeliveredOrderCard({
           <RotateCcw className="w-3.5 h-3.5" /> Re-order
         </div>
       </div>
+      <div className="mt-3 flex gap-2" onClick={stop}>
+        {canReview && (
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={(e) => {
+              e.stopPropagation();
+              onRate();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.stopPropagation();
+                onRate();
+              }
+            }}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full bg-gradient-to-r from-mango to-turmeric text-cocoa text-xs font-bold cursor-pointer"
+          >
+            <Star className="w-3.5 h-3.5 fill-cocoa" /> Rate the chef
+          </div>
+        )}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.stopPropagation();
+              onDelete();
+            }
+          }}
+          className="shrink-0 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full bg-background border border-border text-destructive text-xs font-bold hover:bg-destructive/10 cursor-pointer"
+          aria-label="Delete order"
+        >
+          <Trash2 className="w-3.5 h-3.5" /> Delete
+        </div>
+      </div>
     </button>
   );
 }
@@ -326,11 +442,13 @@ function DeliveredDetailsSheet({
   group,
   onClose,
   onReorder,
+  onDelete,
 }: {
   order: DBOrder;
   group: DBOrderGroup;
   onClose: () => void;
   onReorder: () => void | Promise<void>;
+  onDelete: () => void;
 }) {
   const dt = new Date(order.created_at);
   const dateLabel = dt.toLocaleDateString([], {
@@ -510,7 +628,7 @@ function DeliveredDetailsSheet({
             </div>
 
             {/* Sticky CTA */}
-            <div className="px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 border-t border-border bg-background">
+            <div className="px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 border-t border-border bg-background space-y-2">
               <Button
                 onClick={handleClick}
                 disabled={busy}
@@ -518,6 +636,13 @@ function DeliveredDetailsSheet({
               >
                 <RotateCcw className="w-4 h-4 mr-2" />{" "}
                 {busy ? "Adding to cart…" : "Re-order — add to cart"}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={onDelete}
+                className="w-full h-11 rounded-full border-destructive/40 text-destructive hover:bg-destructive/10 font-bold"
+              >
+                <Trash2 className="w-4 h-4 mr-2" /> Delete order
               </Button>
             </div>
           </div>
