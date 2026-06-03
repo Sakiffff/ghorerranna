@@ -442,11 +442,13 @@ function DeliveredDetailsSheet({
   group,
   onClose,
   onReorder,
+  onDelete,
 }: {
   order: DBOrder;
   group: DBOrderGroup;
   onClose: () => void;
   onReorder: () => void | Promise<void>;
+  onDelete: () => void;
 }) {
   const dt = new Date(order.created_at);
   const dateLabel = dt.toLocaleDateString([], {
