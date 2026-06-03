@@ -1418,3 +1418,72 @@ function ActiveRideSheet({
     </Sheet>
   );
 }
+
+function RiderCancelClaim({ groupId, onDone }: { groupId: string; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async () => {
+    if (reason.trim().length < 3) {
+      toast.error("Please enter a reason (min 3 characters)");
+      return;
+    }
+    setBusy(true);
+    try {
+      await riderCancelClaimFn({ data: { groupId, reason: reason.trim() } });
+      toast.success("Ride cancelled. Chef will reassign.");
+      setOpen(false);
+      setReason("");
+      onDone();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <Button
+        variant="outline"
+        onClick={() => setOpen(true)}
+        className="w-full mt-2 rounded-full border-tomato text-tomato hover:bg-tomato/10"
+      >
+        Cancel this ride
+      </Button>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="bottom" className="rounded-t-3xl">
+          <SheetHeader>
+            <SheetTitle>Cancel ride?</SheetTitle>
+            <SheetDescription>
+              You can only cancel before picking up the food. Tell the chef why so they can reassign quickly.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="mt-4 space-y-3">
+            <textarea
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              maxLength={500}
+              rows={4}
+              placeholder="Reason (the chef will see this)"
+              className="w-full rounded-xl border border-cocoa/20 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-tomato"
+            />
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setOpen(false)} className="flex-1 rounded-full">
+                Keep ride
+              </Button>
+              <Button
+                onClick={submit}
+                disabled={busy}
+                className="flex-1 rounded-full bg-tomato text-cream hover:bg-tomato/90"
+              >
+                {busy ? "Cancelling…" : "Confirm cancel"}
+              </Button>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}
