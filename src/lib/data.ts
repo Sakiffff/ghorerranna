@@ -837,7 +837,7 @@ export function useRiderJobs(rider: RiderRow | null) {
           .eq("status", "Cooking")
           .gt("offer_round", 0)
           .order("updated_at", { ascending: true })
-      : Promise.resolve({ data: [] as unknown[] }),
+      : Promise.resolve({ data: [] as unknown[] });
     const [{ data: avail }, { data: own }] = await Promise.all([
       availPromise,
       supabase
