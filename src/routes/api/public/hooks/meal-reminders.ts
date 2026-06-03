@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import webpush from "web-push";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { VAPID_PUBLIC_KEY } from "@/server/push.functions";
+import { VAPID_PUBLIC_KEY } from "@/lib/push.functions";
 
 type Meal = "breakfast" | "lunch" | "dinner";
 
