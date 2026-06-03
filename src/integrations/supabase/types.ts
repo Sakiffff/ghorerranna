@@ -619,6 +619,9 @@ export type Database = {
       order_groups: {
         Row: {
           batch_id: string | null
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
           chef_earning: number
           chef_id: string
           delivered_at: string | null
@@ -630,6 +633,7 @@ export type Database = {
           order_id: string
           picked_up_at: string | null
           rider_earning: number
+          rider_hidden_at: string | null
           rider_id: string | null
           selected_rider_type: string | null
           status: Database["public"]["Enums"]["order_status"]
@@ -638,6 +642,9 @@ export type Database = {
         }
         Insert: {
           batch_id?: string | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           chef_earning?: number
           chef_id: string
           delivered_at?: string | null
@@ -649,6 +656,7 @@ export type Database = {
           order_id: string
           picked_up_at?: string | null
           rider_earning?: number
+          rider_hidden_at?: string | null
           rider_id?: string | null
           selected_rider_type?: string | null
           status?: Database["public"]["Enums"]["order_status"]
@@ -657,6 +665,9 @@ export type Database = {
         }
         Update: {
           batch_id?: string | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           chef_earning?: number
           chef_id?: string
           delivered_at?: string | null
@@ -668,6 +679,7 @@ export type Database = {
           order_id?: string
           picked_up_at?: string | null
           rider_earning?: number
+          rider_hidden_at?: string | null
           rider_id?: string | null
           selected_rider_type?: string | null
           status?: Database["public"]["Enums"]["order_status"]
@@ -1268,7 +1280,12 @@ export type Database = {
     Enums: {
       app_role: "customer" | "chef" | "admin" | "rider"
       ledger_entry_type: "credit" | "debit"
-      order_status: "Placed" | "Cooking" | "On the way" | "Delivered"
+      order_status:
+        | "Placed"
+        | "Cooking"
+        | "On the way"
+        | "Delivered"
+        | "Cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1398,7 +1415,13 @@ export const Constants = {
     Enums: {
       app_role: ["customer", "chef", "admin", "rider"],
       ledger_entry_type: ["credit", "debit"],
-      order_status: ["Placed", "Cooking", "On the way", "Delivered"],
+      order_status: [
+        "Placed",
+        "Cooking",
+        "On the way",
+        "Delivered",
+        "Cancelled",
+      ],
     },
   },
 } as const

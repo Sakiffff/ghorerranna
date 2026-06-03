@@ -38,6 +38,7 @@ import {
   type RiderJob,
   type RiderRow,
 } from "@/lib/data";
+import { riderCancelClaimFn, riderHideDeliveryFn } from "@/lib/cancel.functions";
 import { ZONES, coordsForArea } from "@/lib/zones";
 import { supabase } from "@/integrations/supabase/client";
 import { RiderWallet } from "@/components/rider-wallet";
@@ -804,8 +805,10 @@ function RiderJobsView({
   // Filter out malformed jobs (missing chef/order embed) so a single bad row can't crash the screen.
   const safeMine = mine.filter((j) => j && j.chef && j.order);
   const safeAvail = available.filter((j) => j && j.chef && j.order);
-  const active = safeMine.filter((j) => j.status !== "Delivered");
-  const done = safeMine.filter((j) => j.status === "Delivered");
+  // Hide rides the rider deleted; also exclude cancelled ones from active.
+  const safeMineVisible = safeMine.filter((j) => !j.rider_hidden_at);
+  const active = safeMineVisible.filter((j) => j.status !== "Delivered" && j.status !== "Cancelled");
+  const done = safeMineVisible.filter((j) => j.status === "Delivered");
   const sheetJob = activeSheetId
     ? ((acceptedSnapshot && acceptedSnapshot.id === activeSheetId ? acceptedSnapshot : null)
         ?? mine.find((j) => j.id === activeSheetId)
@@ -1142,20 +1145,23 @@ function RiderJobsView({
                   </div>
 
                   {phase === "pickup" ? (
-                    <Button
-                      onClick={async () => {
-                        try {
-                          await markPickedUp(j.id);
-                          toast.success("Picked up — heading to customer 🛵");
-                          onChange();
-                        } catch (e) {
-                          toast.error((e as Error).message);
-                        }
-                      }}
-                      className="w-full mt-3 bg-leaf hover:bg-cocoa text-cream rounded-full"
-                    >
-                      <Package className="w-4 h-4 mr-1" /> Arrived at chef — confirm pickup
-                    </Button>
+                    <>
+                      <Button
+                        onClick={async () => {
+                          try {
+                            await markPickedUp(j.id);
+                            toast.success("Picked up — heading to customer 🛵");
+                            onChange();
+                          } catch (e) {
+                            toast.error((e as Error).message);
+                          }
+                        }}
+                        className="w-full mt-3 bg-leaf hover:bg-cocoa text-cream rounded-full"
+                      >
+                        <Package className="w-4 h-4 mr-1" /> Arrived at chef — confirm pickup
+                      </Button>
+                      <RiderCancelClaim groupId={j.id} onDone={onChange} />
+                    </>
                   ) : (
                     <div className="mt-3 flex gap-2">
                       <Input
@@ -1220,6 +1226,34 @@ function RiderJobsView({
           <h2 className="font-display font-bold text-sm text-cocoa mb-2">
             Today's completed ({done.length}) · Earned ৳{done.reduce((s, j) => s + j.order.delivery_fee, 0)}
           </h2>
+          <div className="space-y-2">
+            {done.map((j) => (
+              <div key={j.id} className="bg-background rounded-xl border border-border p-3 flex items-center gap-2 text-xs">
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold text-cocoa truncate">{j.order.customer_name}</div>
+                  <div className="text-muted-foreground">
+                    {new Date(j.updated_at).toLocaleDateString()} · ৳{j.order.delivery_fee}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-testid={`rider-hide-${j.id}`}
+                  onClick={async () => {
+                    try {
+                      await riderHideDeliveryFn({ data: { groupId: j.id } });
+                      toast.success("Cleared from your list — earnings record kept");
+                      onChange();
+                    } catch (e) {
+                      toast.error((e as Error).message);
+                    }
+                  }}
+                  className="text-[11px] font-bold text-destructive hover:underline"
+                >
+                  Delete
+                </button>
+              </div>
+            ))}
+          </div>
         </section>
       )}
 
