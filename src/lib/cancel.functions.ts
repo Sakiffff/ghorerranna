@@ -103,6 +103,7 @@ export const riderCancelClaimFn = createServerFn({ method: "POST" })
       .update({
         rider_id: null,
         offered_to: [],
+        offer_round: 0,
         offer_expires_at: null,
         updated_at: new Date().toISOString(),
       })
