@@ -204,7 +204,7 @@ export function OrdersPanel() {
                       <MapPin className="w-3 h-3" /> {o.location}
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right flex flex-col items-end gap-1">
                     <div className="font-display font-black text-cocoa">
                       ৳{o.total + o.delivery_fee}
                     </div>
@@ -214,6 +214,14 @@ export function OrdersPanel() {
                         minute: "2-digit",
                       })}
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => setDeleting(o)}
+                      className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-destructive hover:underline"
+                      aria-label="Delete order"
+                    >
+                      <Trash2 className="w-3 h-3" /> Delete
+                    </button>
                   </div>
                 </div>
 
