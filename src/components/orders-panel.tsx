@@ -303,18 +303,26 @@ export function OrdersPanel() {
 
 function DeliveredOrderCard({
   order,
+  canReview,
   onView,
   onReorder,
+  onDelete,
+  onRate,
 }: {
   order: DBOrder;
+  canReview: boolean;
   onView: (group: DBOrderGroup) => void;
   onReorder: () => void;
+  onDelete: () => void;
+  onRate: () => void;
 }) {
   // Use the first delivered group as the primary chef summary
   const primary = order.order_groups[0];
   const dt = new Date(order.created_at);
   const dateLabel = dt.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
   const timeLabel = dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+  const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
   return (
     <button
@@ -350,6 +358,45 @@ function DeliveredOrderCard({
           className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-cocoa text-cream text-xs font-bold hover:bg-leaf transition-colors cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" /> Re-order
+        </div>
+      </div>
+      <div className="mt-3 flex gap-2" onClick={stop}>
+        {canReview && (
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={(e) => {
+              e.stopPropagation();
+              onRate();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.stopPropagation();
+                onRate();
+              }
+            }}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full bg-gradient-to-r from-mango to-turmeric text-cocoa text-xs font-bold cursor-pointer"
+          >
+            <Star className="w-3.5 h-3.5 fill-cocoa" /> Rate the chef
+          </div>
+        )}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.stopPropagation();
+              onDelete();
+            }
+          }}
+          className="shrink-0 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full bg-background border border-border text-destructive text-xs font-bold hover:bg-destructive/10 cursor-pointer"
+          aria-label="Delete order"
+        >
+          <Trash2 className="w-3.5 h-3.5" /> Delete
         </div>
       </div>
     </button>
