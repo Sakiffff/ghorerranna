@@ -628,7 +628,7 @@ function DeliveredDetailsSheet({
             </div>
 
             {/* Sticky CTA */}
-            <div className="px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 border-t border-border bg-background">
+            <div className="px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 border-t border-border bg-background space-y-2">
               <Button
                 onClick={handleClick}
                 disabled={busy}
@@ -636,6 +636,13 @@ function DeliveredDetailsSheet({
               >
                 <RotateCcw className="w-4 h-4 mr-2" />{" "}
                 {busy ? "Adding to cart…" : "Re-order — add to cart"}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={onDelete}
+                className="w-full h-11 rounded-full border-destructive/40 text-destructive hover:bg-destructive/10 font-bold"
+              >
+                <Trash2 className="w-4 h-4 mr-2" /> Delete order
               </Button>
             </div>
           </div>
