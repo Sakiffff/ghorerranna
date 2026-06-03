@@ -874,16 +874,10 @@ export function useRiderJobs(rider: RiderRow | null) {
   return { available, mine, reload: load };
 }
 
-async function notifyCustomerForGroup(groupId: string, title: string, body: string) {
-  const { data: g } = await supabase
-    .from("order_groups")
-    .select("order_id, orders!inner(customer_id)")
-    .eq("id", groupId)
-    .maybeSingle();
-  const customerId = (g as { orders?: { customer_id?: string } } | null)?.orders?.customer_id;
-  if (customerId) {
-    await supabase.from("notifications").insert({ user_id: customerId, title, body });
-  }
+async function notifyCustomerForGroup(_groupId: string, _title: string, _body: string) {
+  // Client-side notification inserts have been removed for security.
+  // Notifications for customers are now delivered exclusively via server functions
+  // (see src/lib/notify.functions.ts) using the service role.
 }
 
 export async function claimJob(groupId: string, riderId: string) {
