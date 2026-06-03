@@ -32,14 +32,7 @@ export const adminDeleteOrderGroupFn = createServerFn({ method: "POST" })
     const groupId = (grp as { id: string }).id;
     const orderId = (grp as { order_id: string }).order_id;
 
-    // Bypass restrict_order_group_updates trigger for delete (it only fires on UPDATE, but safe to set)
-    await supabaseAdmin.rpc("set_config" as never, {
-      setting_name: "app.bypass_og_trigger",
-      new_value: "on",
-      is_local: true,
-    } as never).catch(() => {});
-
-    // Wipe children of this order_group
+    // Wipe children of this order_group (restrict trigger only fires on UPDATE, not DELETE)
     await supabaseAdmin.from("order_messages").delete().eq("group_id", groupId);
     await supabaseAdmin.from("order_items").delete().eq("group_id", groupId);
     await supabaseAdmin.from("reviews").delete().eq("group_id", groupId);
