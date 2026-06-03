@@ -26,12 +26,6 @@ export const deleteMyOrderFn = createServerFn({ method: "POST" })
       .eq("order_id", data.orderId);
     const groupIds = (groups ?? []).map((g: { id: string }) => g.id);
 
-    // Bypass restrict triggers (we own this)
-    await supabaseAdmin.rpc("set_config" as never, {
-      setting_name: "app.bypass_og_trigger",
-      new_value: "on",
-      is_local: false,
-    } as never).catch(() => {});
 
     if (groupIds.length > 0) {
       await supabaseAdmin.from("order_messages").delete().in("group_id", groupIds);
