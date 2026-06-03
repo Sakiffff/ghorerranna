@@ -26,6 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { useChefOrders, advanceGroupStatus, broadcastJobToRiders, ORDER_FLOW, type DBOrder, type DBOrderGroup, type OrderStatus } from "@/lib/data";
+import { chefCancelOrderGroupFn } from "@/lib/cancel.functions";
 import type { ChefRow } from "@/lib/types";
 import { supabase } from "@/integrations/supabase/client";
 import { ChefTabBar, type ChefTab } from "@/components/chef-tab-bar";
@@ -123,8 +124,8 @@ function ChefDashboard({
     return rows;
   }, [orders, chef.id]);
 
-  const active = myJobs.filter((r) => r.group.status !== "Delivered");
-  const done = myJobs.filter((r) => r.group.status === "Delivered");
+  const active = myJobs.filter((r) => r.group.status !== "Delivered" && r.group.status !== "Cancelled");
+  const done = myJobs.filter((r) => r.group.status === "Delivered" || r.group.status === "Cancelled");
   const ordersBadge = active.length;
 
   const switchTab = (next: ChefTab) => {
@@ -480,11 +481,21 @@ function ChefOrderCard({
         </div>
       )}
 
-      <StatusTimeline status={group.status} />
+      {group.status !== "Cancelled" && <StatusTimeline status={group.status} />}
 
       {/* Rider section (only relevant once cooking has started) */}
       {(group.status === "Cooking" || group.status === "On the way" || group.status === "Delivered") && (
         <RiderSection group={group} />
+      )}
+
+      {/* Cancellation notice (shown to the chef so they remember what was sent to customer) */}
+      {group.status === "Cancelled" && (
+        <div className="mt-3 rounded-xl bg-destructive/10 border border-destructive/30 p-3 text-xs">
+          <div className="font-display font-bold text-destructive">You cancelled this order</div>
+          {group.cancellation_reason && (
+            <div className="text-cocoa mt-1">Reason sent to customer: <span className="italic">"{group.cancellation_reason}"</span></div>
+          )}
+        </div>
       )}
 
       {/* Chef-controlled advance button — only Placed → Cooking is chef-driven.
@@ -494,6 +505,85 @@ function ChefOrderCard({
           Mark as {nextStatus} →
         </Button>
       )}
+
+      {/* Chef cancel button — available until the order is delivered or already cancelled */}
+      {group.status !== "Delivered" && group.status !== "Cancelled" && (
+        <CancelOrderButton groupId={group.id} />
+      )}
+    </div>
+  );
+}
+
+function CancelOrderButton({ groupId }: { groupId: string }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async () => {
+    const r = reason.trim();
+    if (r.length < 3) {
+      toast.error("Please type a reason (at least 3 characters)");
+      return;
+    }
+    setBusy(true);
+    try {
+      await chefCancelOrderGroupFn({ data: { groupId, reason: r } });
+      toast.success("Order cancelled — customer was notified");
+      setOpen(false);
+      setReason("");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        data-testid="chef-cancel-open"
+        className="w-full mt-2 rounded-full border border-destructive/40 text-destructive font-bold text-xs py-2 hover:bg-destructive/10 transition"
+      >
+        Cancel order
+      </button>
+    );
+  }
+
+  return (
+    <div className="mt-3 rounded-xl border border-destructive/30 bg-destructive/5 p-3">
+      <div className="text-xs font-bold text-destructive">Cancel this order?</div>
+      <p className="text-[11px] text-muted-foreground mt-0.5">
+        Type a reason — the person who ordered will be shown this message.
+      </p>
+      <Textarea
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        placeholder="e.g. Out of an ingredient, kitchen closing early…"
+        maxLength={500}
+        rows={3}
+        className="mt-2 text-sm"
+        data-testid="chef-cancel-reason"
+      />
+      <div className="flex gap-2 mt-2">
+        <Button
+          variant="ghost"
+          className="flex-1 rounded-full"
+          onClick={() => { setOpen(false); setReason(""); }}
+          disabled={busy}
+        >
+          Keep order
+        </Button>
+        <Button
+          onClick={submit}
+          disabled={busy}
+          data-testid="chef-cancel-submit"
+          className="flex-1 rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
+        >
+          {busy ? "Cancelling…" : "Cancel order"}
+        </Button>
+      </div>
     </div>
   );
 }
