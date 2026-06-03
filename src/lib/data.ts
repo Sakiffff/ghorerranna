@@ -543,20 +543,21 @@ export function useFavorites() {
 
 // ---- Reviews ----
 export async function fetchReviewsForChef(chefId: string): Promise<ReviewRow[]> {
-  const { data } = await supabase
-    .from("reviews")
-    .select("*")
-    .eq("chef_id", chefId)
-    .order("created_at", { ascending: false });
-  const reviews = (data ?? []) as ReviewRow[];
-  // Hydrate display names separately (no FK relationship in PostgREST cache)
-  if (reviews.length > 0) {
-    const ids = Array.from(new Set(reviews.map((r) => r.customer_id)));
-    const { data: profs } = await supabase.rpc("get_public_profiles", { _ids: ids });
-    const map = new Map((profs ?? []).map((p) => [p.id, p.display_name]));
-    return reviews.map((r) => ({ ...r, profiles: { display_name: map.get(r.customer_id) ?? null } }));
-  }
-  return reviews;
+  const { data } = await supabase.rpc("get_reviews_for_chef", { _chef_id: chefId });
+  const rows = (data ?? []) as Array<{
+    id: string; chef_id: string; rating: number;
+    comment: string | null; created_at: string; display_name: string | null;
+  }>;
+  return rows.map((r) => ({
+    id: r.id,
+    chef_id: r.chef_id,
+    rating: r.rating,
+    comment: r.comment,
+    created_at: r.created_at,
+    customer_id: "",
+    group_id: "",
+    profiles: { display_name: r.display_name },
+  })) as unknown as ReviewRow[];
 }
 
 export async function fetchMyReviewedGroups(userId: string): Promise<Set<string>> {
