@@ -1248,6 +1248,28 @@ export type Database = {
           id: string
         }[]
       }
+      get_reviews_for_chef: {
+        Args: { _chef_id: string }
+        Returns: {
+          chef_id: string
+          comment: string
+          created_at: string
+          display_name: string
+          id: string
+          rating: number
+        }[]
+      }
+      get_rider_reviews_for_rider: {
+        Args: { _rider_id: string }
+        Returns: {
+          comment: string
+          created_at: string
+          display_name: string
+          id: string
+          rating: number
+          rider_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
