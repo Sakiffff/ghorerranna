@@ -55,7 +55,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addToCart = useCallback((d: DishWithChef, qty = 1) => {
     const av = getAvailability(d.chef);
-    if (av.state === "closed" || av.state === "cutoff_passed") {
+    if (av.state === "closed") {
       toast.error(`${d.chef.name} is not accepting orders right now`, {
         description: availabilityLabel(av),
       });
