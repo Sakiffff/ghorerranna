@@ -25,7 +25,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
-import { useChefOrders, advanceGroupStatus, broadcastJobToRiders, ORDER_FLOW, type DBOrder, type DBOrderGroup, type OrderStatus } from "@/lib/data";
+import { useChefOrders, advanceGroupStatus, broadcastJobToRiders, uploadImage, ORDER_FLOW, type DBOrder, type DBOrderGroup, type OrderStatus } from "@/lib/data";
 import { chefCancelOrderGroupFn } from "@/lib/cancel.functions";
 import type { ChefRow } from "@/lib/types";
 import { supabase } from "@/integrations/supabase/client";
@@ -939,6 +939,10 @@ function EditChefDialog({
   };
 
   const save = async () => {
+    if (!userId) {
+      toast.error("Please sign in again before uploading photos");
+      return;
+    }
     if (!name.trim() || !area.trim() || !bkash.trim()) {
       toast.error("Name, area and bKash are required");
       return;
@@ -947,12 +951,7 @@ function EditChefDialog({
     try {
       let photo_url = chef.photo_url;
       if (photoFile) {
-        const ext = photoFile.name.split(".").pop() || "jpg";
-        const path = `${userId}/${Date.now()}.${ext}`;
-        const { error: upErr } = await supabase.storage.from("chef-photos").upload(path, photoFile, { upsert: true });
-        if (upErr) throw upErr;
-        const { data: pub } = supabase.storage.from("chef-photos").getPublicUrl(path);
-        photo_url = pub.publicUrl;
+        photo_url = await uploadImage("chef-photos", userId, photoFile);
       }
       const { error } = await supabase.from("chefs").update({
         name: name.trim(),
