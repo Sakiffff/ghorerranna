@@ -1791,7 +1791,7 @@ const DishCard = memo(function DishCard({
   onAdd: (d: DishWithChef) => void;
 }) {
   const av = getAvailability(c.chef);
-  const closed = av.state === "closed" || av.state === "cutoff_passed";
+  const closed = av.state === "closed";
   return (
     <article className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition">
       <div className="relative aspect-[5/4] overflow-hidden cursor-pointer" onClick={() => onSelect(c)}>
