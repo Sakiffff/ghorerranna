@@ -2985,7 +2985,7 @@ function ChefSignupDialog({
     bkash: "",
     open_time: "10:00",
     close_time: "22:00",
-    order_cutoff_time: "20:00",
+    order_cutoff_time: "",
   };
   // Hydrate from localStorage so a session refresh / accidental close
   // doesn't lose the user's progress mid-listing.
