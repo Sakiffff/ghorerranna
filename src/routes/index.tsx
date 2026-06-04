@@ -2525,9 +2525,7 @@ export function DishDialog({
                         className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full ${
                           av.state === "open"
                             ? "bg-leaf/10 text-leaf"
-                            : av.state === "cutoff_passed"
-                              ? "bg-mango/20 text-cocoa"
-                              : "bg-destructive/10 text-destructive"
+                            : "bg-destructive/10 text-destructive"
                         }`}
                       >
                         <CircleDot
