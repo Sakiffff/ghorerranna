@@ -961,7 +961,7 @@ function EditChefDialog({
         bkash_number: bkash.trim(),
         open_time: openTime || null,
         close_time: closeTime || null,
-        order_cutoff_time: cutoff || null,
+        order_cutoff_time: null,
         photo_url,
         lat: pin?.[0] ?? null,
         lng: pin?.[1] ?? null,
