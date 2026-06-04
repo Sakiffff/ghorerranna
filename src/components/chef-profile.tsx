@@ -106,9 +106,7 @@ export function ChefProfileSheet({
             const tone =
               av.state === "open"
                 ? "bg-leaf/10 text-leaf border-leaf/30"
-                : av.state === "cutoff_passed"
-                  ? "bg-mango/15 text-cocoa border-mango/40"
-                  : "bg-destructive/10 text-destructive border-destructive/30";
+                : "bg-destructive/10 text-destructive border-destructive/30";
             return (
               <div className="mt-3 space-y-1">
                 <div className={`text-xs font-bold px-2.5 py-1 rounded-full border inline-flex items-center gap-1.5 ${tone}`}>
@@ -118,7 +116,6 @@ export function ChefProfileSheet({
                 {chef.open_time && chef.close_time && (
                   <p className="text-[11px] text-muted-foreground">
                     Hours: {formatTime12(chef.open_time)} – {formatTime12(chef.close_time)}
-                    {chef.order_cutoff_time && ` · Order by ${formatTime12(chef.order_cutoff_time)}`}
                   </p>
                 )}
               </div>
