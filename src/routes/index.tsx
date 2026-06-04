@@ -2293,7 +2293,7 @@ export function DishDialog({
               ? activeDish.offer
               : null;
           const av = getAvailability(activeDish.chef);
-          const closed = av.state === "closed" || av.state === "cutoff_passed";
+          const closed = av.state === "closed";
           const longDesc = (activeDish.description ?? "").length > 140;
           return (
             <>
