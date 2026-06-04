@@ -3292,7 +3292,7 @@ function ChefSignupDialog({
                   <div className="text-[11px] text-muted-foreground">When you're open & by when to order today.</div>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
                   <Label htmlFor="ot" className="text-[11px] text-muted-foreground">Opens</Label>
                   <Input id="ot" type="time" value={form.open_time} onChange={(e) => setForm({ ...form, open_time: e.target.value })} className="h-10 text-sm" />
@@ -3301,12 +3301,7 @@ function ChefSignupDialog({
                   <Label htmlFor="ct" className="text-[11px] text-muted-foreground">Closes</Label>
                   <Input id="ct" type="time" value={form.close_time} onChange={(e) => setForm({ ...form, close_time: e.target.value })} className="h-10 text-sm" />
                 </div>
-                <div>
-                  <Label htmlFor="cut" className="text-[11px] text-muted-foreground">Order by</Label>
-                  <Input id="cut" type="time" value={form.order_cutoff_time} onChange={(e) => setForm({ ...form, order_cutoff_time: e.target.value })} className="h-10 text-sm" />
-                </div>
               </div>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">"Order by" is the latest time today's orders are accepted (e.g. 8:00 PM if you cook for delivery by 10 PM).</p>
             </div>
           </section>
 
