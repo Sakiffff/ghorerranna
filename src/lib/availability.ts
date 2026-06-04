@@ -35,14 +35,12 @@ export function formatTime12(t: string | null | undefined): string {
 
 export type AvailabilityStatus =
   | { state: "unset" }
-  | { state: "open"; cutoffPassed: false; closesAt: string | null; cutoffAt: string | null }
-  | { state: "cutoff_passed"; opensAt: string | null; cutoffAt: string }
+  | { state: "open"; closesAt: string | null }
   | { state: "closed"; opensAt: string | null };
 
-export function getAvailability(chef: Pick<ChefRow, "open_time" | "close_time" | "order_cutoff_time">): AvailabilityStatus {
+export function getAvailability(chef: Pick<ChefRow, "open_time" | "close_time">): AvailabilityStatus {
   const open = timeStrToMinutes(chef.open_time);
   const close = timeStrToMinutes(chef.close_time);
-  const cutoff = timeStrToMinutes(chef.order_cutoff_time);
   if (open == null || close == null) return { state: "unset" };
 
   const now = nowMinutesInDhaka();
@@ -52,24 +50,14 @@ export function getAvailability(chef: Pick<ChefRow, "open_time" | "close_time" |
   if (!inWindow) {
     return { state: "closed", opensAt: chef.open_time };
   }
-  if (cutoff != null && now >= cutoff) {
-    return { state: "cutoff_passed", opensAt: chef.open_time, cutoffAt: chef.order_cutoff_time! };
-  }
-  return { state: "open", cutoffPassed: false, closesAt: chef.close_time, cutoffAt: chef.order_cutoff_time };
+  return { state: "open", closesAt: chef.close_time };
 }
 
 export function availabilityLabel(s: AvailabilityStatus): string {
   if (s.state === "unset") return "";
   if (s.state === "open") {
-    return s.cutoffAt
-      ? `Open · order by ${formatTime12(s.cutoffAt)}`
-      : `Open until ${formatTime12(s.closesAt)}`;
+    return `Open until ${formatTime12(s.closesAt)}`;
   }
-  if (s.state === "cutoff_passed")
-    return s.opensAt
-      ? `Order cutoff passed · reopens tomorrow ${formatTime12(s.opensAt)}`
-      : `Order cutoff passed (${formatTime12(s.cutoffAt)})`;
-  // Closed: figure out if "today" or "tomorrow"
   if (s.opensAt) {
     const opensMins = s.opensAt.split(":").map(Number);
     const open = opensMins[0] * 60 + opensMins[1];

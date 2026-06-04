@@ -857,7 +857,7 @@ function ProfileTab({ chef, onChange, onSignOut }: { chef: ChefRow; onChange: ()
         <InfoRow label="Area" value={chef.area} />
         <InfoRow label="bKash" value={chef.bkash_number} />
         <InfoRow label="Open hours" value={chef.open_time && chef.close_time ? `${chef.open_time} – ${chef.close_time}` : "—"} />
-        <InfoRow label="Order cutoff" value={chef.order_cutoff_time || "—"} />
+        
         <InfoRow label="Email" value={user?.email ?? "—"} />
       </div>
 
@@ -904,7 +904,7 @@ function EditChefDialog({
   const [bkash, setBkash] = useState(chef.bkash_number);
   const [openTime, setOpenTime] = useState(chef.open_time ?? "");
   const [closeTime, setCloseTime] = useState(chef.close_time ?? "");
-  const [cutoff, setCutoff] = useState(chef.order_cutoff_time ?? "");
+  
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState(chef.photo_url ?? "");
   const [pin, setPin] = useState<[number, number] | null>(
@@ -961,7 +961,7 @@ function EditChefDialog({
         bkash_number: bkash.trim(),
         open_time: openTime || null,
         close_time: closeTime || null,
-        order_cutoff_time: cutoff || null,
+        order_cutoff_time: null,
         photo_url,
         lat: pin?.[0] ?? null,
         lng: pin?.[1] ?? null,
@@ -1016,7 +1016,7 @@ function EditChefDialog({
             <Label className="text-xs">bKash number</Label>
             <Input value={bkash} onChange={(e) => setBkash(e.target.value)} />
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             <div>
               <Label className="text-xs">Opens</Label>
               <Input type="time" value={openTime} onChange={(e) => setOpenTime(e.target.value)} />
@@ -1024,10 +1024,6 @@ function EditChefDialog({
             <div>
               <Label className="text-xs">Closes</Label>
               <Input type="time" value={closeTime} onChange={(e) => setCloseTime(e.target.value)} />
-            </div>
-            <div>
-              <Label className="text-xs">Cutoff</Label>
-              <Input type="time" value={cutoff} onChange={(e) => setCutoff(e.target.value)} />
             </div>
           </div>
         </div>

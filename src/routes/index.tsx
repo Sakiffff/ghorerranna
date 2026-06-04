@@ -1791,7 +1791,7 @@ const DishCard = memo(function DishCard({
   onAdd: (d: DishWithChef) => void;
 }) {
   const av = getAvailability(c.chef);
-  const closed = av.state === "closed" || av.state === "cutoff_passed";
+  const closed = av.state === "closed";
   return (
     <article className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition">
       <div className="relative aspect-[5/4] overflow-hidden cursor-pointer" onClick={() => onSelect(c)}>
@@ -1885,9 +1885,7 @@ const DishCard = memo(function DishCard({
           <div className={`mt-3 text-[11px] font-bold px-2.5 py-1 rounded-full border inline-flex items-center gap-1.5 ${
             av.state === "open"
               ? "bg-leaf/10 text-leaf border-leaf/30"
-              : av.state === "cutoff_passed"
-                ? "bg-mango/15 text-cocoa border-mango/40"
-                : "bg-destructive/10 text-destructive border-destructive/30"
+              : "bg-destructive/10 text-destructive border-destructive/30"
           }`}>
             <span className={`w-1.5 h-1.5 rounded-full ${av.state === "open" ? "bg-leaf animate-pulse" : "bg-current opacity-60"}`} />
             {availabilityLabel(av)}
@@ -2295,7 +2293,7 @@ export function DishDialog({
               ? activeDish.offer
               : null;
           const av = getAvailability(activeDish.chef);
-          const closed = av.state === "closed" || av.state === "cutoff_passed";
+          const closed = av.state === "closed";
           const longDesc = (activeDish.description ?? "").length > 140;
           return (
             <>
@@ -2527,9 +2525,7 @@ export function DishDialog({
                         className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full ${
                           av.state === "open"
                             ? "bg-leaf/10 text-leaf"
-                            : av.state === "cutoff_passed"
-                              ? "bg-mango/20 text-cocoa"
-                              : "bg-destructive/10 text-destructive"
+                            : "bg-destructive/10 text-destructive"
                         }`}
                       >
                         <CircleDot
@@ -2989,7 +2985,7 @@ function ChefSignupDialog({
     bkash: "",
     open_time: "10:00",
     close_time: "22:00",
-    order_cutoff_time: "20:00",
+    order_cutoff_time: "",
   };
   // Hydrate from localStorage so a session refresh / accidental close
   // doesn't lose the user's progress mid-listing.
@@ -3296,7 +3292,7 @@ function ChefSignupDialog({
                   <div className="text-[11px] text-muted-foreground">When you're open & by when to order today.</div>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
                   <Label htmlFor="ot" className="text-[11px] text-muted-foreground">Opens</Label>
                   <Input id="ot" type="time" value={form.open_time} onChange={(e) => setForm({ ...form, open_time: e.target.value })} className="h-10 text-sm" />
@@ -3305,12 +3301,7 @@ function ChefSignupDialog({
                   <Label htmlFor="ct" className="text-[11px] text-muted-foreground">Closes</Label>
                   <Input id="ct" type="time" value={form.close_time} onChange={(e) => setForm({ ...form, close_time: e.target.value })} className="h-10 text-sm" />
                 </div>
-                <div>
-                  <Label htmlFor="cut" className="text-[11px] text-muted-foreground">Order by</Label>
-                  <Input id="cut" type="time" value={form.order_cutoff_time} onChange={(e) => setForm({ ...form, order_cutoff_time: e.target.value })} className="h-10 text-sm" />
-                </div>
               </div>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">"Order by" is the latest time today's orders are accepted (e.g. 8:00 PM if you cook for delivery by 10 PM).</p>
             </div>
           </section>
 
