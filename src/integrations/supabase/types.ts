@@ -1286,6 +1286,10 @@ export type Database = {
         Returns: boolean
       }
       mark_founding_shared: { Args: { _chef_id: string }; Returns: undefined }
+      owns_chef: {
+        Args: { _chef_id: string; _user_id: string }
+        Returns: boolean
+      }
       rider_can_access_group: {
         Args: { _group_id: string; _user_id: string }
         Returns: boolean
