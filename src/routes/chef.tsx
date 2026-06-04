@@ -1016,7 +1016,7 @@ function EditChefDialog({
             <Label className="text-xs">bKash number</Label>
             <Input value={bkash} onChange={(e) => setBkash(e.target.value)} />
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             <div>
               <Label className="text-xs">Opens</Label>
               <Input type="time" value={openTime} onChange={(e) => setOpenTime(e.target.value)} />
@@ -1024,10 +1024,6 @@ function EditChefDialog({
             <div>
               <Label className="text-xs">Closes</Label>
               <Input type="time" value={closeTime} onChange={(e) => setCloseTime(e.target.value)} />
-            </div>
-            <div>
-              <Label className="text-xs">Cutoff</Label>
-              <Input type="time" value={cutoff} onChange={(e) => setCutoff(e.target.value)} />
             </div>
           </div>
         </div>
