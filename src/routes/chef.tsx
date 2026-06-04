@@ -904,7 +904,7 @@ function EditChefDialog({
   const [bkash, setBkash] = useState(chef.bkash_number);
   const [openTime, setOpenTime] = useState(chef.open_time ?? "");
   const [closeTime, setCloseTime] = useState(chef.close_time ?? "");
-  const [cutoff, setCutoff] = useState(chef.order_cutoff_time ?? "");
+  
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState(chef.photo_url ?? "");
   const [pin, setPin] = useState<[number, number] | null>(
