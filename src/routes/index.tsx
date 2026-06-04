@@ -1885,9 +1885,7 @@ const DishCard = memo(function DishCard({
           <div className={`mt-3 text-[11px] font-bold px-2.5 py-1 rounded-full border inline-flex items-center gap-1.5 ${
             av.state === "open"
               ? "bg-leaf/10 text-leaf border-leaf/30"
-              : av.state === "cutoff_passed"
-                ? "bg-mango/15 text-cocoa border-mango/40"
-                : "bg-destructive/10 text-destructive border-destructive/30"
+              : "bg-destructive/10 text-destructive border-destructive/30"
           }`}>
             <span className={`w-1.5 h-1.5 rounded-full ${av.state === "open" ? "bg-leaf animate-pulse" : "bg-current opacity-60"}`} />
             {availabilityLabel(av)}
