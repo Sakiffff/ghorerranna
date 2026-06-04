@@ -857,7 +857,7 @@ function ProfileTab({ chef, onChange, onSignOut }: { chef: ChefRow; onChange: ()
         <InfoRow label="Area" value={chef.area} />
         <InfoRow label="bKash" value={chef.bkash_number} />
         <InfoRow label="Open hours" value={chef.open_time && chef.close_time ? `${chef.open_time} – ${chef.close_time}` : "—"} />
-        <InfoRow label="Order cutoff" value={chef.order_cutoff_time || "—"} />
+        
         <InfoRow label="Email" value={user?.email ?? "—"} />
       </div>
 
