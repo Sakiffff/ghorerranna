@@ -16,6 +16,7 @@ import {
   ORDER_FLOW,
   advanceGroupStatus,
   fetchMyReviewedGroups,
+  uploadImage,
   type DBOrder,
   type DBOrderGroup,
   type OrderStatus,
@@ -787,6 +788,10 @@ function DishEditDialog({
   };
 
   const save = async () => {
+    if (!userId) {
+      toast.error("Please sign in again before uploading photos");
+      return;
+    }
     if (!name.trim() || !Number(price)) {
       toast.error("Name and price are required");
       return;
@@ -795,14 +800,7 @@ function DishEditDialog({
     try {
       let photo_url = dish?.photo_url ?? null;
       if (photoFile) {
-        const ext = photoFile.name.split(".").pop() || "jpg";
-        const path = `${userId}/${Date.now()}.${ext}`;
-        const { error: upErr } = await supabase.storage
-          .from("dish-photos")
-          .upload(path, photoFile, { upsert: true });
-        if (upErr) throw upErr;
-        const { data: pub } = supabase.storage.from("dish-photos").getPublicUrl(path);
-        photo_url = pub.publicUrl;
+        photo_url = await uploadImage("dish-photos", userId, photoFile);
       }
 
       const prep = Number(prepTime);
