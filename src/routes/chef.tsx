@@ -35,6 +35,7 @@ import { MyDishesManager, STATUS_META, StatusTimeline } from "@/components/order
 import logo from "@/assets/logo.png";
 import { KitchenLocationPicker } from "@/components/kitchen-location-picker";
 import { FoundingShareBanner, FoundingUnlockModal } from "@/components/founding-unlock";
+import pathaoLogo from "@/assets/pathao-logo.png.asset.json";
 
 export const Route = createFileRoute("/chef")({
   head: () => ({
