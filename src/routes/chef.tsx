@@ -35,6 +35,7 @@ import { MyDishesManager, STATUS_META, StatusTimeline } from "@/components/order
 import logo from "@/assets/logo.png";
 import { KitchenLocationPicker } from "@/components/kitchen-location-picker";
 import { FoundingShareBanner, FoundingUnlockModal } from "@/components/founding-unlock";
+import pathaoLogo from "@/assets/pathao-logo.png.asset.json";
 
 export const Route = createFileRoute("/chef")({
   head: () => ({
@@ -1044,7 +1045,74 @@ function EditChefDialog({
               <Input type="time" value={closeTime} onChange={(e) => setCloseTime(e.target.value)} />
             </div>
           </div>
+
+          <div className="pt-2">
+            <Label className="text-xs font-bold text-cocoa">How do you want to deliver your food?</Label>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setDeliveryMode("own")}
+                className={`rounded-2xl border-2 p-3 text-left transition-all ${
+                  deliveryMode === "own"
+                    ? "border-leaf bg-leaf/10 shadow-sm"
+                    : "border-border bg-card hover:border-leaf/40"
+                }`}
+              >
+                <Utensils className="w-6 h-6 text-leaf mb-1.5" />
+                <div className="font-bold text-sm text-cocoa leading-tight">I have my own rider</div>
+                <div className="text-[11px] text-muted-foreground mt-0.5">Set your own delivery charge</div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeliveryMode("pathao")}
+                className={`rounded-2xl border-2 p-3 text-left transition-all ${
+                  deliveryMode === "pathao"
+                    ? "border-leaf bg-leaf/10 shadow-sm"
+                    : "border-border bg-card hover:border-leaf/40"
+                }`}
+              >
+                <img src={pathaoLogo.url} alt="Pathao" className="w-6 h-6 mb-1.5 object-contain" />
+                <div className="font-bold text-sm text-cocoa leading-tight">Use Pathao Instant</div>
+                <div className="text-[11px] text-muted-foreground mt-0.5">Auto-calculated per order</div>
+              </button>
+            </div>
+
+            {deliveryMode === "own" && (
+              <div className="mt-3 space-y-2 rounded-2xl bg-cream/60 p-3 border border-border">
+                <div>
+                  <Label className="text-xs">Delivery charge (৳)</Label>
+                  <Input
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={1000}
+                    value={ownFee}
+                    onChange={(e) => setOwnFee(e.target.value)}
+                    placeholder="e.g. 50"
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs">Free delivery above (৳) — optional</Label>
+                  <Input
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    value={freeAbove}
+                    onChange={(e) => setFreeAbove(e.target.value)}
+                    placeholder="Leave blank to disable"
+                  />
+                </div>
+              </div>
+            )}
+
+            {deliveryMode === "pathao" && (
+              <p className="mt-2 text-[11px] text-muted-foreground leading-snug">
+                When an order comes in, you'll get the customer's address to paste into the Pathao app for instant delivery.
+              </p>
+            )}
+          </div>
         </div>
+
 
         <div className="mt-5 flex gap-2 justify-end">
           <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
