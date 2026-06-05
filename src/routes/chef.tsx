@@ -327,10 +327,12 @@ function OrdersTab({
   active,
   done,
   chef,
+  reload,
 }: {
   active: { order: DBOrder; group: DBOrderGroup }[];
   done: { order: DBOrder; group: DBOrderGroup }[];
   chef: ChefRow;
+  reload: () => void;
 }) {
   const [view, setView] = useState<"active" | "done">("active");
   const list = view === "active" ? active : done;
@@ -339,6 +341,7 @@ function OrdersTab({
     try {
       const next = await advanceGroupStatus(groupId, current);
       if (next) toast.success(`Marked as ${next}`);
+      reload();
     } catch (e) {
       toast.error((e as Error).message);
     }
