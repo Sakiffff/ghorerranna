@@ -624,6 +624,12 @@ export type Database = {
           cancelled_by: string | null
           chef_earning: number
           chef_id: string
+          courier_lat: number | null
+          courier_lng: number | null
+          courier_name: string | null
+          courier_phone: string | null
+          courier_updated_at: string | null
+          courier_vehicle: string | null
           delivered_at: string | null
           delivery_otp: string
           id: string
@@ -631,6 +637,9 @@ export type Database = {
           offer_round: number
           offered_to: string[]
           order_id: string
+          pandago_order_id: string | null
+          pandago_status: string | null
+          pandago_tracking_link: string | null
           picked_up_at: string | null
           rider_earning: number
           rider_hidden_at: string | null
@@ -647,6 +656,12 @@ export type Database = {
           cancelled_by?: string | null
           chef_earning?: number
           chef_id: string
+          courier_lat?: number | null
+          courier_lng?: number | null
+          courier_name?: string | null
+          courier_phone?: string | null
+          courier_updated_at?: string | null
+          courier_vehicle?: string | null
           delivered_at?: string | null
           delivery_otp?: string
           id?: string
@@ -654,6 +669,9 @@ export type Database = {
           offer_round?: number
           offered_to?: string[]
           order_id: string
+          pandago_order_id?: string | null
+          pandago_status?: string | null
+          pandago_tracking_link?: string | null
           picked_up_at?: string | null
           rider_earning?: number
           rider_hidden_at?: string | null
@@ -670,6 +688,12 @@ export type Database = {
           cancelled_by?: string | null
           chef_earning?: number
           chef_id?: string
+          courier_lat?: number | null
+          courier_lng?: number | null
+          courier_name?: string | null
+          courier_phone?: string | null
+          courier_updated_at?: string | null
+          courier_vehicle?: string | null
           delivered_at?: string | null
           delivery_otp?: string
           id?: string
@@ -677,6 +701,9 @@ export type Database = {
           offer_round?: number
           offered_to?: string[]
           order_id?: string
+          pandago_order_id?: string | null
+          pandago_status?: string | null
+          pandago_tracking_link?: string | null
           picked_up_at?: string | null
           rider_earning?: number
           rider_hidden_at?: string | null
