@@ -406,9 +406,11 @@ function ChefOrderCard({
     const m = order.location?.match(/\[(-?\d+\.\d+),(-?\d+\.\d+)\]/);
     return m ? { lat: m[1], lng: m[2] } : null;
   }, [order.location]);
+  // Open Google Maps directions with the customer's address as destination.
+  // Omitting `origin` makes Google Maps default to the user's current GPS location.
   const mapsHref = coords
-    ? `https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}`
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.address_area || order.location)}`;
+    ? `https://www.google.com/maps/dir/?api=1&destination=${coords.lat},${coords.lng}&travelmode=driving&dir_action=navigate`
+    : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(order.address_area || order.location)}&travelmode=driving&dir_action=navigate`;
   const fullAddress = [
     order.address_house,
     order.address_road ? `Road ${order.address_road}` : null,
