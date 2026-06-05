@@ -25,12 +25,8 @@ import { adminDeleteUser } from "@/lib/admin.functions";
 import { adminDeleteOrderGroupFn } from "@/lib/admin-delete-delivery.functions";
 import { sendPushToUsers } from "@/lib/push.functions";
 import { notifyChefPayoutPaid } from "@/lib/notify.functions";
-import { LiveRiderMap } from "@/components/live-rider-map";
-import { RiderPayoutsCard } from "@/components/rider-payouts-card";
 import { ChefPayoutsCard } from "@/components/chef-payouts-card";
-import { DemandHeatmap } from "@/components/demand-heatmap";
 import { NotificationsBell } from "@/components/notifications-bell";
-import { AdminShiftsCard } from "@/components/admin-shifts-card";
 import { AdminDeliveryPricing } from "@/components/admin-delivery-pricing";
 import { AdminFinanceDashboard } from "@/components/admin-finance";
 
@@ -149,14 +145,11 @@ function AdminPage() {
       <main className="max-w-7xl mx-auto p-4">
         <Tabs defaultValue="finance">
           <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
-            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-11 sm:w-full sm:max-w-6xl">
+            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-8 sm:w-full sm:max-w-5xl">
               <TabsTrigger value="finance">Finance</TabsTrigger>
               <TabsTrigger value="payouts">Payouts</TabsTrigger>
               <TabsTrigger value="chefs">Chefs</TabsTrigger>
               <TabsTrigger value="dishes">Dishes</TabsTrigger>
-              <TabsTrigger value="riders">Riders</TabsTrigger>
-              <TabsTrigger value="shifts">Shifts</TabsTrigger>
-              <TabsTrigger value="demand">Demand</TabsTrigger>
               <TabsTrigger value="users">Users</TabsTrigger>
               <TabsTrigger value="disputes">Disputes</TabsTrigger>
               <TabsTrigger value="broadcast">Broadcast</TabsTrigger>
@@ -175,15 +168,6 @@ function AdminPage() {
           </TabsContent>
           <TabsContent value="dishes" className="mt-4">
             <DishesTab />
-          </TabsContent>
-          <TabsContent value="riders" className="mt-4">
-            <RidersTab />
-          </TabsContent>
-          <TabsContent value="shifts" className="mt-4">
-            <AdminShiftsCard />
-          </TabsContent>
-          <TabsContent value="demand" className="mt-4">
-            <DemandHeatmap />
           </TabsContent>
           <TabsContent value="users" className="mt-4">
             <UsersTab />
