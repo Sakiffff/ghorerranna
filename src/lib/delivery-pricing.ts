@@ -44,11 +44,12 @@ export const RIDER_RULES: Record<RiderType, RiderRule> = {
     speedKmh: 25,
     peakBonus: 10,
     lateBonus: 20,
-    label: "Scooter",
+    label: "Pandago Courier",
     emoji: "🛵",
-    tagline: "Fast · longer trips",
+    tagline: "foodpanda Pandago · fast & reliable",
   },
 };
+
 
 export const RIDESHARE_PER_KM = 18; // ৳/km Pathao/Uber baseline
 export const SCOOTER_FLOOR_PCT = 0.6;
@@ -90,7 +91,9 @@ export type Quote = {
   outOfRange: boolean;
 };
 
-export const RIDER_ORDER: RiderType[] = ["walker", "cyclist", "scooter"];
+// Only Pandago is offered now — kept as one-item array so callers stay happy.
+export const RIDER_ORDER: RiderType[] = ["scooter"];
+
 
 // Dhaka traffic congestion multiplier on road-vehicle ETAs (OSRM ignores live traffic).
 function trafficFactor(now: Date, type: RiderType): number {
