@@ -1,53 +1,56 @@
-# Pandago Delivery Integration
+# Pivot to Pathao-Only Delivery
 
-End-to-end rewrite of the dispatch pipeline. Riders are no longer offered jobs in-app; once a chef taps "Find Rider", we call Pandago to fetch and assign a courier, then poll their live coordinates for the chef and customer to see on a map.
+You're removing the in-house rider system entirely and switching to Pathao Instant Delivery. This is a big change — here's the plan before I touch anything.
 
-## What changes for users
+## What gets removed (everywhere)
 
-- **Customer (checkout)**: no more walker/cyclist/scooter tier picker. One Pandago-quoted delivery fee, period.
-- **Customer (order tracking)**: live map shows the Pandago courier moving from chef → customer; status updates automatically (no OTP, no code-typing).
-- **Chef (dashboard)**: each cooked order shows a green **"Find Rider (Pandago)"** button. Tap → Pandago assigns a courier within seconds → courier name/phone + live map appear on the order card.
-- **Admin**: shifts/rider sections already removed in the previous turn. Nothing new to manage here — Pandago handles dispatch.
+**Landing / pre-signup page (`src/routes/index.tsx`)**
+- "Become a Ghorer Rider" card → replaced with **"Order from Ghorer Ranna"** card, tag **"FOR USERS"**, CTA to sign up / browse chefs.
+- "Hot delivery" copy → "Reliable Pathao app is used to fulfill deliveries fast."
+- "Enjoy" step → swap bike/rider icon for a food/utensils icon, copy becomes about Ghorer Ranna chefs (e.g. "Enjoy food cooked by Ghorer Ranna home chefs — rate them and reorder anytime").
+- Footer "Become a rider" links removed (both Company and Join Us footers).
 
-## Backend changes
+**Account sheet (`account-sheet.tsx` / `account-panel.tsx`)**
+- Remove "Rider dashboard" tile entirely.
 
-1. **DB migration** — add to `order_groups`:
-   - `pandago_order_id text`, `pandago_status text`, `pandago_tracking_link text`
-   - `courier_name text`, `courier_phone text`, `courier_vehicle text`
-   - `courier_lat numeric`, `courier_lng numeric`, `courier_updated_at timestamptz`
-   - Loosen the chef-update trigger to allow these new fields.
+**Admin (`src/routes/admin.tsx` + related)**
+- Remove "Riders" and "Shifts" tabs and all rider-related cards (live rider map, rider payouts, rider shifts, rider verification, rider doc expiry, demand heatmap if rider-only).
 
-2. **`src/lib/pandago.server.ts`** (server-only) — JWT (RS256) signing with `PANDAGO_PRIVATE_KEY` + `PANDAGO_KEY_ID`, OAuth2 token exchange, in-memory token cache (~50 min TTL), thin REST client for: `POST /orders`, `GET /orders/{id}`, `GET /orders/{id}/coordinates`, `POST /orders/fee`, `DELETE /orders/{id}`. Hardcoded to sandbox + `bd` per your answers; switching to prod later is just a secret flip.
+**Rider role**
+- Delete `/rider` route and all rider-only components from nav (`rider-tab-bar`, etc.).
+- Existing users with rider role: strip the rider role (one-off migration), they become normal customers. Chef role untouched.
 
-3. **`src/lib/pandago.functions.ts`** — TanStack `createServerFn`:
-   - `quotePandagoFee` (auth'd, used by checkout)
-   - `dispatchPandagoOrder` (auth'd chef-only; reads order group, builds Pandago payload from chef + customer addresses, stores `pandago_order_id` + initial courier info, transitions group → `On the way` when courier accepts)
-   - `getCourierLocation` (auth'd, returns `{lat, lng, updated_at}` for a group — used by polling)
-   - `cancelPandagoOrder` (admin/chef)
+## Checkout (`src/routes/checkout.tsx` + `delivery-quote.tsx`)
+- Replace 3-option Walker/Cyclist/Scooter selector with a **single** "Delivery powered by Pathao" line: distance (km) + auto-computed Pathao fare + ETA. No selection UI.
+- New pricing util: Pathao Instant fare table (base + per-km, configurable). Distance from existing OSRM route. Label: "Delivery charges powered by Pathao".
 
-4. **`src/routes/api/public/pandago/callback.ts`** — webhook receiver. Validates the shared secret in the URL/header, updates the order group's `pandago_status`, `courier_*`, and flips local status to `On the way` / `Delivered` / `Cancelled` as Pandago events arrive.
+## Chef order flow (`order-tracking.tsx`, `orders.functions.ts`, status enum)
+- New status sequence: `placed → accepted → cooking → ready_for_pathao → out_for_delivery → delivered`.
+- Replace "Find rider" button with **"Open Pathao to send food"** — deep-links to Pathao app (`pathao://` / web fallback) with chef pickup address + customer drop address + distance prefilled where the Pathao URL scheme allows; chef taps "Find" inside Pathao.
+- After chef books in Pathao, they tap **"I've booked Pathao"** on our app → status becomes `out_for_delivery`.
+- When chef taps **"Delivered"**, status becomes `delivered`. (Pathao has no public webhook for consumer Instant Delivery, so chef confirms — I'll note this clearly.)
+- Remove rider notifications, rider assignment, OTP/delivery code entirely.
 
-5. **`src/lib/delivery.functions.ts`** — `quoteDelivery` now calls Pandago `/orders/fee`. Returns `{ fee, etaMin, outOfRange }` — no more tier array.
+## Customer order view
+- Remove delivery code display.
+- "Out for delivery via Pathao" status with chef's Pathao tracking note (optional text field).
+- On `delivered`, show **Reorder** CTA exactly like existing delivered-order UI.
 
-## Frontend changes
+## Database migration
+- Strip `rider` role from `user_roles` for everyone.
+- Drop rider-specific tables? **I'll keep them** (riders, rider_shifts, etc.) and just stop reading/writing — safer rollback. Confirm if you want them dropped.
+- Remove order columns: `rider_id` references stop being written; `delivery_code` no longer shown (column kept for old orders).
+- Order status enum: add `ready_for_pathao`, keep old values for historical orders.
 
-- **`src/components/delivery-quote.tsx`** — collapse to a single fee card (no tier radio).
-- **`src/routes/checkout.tsx`** — drop `selected`/`RiderType` state, send single fee to `placeOrder`.
-- **`src/routes/chef.tsx`** — replace "Mark ready" + OTP flow per cooked order with **Find Rider (Pandago)** button → on click, calls `dispatchPandagoOrder` → on success renders courier card (name, phone, vehicle, live mini-map).
-- **`src/components/live-tracking-sheet.tsx`** — replace in-house rider polling with `getCourierLocation` every 5s. Show Pandago courier marker + chef pickup pin + customer drop pin; the rest of the UI (status pill, ETA, chat) stays.
-- Remove the customer-side delivery-code entry — status now flips automatically when Pandago reports `DELIVERED`.
+## Technical notes
 
-## Out of scope (intentionally)
+- **Pathao integration**: Pathao Instant Delivery does **not** have a public consumer API or webhook. The realistic integration is a **deep link** that opens the Pathao app/website prefilled with addresses; the chef completes booking inside Pathao. Auto-detecting "delivered" from Pathao isn't possible without their Merchant API (B2B contract). For now: chef manually taps "Delivered" once Pathao confirms drop-off. If you have a Pathao Merchant API account, share creds and I'll wire the real API.
+- **Fare estimate**: I'll use a public Pathao Instant fare formula (base ~৳60, ~৳12/km — adjust to current rates). The estimate is shown as "powered by Pathao" and is for display only; the actual fare is charged inside Pathao app at booking.
+- Files touched (high level): `src/routes/{index,checkout,admin,rider,account}.tsx`, `src/components/{account-sheet,account-panel,order-tracking,delivery-quote,rider-*,live-rider-map*}.tsx`, `src/lib/{delivery-pricing,delivery.functions,notify.functions,orders.functions}.ts`, `src/components/global-tab-bar.tsx`, plus a migration to strip rider roles and add the new status.
 
-- Removing the legacy `riders` / `rider_shifts` tables. We keep them so historical data + payouts stay intact; no new writes will land there.
-- Switching to production Pandago URL — sandbox per your choice; one secret value to flip later.
-- Multi-country support — hardcoded `bd`.
+## Open questions before I build
 
-## Technical details
-
-- Pandago auth: JWT bearer assertion (RS256, `kid` = `PANDAGO_KEY_ID`, `aud` = `https://sts.deliveryhero.io`, signed with PEM private key), exchanged at `/oauth2/token` for an access token. Cached in module scope on the worker for ~50 min.
-- Polling cadence: 5s (your choice). Implemented with TanStack Query `refetchInterval: 5000`, paused when sheet is closed or order is in a terminal state.
-- All Pandago calls live in server-only files. The client only ever talks to our `createServerFn` RPCs. `PANDAGO_PRIVATE_KEY` is never read at module scope of any client-reachable file.
-- Webhook URL to register in the Pandago portal: `https://ghorerranna.lovable.app/api/public/pandago/callback?secret=<MEAL_REMINDER_SECRET-style token>` — I'll generate a fresh `PANDAGO_WEBHOOK_SECRET` and add it as a secret in a follow-up step.
-
-Approve and I'll execute the migration + code changes in one pass.
+1. **Pathao Merchant API access?** If yes, real booking + status sync. If no, deep-link + manual chef confirmation (default).
+2. **Drop rider tables** or keep them dormant? (Default: keep.)
+3. **Existing "in flight" orders** that already have an assigned rider — let them finish on the old flow, or force-migrate to manual? (Default: let them finish.)
+4. **Fare formula** — do you have Pathao Instant's current rates, or should I use a sensible default (base ৳60 + ৳12/km) and make it editable from admin?
