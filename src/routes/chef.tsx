@@ -144,7 +144,7 @@ function ChefDashboard({
   return (
     <div className="min-h-screen bg-cream">
       {tab === "home" && <HomeTab chef={chef} chefs={chefs} onSelectChef={setSelectedChefId} active={active} done={done} onGoOrders={() => switchTab("orders")} />}
-      {tab === "orders" && <OrdersTab active={active} done={done} chef={chef} />}
+      {tab === "orders" && <OrdersTab active={active} done={done} chef={chef} reload={onChange} />}
       {tab === "menu" && <MenuTab chefId={chef.id} />}
       {tab === "earnings" && <EarningsTab chef={chef} done={done} />}
       {tab === "profile" && <ProfileTab chef={chef} onChange={onChange} onSignOut={onSignOut} />}
