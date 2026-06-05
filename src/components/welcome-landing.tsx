@@ -243,27 +243,27 @@ export function WelcomeLanding() {
               </div>
             </Link>
 
-            {/* Rider card */}
+            {/* Eater card */}
             <Link
-              to="/rider"
+              to="/auth"
               className="group relative overflow-hidden rounded-3xl bg-card shadow-xl border border-cocoa/5 hover:shadow-2xl hover:-translate-y-1 transition-all flex flex-col h-full"
             >
               <div className="grid grid-cols-[140px_1fr] sm:grid-cols-[200px_1fr] flex-1">
                 <div className="relative overflow-hidden bg-cocoa/5">
-                  <img src={riderHero} alt="Delivery rider" className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
+                  <img src={riderHero} alt="Home-cooked meal" className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
                   <div className="absolute inset-0 bg-gradient-to-tr from-cocoa/40 to-transparent" />
-                  <div className="absolute top-3 left-3 bg-leaf text-cream text-[10px] font-black px-2 py-1 rounded-full uppercase tracking-wide">For Riders</div>
+                  <div className="absolute top-3 left-3 bg-mango text-cocoa text-[10px] font-black px-2 py-1 rounded-full uppercase tracking-wide">For Users</div>
                 </div>
                 <div className="p-4 sm:p-6 flex flex-col">
                   <div className="flex items-center gap-2 mb-2">
-                    <Bike className="w-5 h-5 text-leaf shrink-0" />
-                    <h3 className="font-black text-lg sm:text-xl">Become a Ghorer Rider</h3>
+                    <Utensils className="w-5 h-5 text-turmeric shrink-0" />
+                    <h3 className="font-black text-lg sm:text-xl">Order from Ghorer Ranna</h3>
                   </div>
                   <p className="text-xs sm:text-sm text-cocoa/65 mb-4 leading-relaxed flex-1">
-                    Earn up to ৳25,000/month delivering hot home-cooked food across Dhaka. Flexible hours, weekly payouts.
+                    Real home-cooked Bangladeshi food, delivered hot to your door across Dhaka by Pathao. Sign up and start ordering today.
                   </p>
                   <div className="inline-flex items-center gap-1.5 text-cocoa font-bold text-sm group-hover:gap-3 transition-all mt-auto">
-                    Start riding <ArrowRight className="w-4 h-4" />
+                    Start ordering <ArrowRight className="w-4 h-4" />
                   </div>
                 </div>
               </div>
@@ -300,7 +300,7 @@ export function WelcomeLanding() {
                 icon: PackageCheck,
                 color: "from-leaf to-leaf/70",
                 title: "Hot delivery",
-                desc: "Insulated delivery boxes & smart routing keep your food restaurant-fresh, every time.",
+                desc: "Reliable Pathao riders fulfill every delivery — fast, tracked, and restaurant-fresh, every time.",
               },
               {
                 icon: Heart,
@@ -367,7 +367,7 @@ export function WelcomeLanding() {
             {[
               { icon: Smartphone, num: "01", title: "Browse", desc: "Pick from hundreds of home-cooked dishes near you. Filter by cuisine, dietary need, or chef." },
               { icon: ChefHat, num: "02", title: "Order", desc: "Your home chef gets the order instantly and starts cooking — fresh, just for you." },
-              { icon: PackageCheck, num: "03", title: "Enjoy", desc: "Our riders bring it to your door, hot and on time. Rate your chef and reorder anytime." },
+              { icon: Utensils, num: "03", title: "Enjoy", desc: "Pathao brings food cooked by Ghorer Ranna home chefs straight to your door. Rate your chef and reorder anytime." },
             ].map((s, i) => (
               <div
                 key={s.num}
@@ -473,7 +473,6 @@ export function WelcomeLanding() {
               <div className="text-cream font-black mb-3 text-sm uppercase tracking-wider">Join us</div>
               <ul className="space-y-2 text-sm">
                 <li><Link to="/cooks" className="hover:text-mango transition-colors">Become a chef</Link></li>
-                <li><Link to="/rider" className="hover:text-mango transition-colors">Become a rider</Link></li>
               </ul>
             </div>
             <div>

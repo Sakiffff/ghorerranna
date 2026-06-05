@@ -3670,7 +3670,6 @@ function Footer() {
           <div className="font-display font-bold text-cocoa mb-3">Company</div>
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li><FooterNavLink to="/cooks">Become a chef</FooterNavLink></li>
-            <li><FooterNavLink to="/rider">Become a rider</FooterNavLink></li>
             <li><FooterNavLink to="/terms">Terms</FooterNavLink></li>
             <li><FooterNavLink to="/privacy">Privacy</FooterNavLink></li>
           </ul>

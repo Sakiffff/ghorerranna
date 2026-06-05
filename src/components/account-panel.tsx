@@ -228,11 +228,7 @@ export function AccountPanel({
                 <ChefHat className="w-3 h-3" /> Home Chef
               </span>
             )}
-            {isRider && (
-              <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold bg-mango/15 text-mango border border-mango/30 rounded-full px-2 py-0.5">
-                <Bike className="w-3 h-3" /> Rider
-              </span>
-            )}
+            {/* Rider badge removed */}
           </div>
         </div>
       </div>
@@ -268,18 +264,7 @@ export function AccountPanel({
             ) : (
               onBecomeChef && <Row icon={<ChefHat className="w-4 h-4" />} label="Become a Home Chef" sub="List your kitchen on Ghorer Ranna" highlight onClick={onBecomeChef} />
             )}
-            {isRider && onOpenRiderDash && (
-              <Row
-                icon={<Bike className="w-4 h-4" />}
-                label="Rider dashboard"
-                sub={riderAvailableCount > 0
-                  ? `${riderAvailableCount} new job${riderAvailableCount > 1 ? "s" : ""} available!`
-                  : "View jobs, earnings & shifts"}
-                onClick={onOpenRiderDash}
-                badge={riderAvailableCount}
-                pulse={riderAvailableCount > 0}
-              />
-            )}
+            {/* Rider dashboard removed — Ghorer Ranna now uses Pathao for delivery */}
             <Row icon={<BadgeCheck className="w-4 h-4" />} label="Notifications" sub={unread > 0 ? `${unread} unread` : "All caught up"} onClick={() => { setTab("notifications"); markAllRead(); }} />
             <div className="pt-1 px-2"><EnablePushButton /></div>
             <button
