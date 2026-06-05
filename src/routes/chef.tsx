@@ -143,7 +143,7 @@ function ChefDashboard({
   return (
     <div className="min-h-screen bg-cream">
       {tab === "home" && <HomeTab chef={chef} chefs={chefs} onSelectChef={setSelectedChefId} active={active} done={done} onGoOrders={() => switchTab("orders")} />}
-      {tab === "orders" && <OrdersTab active={active} done={done} />}
+      {tab === "orders" && <OrdersTab active={active} done={done} chef={chef} />}
       {tab === "menu" && <MenuTab chefId={chef.id} />}
       {tab === "earnings" && <EarningsTab chef={chef} done={done} />}
       {tab === "profile" && <ProfileTab chef={chef} onChange={onChange} onSignOut={onSignOut} />}
@@ -325,9 +325,11 @@ function Stat({ label, value, icon }: { label: string; value: string; icon: Reac
 function OrdersTab({
   active,
   done,
+  chef,
 }: {
   active: { order: DBOrder; group: DBOrderGroup }[];
   done: { order: DBOrder; group: DBOrderGroup }[];
+  chef: ChefRow;
 }) {
   const [view, setView] = useState<"active" | "done">("active");
   const list = view === "active" ? active : done;
@@ -373,6 +375,7 @@ function OrdersTab({
                 key={group.id}
                 order={order}
                 group={group}
+                chef={chef}
                 nextStatus={nextStatus}
                 onAdvance={() => handleAdvance(group.id, group.status)}
               />
@@ -387,11 +390,13 @@ function OrdersTab({
 function ChefOrderCard({
   order,
   group,
+  chef,
   nextStatus,
   onAdvance,
 }: {
   order: DBOrder;
   group: DBOrderGroup;
+  chef: ChefRow;
   nextStatus: OrderStatus | undefined;
   onAdvance: () => void;
 }) {
@@ -485,7 +490,7 @@ function ChefOrderCard({
 
       {/* Rider section (only relevant once cooking has started) */}
       {(group.status === "Cooking" || group.status === "On the way" || group.status === "Delivered") && (
-        <RiderSection group={group} />
+        <RiderSection group={group} chef={chef} />
       )}
 
       {/* Cancellation notice (shown to the chef so they remember what was sent to customer) */}
@@ -588,12 +593,19 @@ function CancelOrderButton({ groupId }: { groupId: string }) {
   );
 }
 
-function RiderSection({ group }: { group: DBOrderGroup }) {
-  // Pathao deep link — opens the Pathao app (or store fallback) so the chef
-  // can book the delivery themselves. We can't auto-fill addresses (Pathao
-  // has no public deep-link spec), so we make the customer info easy to copy.
+function RiderSection({ group, chef }: { group: DBOrderGroup; chef: ChefRow }) {
+  const usesPathao = (chef.delivery_mode ?? "pathao") === "pathao";
   const pathaoUrl = "https://pathao.com/";
-  const customerAddr = (group as DBOrderGroup & { order?: { location?: string } }).order?.location ?? "";
+  const order = (group as DBOrderGroup & { order?: { location?: string; phone?: string | null; address_area?: string | null; address_road?: string | null; address_house?: string | null; address_landmark?: string | null } }).order;
+  const fullAddress = [
+    order?.address_house,
+    order?.address_road ? `Road ${order.address_road}` : null,
+    order?.address_area,
+    order?.address_landmark ? `(${order.address_landmark})` : null,
+  ].filter(Boolean).join(", ") || order?.location || "";
+  const customerPhone = order?.phone ?? "";
+
+  const [showPathaoModal, setShowPathaoModal] = useState(false);
 
   const advanceToOnTheWay = async () => {
     try {
@@ -602,7 +614,8 @@ function RiderSection({ group }: { group: DBOrderGroup }) {
         .update({ status: "On the way" as OrderStatus, picked_up_at: new Date().toISOString() })
         .eq("id", group.id);
       if (error) throw error;
-      toast.success("Marked as out for delivery via Pathao");
+      toast.success(usesPathao ? "Marked as out for delivery via Pathao" : "Marked as out for delivery");
+      setShowPathaoModal(false);
     } catch (e) { toast.error((e as Error).message); }
   };
   const markDelivered = async () => {
@@ -616,36 +629,89 @@ function RiderSection({ group }: { group: DBOrderGroup }) {
     } catch (e) { toast.error((e as Error).message); }
   };
 
+  const copyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(fullAddress);
+      toast.success("Address copied — paste it as the drop-off in Pathao");
+    } catch { /* ignore */ }
+  };
+
   if (group.status === "Cooking") {
+    if (!usesPathao) {
+      return (
+        <div className="mt-3 rounded-xl border border-dashed border-border p-3 bg-cream/40 space-y-2">
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Your own delivery</div>
+          <div className="text-xs text-cocoa">Hand the order to your delivery person, then mark it out for delivery.</div>
+          <Button onClick={advanceToOnTheWay} className="w-full bg-leaf hover:bg-cocoa text-cream rounded-full">
+            Mark as Out for delivery →
+          </Button>
+        </div>
+      );
+    }
     return (
-      <div className="mt-3 rounded-xl border border-dashed border-border p-3 bg-cream/40 space-y-2">
-        <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Delivery via Pathao</div>
-        {customerAddr && (
-          <button
-            type="button"
-            onClick={() => { navigator.clipboard.writeText(customerAddr).then(() => toast.success("Address copied")); }}
-            className="w-full text-left text-[11px] bg-background border border-border rounded-lg px-2 py-1.5 hover:bg-cream"
-          >
-            <span className="font-bold text-cocoa">Customer address (tap to copy):</span>
-            <span className="block text-muted-foreground truncate">{customerAddr}</span>
-          </button>
-        )}
-        <a href={pathaoUrl} target="_blank" rel="noopener noreferrer" className="block">
-          <Button className="w-full bg-mango hover:bg-turmeric text-cocoa rounded-full">
+      <>
+        <div className="mt-3 rounded-xl border border-dashed border-border p-3 bg-cream/40 space-y-2">
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Delivery via Pathao</div>
+          <Button onClick={() => setShowPathaoModal(true)} className="w-full bg-mango hover:bg-turmeric text-cocoa rounded-full">
             Open Pathao to send food <Bike className="w-4 h-4 ml-2" />
           </Button>
-        </a>
-        <Button onClick={advanceToOnTheWay} variant="outline" className="w-full rounded-full text-xs">
-          I've booked Pathao → mark as Out for delivery
-        </Button>
-      </div>
+          <Button onClick={advanceToOnTheWay} variant="outline" className="w-full rounded-full text-xs">
+            I've booked Pathao → mark as Out for delivery
+          </Button>
+        </div>
+
+        {showPathaoModal && (
+          <div className="fixed inset-0 z-50 grid place-items-center bg-background/70 backdrop-blur-sm p-4" onClick={() => setShowPathaoModal(false)}>
+            <div className="bg-card rounded-3xl border border-border shadow-2xl w-full max-w-md p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center gap-2">
+                <Bike className="w-5 h-5 text-mango" />
+                <h3 className="font-display font-black text-lg text-cocoa">Book this delivery on Pathao</h3>
+              </div>
+              <div className="rounded-xl bg-cream/60 border border-border p-3 text-xs space-y-2">
+                <div>
+                  <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Customer address</div>
+                  <div className="text-cocoa font-semibold mt-0.5 break-words">{fullAddress}</div>
+                </div>
+                {customerPhone && (
+                  <div>
+                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Customer phone</div>
+                    <div className="text-cocoa font-semibold mt-0.5">{customerPhone}</div>
+                  </div>
+                )}
+                <Button onClick={copyAddress} variant="outline" size="sm" className="w-full rounded-full text-xs">
+                  Copy customer address
+                </Button>
+              </div>
+              <ol className="text-xs text-cocoa list-decimal list-inside space-y-1">
+                <li>Tap <b>Open Pathao</b> below.</li>
+                <li>Paste the customer address as the drop-off location.</li>
+                <li>Confirm the ride in the Pathao app.</li>
+                <li>Come back here and tap <b>I've booked it</b>.</li>
+              </ol>
+              <a href={pathaoUrl} target="_blank" rel="noopener noreferrer" className="block">
+                <Button className="w-full bg-mango hover:bg-turmeric text-cocoa rounded-full">
+                  Open Pathao <Bike className="w-4 h-4 ml-2" />
+                </Button>
+              </a>
+              <Button onClick={advanceToOnTheWay} className="w-full bg-leaf hover:bg-cocoa text-cream rounded-full">
+                I've booked it → Out for delivery
+              </Button>
+              <button type="button" onClick={() => setShowPathaoModal(false)} className="w-full text-xs text-muted-foreground hover:text-cocoa">
+                Close
+              </button>
+            </div>
+          </div>
+        )}
+      </>
     );
   }
 
   if (group.status === "On the way") {
     return (
       <div className="mt-3 rounded-xl border border-leaf/30 bg-leaf/5 p-3 space-y-2">
-        <div className="text-[10px] uppercase tracking-widest text-leaf font-bold">Out for delivery via Pathao</div>
+        <div className="text-[10px] uppercase tracking-widest text-leaf font-bold">
+          {usesPathao ? "Out for delivery via Pathao" : "Out for delivery"}
+        </div>
         <Button onClick={markDelivered} className="w-full bg-leaf hover:bg-cocoa text-cream rounded-full">
           Mark as Delivered ✅
         </Button>
@@ -849,7 +915,10 @@ function EditChefDialog({
   const [bkash, setBkash] = useState(chef.bkash_number);
   const [openTime, setOpenTime] = useState(chef.open_time ?? "");
   const [closeTime, setCloseTime] = useState(chef.close_time ?? "");
-  
+  const [deliveryMode, setDeliveryMode] = useState<"own" | "pathao">((chef.delivery_mode ?? "pathao") as "own" | "pathao");
+  const [ownFee, setOwnFee] = useState<string>(String(chef.own_delivery_fee ?? 0));
+  const [freeAbove, setFreeAbove] = useState<string>(chef.own_free_delivery_above != null ? String(chef.own_free_delivery_above) : "");
+
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState(chef.photo_url ?? "");
   const [pin, setPin] = useState<[number, number] | null>(
@@ -898,6 +967,8 @@ function EditChefDialog({
       if (photoFile) {
         photo_url = await uploadImage("chef-photos", userId, photoFile);
       }
+      const ownFeeNum = Math.max(0, Math.min(1000, parseInt(ownFee || "0", 10) || 0));
+      const freeAboveNum = freeAbove.trim() === "" ? null : Math.max(0, parseInt(freeAbove, 10) || 0);
       const { error } = await supabase.from("chefs").update({
         name: name.trim(),
         bio: bio.trim() || null,
@@ -909,6 +980,9 @@ function EditChefDialog({
         photo_url,
         lat: pin?.[0] ?? null,
         lng: pin?.[1] ?? null,
+        delivery_mode: deliveryMode,
+        own_delivery_fee: ownFeeNum,
+        own_free_delivery_above: freeAboveNum,
       }).eq("id", chef.id);
       if (error) throw error;
       toast.success("Kitchen updated");

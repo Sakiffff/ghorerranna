@@ -123,6 +123,7 @@ export type Database = {
           bkash_number: string
           close_time: string | null
           created_at: string
+          delivery_mode: string
           disabled: boolean
           founding_rank: number | null
           founding_share_code: string | null
@@ -135,6 +136,8 @@ export type Database = {
           name: string
           open_time: string | null
           order_cutoff_time: string | null
+          own_delivery_fee: number
+          own_free_delivery_above: number | null
           photo_url: string | null
           rating: number
           rating_count: number
@@ -147,6 +150,7 @@ export type Database = {
           bkash_number: string
           close_time?: string | null
           created_at?: string
+          delivery_mode?: string
           disabled?: boolean
           founding_rank?: number | null
           founding_share_code?: string | null
@@ -159,6 +163,8 @@ export type Database = {
           name: string
           open_time?: string | null
           order_cutoff_time?: string | null
+          own_delivery_fee?: number
+          own_free_delivery_above?: number | null
           photo_url?: string | null
           rating?: number
           rating_count?: number
@@ -171,6 +177,7 @@ export type Database = {
           bkash_number?: string
           close_time?: string | null
           created_at?: string
+          delivery_mode?: string
           disabled?: boolean
           founding_rank?: number | null
           founding_share_code?: string | null
@@ -183,6 +190,8 @@ export type Database = {
           name?: string
           open_time?: string | null
           order_cutoff_time?: string | null
+          own_delivery_fee?: number
+          own_free_delivery_above?: number | null
           photo_url?: string | null
           rating?: number
           rating_count?: number
@@ -821,6 +830,7 @@ export type Database = {
           customer_name: string
           delivery_fee: number
           delivery_method: string
+          delivery_mode: string | null
           discount: number
           expected_distance_km: number | null
           expected_duration_min: number | null
@@ -852,6 +862,7 @@ export type Database = {
           customer_name: string
           delivery_fee?: number
           delivery_method?: string
+          delivery_mode?: string | null
           discount?: number
           expected_distance_km?: number | null
           expected_duration_min?: number | null
@@ -883,6 +894,7 @@ export type Database = {
           customer_name?: string
           delivery_fee?: number
           delivery_method?: string
+          delivery_mode?: string | null
           discount?: number
           expected_distance_km?: number | null
           expected_duration_min?: number | null

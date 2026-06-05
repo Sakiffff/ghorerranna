@@ -521,17 +521,11 @@ export type PlaceOrderInput = {
   expectedDistanceKm?: number;
   surgeMultiplier?: number;
   weatherFee?: number;
-  /** chef_id -> chosen rider type + per-group fee */
-  riderSelections?: Record<string, { riderType: "walker" | "cyclist" | "scooter"; fee: number; etaMin?: number }>;
   items: { dish: DishRow; chef: ChefRow; qty: number }[];
 };
 
 export async function placeOrder(input: PlaceOrderInput): Promise<string> {
   const { placeOrderFn } = await import("./orders.functions");
-  const riderSelections: Record<string, { riderType: "walker" | "cyclist" | "scooter" }> = {};
-  for (const [chefId, sel] of Object.entries(input.riderSelections ?? {})) {
-    riderSelections[chefId] = { riderType: sel.riderType };
-  }
   const result = await placeOrderFn({
     data: {
       customerName: input.customerName,
@@ -549,9 +543,6 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string> {
       promoCode: input.promoCode ?? null,
       expectedDurationMin: input.expectedDurationMin ?? null,
       expectedDistanceKm: input.expectedDistanceKm ?? null,
-      // surge_multiplier + weather_fee are intentionally NOT forwarded;
-      // they are authoritative server-side defaults in placeOrderFn.
-      riderSelections,
       items: input.items.map((i) => ({ dishId: i.dish.id, qty: i.qty })),
     },
   });

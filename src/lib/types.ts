@@ -113,6 +113,9 @@ export type ChefRow = {
   founding_rank?: number | null;
   lat?: number | null;
   lng?: number | null;
+  delivery_mode?: "own" | "pathao" | null;
+  own_delivery_fee?: number | null;
+  own_free_delivery_above?: number | null;
 };
 
 export type DishRow = {

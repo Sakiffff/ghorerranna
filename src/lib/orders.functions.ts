@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { computeQuote, type RiderType } from "./delivery-pricing";
+import { estimatePathaoFare } from "./pathao-fare";
 import { getRoute, haversineKm } from "./routing";
 import { coordsForArea } from "./zones";
 
@@ -24,15 +24,6 @@ const placeOrderSchema = z.object({
   promoCode: z.string().trim().max(40).optional().nullable(),
   expectedDurationMin: z.number().int().nonnegative().max(1000).optional().nullable(),
   expectedDistanceKm: z.number().nonnegative().max(200).optional().nullable(),
-  riderSelections: z
-    .record(
-      z.string().uuid(),
-      z.object({
-        riderType: z.enum(["walker", "cyclist", "scooter"]),
-      }),
-    )
-    .optional()
-    .nullable(),
   items: z
     .array(
       z.object({
@@ -50,7 +41,7 @@ export const placeOrderFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const userId = context.userId;
 
-    // 1) Re-fetch dish prices + chef ids from DB
+    // 1) Re-fetch dish prices + chef ids
     const dishIds = Array.from(new Set(data.items.map((i) => i.dishId)));
     const { data: dishRows, error: dishErr } = await supabaseAdmin
       .from("dishes")
@@ -67,10 +58,10 @@ export const placeOrderFn = createServerFn({ method: "POST" })
       if (dish.is_available === false) throw new Error(`Dish "${dish.name}" is no longer available`);
     }
 
-    // 2) Authoritative total = sum(db_price * qty)
+    // 2) Authoritative total
     const total = data.items.reduce((s, i) => s + dishById.get(i.dishId)!.price * i.qty, 0);
 
-    // 3) Group by chef + recompute per-chef delivery fee
+    // 3) Group by chef
     type Group = { chefId: string; subtotal: number; items: { dishId: string; qty: number; price: number; name: string }[] };
     const groups = new Map<string, Group>();
     for (const it of data.items) {
@@ -81,49 +72,66 @@ export const placeOrderFn = createServerFn({ method: "POST" })
       groups.set(dish.chef_id, g);
     }
 
-    // Fetch chef coords for delivery fee computation
+    // Fetch chef delivery config + coords
     const chefIds = Array.from(groups.keys());
     const { data: chefRows } = await supabaseAdmin
       .from("chefs")
-      .select("id, lat, lng, area")
+      .select("id, lat, lng, area, delivery_mode, own_delivery_fee, own_free_delivery_above")
       .in("id", chefIds);
-    const chefById = new Map(
-      ((chefRows ?? []) as { id: string; lat: number | null; lng: number | null; area: string | null }[]).map((c) => [c.id, c]),
+    type ChefLite = {
+      id: string;
+      lat: number | null;
+      lng: number | null;
+      area: string | null;
+      delivery_mode: string | null;
+      own_delivery_fee: number | null;
+      own_free_delivery_above: number | null;
+    };
+    const chefById = new Map<string, ChefLite>(
+      ((chefRows ?? []) as ChefLite[]).map((c) => [c.id, c]),
     );
 
-    // 4) Authoritative delivery fee = sum of per-chef quoted fee for selected rider type
+    // 4) Authoritative delivery fee per chef based on their delivery_mode.
+    // Track the mode used by the *first* (or any single) chef for the order
+    // snapshot. Mixed-cart edge case: we store the first chef's mode; per-group
+    // mode can be derived from the chef row later if needed.
     let deliveryFee = 0;
+    let orderDeliveryMode: "own" | "pathao" | null = null;
     if (data.addressLat != null && data.addressLng != null) {
       for (const [chefId, g] of groups) {
         const chef = chefById.get(chefId);
         if (!chef) continue;
-        let lat = chef.lat != null ? Number(chef.lat) : null;
-        let lng = chef.lng != null ? Number(chef.lng) : null;
-        if (lat == null || lng == null) {
-          const fb = coordsForArea(chef.area ?? null);
-          if (fb) {
-            lat = fb[0];
-            lng = fb[1];
+        const mode = (chef.delivery_mode as "own" | "pathao" | null) ?? "pathao";
+        if (orderDeliveryMode == null) orderDeliveryMode = mode;
+        if (mode === "own") {
+          const fee = Math.max(0, Number(chef.own_delivery_fee ?? 0));
+          const threshold = chef.own_free_delivery_above;
+          const isFree = threshold != null && g.subtotal >= threshold;
+          deliveryFee += isFree ? 0 : fee;
+        } else {
+          let lat = chef.lat != null ? Number(chef.lat) : null;
+          let lng = chef.lng != null ? Number(chef.lng) : null;
+          if (lat == null || lng == null) {
+            const fb = coordsForArea(chef.area ?? null);
+            if (fb) {
+              lat = fb[0];
+              lng = fb[1];
+            }
           }
+          if (lat == null || lng == null) {
+            throw new Error("Chef location unknown — cannot compute Pathao fare");
+          }
+          const from: [number, number] = [lat, lng];
+          const to: [number, number] = [data.addressLat, data.addressLng];
+          const route = await getRoute(from, to).catch(() => null);
+          const km = route?.distanceKm ?? haversineKm(from, to) * 1.3;
+          const est = estimatePathaoFare({ km });
+          deliveryFee += est.fee;
         }
-        if (lat == null || lng == null) continue;
-        const from: [number, number] = [lat, lng];
-        const to: [number, number] = [data.addressLat, data.addressLng];
-        const route = await getRoute(from, to).catch(() => null);
-        const km = route?.distanceKm ?? haversineKm(from, to) * 1.3;
-        const driveMin = route?.durationMin ?? null;
-        const quote = computeQuote(km, g.subtotal, undefined, driveMin);
-        const selectedType: RiderType =
-          (data.riderSelections?.[chefId]?.riderType as RiderType | undefined) ?? "scooter";
-        const option =
-          quote.options.find((o) => o.type === selectedType && o.eligible) ??
-          quote.options.find((o) => o.eligible);
-        if (!option) throw new Error("Address out of delivery range");
-        deliveryFee += option.fee;
       }
     }
 
-    // 5) Validate promo + authoritative discount
+    // 5) Promo
     let discount = 0;
     let promoCodeStr: string | null = null;
     if (data.promoCode) {
@@ -144,10 +152,9 @@ export const placeOrderFn = createServerFn({ method: "POST" })
           promoCodeStr = code;
         }
       }
-      // If promo invalid, silently drop it rather than failing the order
     }
 
-    // 6) Insert order with authoritative values (RLS still requires auth.uid() = customer_id)
+    // 6) Insert order
     const { data: ord, error: ordErr } = await supabaseAdmin
       .from("orders")
       .insert({
@@ -159,6 +166,7 @@ export const placeOrderFn = createServerFn({ method: "POST" })
         delivery_fee: deliveryFee,
         platform_fee: PLATFORM_FEE,
         delivery_method: data.deliveryMethod,
+        delivery_mode: orderDeliveryMode,
         bkash_sender_number: data.bkashSenderNumber ?? null,
         bkash_trx_id: data.deliveryMethod === "bkash" ? data.trxId : null,
         payment_status: "pending",
@@ -185,7 +193,6 @@ export const placeOrderFn = createServerFn({ method: "POST" })
       order_id: ord.id,
       chef_id: g.chefId,
       subtotal: g.subtotal,
-      selected_rider_type: data.riderSelections?.[g.chefId]?.riderType ?? null,
     }));
     const { data: insertedGroups, error: gErr } = await supabaseAdmin
       .from("order_groups")
