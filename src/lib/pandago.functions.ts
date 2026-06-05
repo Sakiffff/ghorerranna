@@ -88,15 +88,42 @@ export const dispatchPandagoOrderFn = createServerFn({ method: "POST" })
     const { createPandagoOrder, mapPandagoStatusToLocal } = await import("./pandago.server");
 
     // Authorize: caller must own the chef for this group OR be admin.
-    const { data: group } = await supabaseAdmin
+    const { data: rawGroup } = await supabaseAdmin
       .from("order_groups")
       .select(
-        "id, order_id, chef_id, status, pandago_order_id, subtotal, " +
-          "chef:chefs(name, phone, area, lat, lng, user_id), " +
-          "order:orders(customer_name, phone, location, address_area, address_road, address_house, address_landmark, address_lat, address_lng, total, delivery_fee)",
+        `id, order_id, chef_id, status, pandago_order_id, subtotal,
+         chef:chefs(name, phone, area, lat, lng, user_id),
+         order:orders(customer_name, phone, location, address_area, address_road, address_house, address_landmark, address_lat, address_lng, total, delivery_fee)`,
       )
       .eq("id", data.groupId)
       .maybeSingle();
+
+    const group = rawGroup as null | {
+      id: string;
+      status: string;
+      pandago_order_id: string | null;
+      subtotal: number;
+      chef: {
+        name?: string;
+        phone?: string;
+        area?: string;
+        lat?: number | null;
+        lng?: number | null;
+        user_id?: string;
+      } | null;
+      order: {
+        customer_name?: string;
+        phone?: string | null;
+        location?: string;
+        address_area?: string | null;
+        address_road?: string | null;
+        address_house?: string | null;
+        address_landmark?: string | null;
+        address_lat?: number | null;
+        address_lng?: number | null;
+        total?: number;
+      } | null;
+    };
 
     if (!group) return { ok: false, error: "Order group not found" };
     if (group.pandago_order_id) {
@@ -107,25 +134,10 @@ export const dispatchPandagoOrderFn = createServerFn({ method: "POST" })
       };
     }
 
-    const chef = (group.chef ?? null) as
-      | { name?: string; phone?: string; area?: string; lat?: number | null; lng?: number | null; user_id?: string }
-      | null;
-    const order = (group.order ?? null) as
-      | {
-          customer_name?: string;
-          phone?: string | null;
-          location?: string;
-          address_area?: string | null;
-          address_road?: string | null;
-          address_house?: string | null;
-          address_landmark?: string | null;
-          address_lat?: number | null;
-          address_lng?: number | null;
-          total?: number;
-        }
-      | null;
-
+    const chef = group.chef;
+    const order = group.order;
     if (!chef || !order) return { ok: false, error: "Order is missing chef or customer data" };
+
     if (chef.user_id !== context.userId) {
       // not the chef — allow admin via role check
       const { data: role } = await supabaseAdmin
