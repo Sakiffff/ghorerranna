@@ -502,9 +502,6 @@ function ChefOrderCard({
         <RiderSection group={group} chef={chef} reload={reload} />
       )}
 
-      {/* Touch reload to avoid unused-prop warnings when status is Placed */}
-      {false && (() => { void reload; return null; })()}
-
       {/* Cancellation notice (shown to the chef so they remember what was sent to customer) */}
       {group.status === "Cancelled" && (
         <div className="mt-3 rounded-xl bg-destructive/10 border border-destructive/30 p-3 text-xs">
