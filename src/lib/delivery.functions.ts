@@ -2,9 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { computeQuote, type Quote } from "./delivery-pricing";
+import { estimatePathaoFare } from "./pathao-fare";
 import { getRoute, haversineKm } from "./routing";
 import { coordsForArea } from "./zones";
+
+export type DeliveryQuote =
+  | { mode: "own"; fee: number; label: string; free: boolean; threshold?: number | null }
+  | { mode: "pathao"; fee: number; km: number; label: string; surgeLabel: string }
+  | { mode: "unavailable"; reason: string };
 
 export const quoteDelivery = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -16,35 +21,54 @@ export const quoteDelivery = createServerFn({ method: "POST" })
       orderValue: z.number().min(0).max(10_000_000).default(0),
     }).parse,
   )
-  .handler(async ({ data }): Promise<Quote> => {
+  .handler(async ({ data }): Promise<DeliveryQuote> => {
     const { data: chef } = await supabaseAdmin
       .from("chefs")
-      .select("lat, lng, area")
+      .select("lat, lng, area, delivery_mode, own_delivery_fee, own_free_delivery_above")
       .eq("id", data.chefId)
       .maybeSingle();
 
-    let chefLat = chef?.lat != null ? Number(chef.lat) : null;
-    let chefLng = chef?.lng != null ? Number(chef.lng) : null;
+    if (!chef) return { mode: "unavailable", reason: "Chef not found" };
 
-    // Fallback: derive coordinates from chef's area when lat/lng missing
-    if (chefLat == null || chefLng == null) {
-      const fallback = coordsForArea(chef?.area ?? null);
-      if (fallback) {
-        chefLat = fallback[0];
-        chefLng = fallback[1];
-      }
+    const mode = (chef.delivery_mode as "own" | "pathao" | null) ?? "pathao";
+
+    if (mode === "own") {
+      const fee = Math.max(0, Number(chef.own_delivery_fee ?? 0));
+      const threshold = chef.own_free_delivery_above ?? null;
+      const free = threshold != null && data.orderValue >= threshold;
+      return {
+        mode: "own",
+        fee: free ? 0 : fee,
+        label: free ? "Free delivery" : "set by chef",
+        free,
+        threshold,
+      };
     }
 
+    // Pathao: need chef coords
+    let chefLat = chef.lat != null ? Number(chef.lat) : null;
+    let chefLng = chef.lng != null ? Number(chef.lng) : null;
     if (chefLat == null || chefLng == null) {
-      // Truly unknown chef location → mark out of range so customer is warned.
-      return { expectedKm: 0, options: [], outOfRange: true };
+      const fb = coordsForArea(chef.area ?? null);
+      if (fb) {
+        chefLat = fb[0];
+        chefLng = fb[1];
+      }
+    }
+    if (chefLat == null || chefLng == null) {
+      return { mode: "unavailable", reason: "Chef location unknown" };
     }
 
     const from: [number, number] = [chefLat, chefLng];
     const to: [number, number] = [data.customerLat, data.customerLng];
-    const route = await getRoute(from, to);
-    // Prefer real OSRM road distance + duration over straight-line.
-    const km = route?.distanceKm ?? haversineKm(from, to) * 1.3; // 1.3 = road-vs-crow correction
-    const driveMin = route?.durationMin ?? null;
-    return computeQuote(km, data.orderValue, undefined, driveMin);
+    const route = await getRoute(from, to).catch(() => null);
+    const km = route?.distanceKm ?? haversineKm(from, to) * 1.3;
+    const est = estimatePathaoFare({ km });
+    return {
+      mode: "pathao",
+      fee: est.fee,
+      km,
+      label: "powered by Pathao",
+      surgeLabel: est.surgeLabel,
+    };
   });
