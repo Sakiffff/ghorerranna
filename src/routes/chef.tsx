@@ -656,38 +656,6 @@ function RiderSection({ group }: { group: DBOrderGroup }) {
   return null;
 }
 
-
-  return (
-    <div className="mt-3 rounded-xl border border-leaf/30 bg-leaf/5 p-3">
-      <div className="text-[10px] uppercase tracking-widest text-leaf font-bold">
-        {group.status === "On the way" || group.status === "Delivered" ? "Rider on the way" : "Rider assigned"}
-      </div>
-      <div className="flex items-center gap-2 mt-1">
-        <div className="w-9 h-9 rounded-full bg-leaf/15 grid place-items-center text-leaf font-bold text-sm shrink-0">
-          {rider.name?.charAt(0).toUpperCase() ?? "R"}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="font-display font-bold text-cocoa text-sm truncate">{rider.name}</div>
-          <a href={`tel:${rider.phone}`} className="text-[11px] text-leaf font-semibold flex items-center gap-1">
-            <Phone className="w-3 h-3" /> {rider.phone}
-          </a>
-        </div>
-        <div className="text-right">
-          <div className="text-[10px] text-muted-foreground">{rider.vehicle}</div>
-          <div className="text-[10px] flex items-center gap-0.5 text-cocoa font-semibold">
-            <Star className="w-2.5 h-2.5 fill-turmeric text-turmeric" />{Number(rider.rating ?? 5).toFixed(1)}
-          </div>
-        </div>
-      </div>
-      {group.status === "Cooking" && (
-        <div className="text-[11px] text-muted-foreground mt-1.5">
-          Waiting for rider to arrive and pick up the order.
-        </div>
-      )}
-    </div>
-  );
-}
-
 /* ----------------------------- Menu Tab ------------------------------ */
 
 function MenuTab({ chefId }: { chefId: string }) {
