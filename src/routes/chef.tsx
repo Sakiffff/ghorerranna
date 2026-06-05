@@ -144,7 +144,7 @@ function ChefDashboard({
   return (
     <div className="min-h-screen bg-cream">
       {tab === "home" && <HomeTab chef={chef} chefs={chefs} onSelectChef={setSelectedChefId} active={active} done={done} onGoOrders={() => switchTab("orders")} />}
-      {tab === "orders" && <OrdersTab active={active} done={done} chef={chef} />}
+      {tab === "orders" && <OrdersTab active={active} done={done} chef={chef} reload={onChange} />}
       {tab === "menu" && <MenuTab chefId={chef.id} />}
       {tab === "earnings" && <EarningsTab chef={chef} done={done} />}
       {tab === "profile" && <ProfileTab chef={chef} onChange={onChange} onSignOut={onSignOut} />}
@@ -327,10 +327,12 @@ function OrdersTab({
   active,
   done,
   chef,
+  reload,
 }: {
   active: { order: DBOrder; group: DBOrderGroup }[];
   done: { order: DBOrder; group: DBOrderGroup }[];
   chef: ChefRow;
+  reload: () => void;
 }) {
   const [view, setView] = useState<"active" | "done">("active");
   const list = view === "active" ? active : done;
@@ -339,6 +341,7 @@ function OrdersTab({
     try {
       const next = await advanceGroupStatus(groupId, current);
       if (next) toast.success(`Marked as ${next}`);
+      reload();
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -379,6 +382,7 @@ function OrdersTab({
                 chef={chef}
                 nextStatus={nextStatus}
                 onAdvance={() => handleAdvance(group.id, group.status)}
+                reload={reload}
               />
             );
           })
@@ -394,12 +398,14 @@ function ChefOrderCard({
   chef,
   nextStatus,
   onAdvance,
+  reload,
 }: {
   order: DBOrder;
   group: DBOrderGroup;
   chef: ChefRow;
   nextStatus: OrderStatus | undefined;
   onAdvance: () => void;
+  reload: () => void;
 }) {
   const [open, setOpen] = useState(true);
   const coords = useMemo(() => {
@@ -493,7 +499,7 @@ function ChefOrderCard({
 
       {/* Rider section (only relevant once cooking has started) */}
       {(group.status === "Cooking" || group.status === "On the way" || group.status === "Delivered") && (
-        <RiderSection group={group} chef={chef} />
+        <RiderSection group={group} chef={chef} reload={reload} />
       )}
 
       {/* Cancellation notice (shown to the chef so they remember what was sent to customer) */}
@@ -596,7 +602,7 @@ function CancelOrderButton({ groupId }: { groupId: string }) {
   );
 }
 
-function RiderSection({ group, chef }: { group: DBOrderGroup; chef: ChefRow }) {
+function RiderSection({ group, chef, reload }: { group: DBOrderGroup; chef: ChefRow; reload: () => void }) {
   const usesPathao = (chef.delivery_mode ?? "pathao") === "pathao";
   const pathaoUrl = "https://pathao.com/";
   const order = (group as DBOrderGroup & { order?: { location?: string; phone?: string | null; address_area?: string | null; address_road?: string | null; address_house?: string | null; address_landmark?: string | null } }).order;
@@ -619,6 +625,7 @@ function RiderSection({ group, chef }: { group: DBOrderGroup; chef: ChefRow }) {
       if (error) throw error;
       toast.success(usesPathao ? "Marked as out for delivery via Pathao" : "Marked as out for delivery");
       setShowPathaoModal(false);
+      reload();
     } catch (e) { toast.error((e as Error).message); }
   };
   const markDelivered = async () => {
@@ -629,8 +636,10 @@ function RiderSection({ group, chef }: { group: DBOrderGroup; chef: ChefRow }) {
         .eq("id", group.id);
       if (error) throw error;
       toast.success("Marked as delivered ✅");
+      reload();
     } catch (e) { toast.error((e as Error).message); }
   };
+
 
   const copyAddress = async () => {
     try {
