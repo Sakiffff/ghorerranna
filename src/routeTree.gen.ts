@@ -25,6 +25,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiPublicRCodeRouteImport } from './routes/api/public/r.$code'
+import { Route as ApiPublicPandagoCallbackRouteImport } from './routes/api/public/pandago/callback'
 import { Route as ApiPublicHooksMealRemindersRouteImport } from './routes/api/public/hooks/meal-reminders'
 
 const TermsRoute = TermsRouteImport.update({
@@ -107,6 +108,12 @@ const ApiPublicRCodeRoute = ApiPublicRCodeRouteImport.update({
   path: '/api/public/r/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPandagoCallbackRoute =
+  ApiPublicPandagoCallbackRouteImport.update({
+    id: '/api/public/pandago/callback',
+    path: '/api/public/pandago/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksMealRemindersRoute =
   ApiPublicHooksMealRemindersRouteImport.update({
     id: '/api/public/hooks/meal-reminders',
@@ -131,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
   '/api/public/hooks/meal-reminders': typeof ApiPublicHooksMealRemindersRoute
+  '/api/public/pandago/callback': typeof ApiPublicPandagoCallbackRoute
   '/api/public/r/$code': typeof ApiPublicRCodeRoute
 }
 export interface FileRoutesByTo {
@@ -150,6 +158,7 @@ export interface FileRoutesByTo {
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
   '/api/public/hooks/meal-reminders': typeof ApiPublicHooksMealRemindersRoute
+  '/api/public/pandago/callback': typeof ApiPublicPandagoCallbackRoute
   '/api/public/r/$code': typeof ApiPublicRCodeRoute
 }
 export interface FileRoutesById {
@@ -170,6 +179,7 @@ export interface FileRoutesById {
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
   '/api/public/hooks/meal-reminders': typeof ApiPublicHooksMealRemindersRoute
+  '/api/public/pandago/callback': typeof ApiPublicPandagoCallbackRoute
   '/api/public/r/$code': typeof ApiPublicRCodeRoute
 }
 export interface FileRouteTypes {
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/rider'
     | '/terms'
     | '/api/public/hooks/meal-reminders'
+    | '/api/public/pandago/callback'
     | '/api/public/r/$code'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/rider'
     | '/terms'
     | '/api/public/hooks/meal-reminders'
+    | '/api/public/pandago/callback'
     | '/api/public/r/$code'
   id:
     | '__root__'
@@ -229,6 +241,7 @@ export interface FileRouteTypes {
     | '/rider'
     | '/terms'
     | '/api/public/hooks/meal-reminders'
+    | '/api/public/pandago/callback'
     | '/api/public/r/$code'
   fileRoutesById: FileRoutesById
 }
@@ -249,6 +262,7 @@ export interface RootRouteChildren {
   RiderRoute: typeof RiderRoute
   TermsRoute: typeof TermsRoute
   ApiPublicHooksMealRemindersRoute: typeof ApiPublicHooksMealRemindersRoute
+  ApiPublicPandagoCallbackRoute: typeof ApiPublicPandagoCallbackRoute
   ApiPublicRCodeRoute: typeof ApiPublicRCodeRoute
 }
 
@@ -366,6 +380,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/pandago/callback': {
+      id: '/api/public/pandago/callback'
+      path: '/api/public/pandago/callback'
+      fullPath: '/api/public/pandago/callback'
+      preLoaderRoute: typeof ApiPublicPandagoCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/meal-reminders': {
       id: '/api/public/hooks/meal-reminders'
       path: '/api/public/hooks/meal-reminders'
@@ -393,18 +414,9 @@ const rootRouteChildren: RootRouteChildren = {
   RiderRoute: RiderRoute,
   TermsRoute: TermsRoute,
   ApiPublicHooksMealRemindersRoute: ApiPublicHooksMealRemindersRoute,
+  ApiPublicPandagoCallbackRoute: ApiPublicPandagoCallbackRoute,
   ApiPublicRCodeRoute: ApiPublicRCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -589,72 +589,89 @@ function CancelOrderButton({ groupId }: { groupId: string }) {
 }
 
 function RiderSection({ group }: { group: DBOrderGroup }) {
-  // Pathao deep link — opens the Pathao app (or store fallback) so the chef
-  // can book the delivery themselves. We can't auto-fill addresses (Pathao
-  // has no public deep-link spec), so we make the customer info easy to copy.
-  const pathaoUrl = "https://pathao.com/";
-  const customerAddr = (group as DBOrderGroup & { order?: { location?: string } }).order?.location ?? "";
-
-  const advanceToOnTheWay = async () => {
-    try {
-      const { error } = await supabase
-        .from("order_groups")
-        .update({ status: "On the way" as OrderStatus, picked_up_at: new Date().toISOString() })
-        .eq("id", group.id);
-      if (error) throw error;
-      toast.success("Marked as out for delivery via Pathao");
-    } catch (e) { toast.error((e as Error).message); }
+  const [busy, setBusy] = useState(false);
+  const g = group as DBOrderGroup & {
+    pandago_order_id?: string | null;
+    pandago_status?: string | null;
+    pandago_tracking_link?: string | null;
+    courier_name?: string | null;
+    courier_phone?: string | null;
   };
-  const markDelivered = async () => {
+  const dispatched = !!g.pandago_order_id;
+
+  const findRider = async () => {
+    setBusy(true);
     try {
-      const { error } = await supabase
-        .from("order_groups")
-        .update({ status: "Delivered" as OrderStatus, delivered_at: new Date().toISOString() })
-        .eq("id", group.id);
-      if (error) throw error;
-      toast.success("Marked as delivered ✅");
-    } catch (e) { toast.error((e as Error).message); }
+      const { dispatchPandagoOrderFn } = await import("@/lib/pandago.functions");
+      const r = await dispatchPandagoOrderFn({ data: { groupId: group.id } });
+      if (!r.ok) throw new Error(r.error ?? "Pandago dispatch failed");
+      toast.success(
+        r.courierName
+          ? `Courier ${r.courierName} assigned by Pandago`
+          : "Pandago is looking for a courier…",
+      );
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
   };
 
-  if (group.status === "Cooking") {
+  if (group.status === "Cooking" && !dispatched) {
     return (
       <div className="mt-3 rounded-xl border border-dashed border-border p-3 bg-cream/40 space-y-2">
-        <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Delivery via Pathao</div>
-        {customerAddr && (
-          <button
-            type="button"
-            onClick={() => { navigator.clipboard.writeText(customerAddr).then(() => toast.success("Address copied")); }}
-            className="w-full text-left text-[11px] bg-background border border-border rounded-lg px-2 py-1.5 hover:bg-cream"
-          >
-            <span className="font-bold text-cocoa">Customer address (tap to copy):</span>
-            <span className="block text-muted-foreground truncate">{customerAddr}</span>
-          </button>
-        )}
-        <a href={pathaoUrl} target="_blank" rel="noopener noreferrer" className="block">
-          <Button className="w-full bg-mango hover:bg-turmeric text-cocoa rounded-full">
-            Open Pathao to send food <Bike className="w-4 h-4 ml-2" />
-          </Button>
-        </a>
-        <Button onClick={advanceToOnTheWay} variant="outline" className="w-full rounded-full text-xs">
-          I've booked Pathao → mark as Out for delivery
+        <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+          Food ready? Get a Pandago courier
+        </div>
+        <Button
+          onClick={findRider}
+          disabled={busy}
+          className="w-full bg-leaf hover:bg-cocoa text-cream rounded-full"
+        >
+          {busy ? (
+            <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Finding rider…</>
+          ) : (
+            <>Find Rider (Pandago) <Bike className="w-4 h-4 ml-2" /></>
+          )}
         </Button>
       </div>
     );
   }
 
-  if (group.status === "On the way") {
+  if (dispatched) {
     return (
-      <div className="mt-3 rounded-xl border border-leaf/30 bg-leaf/5 p-3 space-y-2">
-        <div className="text-[10px] uppercase tracking-widest text-leaf font-bold">Out for delivery via Pathao</div>
-        <Button onClick={markDelivered} className="w-full bg-leaf hover:bg-cocoa text-cream rounded-full">
-          Mark as Delivered ✅
-        </Button>
+      <div className="mt-3 rounded-xl border border-leaf/30 bg-leaf/5 p-3 space-y-1.5">
+        <div className="text-[10px] uppercase tracking-widest text-leaf font-bold">
+          Pandago dispatch · {g.pandago_status ?? "pending"}
+        </div>
+        {g.courier_name && (
+          <div className="text-sm font-bold text-cocoa">{g.courier_name}</div>
+        )}
+        {g.courier_phone && (
+          <a
+            href={`tel:${g.courier_phone}`}
+            className="text-xs text-leaf inline-flex items-center gap-1.5"
+          >
+            <Phone className="w-3 h-3" /> {g.courier_phone}
+          </a>
+        )}
+        {g.pandago_tracking_link && (
+          <a
+            href={g.pandago_tracking_link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-[11px] text-muted-foreground underline mt-1"
+          >
+            Open Pandago tracking ↗
+          </a>
+        )}
       </div>
     );
   }
 
   return null;
 }
+
 
 /* ----------------------------- Menu Tab ------------------------------ */
 
