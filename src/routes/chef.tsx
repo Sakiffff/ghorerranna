@@ -915,7 +915,10 @@ function EditChefDialog({
   const [bkash, setBkash] = useState(chef.bkash_number);
   const [openTime, setOpenTime] = useState(chef.open_time ?? "");
   const [closeTime, setCloseTime] = useState(chef.close_time ?? "");
-  
+  const [deliveryMode, setDeliveryMode] = useState<"own" | "pathao">((chef.delivery_mode ?? "pathao") as "own" | "pathao");
+  const [ownFee, setOwnFee] = useState<string>(String(chef.own_delivery_fee ?? 0));
+  const [freeAbove, setFreeAbove] = useState<string>(chef.own_free_delivery_above != null ? String(chef.own_free_delivery_above) : "");
+
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState(chef.photo_url ?? "");
   const [pin, setPin] = useState<[number, number] | null>(
@@ -964,6 +967,8 @@ function EditChefDialog({
       if (photoFile) {
         photo_url = await uploadImage("chef-photos", userId, photoFile);
       }
+      const ownFeeNum = Math.max(0, Math.min(1000, parseInt(ownFee || "0", 10) || 0));
+      const freeAboveNum = freeAbove.trim() === "" ? null : Math.max(0, parseInt(freeAbove, 10) || 0);
       const { error } = await supabase.from("chefs").update({
         name: name.trim(),
         bio: bio.trim() || null,
@@ -975,6 +980,9 @@ function EditChefDialog({
         photo_url,
         lat: pin?.[0] ?? null,
         lng: pin?.[1] ?? null,
+        delivery_mode: deliveryMode,
+        own_delivery_fee: ownFeeNum,
+        own_free_delivery_above: freeAboveNum,
       }).eq("id", chef.id);
       if (error) throw error;
       toast.success("Kitchen updated");
