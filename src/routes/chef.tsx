@@ -602,7 +602,7 @@ function CancelOrderButton({ groupId }: { groupId: string }) {
   );
 }
 
-function RiderSection({ group, chef }: { group: DBOrderGroup; chef: ChefRow }) {
+function RiderSection({ group, chef, reload }: { group: DBOrderGroup; chef: ChefRow; reload: () => void }) {
   const usesPathao = (chef.delivery_mode ?? "pathao") === "pathao";
   const pathaoUrl = "https://pathao.com/";
   const order = (group as DBOrderGroup & { order?: { location?: string; phone?: string | null; address_area?: string | null; address_road?: string | null; address_house?: string | null; address_landmark?: string | null } }).order;
@@ -625,6 +625,7 @@ function RiderSection({ group, chef }: { group: DBOrderGroup; chef: ChefRow }) {
       if (error) throw error;
       toast.success(usesPathao ? "Marked as out for delivery via Pathao" : "Marked as out for delivery");
       setShowPathaoModal(false);
+      reload();
     } catch (e) { toast.error((e as Error).message); }
   };
   const markDelivered = async () => {
@@ -635,8 +636,10 @@ function RiderSection({ group, chef }: { group: DBOrderGroup; chef: ChefRow }) {
         .eq("id", group.id);
       if (error) throw error;
       toast.success("Marked as delivered ✅");
+      reload();
     } catch (e) { toast.error((e as Error).message); }
   };
+
 
   const copyAddress = async () => {
     try {
