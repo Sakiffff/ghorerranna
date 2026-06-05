@@ -382,6 +382,7 @@ function OrdersTab({
                 chef={chef}
                 nextStatus={nextStatus}
                 onAdvance={() => handleAdvance(group.id, group.status)}
+                reload={reload}
               />
             );
           })
