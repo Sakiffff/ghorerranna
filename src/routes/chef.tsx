@@ -143,7 +143,7 @@ function ChefDashboard({
   return (
     <div className="min-h-screen bg-cream">
       {tab === "home" && <HomeTab chef={chef} chefs={chefs} onSelectChef={setSelectedChefId} active={active} done={done} onGoOrders={() => switchTab("orders")} />}
-      {tab === "orders" && <OrdersTab active={active} done={done} />}
+      {tab === "orders" && <OrdersTab active={active} done={done} chef={chef} />}
       {tab === "menu" && <MenuTab chefId={chef.id} />}
       {tab === "earnings" && <EarningsTab chef={chef} done={done} />}
       {tab === "profile" && <ProfileTab chef={chef} onChange={onChange} onSignOut={onSignOut} />}
@@ -325,9 +325,11 @@ function Stat({ label, value, icon }: { label: string; value: string; icon: Reac
 function OrdersTab({
   active,
   done,
+  chef,
 }: {
   active: { order: DBOrder; group: DBOrderGroup }[];
   done: { order: DBOrder; group: DBOrderGroup }[];
+  chef: ChefRow;
 }) {
   const [view, setView] = useState<"active" | "done">("active");
   const list = view === "active" ? active : done;
@@ -373,6 +375,7 @@ function OrdersTab({
                 key={group.id}
                 order={order}
                 group={group}
+                chef={chef}
                 nextStatus={nextStatus}
                 onAdvance={() => handleAdvance(group.id, group.status)}
               />
@@ -387,11 +390,13 @@ function OrdersTab({
 function ChefOrderCard({
   order,
   group,
+  chef,
   nextStatus,
   onAdvance,
 }: {
   order: DBOrder;
   group: DBOrderGroup;
+  chef: ChefRow;
   nextStatus: OrderStatus | undefined;
   onAdvance: () => void;
 }) {
@@ -485,7 +490,7 @@ function ChefOrderCard({
 
       {/* Rider section (only relevant once cooking has started) */}
       {(group.status === "Cooking" || group.status === "On the way" || group.status === "Delivered") && (
-        <RiderSection group={group} />
+        <RiderSection group={group} chef={chef} />
       )}
 
       {/* Cancellation notice (shown to the chef so they remember what was sent to customer) */}
