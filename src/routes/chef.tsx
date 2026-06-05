@@ -499,8 +499,11 @@ function ChefOrderCard({
 
       {/* Rider section (only relevant once cooking has started) */}
       {(group.status === "Cooking" || group.status === "On the way" || group.status === "Delivered") && (
-        <RiderSection group={group} chef={chef} />
+        <RiderSection group={group} chef={chef} reload={reload} />
       )}
+
+      {/* Touch reload to avoid unused-prop warnings when status is Placed */}
+      {false && (() => { void reload; return null; })()}
 
       {/* Cancellation notice (shown to the chef so they remember what was sent to customer) */}
       {group.status === "Cancelled" && (
