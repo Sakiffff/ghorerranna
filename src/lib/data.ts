@@ -388,22 +388,6 @@ export async function broadcastJobToRiders(_groupId: string, _round = 1): Promis
   // is booked manually by the chef. Notifying riders is a no-op.
   return;
 }
-      .from("order_groups")
-      .select("id, rider_id, status, offer_round")
-      .eq("id", groupId)
-      .maybeSingle();
-    if (!still || still.rider_id || still.status !== "Cooking") return;
-    if (round < 3) {
-      await broadcastJobToRiders(groupId, round + 1);
-    } else {
-      // Final fallback: open to anyone, flag for admin
-      await supabase
-        .from("order_groups")
-        .update({ offered_to: [], offer_round: 99, offer_expires_at: null })
-        .eq("id", groupId);
-    }
-  }, OFFER_WINDOW_SECONDS * 1000 + 500);
-}
 
 
 // ---- Favorites ----
