@@ -398,12 +398,14 @@ function ChefOrderCard({
   chef,
   nextStatus,
   onAdvance,
+  reload,
 }: {
   order: DBOrder;
   group: DBOrderGroup;
   chef: ChefRow;
   nextStatus: OrderStatus | undefined;
   onAdvance: () => void;
+  reload: () => void;
 }) {
   const [open, setOpen] = useState(true);
   const coords = useMemo(() => {
