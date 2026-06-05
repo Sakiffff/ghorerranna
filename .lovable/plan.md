@@ -1,101 +1,56 @@
-# Simplify Payments to Manual bKash MVP
+# Pivot to Pathao-Only Delivery
 
-## Goal
-Rip out SSLCommerz + ledger system. Replace with a manual bKash flow where customers pay to a single platform bKash number, submit a TrxID, and admin verifies + tracks earnings/payouts manually.
+You're removing the in-house rider system entirely and switching to Pathao Instant Delivery. This is a big change — here's the plan before I touch anything.
 
-## What gets removed
+## What gets removed (everywhere)
 
-**Code (delete):**
-- `src/lib/sslcz.functions.ts`
-- `src/lib/sslcz.server.ts`
-- `src/routes/api/public/sslcz/success.ts`
-- `src/routes/api/public/sslcz/fail.ts`
-- `src/routes/api/public/sslcz/cancel.ts`
-- `src/routes/api/public/sslcz/ipn.ts`
-- `src/hooks/use-wallet-ledger.ts`
-- `src/components/admin-finance.tsx` (replaced by new simpler version)
+**Landing / pre-signup page (`src/routes/index.tsx`)**
+- "Become a Ghorer Rider" card → replaced with **"Order from Ghorer Ranna"** card, tag **"FOR USERS"**, CTA to sign up / browse chefs.
+- "Hot delivery" copy → "Reliable Pathao app is used to fulfill deliveries fast."
+- "Enjoy" step → swap bike/rider icon for a food/utensils icon, copy becomes about Ghorer Ranna chefs (e.g. "Enjoy food cooked by Ghorer Ranna home chefs — rate them and reorder anytime").
+- Footer "Become a rider" links removed (both Company and Join Us footers).
 
-**Secrets (keep but unused):** `SSLCZ_STORE_ID`, `SSLCZ_STORE_PASSWORD` — leave in place; harmless.
+**Account sheet (`account-sheet.tsx` / `account-panel.tsx`)**
+- Remove "Rider dashboard" tile entirely.
 
-**DB (drop):**
-- `wallets`, `wallet_ledger` tables + related triggers/functions (`wallet_balance`, ledger auto-post triggers)
-- `pending_orders`, `payments` tables (SSLCommerz-specific)
-- `admin_finance_config` (keep if you still want admin-editable commission %; otherwise drop)
+**Admin (`src/routes/admin.tsx` + related)**
+- Remove "Riders" and "Shifts" tabs and all rider-related cards (live rider map, rider payouts, rider shifts, rider verification, rider doc expiry, demand heatmap if rider-only).
 
-**Kept as-is:** `chef_payouts`, `chef_payout_requests`, `rider_payouts` — these already model manual bKash payouts.
+**Rider role**
+- Delete `/rider` route and all rider-only components from nav (`rider-tab-bar`, etc.).
+- Existing users with rider role: strip the rider role (one-off migration), they become normal customers. Chef role untouched.
 
-## What gets added
+## Checkout (`src/routes/checkout.tsx` + `delivery-quote.tsx`)
+- Replace 3-option Walker/Cyclist/Scooter selector with a **single** "Delivery powered by Pathao" line: distance (km) + auto-computed Pathao fare + ETA. No selection UI.
+- New pricing util: Pathao Instant fare table (base + per-km, configurable). Distance from existing OSRM route. Label: "Delivery charges powered by Pathao".
 
-**DB — new fields on `orders`:**
-- `payment_status` text default `'pending'` (`pending` | `paid` | `rejected`)
-- `bkash_sender_number` text
-- `bkash_trx_id` text
-- `payment_submitted_at` timestamptz
-- `payment_verified_at` timestamptz
-- `payment_verified_by` uuid
-- `chef_earning` integer (admin sets per order)
-- `rider_earning` integer (admin sets per order)
-- `platform_profit` integer generated/computed = total − chef_earning − rider_earning
+## Chef order flow (`order-tracking.tsx`, `orders.functions.ts`, status enum)
+- New status sequence: `placed → accepted → cooking → ready_for_pathao → out_for_delivery → delivered`.
+- Replace "Find rider" button with **"Open Pathao to send food"** — deep-links to Pathao app (`pathao://` / web fallback) with chef pickup address + customer drop address + distance prefilled where the Pathao URL scheme allows; chef taps "Find" inside Pathao.
+- After chef books in Pathao, they tap **"I've booked Pathao"** on our app → status becomes `out_for_delivery`.
+- When chef taps **"Delivered"**, status becomes `delivered`. (Pathao has no public webhook for consumer Instant Delivery, so chef confirms — I'll note this clearly.)
+- Remove rider notifications, rider assignment, OTP/delivery code entirely.
 
-**DB — single config row:**
-- `platform_bkash_number` text on `admin_finance_config` (or new `platform_settings` table) — the number customers send money to.
+## Customer order view
+- Remove delivery code display.
+- "Out for delivery via Pathao" status with chef's Pathao tracking note (optional text field).
+- On `delivered`, show **Reorder** CTA exactly like existing delivered-order UI.
 
-## New customer flow (checkout)
+## Database migration
+- Strip `rider` role from `user_roles` for everyone.
+- Drop rider-specific tables? **I'll keep them** (riders, rider_shifts, etc.) and just stop reading/writing — safer rollback. Confirm if you want them dropped.
+- Remove order columns: `rider_id` references stop being written; `delivery_code` no longer shown (column kept for old orders).
+- Order status enum: add `ready_for_pathao`, keep old values for historical orders.
 
-1. Customer reviews cart on `/checkout`.
-2. Single payment card shows: **"Send ৳X to bKash: 01XXXXXXXXX (Send Money)"** with copy-button + "How to pay" expander.
-3. Two inputs: **bKash number you sent from** + **Transaction ID (TrxID)**.
-4. Tap **"I've Paid — Submit Order"** → creates order with `payment_status='pending'` and stores TrxID. Shows "Awaiting verification" screen.
-5. Customer sees pending status in `/orders` until admin verifies.
+## Technical notes
 
-No SSLCommerz redirect, no gateway page, no IPN.
+- **Pathao integration**: Pathao Instant Delivery does **not** have a public consumer API or webhook. The realistic integration is a **deep link** that opens the Pathao app/website prefilled with addresses; the chef completes booking inside Pathao. Auto-detecting "delivered" from Pathao isn't possible without their Merchant API (B2B contract). For now: chef manually taps "Delivered" once Pathao confirms drop-off. If you have a Pathao Merchant API account, share creds and I'll wire the real API.
+- **Fare estimate**: I'll use a public Pathao Instant fare formula (base ~৳60, ~৳12/km — adjust to current rates). The estimate is shown as "powered by Pathao" and is for display only; the actual fare is charged inside Pathao app at booking.
+- Files touched (high level): `src/routes/{index,checkout,admin,rider,account}.tsx`, `src/components/{account-sheet,account-panel,order-tracking,delivery-quote,rider-*,live-rider-map*}.tsx`, `src/lib/{delivery-pricing,delivery.functions,notify.functions,orders.functions}.ts`, `src/components/global-tab-bar.tsx`, plus a migration to strip rider roles and add the new status.
 
-## New admin dashboard (`/admin` Finance tab)
+## Open questions before I build
 
-Replace `admin-finance.tsx` with three sections:
-
-1. **Settings card** — edit platform bKash number + commission % (optional reference for manual earning split).
-2. **Pending payments table** — orders with `payment_status='pending'`. Columns: Order ID, Customer, Amount, TrxID, Sender #, Submitted at. Actions: **Mark Paid** / **Reject**. Marking Paid notifies chef and unlocks order for cooking.
-3. **Earnings & weekly settlement**:
-   - Per-chef summary: orders this week, total order value, chef earning total, paid/unpaid.
-   - Per-rider summary: deliveries this week, rider earning total, paid/unpaid.
-   - Platform profit total for the week.
-   - Per-order row: editable chef earning + rider earning (admin sets), Save button.
-   - "Mark weekly payout paid" button per chef/rider → inserts into existing `chef_payouts` / `rider_payouts` with bKash TrxID.
-
-Status badges: green `Paid`, yellow `Pending`, red `Rejected`.
-
-## Chef & Rider wallet UIs
-
-Simplify `chef-wallet.tsx` and `rider-wallet.tsx`:
-- Show **This week earnings** (sum of `chef_earning`/`rider_earning` for their delivered+paid orders this week)
-- Show **Lifetime earned** and **Total paid out** (from `chef_payouts`/`rider_payouts`)
-- Show **Pending payout = earned − paid out**
-- Recent activity: list of orders with earning amount + payout status
-
-No ledger, no live balance computation.
-
-## Order lifecycle changes
-- Order created → `payment_status='pending'`, group status `Placed` but **chef cannot accept** until admin marks Paid.
-- Admin marks Paid → group status stays `Placed`, chef gets push notification "New order received".
-- Chef rejects/admin rejects payment → order auto-cancels.
-
-## Files touched
-
-**Delete:** 6 SSLCommerz files, `use-wallet-ledger.ts`, `admin-finance.tsx`.
-
-**New:**
-- `src/components/admin-finance-mvp.tsx` (settings + pending payments + earnings)
-- `src/components/admin-pending-payments.tsx`
-- `src/components/admin-earnings-settlement.tsx`
-- migration: drop ledger/SSLCommerz tables, add columns to `orders`, add `platform_bkash_number`
-
-**Edited:**
-- `src/routes/checkout.tsx` — replace bKash gateway button with manual TrxID submission form
-- `src/routes/orders.tsx` — show "Awaiting verification" for pending orders
-- `src/routes/admin.tsx` — swap finance tab to new component
-- `src/components/chef-wallet.tsx`, `src/components/rider-wallet.tsx` — simplified earnings view
-- `src/integrations/supabase/types.ts` (auto-regenerated)
-
-## Confirmation needed before I start
-This permanently drops `wallets`, `wallet_ledger`, `pending_orders`, `payments` tables and any data in them (currently mostly test data). Confirm OK to proceed.
+1. **Pathao Merchant API access?** If yes, real booking + status sync. If no, deep-link + manual chef confirmation (default).
+2. **Drop rider tables** or keep them dormant? (Default: keep.)
+3. **Existing "in flight" orders** that already have an assigned rider — let them finish on the old flow, or force-migrate to manual? (Default: let them finish.)
+4. **Fare formula** — do you have Pathao Instant's current rates, or should I use a sensible default (base ৳60 + ৳12/km) and make it editable from admin?

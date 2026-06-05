@@ -212,20 +212,7 @@ export function LiveTrackingSheet({
             })}
           </div>
 
-          {/* OTP for delivery */}
-          {phase === "to-customer" && group.delivery_otp && (
-            <div className="rounded-2xl bg-gradient-to-br from-mango to-turmeric p-4 mb-3">
-              <div className="text-[10px] uppercase tracking-widest font-bold text-cocoa flex items-center gap-1.5">
-                <KeyRound className="w-3.5 h-3.5" /> Show this code to your rider
-              </div>
-              <div className="font-display font-black text-cocoa text-4xl tracking-[0.4em] mt-1">
-                {group.delivery_otp}
-              </div>
-              <div className="text-[11px] text-cocoa/80 mt-1">
-                The rider needs this 4-digit code before handing over the food.
-              </div>
-            </div>
-          )}
+          {/* Delivery OTP removed — Pathao now handles drop-off confirmation */}
 
           {/* Rider card */}
           {group.rider && phase !== "done" && (

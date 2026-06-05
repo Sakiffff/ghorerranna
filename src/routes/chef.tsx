@@ -589,95 +589,72 @@ function CancelOrderButton({ groupId }: { groupId: string }) {
 }
 
 function RiderSection({ group }: { group: DBOrderGroup }) {
-  const storageKey = `gr:findRiders:${group.id}`;
-  const [busy, setBusy] = useState(false);
-  const [searchingSince, setSearchingSince] = useState<number | null>(() => {
-    if (typeof window === "undefined") return null;
-    const v = window.localStorage.getItem(storageKey);
-    const n = v ? Number(v) : 0;
-    return Number.isFinite(n) && n > 0 ? n : null;
-  });
-  const [, force] = useState(0);
-  const rider = group.rider;
+  // Pathao deep link — opens the Pathao app (or store fallback) so the chef
+  // can book the delivery themselves. We can't auto-fill addresses (Pathao
+  // has no public deep-link spec), so we make the customer info easy to copy.
+  const pathaoUrl = "https://pathao.com/";
+  const customerAddr = (group as DBOrderGroup & { order?: { location?: string } }).order?.location ?? "";
 
-  // Tick every second while searching, so the "give up" message appears.
-  useEffect(() => {
-    if (searchingSince == null) return;
-    const t = setInterval(() => force((n) => n + 1), 1000);
-    return () => clearInterval(t);
-  }, [searchingSince]);
-
-  // Stop searching once a rider is assigned.
-  useEffect(() => {
-    if (rider) {
-      setSearchingSince(null);
-      if (typeof window !== "undefined") window.localStorage.removeItem(storageKey);
-    }
-  }, [rider, storageKey]);
-
-  const GIVE_UP_MS = 90_000; // 90s
-  const elapsed = searchingSince ? Date.now() - searchingSince : 0;
-  const gaveUp = searchingSince != null && elapsed >= GIVE_UP_MS;
-  const searching = searchingSince != null && !gaveUp;
-
-  // Clear persisted timestamp once we've given up so the button comes back next mount.
-  useEffect(() => {
-    if (gaveUp && typeof window !== "undefined") {
-      window.localStorage.removeItem(storageKey);
-    }
-  }, [gaveUp, storageKey]);
-
-  const findRiders = async () => {
-    setBusy(true);
+  const advanceToOnTheWay = async () => {
     try {
-      await broadcastJobToRiders(group.id, 1);
-      const now = Date.now();
-      setSearchingSince(now);
-      if (typeof window !== "undefined") window.localStorage.setItem(storageKey, String(now));
-      toast.success("Looking for nearby riders…");
-    } catch (e) {
-      toast.error((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
+      const { error } = await supabase
+        .from("order_groups")
+        .update({ status: "On the way" as OrderStatus, picked_up_at: new Date().toISOString() })
+        .eq("id", group.id);
+      if (error) throw error;
+      toast.success("Marked as out for delivery via Pathao");
+    } catch (e) { toast.error((e as Error).message); }
+  };
+  const markDelivered = async () => {
+    try {
+      const { error } = await supabase
+        .from("order_groups")
+        .update({ status: "Delivered" as OrderStatus, delivered_at: new Date().toISOString() })
+        .eq("id", group.id);
+      if (error) throw error;
+      toast.success("Marked as delivered ✅");
+    } catch (e) { toast.error((e as Error).message); }
   };
 
-
-  if (!rider) {
+  if (group.status === "Cooking") {
     return (
-      <div className="mt-3 rounded-xl border border-dashed border-border p-3 bg-cream/40">
-        <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Delivery</div>
-        <div className="text-xs text-cocoa font-semibold mt-0.5">No rider assigned yet</div>
-        {searching ? (
-          <div className="w-full mt-2 rounded-full bg-mango/20 border border-mango/40 text-cocoa font-semibold text-sm py-2.5 flex items-center justify-center gap-2">
-            <Loader2 className="w-4 h-4 animate-spin text-cocoa" />
-            <span>Finding riders…</span>
-          </div>
-        ) : (
-          <Button onClick={findRiders} disabled={busy} className="w-full mt-2 bg-mango hover:bg-turmeric text-cocoa rounded-full">
-            {busy ? (
-              <span className="inline-flex items-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin" /> Notifying riders…
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-2">
-                Find riders <Bike className="w-4 h-4" />
-              </span>
-            )}
+      <div className="mt-3 rounded-xl border border-dashed border-border p-3 bg-cream/40 space-y-2">
+        <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Delivery via Pathao</div>
+        {customerAddr && (
+          <button
+            type="button"
+            onClick={() => { navigator.clipboard.writeText(customerAddr).then(() => toast.success("Address copied")); }}
+            className="w-full text-left text-[11px] bg-background border border-border rounded-lg px-2 py-1.5 hover:bg-cream"
+          >
+            <span className="font-bold text-cocoa">Customer address (tap to copy):</span>
+            <span className="block text-muted-foreground truncate">{customerAddr}</span>
+          </button>
+        )}
+        <a href={pathaoUrl} target="_blank" rel="noopener noreferrer" className="block">
+          <Button className="w-full bg-mango hover:bg-turmeric text-cocoa rounded-full">
+            Open Pathao to send food <Bike className="w-4 h-4 ml-2" />
           </Button>
-        )}
-        {gaveUp ? (
-          <div className="mt-2 rounded-lg bg-destructive/10 border border-destructive/30 px-3 py-2 text-[11px] text-destructive font-semibold text-center">
-            No riders available right now — try again in a few minutes.
-          </div>
-        ) : (
-          <div className="text-[10px] text-muted-foreground text-center mt-1.5">
-            {searching ? "Pinging nearby online riders…" : "Nearby online riders will be notified instantly."}
-          </div>
-        )}
+        </a>
+        <Button onClick={advanceToOnTheWay} variant="outline" className="w-full rounded-full text-xs">
+          I've booked Pathao → mark as Out for delivery
+        </Button>
       </div>
     );
   }
+
+  if (group.status === "On the way") {
+    return (
+      <div className="mt-3 rounded-xl border border-leaf/30 bg-leaf/5 p-3 space-y-2">
+        <div className="text-[10px] uppercase tracking-widest text-leaf font-bold">Out for delivery via Pathao</div>
+        <Button onClick={markDelivered} className="w-full bg-leaf hover:bg-cocoa text-cream rounded-full">
+          Mark as Delivered ✅
+        </Button>
+      </div>
+    );
+  }
+
+  return null;
+}
 
 
   return (
