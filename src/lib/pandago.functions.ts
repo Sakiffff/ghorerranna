@@ -204,7 +204,7 @@ export const dispatchPandagoOrderFn = createServerFn({ method: "POST" })
       };
       if (local && local !== group.status) patch.status = local;
 
-      await supabaseAdmin.from("order_groups").update(patch).eq("id", group.id);
+      await supabaseAdmin.from("order_groups").update(patch as never).eq("id", group.id);
 
       return {
         ok: true,
@@ -261,7 +261,7 @@ export const getPandagoTrackingFn = createServerFn({ method: "POST" })
       if (local === "On the way") patch.picked_up_at = new Date().toISOString();
       if (local === "Delivered") patch.delivered_at = new Date().toISOString();
     }
-    await supabaseAdmin.from("order_groups").update(patch).eq("id", group.id);
+    await supabaseAdmin.from("order_groups").update(patch as never).eq("id", group.id);
 
     return {
       lat: coords?.latitude ?? null,

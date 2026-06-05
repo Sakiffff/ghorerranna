@@ -67,7 +67,7 @@ export const Route = createFileRoute("/api/public/pandago/callback")({
           if (local === "Delivered") patch.delivered_at = new Date().toISOString();
         }
 
-        const query = supabaseAdmin.from("order_groups").update(patch);
+        const query = supabaseAdmin.from("order_groups").update(patch as never);
         const { error } = await (clientOrderId
           ? query.eq("id", clientOrderId)
           : query.eq("pandago_order_id", pandagoOrderId));
