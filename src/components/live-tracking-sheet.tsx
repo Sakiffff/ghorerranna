@@ -74,12 +74,13 @@ export function LiveTrackingSheet({
     if (!open || !group.rider_id) return;
     const tick = async () => {
       const { data } = await supabase
-        .from("riders")
+        .from("assigned_rider_public" as never)
         .select("current_lat, current_lng")
         .eq("id", group.rider_id!)
         .maybeSingle();
-      if (data?.current_lat != null && data?.current_lng != null) {
-        setRiderPos([Number(data.current_lat), Number(data.current_lng)]);
+      const row = data as { current_lat?: number | null; current_lng?: number | null } | null;
+      if (row?.current_lat != null && row?.current_lng != null) {
+        setRiderPos([Number(row.current_lat), Number(row.current_lng)]);
       }
     };
     tick();

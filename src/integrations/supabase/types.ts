@@ -741,6 +741,13 @@ export type Database = {
             foreignKeyName: "order_groups_rider_id_fkey"
             columns: ["rider_id"]
             isOneToOne: false
+            referencedRelation: "assigned_rider_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_groups_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
             referencedRelation: "riders"
             referencedColumns: ["id"]
           },
@@ -1261,7 +1268,57 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      assigned_rider_public: {
+        Row: {
+          bike_type: string | null
+          current_lat: number | null
+          current_lng: number | null
+          deliveries_done: number | null
+          id: string | null
+          is_online: boolean | null
+          name: string | null
+          phone: string | null
+          photo_url: string | null
+          rating: number | null
+          tier: string | null
+          user_id: string | null
+          vehicle: string | null
+          zone: string | null
+        }
+        Insert: {
+          bike_type?: string | null
+          current_lat?: number | null
+          current_lng?: number | null
+          deliveries_done?: number | null
+          id?: string | null
+          is_online?: boolean | null
+          name?: string | null
+          phone?: string | null
+          photo_url?: string | null
+          rating?: number | null
+          tier?: string | null
+          user_id?: string | null
+          vehicle?: string | null
+          zone?: string | null
+        }
+        Update: {
+          bike_type?: string | null
+          current_lat?: number | null
+          current_lng?: number | null
+          deliveries_done?: number | null
+          id?: string | null
+          is_online?: boolean | null
+          name?: string | null
+          phone?: string | null
+          photo_url?: string | null
+          rating?: number | null
+          tier?: string | null
+          user_id?: string | null
+          vehicle?: string | null
+          zone?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       admin_delete_user: { Args: { _user_id: string }; Returns: undefined }
