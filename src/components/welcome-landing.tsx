@@ -1,5 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { getPublicChefCount } from "@/lib/public-stats.functions";
 import { Button } from "@/components/ui/button";
 import {
   ArrowRight,
