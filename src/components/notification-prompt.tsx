@@ -482,13 +482,13 @@ export function NotificationPrompt() {
                     ].map((b) => (
                       <li
                         key={b.title}
-                        className="flex items-start gap-3 bg-white/60 border border-border rounded-2xl px-3 py-2.5"
+                        className="flex items-start gap-3 bg-white/70 ring-1 ring-black/[0.04] rounded-2xl px-3 py-2.5"
                       >
-                        <span className="shrink-0 mt-0.5 w-8 h-8 rounded-xl bg-primary/10 text-primary grid place-items-center">
+                        <span className="shrink-0 mt-0.5 w-8 h-8 rounded-xl bg-gradient-to-br from-primary/15 to-mango/15 text-primary grid place-items-center ring-1 ring-primary/10">
                           {b.icon}
                         </span>
                         <div className="min-w-0">
-                          <p className="text-[13px] font-bold text-cocoa leading-tight">
+                          <p className="text-[13px] font-semibold text-cocoa leading-tight">
                             {b.title}
                           </p>
                           <p className="text-[11px] text-muted-foreground leading-snug">{b.body}</p>
@@ -502,25 +502,25 @@ export function NotificationPrompt() {
                   <button
                     onClick={allow}
                     disabled={busy}
-                    className="relative w-full h-13 py-3.5 rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-primary-foreground font-bold text-sm shadow-lg shadow-primary/40 hover:shadow-primary/50 hover:brightness-110 active:scale-[0.98] transition disabled:opacity-60 flex items-center justify-center gap-2"
+                    className="relative w-full h-12 rounded-2xl bg-gradient-to-b from-primary to-[hsl(var(--primary)/0.88)] text-primary-foreground font-semibold text-[15px] tracking-tight shadow-[0_8px_24px_-6px_hsl(var(--primary)/0.55),inset_0_1px_0_rgba(255,255,255,0.25)] hover:brightness-[1.04] active:scale-[0.985] transition disabled:opacity-60 flex items-center justify-center gap-2"
                   >
-                    <Zap className="w-4 h-4 fill-current" />
                     {busy
                       ? "Just a sec…"
                       : permission === "denied"
                         ? "Show me how"
-                        : "Yes, notify me — it's free"}
+                        : "Turn on notifications"}
                   </button>
                   <button
                     onClick={dismiss}
-                    className="w-full h-10 rounded-2xl text-xs font-medium text-cocoa/50 hover:bg-black/5 transition"
+                    className="w-full h-11 rounded-2xl text-[13px] font-medium text-cocoa/55 hover:text-cocoa hover:bg-black/[0.04] transition"
                   >
                     Maybe later
                   </button>
-                  <p className="text-center text-[10px] text-muted-foreground/80 px-4 mt-1">
+                  <p className="text-center text-[10px] text-muted-foreground/70 px-4 mt-1">
                     🔒 One tap to enable · Turn off anytime · No spam, ever
                   </p>
                 </div>
+
               </>
             )}
           </div>
