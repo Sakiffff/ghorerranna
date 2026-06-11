@@ -9,7 +9,7 @@ import {
   Bike,
   Utensils,
   Sparkles,
-  ShieldCheck,
+  
   Clock,
   Heart,
   Star,
