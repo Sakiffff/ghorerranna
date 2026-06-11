@@ -46,6 +46,39 @@ const FOOD_STRIP = [
   { src: cuisineMishti, name: "Roshogolla" },
 ];
 
+const TAGLINES = [
+  "FIND LOCAL CHEFS",
+  "ORDER HEALTHY",
+  "TASTE LIKE HOME",
+  "FRESH, NEVER FROZEN",
+  "DELIVERED WITH LOVE",
+  "REAL BANGLA RECIPES",
+];
+
+function RotatingTagline() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((p) => (p + 1) % TAGLINES.length), 2200);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <span className="relative inline-flex h-4 overflow-hidden align-middle" style={{ minWidth: "11.5ch" }}>
+      {TAGLINES.map((t, idx) => (
+        <span
+          key={t}
+          className="absolute inset-0 flex items-center font-mono font-semibold uppercase tracking-[0.14em] text-[11px] sm:text-[12px] text-cocoa transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{
+            transform: `translateY(${(idx - i) * 100}%)`,
+            opacity: idx === i ? 1 : 0,
+          }}
+        >
+          {t}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function WelcomeLanding() {
   const [scrollY, setScrollY] = useState(0);
   useEffect(() => {
