@@ -863,7 +863,7 @@ function Nav({
               }`}
               translate="no"
             >
-              <div className="wordmark-en font-display font-black text-sm sm:text-xl text-cocoa whitespace-nowrap">Ghorer Ranna</div>
+              <div className="wordmark-en font-display font-black text-sm sm:text-xl text-cocoa whitespace-nowrap">GhorerRanna</div>
               <div className="wordmark-bn text-[9px] sm:text-[10px] tracking-widest text-muted-foreground uppercase">ঘরের রান্না</div>
             </div>
           </Link>
@@ -1296,7 +1296,7 @@ function ProfileMenu({
               <MenuRow
                 icon={<ChefHat className="w-4 h-4" />}
                 label="Become a Home Chef"
-                sub="List your kitchen on Ghorer Ranna"
+                sub="List your kitchen on GhorerRanna"
                 onClick={() => {
                   setOpen(false);
                   setTimeout(() => setChefSignupOpen(true), 50);
@@ -1485,7 +1485,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
             Maa-er hate'r <em className="text-leaf">ranna</em>, ekhon <span className="inline-block bg-mango text-cocoa rounded-xl px-3 py-0.5 not-italic">door-step e.</span>
           </h1>
           <p className="mt-5 sm:mt-6 text-base sm:text-lg text-muted-foreground max-w-md mx-auto md:mx-0">
-            Real home-cooked Bangladeshi food from talented home chefs across Dhaka. No restaurants. No shortcuts. Just <em>ghorer khabar</em>.
+            Real home-cooked food from talented local chefs across Dhaka. No restaurants. Just GhorerRanna.
           </p>
           <div className="mt-6 sm:mt-8 flex flex-wrap justify-center md:justify-start gap-3">
             <button onClick={onOrder} className="bg-cocoa text-cream font-bold px-6 sm:px-7 py-3.5 sm:py-4 rounded-full text-sm sm:text-base shadow-lg shadow-cocoa/20 hover:scale-105 transition">
@@ -1493,7 +1493,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
             </button>
             <ChefSignupDialog>
               <button className="bg-cream border-2 border-cocoa text-cocoa font-bold px-6 sm:px-7 py-3.5 sm:py-4 rounded-full text-sm sm:text-base hover:bg-mango transition">
-                I cook at home 👩‍🍳
+                I cook at home&nbsp;
               </button>
             </ChefSignupDialog>
           </div>
