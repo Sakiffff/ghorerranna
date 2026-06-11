@@ -294,7 +294,7 @@ export function WelcomeLanding() {
 
               {/* Tiny floating badge */}
               <div className="absolute -top-3 -right-2 sm:-right-4 bg-cocoa text-cream text-[10px] font-black px-3 py-1.5 rounded-full shadow-lg rotate-3 flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-mango" /> Made with love
+                <Sparkles className="w-3 h-3 text-mango" /> Made simple for everybdoy
               </div>
             </div>
           </div>
