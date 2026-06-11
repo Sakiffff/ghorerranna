@@ -2849,7 +2849,7 @@ function CheckoutDialog({
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <div>
                     <div className="text-xs text-muted-foreground">Send payment to</div>
-                    <div className="font-display font-bold text-cocoa">Ghorer Ranna</div>
+                    <div className="font-display font-bold text-cocoa">GhorerRanna</div>
                   </div>
                   <div className="text-right">
                     <div className="text-xs text-muted-foreground">Amount</div>
@@ -3560,10 +3560,10 @@ function Footer() {
         <div className="md:col-span-2">
           <div className="flex items-center gap-2">
             <img src={logoUrl} alt="Ghorer Ranna logo" width={40} height={40} className="w-10 h-10 rounded-2xl shadow-md object-contain" />
-            <div className="font-display font-black text-xl text-cocoa">Ghorer Ranna</div>
+            <div className="font-display font-black text-xl text-cocoa">GhorerRanna</div>
           </div>
           <p className="mt-4 text-muted-foreground max-w-sm text-sm">
-            Bangladesh's first home-cooked food platform. Real food, real cooks, real flavors.
+            GhorerRanna thakte bahirer khabar keno?
           </p>
           <div className="mt-4 flex items-center gap-3">
             <a
@@ -3603,7 +3603,7 @@ function Footer() {
         </div>
       </div>
       <div className="border-t border-border py-5 text-center text-xs text-muted-foreground">
-        © 2026 Ghorer Ranna · Made with 🧡 in Dhaka
+        © 2026 GhorerRanna · Made with 🧡 in Dhaka
       </div>
     </footer>
   );
