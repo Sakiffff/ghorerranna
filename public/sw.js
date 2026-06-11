@@ -1,6 +1,6 @@
 // Service worker for Ghorer Ranna: push notifications + asset cache.
 // Bump CACHE_VERSION to invalidate old caches on deploy.
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const ASSET_CACHE = `gr-assets-${CACHE_VERSION}`;
 
 self.addEventListener("install", (e) => {
@@ -36,6 +36,12 @@ self.addEventListener("fetch", (event) => {
   if (req.mode === "navigate") return; // let HTML pass through to network
   if (url.pathname.startsWith("/api/")) return;
   if (url.pathname.startsWith("/_server")) return;
+  // Vite dev modules/optimized deps are intentionally volatile. Caching them
+  // can leave the preview requesting old chunk files that Vite answers with
+  // "504 Outdated Optimize Dep", causing a blank screen until caches clear.
+  if (url.pathname.startsWith("/node_modules/")) return;
+  if (url.pathname.startsWith("/src/")) return;
+  if (url.pathname.startsWith("/@")) return;
   if (!ASSET_RE.test(url.pathname)) return;
 
   event.respondWith((async () => {
