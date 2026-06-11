@@ -823,3 +823,21 @@ html[data-lang="bn"] .wordmark-stack .wordmark-en {
 @media (prefers-reduced-motion: reduce) {
   .tab-slide-right, .tab-slide-left { animation: none; }
 }
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.animate-gradient-shift {
+  animation: gradient-shift 4s ease-in-out infinite;
+}
+@keyframes arrow-nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(6px); }
+}
+.animate-arrow-nudge {
+  animation: arrow-nudge 1.1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-gradient-shift, .animate-arrow-nudge { animation: none; }
+}
