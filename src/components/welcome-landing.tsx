@@ -62,11 +62,11 @@ function RotatingTagline() {
     return () => clearInterval(t);
   }, []);
   return (
-    <span className="relative inline-flex h-4 overflow-hidden align-middle" style={{ minWidth: "11.5ch" }}>
+    <span className="relative inline-flex h-4 overflow-hidden align-middle" style={{ minWidth: "21ch" }}>
       {TAGLINES.map((t, idx) => (
         <span
           key={t}
-          className="absolute inset-0 flex items-center font-mono font-semibold uppercase tracking-[0.14em] text-[11px] sm:text-[12px] text-cocoa transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="absolute inset-0 flex items-center whitespace-nowrap font-mono font-semibold uppercase tracking-[0.14em] text-[11px] sm:text-[12px] text-cocoa transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{
             transform: `translateY(${(idx - i) * 100}%)`,
             opacity: idx === i ? 1 : 0,
