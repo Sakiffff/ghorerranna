@@ -168,43 +168,66 @@ export function WelcomeLanding() {
             </div>
           </div>
 
-          {/* Hero image — full-bleed on the right, no dead space */}
-          <div className="relative w-full lg:h-full min-h-[420px] sm:min-h-[520px] lg:min-h-0">
-            <div className="absolute inset-0 lg:rounded-l-[3rem] overflow-hidden shadow-[0_20px_60px_-20px_rgba(60,30,10,0.25)]">
-              <img
-                src={welcomeHero}
-                alt="Home chef serving freshly cooked Bangladeshi food"
-                className="w-full h-full object-cover"
-                width={1400}
-                height={1600}
-              />
-              {/* Soft warm overlay for cohesion */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-cocoa/25 via-transparent to-mango/10" />
-              {/* Left-edge fade into cream on desktop for a seamless join */}
+          {/* HOW IT WORKS panel — replaces hero image */}
+          <div className="relative w-full lg:h-full min-h-[520px] sm:min-h-[600px] lg:min-h-0 flex items-center justify-center px-5 sm:px-8 lg:pr-12 xl:pr-20 lg:pl-6 py-10 lg:py-20">
+            {/* Soft warm backdrop */}
+            <div aria-hidden className="absolute inset-0 lg:rounded-l-[3rem] overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-mango/25 via-turmeric/10 to-cream" />
+              <div className="absolute -top-10 -right-10 w-72 h-72 rounded-full bg-mango/30 blur-3xl" />
+              <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-turmeric/20 blur-3xl" />
               <div className="hidden lg:block absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-cream to-transparent" />
             </div>
 
-            {/* Floating cards */}
-            <div className="absolute left-4 sm:left-6 bottom-6 sm:bottom-10 bg-card/95 backdrop-blur rounded-2xl shadow-xl px-3.5 py-2.5 border border-cocoa/5 animate-float-slow">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-leaf/15 grid place-items-center">
-                  <ShieldCheck className="w-4.5 h-4.5 text-leaf" />
+            <div className="relative w-full max-w-md">
+              <div className="rounded-3xl bg-card/90 backdrop-blur-xl border border-cocoa/10 shadow-[0_30px_80px_-30px_rgba(60,30,10,0.35)] p-6 sm:p-8">
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="inline-block text-[11px] font-bold uppercase tracking-[0.22em] text-turmeric">How it works</div>
                 </div>
-                <div>
-                  <div className="text-[10px] text-cocoa/60 font-semibold uppercase tracking-wide">Made with love</div>
-                  <div className="text-xs font-bold">Cooked fresh, just for you</div>
+                <h2 className="font-black text-2xl sm:text-3xl text-cocoa leading-tight mb-6">
+                  From kitchen to your door in 3 steps
+                </h2>
+
+                <ol className="space-y-4">
+                  {[
+                    { img: iconStep1.url, num: "01", title: "Pick your kitchen", desc: "Browse home chefs near you" },
+                    { img: iconStep2.url, num: "02", title: "Place your order", desc: "Tap, pay, done — chef starts cooking" },
+                    { img: iconStep3.url, num: "03", title: "Eat like family", desc: "Hot, fresh, home-cooked — delivered" },
+                  ].map((s) => (
+                    <li
+                      key={s.num}
+                      className="group flex items-center gap-4 rounded-2xl bg-cream/60 hover:bg-cream border border-cocoa/5 p-3 pr-4 transition-all hover:shadow-md hover:-translate-y-0.5"
+                    >
+                      <div className="relative shrink-0 w-16 h-16 rounded-2xl bg-gradient-to-br from-mango/30 to-turmeric/20 grid place-items-center overflow-hidden">
+                        <img
+                          src={s.img}
+                          alt=""
+                          className="w-14 h-14 object-contain drop-shadow-md group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-500"
+                          loading="lazy"
+                          width={56}
+                          height={56}
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-black text-turmeric tracking-wider">{s.num}</span>
+                          <h3 className="font-black text-sm sm:text-base text-cocoa truncate">{s.title}</h3>
+                        </div>
+                        <p className="text-xs sm:text-[13px] text-cocoa/65 leading-snug mt-0.5">{s.desc}</p>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-cocoa/30 group-hover:text-turmeric group-hover:translate-x-0.5 transition-all shrink-0" />
+                    </li>
+                  ))}
+                </ol>
+
+                <div className="mt-6 flex items-center gap-2 text-xs text-cocoa/60 font-semibold">
+                  <Clock className="w-3.5 h-3.5 text-turmeric" />
+                  <span>Average 30–45 min, delivered hot</span>
                 </div>
               </div>
-            </div>
-            <div className="absolute right-4 sm:right-6 top-6 sm:top-10 bg-card/95 backdrop-blur rounded-2xl shadow-xl px-3.5 py-2.5 border border-cocoa/5 animate-float">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-mango/30 grid place-items-center">
-                  <Clock className="w-4.5 h-4.5 text-cocoa" />
-                </div>
-                <div>
-                  <div className="text-[10px] text-cocoa/60 font-semibold uppercase tracking-wide">To your door</div>
-                  <div className="text-xs font-bold">Delivered warm & fast</div>
-                </div>
+
+              {/* Tiny floating badge */}
+              <div className="absolute -top-3 -right-2 sm:-right-4 bg-cocoa text-cream text-[10px] font-black px-3 py-1.5 rounded-full shadow-lg rotate-3 flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-mango" /> Made with love
               </div>
             </div>
           </div>
