@@ -196,13 +196,13 @@ import { KitchenLocationPicker } from "@/components/kitchen-location-picker";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Ghorer Ranna — Home-cooked food, delivered in Dhaka" },
+      { title: "GhorerRanna — Home-cooked food, delivered in Dhaka" },
       {
         name: "description",
         content:
           "Order real homemade Bangladeshi food from talented home chefs across Dhaka. Biriyani, rui maach, khichuri and more — cooked with love, delivered hot.",
       },
-      { property: "og:title", content: "Ghorer Ranna — ঘরের রান্না, ঘরে পৌঁছে যাবে" },
+      { property: "og:title", content: "GhorerRanna — ঘরের রান্না, ঘরে পৌঁছে যাবে" },
       { property: "og:description", content: "Real home cooks. Real Bangladeshi flavors. Delivered across Dhaka." },
     ],
   }),
@@ -218,7 +218,7 @@ const DEMO_CHEF: ChefRow = {
   id: "00000000-0000-4000-8000-000000000101",
   user_id: "00000000-0000-4000-8000-000000000102",
   name: "DEMO — Amma's Rannaghor",
-  bio: "Demo kitchen preview: this is how food lovers can see your home kitchen, menu, hours, and chef story on Ghorer Ranna. Sign up to list your own home kitchen like this.",
+  bio: "Demo kitchen preview: this is how food lovers can see your home kitchen, menu, hours, and chef story on GhorerRanna. Sign up to list your own home kitchen like this.",
   area: "Dhanmondi 27",
   bkash_number: "",
   photo_url: demoBiriyani,
@@ -852,7 +852,7 @@ function Nav({
           <Link to="/" className="flex items-center gap-2 shrink-0" translate="no">
             <img
               src={logoUrl}
-              alt="Ghorer Ranna logo"
+              alt="GhorerRanna logo"
               width={44}
               height={44}
               className={`rounded-2xl shadow-md object-contain ${scrolled ? "w-9 h-9" : "w-9 h-9 sm:w-11 sm:h-11"}`}
