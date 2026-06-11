@@ -335,7 +335,7 @@ export function NotificationPrompt() {
             <Bell className="w-4 h-4" />
             <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-mango ring-2 ring-primary animate-pulse" />
           </span>
-          <span className="text-xs font-bold tracking-tight">Get deal alerts</span>
+          <span className="text-xs font-bold tracking-tight">Allow&nbsp; Me!</span>
         </button>
       )}
 

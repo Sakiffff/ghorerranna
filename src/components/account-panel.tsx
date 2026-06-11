@@ -262,7 +262,7 @@ export function AccountPanel({
             {isChef ? (
               onOpenChefDash && <Row icon={<ChefHat className="w-4 h-4" />} label="Chef dashboard" sub="Manage your kitchen & orders" onClick={onOpenChefDash} badge={chefPendingCount} />
             ) : (
-              onBecomeChef && <Row icon={<ChefHat className="w-4 h-4" />} label="Become a Home Chef" sub="List your kitchen on Ghorer Ranna" highlight onClick={onBecomeChef} />
+              onBecomeChef && <Row icon={<ChefHat className="w-4 h-4" />} label="I cook at home&nbsp;" sub="List your kitchen on GhorerRanna" highlight onClick={onBecomeChef} />
             )}
             {/* Rider dashboard removed — Ghorer Ranna now uses Pathao for delivery */}
             <Row icon={<BadgeCheck className="w-4 h-4" />} label="Notifications" sub={unread > 0 ? `${unread} unread` : "All caught up"} onClick={() => { setTab("notifications"); markAllRead(); }} />
