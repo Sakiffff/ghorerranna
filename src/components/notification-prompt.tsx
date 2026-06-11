@@ -12,11 +12,15 @@ import {
   ToggleRight,
   Truck,
   X,
-  Zap,
+  
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { getVapidPublicKey, savePushSubscription } from "@/lib/push.functions";
+import bell3dAsset from "@/assets/icon-bell-3d.png";
+
+
+
 
 // Short cooldown so dismissing doesn't immediately re-pop on the same screen,
 // but coming back to the homepage from anywhere re-shows it.
@@ -336,15 +340,16 @@ export function NotificationPrompt() {
       )}
 
       {open && (
-        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-4 bg-black/50 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-sm bg-cream rounded-3xl shadow-2xl border border-border overflow-hidden animate-in slide-in-from-bottom-8 duration-300">
+        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-4 bg-black/40 backdrop-blur-xl animate-in fade-in duration-200">
+          <div className="relative w-full max-w-sm bg-cream/95 backdrop-blur-2xl rounded-[28px] shadow-[0_24px_70px_-12px_rgba(0,0,0,0.35)] ring-1 ring-black/5 overflow-hidden animate-in slide-in-from-bottom-8 duration-300">
             <button
               onClick={dismiss}
               aria-label="Close"
-              className="absolute top-3 right-3 w-8 h-8 grid place-items-center rounded-full text-cocoa/70 hover:bg-black/5 transition z-10"
+              className="absolute top-3.5 right-3.5 w-8 h-8 grid place-items-center rounded-full bg-black/5 text-cocoa/60 hover:bg-black/10 hover:text-cocoa transition z-10"
             >
               <X className="w-4 h-4" />
             </button>
+
 
             {showHow ? (
               <>
@@ -429,28 +434,31 @@ export function NotificationPrompt() {
               </>
             ) : (
               <>
-                {/* Hero with animated bell */}
-                <div className="relative px-6 pt-9 pb-4 text-center bg-gradient-to-b from-primary/10 via-mango/5 to-transparent">
-                  <div className="relative mx-auto w-20 h-20 mb-4">
-                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary to-mango shadow-xl shadow-primary/40" />
-                    <div className="absolute inset-0 grid place-items-center">
-                      <BellRing className="w-10 h-10 text-primary-foreground animate-[wiggle_1.2s_ease-in-out_infinite]" />
-                    </div>
-                    <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1.5 rounded-full bg-red-500 text-white text-[11px] font-black grid place-items-center ring-2 ring-cream">
-                      3
-                    </span>
+                {/* Hero with 3D bell icon */}
+                <div className="relative px-6 pt-10 pb-5 text-center">
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(ellipse_at_top,theme(colors.primary/15),transparent_70%)]" />
+                  <div className="relative mx-auto w-24 h-24 mb-4 animate-in zoom-in-50 duration-500">
+                    <div className="absolute -inset-3 rounded-[36px] bg-primary/25 blur-2xl" />
+                    <img
+                      src={bell3dAsset}
+                      alt=""
+                      width={192}
+                      height={192}
+                      className="relative w-full h-full object-contain drop-shadow-[0_12px_24px_rgba(234,140,40,0.35)]"
+                    />
                   </div>
-                  <h2 className="text-xl font-bold text-cocoa mb-1.5 tracking-tight">
+                  <h2 className="relative text-[22px] font-bold text-cocoa mb-1.5 tracking-tight">
                     {permission === "denied"
                       ? "Re-enable notifications"
                       : "Get deals before they sell out"}
                   </h2>
-                  <p className="text-[13px] text-muted-foreground leading-relaxed px-2">
+                  <p className="relative text-[13px] text-muted-foreground leading-relaxed px-3">
                     {permission === "denied"
                       ? "You blocked notifications earlier — here's how to switch them back on."
                       : "Most home-cooked dishes sell out in under an hour. Be the first to know."}
                   </p>
                 </div>
+
 
                 {/* Benefits */}
                 {permission !== "denied" && (
@@ -474,13 +482,13 @@ export function NotificationPrompt() {
                     ].map((b) => (
                       <li
                         key={b.title}
-                        className="flex items-start gap-3 bg-white/60 border border-border rounded-2xl px-3 py-2.5"
+                        className="flex items-start gap-3 bg-white/70 ring-1 ring-black/[0.04] rounded-2xl px-3 py-2.5"
                       >
-                        <span className="shrink-0 mt-0.5 w-8 h-8 rounded-xl bg-primary/10 text-primary grid place-items-center">
+                        <span className="shrink-0 mt-0.5 w-8 h-8 rounded-xl bg-gradient-to-br from-primary/15 to-mango/15 text-primary grid place-items-center ring-1 ring-primary/10">
                           {b.icon}
                         </span>
                         <div className="min-w-0">
-                          <p className="text-[13px] font-bold text-cocoa leading-tight">
+                          <p className="text-[13px] font-semibold text-cocoa leading-tight">
                             {b.title}
                           </p>
                           <p className="text-[11px] text-muted-foreground leading-snug">{b.body}</p>
@@ -494,25 +502,25 @@ export function NotificationPrompt() {
                   <button
                     onClick={allow}
                     disabled={busy}
-                    className="relative w-full h-13 py-3.5 rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-primary-foreground font-bold text-sm shadow-lg shadow-primary/40 hover:shadow-primary/50 hover:brightness-110 active:scale-[0.98] transition disabled:opacity-60 flex items-center justify-center gap-2"
+                    className="relative w-full h-12 rounded-2xl bg-gradient-to-b from-primary to-[hsl(var(--primary)/0.88)] text-primary-foreground font-semibold text-[15px] tracking-tight shadow-[0_8px_24px_-6px_hsl(var(--primary)/0.55),inset_0_1px_0_rgba(255,255,255,0.25)] hover:brightness-[1.04] active:scale-[0.985] transition disabled:opacity-60 flex items-center justify-center gap-2"
                   >
-                    <Zap className="w-4 h-4 fill-current" />
                     {busy
                       ? "Just a sec…"
                       : permission === "denied"
                         ? "Show me how"
-                        : "Yes, notify me — it's free"}
+                        : "Turn on notifications"}
                   </button>
                   <button
                     onClick={dismiss}
-                    className="w-full h-10 rounded-2xl text-xs font-medium text-cocoa/50 hover:bg-black/5 transition"
+                    className="w-full h-11 rounded-2xl text-[13px] font-medium text-cocoa/55 hover:text-cocoa hover:bg-black/[0.04] transition"
                   >
                     Maybe later
                   </button>
-                  <p className="text-center text-[10px] text-muted-foreground/80 px-4 mt-1">
+                  <p className="text-center text-[10px] text-muted-foreground/70 px-4 mt-1">
                     🔒 One tap to enable · Turn off anytime · No spam, ever
                   </p>
                 </div>
+
               </>
             )}
           </div>
