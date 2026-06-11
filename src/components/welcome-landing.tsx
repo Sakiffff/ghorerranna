@@ -195,13 +195,13 @@ export function WelcomeLanding() {
                   ].map((s) => (
                     <li
                       key={s.num}
-                      className="group flex items-center gap-4 rounded-2xl bg-cream/60 hover:bg-cream border border-cocoa/5 p-3 pr-4 transition-all hover:shadow-md hover:-translate-y-0.5"
+                      className="group flex items-center gap-4 rounded-2xl bg-cream/60 border border-cocoa/5 p-3 pr-4"
                     >
                       <div className="relative shrink-0 w-16 h-16 rounded-2xl bg-gradient-to-br from-mango/30 to-turmeric/20 grid place-items-center overflow-hidden">
                         <img
                           src={s.img}
                           alt=""
-                          className="w-14 h-14 object-contain drop-shadow-md group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-500"
+                          className="w-14 h-14 object-contain drop-shadow-md"
                           loading="lazy"
                           width={56}
                           height={56}
@@ -214,9 +214,9 @@ export function WelcomeLanding() {
                         </div>
                         <p className="text-xs sm:text-[13px] text-cocoa/65 leading-snug mt-0.5">{s.desc}</p>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-cocoa/30 group-hover:text-turmeric group-hover:translate-x-0.5 transition-all shrink-0" />
                     </li>
                   ))}
+
                 </ol>
 
                 <div className="mt-6 flex items-center gap-2 text-xs text-cocoa/60 font-semibold">
