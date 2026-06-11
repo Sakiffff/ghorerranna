@@ -434,28 +434,31 @@ export function NotificationPrompt() {
               </>
             ) : (
               <>
-                {/* Hero with animated bell */}
-                <div className="relative px-6 pt-9 pb-4 text-center bg-gradient-to-b from-primary/10 via-mango/5 to-transparent">
-                  <div className="relative mx-auto w-20 h-20 mb-4">
-                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary to-mango shadow-xl shadow-primary/40" />
-                    <div className="absolute inset-0 grid place-items-center">
-                      <BellRing className="w-10 h-10 text-primary-foreground animate-[wiggle_1.2s_ease-in-out_infinite]" />
-                    </div>
-                    <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1.5 rounded-full bg-red-500 text-white text-[11px] font-black grid place-items-center ring-2 ring-cream">
-                      3
-                    </span>
+                {/* Hero with 3D bell icon */}
+                <div className="relative px-6 pt-10 pb-5 text-center">
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(ellipse_at_top,theme(colors.primary/15),transparent_70%)]" />
+                  <div className="relative mx-auto w-24 h-24 mb-4 animate-in zoom-in-50 duration-500">
+                    <div className="absolute -inset-3 rounded-[36px] bg-primary/25 blur-2xl" />
+                    <img
+                      src={bell3dAsset}
+                      alt=""
+                      width={192}
+                      height={192}
+                      className="relative w-full h-full object-contain drop-shadow-[0_12px_24px_rgba(234,140,40,0.35)]"
+                    />
                   </div>
-                  <h2 className="text-xl font-bold text-cocoa mb-1.5 tracking-tight">
+                  <h2 className="relative text-[22px] font-bold text-cocoa mb-1.5 tracking-tight">
                     {permission === "denied"
                       ? "Re-enable notifications"
                       : "Get deals before they sell out"}
                   </h2>
-                  <p className="text-[13px] text-muted-foreground leading-relaxed px-2">
+                  <p className="relative text-[13px] text-muted-foreground leading-relaxed px-3">
                     {permission === "denied"
                       ? "You blocked notifications earlier — here's how to switch them back on."
                       : "Most home-cooked dishes sell out in under an hour. Be the first to know."}
                   </p>
                 </div>
+
 
                 {/* Benefits */}
                 {permission !== "denied" && (
