@@ -46,6 +46,39 @@ const FOOD_STRIP = [
   { src: cuisineMishti, name: "Roshogolla" },
 ];
 
+const TAGLINES = [
+  "FIND LOCAL CHEFS",
+  "ORDER HEALTHY",
+  "TASTE LIKE HOME",
+  "FRESH, NEVER FROZEN",
+  "DELIVERED WITH LOVE",
+  "REAL BANGLA RECIPES",
+];
+
+function RotatingTagline() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((p) => (p + 1) % TAGLINES.length), 2200);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <span className="relative inline-flex h-4 overflow-hidden align-middle" style={{ minWidth: "11.5ch" }}>
+      {TAGLINES.map((t, idx) => (
+        <span
+          key={t}
+          className="absolute inset-0 flex items-center font-mono font-semibold uppercase tracking-[0.14em] text-[11px] sm:text-[12px] text-cocoa transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{
+            transform: `translateY(${(idx - i) * 100}%)`,
+            opacity: idx === i ? 1 : 0,
+          }}
+        >
+          {t}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function WelcomeLanding() {
   const [scrollY, setScrollY] = useState(0);
   useEffect(() => {
@@ -112,9 +145,12 @@ export function WelcomeLanding() {
         <div className="relative grid lg:grid-cols-[1.05fr_1fr] xl:grid-cols-[1fr_1fr] items-stretch min-h-[calc(100vh-8rem)]">
           {/* Copy column */}
           <div className="relative z-10 px-5 sm:px-8 lg:pl-12 xl:pl-20 lg:pr-10 pt-10 sm:pt-14 pb-12 lg:py-20 max-w-2xl lg:max-w-none mx-auto w-full text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 rounded-full bg-cream border border-cocoa/15 text-cocoa px-3.5 py-1.5 text-xs sm:text-[13px] font-semibold mb-6 sm:mb-7 shadow-sm animate-fade-in">
-              <Sparkles className="w-3.5 h-3.5 text-turmeric" />
-              <span>Home-made food, delivered with love</span>
+            <div className="inline-flex items-center gap-2 rounded-full bg-cream border border-cocoa/15 text-cocoa pl-3 pr-4 py-1.5 text-xs sm:text-[13px] mb-6 sm:mb-7 shadow-sm animate-fade-in">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-turmeric opacity-75 animate-ping" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-turmeric" />
+              </span>
+              <RotatingTagline />
             </div>
 
             <h1
