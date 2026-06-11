@@ -139,10 +139,6 @@ import cuisineFuchka from "@/assets/cuisine-fuchka.jpg";
 import cuisineSingara from "@/assets/cuisine-singara.jpg";
 import cuisineShingaraSamosa from "@/assets/cuisine-shingara-samosa.jpg";
 import cuisineStreetFood from "@/assets/cuisine-street-food.jpg";
-import chefWoman from "@/assets/chef-woman-hero.jpg";
-import stepHome from "@/assets/step-home.png";
-import stepPhone from "@/assets/step-phone.png";
-import stepMeal from "@/assets/step-meal.png";
 import iconTrophy from "@/assets/icon-trophy.png";
 
 const CUISINE_PHOTOS: Record<string, string> = {
