@@ -453,7 +453,7 @@ export function WelcomeLanding() {
         <div className="relative max-w-4xl mx-auto text-center">
           <img src={logo} alt="" className="w-16 h-16 mx-auto mb-5 rounded-2xl shadow-xl animate-float" />
           <h2 className="font-black text-4xl sm:text-6xl tracking-tight text-cocoa leading-[0.95]">
-            Hungry for ghorer khabar?
+            Hungry For Some GhorerRanna?
           </h2>
           <p className="mt-4 text-base sm:text-lg text-cocoa/75 max-w-xl mx-auto">
             Sign up in 30 seconds. Your first home-cooked meal is one tap away.
