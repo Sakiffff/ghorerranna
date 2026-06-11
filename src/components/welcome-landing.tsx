@@ -11,7 +11,7 @@ import {
   Bike,
   Utensils,
   Sparkles,
-  
+  MessageCircle,
   Clock,
   Heart,
   Star,
