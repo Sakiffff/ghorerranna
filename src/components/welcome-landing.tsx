@@ -111,38 +111,23 @@ export function WelcomeLanding() {
 
         <div className="relative grid lg:grid-cols-[1.05fr_1fr] xl:grid-cols-[1fr_1fr] items-stretch min-h-[calc(100vh-8rem)]">
           {/* Copy column */}
-          <div className="relative z-10 px-5 sm:px-8 lg:pl-12 xl:pl-20 lg:pr-10 pt-10 sm:pt-14 pb-12 lg:py-20 max-w-2xl lg:max-w-none mx-auto lg:mx-0 w-full">
+          <div className="relative z-10 px-5 sm:px-8 lg:pl-12 xl:pl-20 lg:pr-10 pt-10 sm:pt-14 pb-12 lg:py-20 max-w-2xl lg:max-w-none mx-auto w-full text-center lg:text-left">
             <div className="inline-flex items-center gap-2 rounded-full bg-cream border border-cocoa/15 text-cocoa px-3.5 py-1.5 text-xs sm:text-[13px] font-semibold mb-6 sm:mb-7 shadow-sm animate-fade-in">
               <Sparkles className="w-3.5 h-3.5 text-turmeric" />
               <span>Home-made food, delivered with love</span>
             </div>
 
-            <h1 className="font-black tracking-tight leading-[0.95] text-[2.4rem] xs:text-[2.8rem] sm:text-6xl md:text-7xl lg:text-[4.75rem] xl:text-[5.5rem] text-cocoa break-words hyphens-none">
-              <span
-                className="hero-brand-name hero-line-reveal"
-                style={{ animationDelay: "60ms" }}
-                aria-label="GhorerRanna"
-              >
-                GhorerRanna
-              </span>
-              <span
-                className="block mt-2 hero-line-reveal"
-                style={{ animationDelay: "260ms" }}
-              >
-                <span className="hero-italic-accent">thakte</span>{" "}
-                <span>bahirer</span>
-              </span>
-              <span
-                className="block hero-line-reveal"
-                style={{ animationDelay: "440ms" }}
-              >
-                <span className="hero-underline">khabar keno</span>
-                <span className="text-turmeric">?</span>
+            <h1
+              className="font-display font-black tracking-tight leading-[0.98] text-[2.4rem] xs:text-[2.8rem] sm:text-6xl md:text-7xl lg:text-[4.75rem] xl:text-[5.5rem] text-cocoa break-words hyphens-none"
+              translate="no"
+            >
+              GhorerRanna <em className="text-leaf not-italic-fallback italic font-black">thakte</em>, bahirer{" "}
+              <span className="inline-block bg-mango text-cocoa rounded-2xl px-3 sm:px-4 py-0.5 sm:py-1 not-italic align-baseline">
+                khabar keno?
               </span>
             </h1>
 
-
-            <p className="mt-6 sm:mt-7 text-base sm:text-lg text-cocoa/70 max-w-xl leading-relaxed">
+            <p className="mt-6 sm:mt-7 text-base sm:text-lg text-cocoa/70 max-w-xl mx-auto lg:mx-0 leading-relaxed">
               Order real <span className="font-semibold text-cocoa">ghorer ranna</span> from home chefs across Dhaka — biriyani, ilish, bhorta, khichuri, mishti — cooked with love, delivered warm.
             </p>
 
