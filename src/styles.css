@@ -220,11 +220,68 @@
   white-space: nowrap;
 }
 .hero-brand-name {
-  color: oklch(0.72 0.19 65);
   display: inline-block;
   max-width: 100%;
-  font-size: clamp(1.75rem, 9vw, 4.65rem);
-  text-shadow: 0 2px 0 color-mix(in oklab, var(--cocoa) 22%, transparent);
+  font-size: clamp(2.25rem, 11vw, 5.75rem);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  background: linear-gradient(
+    100deg,
+    oklch(0.68 0.21 55) 0%,
+    oklch(0.78 0.19 75) 35%,
+    oklch(0.82 0.17 88) 55%,
+    oklch(0.7 0.2 50) 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: brand-shine 6s ease-in-out infinite;
+  filter: drop-shadow(0 2px 0 color-mix(in oklab, var(--cocoa) 14%, transparent))
+          drop-shadow(0 14px 28px color-mix(in oklab, var(--turmeric) 28%, transparent));
+}
+@keyframes brand-shine {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.hero-italic-accent {
+  font-family: "Instrument Serif", "DM Serif Display", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: color-mix(in oklab, var(--cocoa) 92%, transparent);
+}
+.hero-underline {
+  position: relative;
+  display: inline-block;
+}
+.hero-underline::after {
+  content: "";
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  bottom: -0.08em;
+  height: 0.22em;
+  background: linear-gradient(90deg, var(--turmeric), var(--mango));
+  border-radius: 999px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: underline-grow 1.2s cubic-bezier(0.65, 0, 0.35, 1) 0.6s forwards;
+  opacity: 0.85;
+}
+@keyframes underline-grow {
+  to { transform: scaleX(1); }
+}
+.hero-line-reveal {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(14px);
+  animation: line-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes line-rise {
+  to { opacity: 1; transform: translateY(0); }
 }
 .wavy-text > span {
   display: inline-block;
