@@ -6,8 +6,6 @@ import { getPublicChefCount } from "@/lib/public-stats.functions";
 import { Button } from "@/components/ui/button";
 import {
   ArrowRight,
-  MapPin,
-  Search,
   ChefHat,
   Bike,
   Utensils,
