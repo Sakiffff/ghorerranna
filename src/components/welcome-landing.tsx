@@ -87,19 +87,29 @@ function ChefCountStat() {
     queryFn: () => fetchCount(),
     staleTime: 5 * 60 * 1000,
   });
-  const n = data?.count ?? 0;
+  const chefs = data?.count ?? 0;
+  const dishes = data?.dishCount ?? 0;
   return (
-    <div className="mt-8 sm:mt-10 flex justify-center lg:justify-start">
-      <div className="text-center lg:text-left">
-        <div className="font-black text-3xl sm:text-4xl text-cocoa tabular-nums">
-          {n}
-          <span className="text-cocoa/50 font-black"> </span>
-          <span className="text-base sm:text-lg align-middle text-cocoa/70 font-bold normal-case ml-1">home chefs available</span>
+    <div className="mt-8 sm:mt-10 flex flex-col items-center lg:items-start gap-3">
+      <div className="flex items-baseline gap-6 sm:gap-8 flex-wrap justify-center lg:justify-start">
+        <div className="text-center lg:text-left">
+          <div className="font-black text-3xl sm:text-4xl text-cocoa tabular-nums leading-none">{chefs}</div>
+          <div className="text-xs sm:text-sm text-cocoa/65 font-bold mt-1">home chefs available</div>
         </div>
+        <div className="h-10 w-px bg-cocoa/15 self-center" />
+        <div className="text-center lg:text-left">
+          <div className="font-black text-3xl sm:text-4xl text-cocoa tabular-nums leading-none">{dishes}</div>
+          <div className="text-xs sm:text-sm text-cocoa/65 font-bold mt-1">items available</div>
+        </div>
+      </div>
+      <div className="inline-flex items-center gap-1.5 rounded-full bg-mango/25 border border-mango/40 px-3 py-1 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-cocoa">
+        <MapPin className="w-3 h-3 text-turmeric" />
+        Serving all over Dhaka — expanding soon
       </div>
     </div>
   );
 }
+
 
 export function WelcomeLanding() {
 
