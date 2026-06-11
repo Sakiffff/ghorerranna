@@ -108,7 +108,7 @@ export const Route = createRootRoute({
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-sw-version="v3">
       <head>
         <HeadContent />
         <script
@@ -137,6 +137,7 @@ fixVP();
 window.addEventListener('orientationchange', function(){ setTimeout(fixVP, 50); });
 function isChunkErr(msg){if(!msg)return false;msg=String(msg);return msg.indexOf('Failed to fetch dynamically imported module')!==-1||msg.indexOf('error loading dynamically imported module')!==-1||msg.indexOf('Importing a module script failed')!==-1||/ChunkLoadError/i.test(msg)||/Loading chunk [\\w-]+ failed/i.test(msg)||/Loading CSS chunk/i.test(msg);}
 function recoverStale(){try{if(sessionStorage.getItem('__gr_stale_reload')==='1')return;sessionStorage.setItem('__gr_stale_reload','1');var done=function(){try{location.reload();}catch(_){}};var tasks=[];if(window.caches&&caches.keys){tasks.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}).catch(function(){}));}if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){tasks.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}).catch(function(){}));}Promise.all(tasks).then(done,done);setTimeout(done,1500);}catch(_){try{location.reload();}catch(__){}}}
+if(sessionStorage.getItem('__gr_sw_v3')!=='1'){sessionStorage.setItem('__gr_sw_v3','1');if(window.caches&&caches.keys){caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return /^gr-assets-/.test(k);}).map(function(k){return caches.delete(k);}));}).catch(function(){});}}
 window.addEventListener('error',function(e){if(isChunkErr(e&&(e.message||(e.error&&e.error.message))))recoverStale();});
 window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;var m=r&&(r.message||r);if(isChunkErr(m))recoverStale();});
 setTimeout(function(){try{sessionStorage.removeItem('__gr_stale_reload');}catch(_){}},10000);
