@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { getPublicChefCount } from "@/lib/public-stats.functions";
 import { Button } from "@/components/ui/button";
 import {
   ArrowRight,
-  MapPin,
-  Search,
   ChefHat,
   Bike,
   Utensils,
@@ -79,7 +80,29 @@ function RotatingTagline() {
   );
 }
 
+function ChefCountStat() {
+  const fetchCount = useServerFn(getPublicChefCount);
+  const { data } = useQuery({
+    queryKey: ["public-chef-count"],
+    queryFn: () => fetchCount(),
+    staleTime: 5 * 60 * 1000,
+  });
+  const n = data?.count ?? 0;
+  return (
+    <div className="mt-8 sm:mt-10 flex justify-center lg:justify-start">
+      <div className="text-center lg:text-left">
+        <div className="font-black text-3xl sm:text-4xl text-cocoa tabular-nums">
+          {n}
+          <span className="text-cocoa/50 font-black"> </span>
+          <span className="text-base sm:text-lg align-middle text-cocoa/70 font-bold normal-case ml-1">home chefs available</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function WelcomeLanding() {
+
   const [scrollY, setScrollY] = useState(0);
   useEffect(() => {
     const onScroll = () => setScrollY(window.scrollY);
@@ -164,42 +187,25 @@ export function WelcomeLanding() {
             </h1>
 
             <p className="mt-6 sm:mt-7 text-base sm:text-lg text-cocoa/70 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-              Order real <span className="font-semibold text-cocoa">ghorer ranna</span> from home chefs across Dhaka — biriyani, ilish, bhorta, khichuri, mishti — cooked with love, delivered warm.
+              A delivery app for only <span className="font-semibold text-cocoa">home-made food</span>.
             </p>
 
-            {/* Location search bar */}
-            <div className="mt-7 sm:mt-8 flex items-stretch gap-1.5 sm:gap-2 w-full max-w-xl bg-card rounded-full p-1.5 sm:p-2 shadow-lg border border-cocoa/10">
-              <div className="flex items-center flex-1 gap-2 pl-2.5 sm:pl-4 min-w-0">
-                <MapPin className="w-4 h-4 text-turmeric shrink-0" />
-                <input
-                  type="text"
-                  placeholder="Enter your area"
-                  className="w-full flex-1 bg-transparent outline-none text-sm font-medium placeholder:text-cocoa/40 min-w-0"
-                />
-              </div>
+            {/* Get Started CTA */}
+            <div className="mt-7 sm:mt-8 flex justify-center lg:justify-start">
               <Link
                 to="/auth"
-                aria-label="Find food"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-cocoa text-cream px-3.5 sm:px-6 py-2.5 text-sm font-bold whitespace-nowrap shadow-md hover:bg-cocoa/90 transition-all hover:scale-[1.02]"
+                className="group relative inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-mango via-turmeric to-mango bg-[length:200%_100%] text-cocoa px-7 sm:px-9 py-3.5 sm:py-4 text-base sm:text-lg font-black shadow-[0_12px_30px_-8px_rgba(220,150,30,0.55)] hover:shadow-[0_16px_40px_-8px_rgba(220,150,30,0.7)] hover:scale-[1.03] transition-all animate-gradient-shift overflow-hidden"
               >
-                <Search className="w-4 h-4" /> <span>Find</span><span className="hidden sm:inline">&nbsp;food</span>
+                <span className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
+                <span className="relative">Get Started</span>
+                <ArrowRight className="relative w-5 h-5 animate-arrow-nudge" />
               </Link>
             </div>
 
-            {/* Quick stats */}
-            <div className="mt-8 sm:mt-10 grid grid-cols-3 gap-3 sm:gap-6 max-w-xl">
-              {[
-                { num: "200+", label: "Home chefs" },
-                { num: "50+", label: "Areas in Dhaka" },
-                { num: "4.9★", label: "Avg rating" },
-              ].map((s) => (
-                <div key={s.label} className="text-center sm:text-left">
-                  <div className="font-black text-2xl sm:text-3xl text-cocoa">{s.num}</div>
-                  <div className="text-[11px] sm:text-xs text-cocoa/60 uppercase tracking-wider font-semibold">{s.label}</div>
-                </div>
-              ))}
-            </div>
+            {/* Live chef count */}
+            <ChefCountStat />
           </div>
+
 
           {/* HOW IT WORKS panel — replaces hero image */}
           <div className="relative w-full lg:h-full min-h-[520px] sm:min-h-[600px] lg:min-h-0 flex items-center justify-center px-5 sm:px-8 lg:pr-12 xl:pr-20 lg:pl-6 py-10 lg:py-20">
