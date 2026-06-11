@@ -340,15 +340,16 @@ export function NotificationPrompt() {
       )}
 
       {open && (
-        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-4 bg-black/50 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-sm bg-cream rounded-3xl shadow-2xl border border-border overflow-hidden animate-in slide-in-from-bottom-8 duration-300">
+        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-4 bg-black/40 backdrop-blur-xl animate-in fade-in duration-200">
+          <div className="relative w-full max-w-sm bg-cream/95 backdrop-blur-2xl rounded-[28px] shadow-[0_24px_70px_-12px_rgba(0,0,0,0.35)] ring-1 ring-black/5 overflow-hidden animate-in slide-in-from-bottom-8 duration-300">
             <button
               onClick={dismiss}
               aria-label="Close"
-              className="absolute top-3 right-3 w-8 h-8 grid place-items-center rounded-full text-cocoa/70 hover:bg-black/5 transition z-10"
+              className="absolute top-3.5 right-3.5 w-8 h-8 grid place-items-center rounded-full bg-black/5 text-cocoa/60 hover:bg-black/10 hover:text-cocoa transition z-10"
             >
               <X className="w-4 h-4" />
             </button>
+
 
             {showHow ? (
               <>
