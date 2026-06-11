@@ -196,13 +196,13 @@ import { KitchenLocationPicker } from "@/components/kitchen-location-picker";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Ghorer Ranna — Home-cooked food, delivered in Dhaka" },
+      { title: "GhorerRanna — Home-cooked food, delivered in Dhaka" },
       {
         name: "description",
         content:
           "Order real homemade Bangladeshi food from talented home chefs across Dhaka. Biriyani, rui maach, khichuri and more — cooked with love, delivered hot.",
       },
-      { property: "og:title", content: "Ghorer Ranna — ঘরের রান্না, ঘরে পৌঁছে যাবে" },
+      { property: "og:title", content: "GhorerRanna — ঘরের রান্না, ঘরে পৌঁছে যাবে" },
       { property: "og:description", content: "Real home cooks. Real Bangladeshi flavors. Delivered across Dhaka." },
     ],
   }),
@@ -218,7 +218,7 @@ const DEMO_CHEF: ChefRow = {
   id: "00000000-0000-4000-8000-000000000101",
   user_id: "00000000-0000-4000-8000-000000000102",
   name: "DEMO — Amma's Rannaghor",
-  bio: "Demo kitchen preview: this is how food lovers can see your home kitchen, menu, hours, and chef story on Ghorer Ranna. Sign up to list your own home kitchen like this.",
+  bio: "Demo kitchen preview: this is how food lovers can see your home kitchen, menu, hours, and chef story on GhorerRanna. Sign up to list your own home kitchen like this.",
   area: "Dhanmondi 27",
   bkash_number: "",
   photo_url: demoBiriyani,
@@ -852,7 +852,7 @@ function Nav({
           <Link to="/" className="flex items-center gap-2 shrink-0" translate="no">
             <img
               src={logoUrl}
-              alt="Ghorer Ranna logo"
+              alt="GhorerRanna logo"
               width={44}
               height={44}
               className={`rounded-2xl shadow-md object-contain ${scrolled ? "w-9 h-9" : "w-9 h-9 sm:w-11 sm:h-11"}`}
@@ -863,7 +863,7 @@ function Nav({
               }`}
               translate="no"
             >
-              <div className="wordmark-en font-display font-black text-sm sm:text-xl text-cocoa whitespace-nowrap">Ghorer Ranna</div>
+              <div className="wordmark-en font-display font-black text-sm sm:text-xl text-cocoa whitespace-nowrap">GhorerRanna</div>
               <div className="wordmark-bn text-[9px] sm:text-[10px] tracking-widest text-muted-foreground uppercase">ঘরের রান্না</div>
             </div>
           </Link>
@@ -1296,7 +1296,7 @@ function ProfileMenu({
               <MenuRow
                 icon={<ChefHat className="w-4 h-4" />}
                 label="Become a Home Chef"
-                sub="List your kitchen on Ghorer Ranna"
+                sub="List your kitchen on GhorerRanna"
                 onClick={() => {
                   setOpen(false);
                   setTimeout(() => setChefSignupOpen(true), 50);
@@ -1367,7 +1367,7 @@ function ProfileMenu({
               className="mt-0.5 w-4 h-4 accent-cocoa"
             />
             <span className="text-sm text-cocoa">
-              Yes, I'm sure I want to log out of Ghorer Ranna.
+              Yes, I'm sure I want to log out of GhorerRanna.
             </span>
           </label>
           <DialogFooter className="gap-2">
@@ -1485,7 +1485,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
             Maa-er hate'r <em className="text-leaf">ranna</em>, ekhon <span className="inline-block bg-mango text-cocoa rounded-xl px-3 py-0.5 not-italic">door-step e.</span>
           </h1>
           <p className="mt-5 sm:mt-6 text-base sm:text-lg text-muted-foreground max-w-md mx-auto md:mx-0">
-            Real home-cooked Bangladeshi food from talented home chefs across Dhaka. No restaurants. No shortcuts. Just <em>ghorer khabar</em>.
+            Real home-cooked food from talented local chefs across Dhaka. No restaurants. Just GhorerRanna.
           </p>
           <div className="mt-6 sm:mt-8 flex flex-wrap justify-center md:justify-start gap-3">
             <button onClick={onOrder} className="bg-cocoa text-cream font-bold px-6 sm:px-7 py-3.5 sm:py-4 rounded-full text-sm sm:text-base shadow-lg shadow-cocoa/20 hover:scale-105 transition">
@@ -1493,7 +1493,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
             </button>
             <ChefSignupDialog>
               <button className="bg-cream border-2 border-cocoa text-cocoa font-bold px-6 sm:px-7 py-3.5 sm:py-4 rounded-full text-sm sm:text-base hover:bg-mango transition">
-                I cook at home 👩‍🍳
+                I cook at home&nbsp;
               </button>
             </ChefSignupDialog>
           </div>
@@ -2077,7 +2077,7 @@ function ChefsGrid({
                         No home kitchens serving {emptyLabel} yet
                       </h3>
                       <p className="text-sm text-muted-foreground mt-1.5">
-                        Be the first home chef on Ghorer Ranna to list {cuisine !== "All" ? cuisine : "this"} — claim the spot before anyone else in your area does.
+                        Be the first home chef on GhorerRanna to list {cuisine !== "All" ? cuisine : "this"} — claim the spot before anyone else in your area does.
                       </p>
                     </div>
                   </div>
@@ -2250,7 +2250,7 @@ export function DishDialog({
     if (!dish) return;
     const shareData = {
       title: dish.name,
-      text: `Check out ${dish.name} by ${dish.chef.name} on Ghorer Ranna`,
+      text: `Check out ${dish.name} by ${dish.chef.name} on GhorerRanna`,
       url: typeof window !== "undefined" ? window.location.href : "",
     };
     try {
@@ -2849,7 +2849,7 @@ function CheckoutDialog({
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <div>
                     <div className="text-xs text-muted-foreground">Send payment to</div>
-                    <div className="font-display font-bold text-cocoa">Ghorer Ranna</div>
+                    <div className="font-display font-bold text-cocoa">GhorerRanna</div>
                   </div>
                   <div className="text-right">
                     <div className="text-xs text-muted-foreground">Amount</div>
@@ -3138,7 +3138,7 @@ function ChefSignupDialog({
         });
       }
 
-      toast.success(`Welcome, ${form.name}! 🎉`, { description: `${valid.length} dish(es) live on Ghorer Ranna.` });
+      toast.success(`Welcome, ${form.name}! 🎉`, { description: `${valid.length} dish(es) live on GhorerRanna.` });
       setOpen(false);
       reset();
       // Show the founding-chef unlock modal right after a successful publish.
@@ -3559,18 +3559,18 @@ function Footer() {
       <div className="max-w-7xl mx-auto px-5 py-12 grid md:grid-cols-4 gap-8">
         <div className="md:col-span-2">
           <div className="flex items-center gap-2">
-            <img src={logoUrl} alt="Ghorer Ranna logo" width={40} height={40} className="w-10 h-10 rounded-2xl shadow-md object-contain" />
-            <div className="font-display font-black text-xl text-cocoa">Ghorer Ranna</div>
+            <img src={logoUrl} alt="GhorerRanna logo" width={40} height={40} className="w-10 h-10 rounded-2xl shadow-md object-contain" />
+            <div className="font-display font-black text-xl text-cocoa">GhorerRanna</div>
           </div>
           <p className="mt-4 text-muted-foreground max-w-sm text-sm">
-            Bangladesh's first home-cooked food platform. Real food, real cooks, real flavors.
+            GhorerRanna thakte bahirer khabar keno?
           </p>
           <div className="mt-4 flex items-center gap-3">
             <a
               href="https://www.facebook.com/profile.php?id=61588968040424"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Ghorer Ranna on Facebook"
+              aria-label="GhorerRanna on Facebook"
               className="grid place-items-center w-10 h-10 rounded-full bg-background border border-cocoa/10 text-cocoa hover:bg-mango hover:border-mango hover:scale-110 transition-all shadow-sm"
             >
               <Facebook className="w-[18px] h-[18px]" />
@@ -3579,7 +3579,7 @@ function Footer() {
               href="https://www.instagram.com/ghorerranna_app/"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Ghorer Ranna on Instagram"
+              aria-label="GhorerRanna on Instagram"
               className="grid place-items-center w-10 h-10 rounded-full bg-background border border-cocoa/10 text-cocoa hover:bg-mango hover:border-mango hover:scale-110 transition-all shadow-sm"
             >
               <Instagram className="w-[18px] h-[18px]" />
@@ -3603,7 +3603,7 @@ function Footer() {
         </div>
       </div>
       <div className="border-t border-border py-5 text-center text-xs text-muted-foreground">
-        © 2026 Ghorer Ranna · Made with 🧡 in Dhaka
+        © 2026 GhorerRanna · Made with 🧡 in Dhaka
       </div>
     </footer>
   );
@@ -3627,13 +3627,13 @@ function FoundingHeroBanner() {
           </div>
           <div className="flex-1 min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-cocoa text-cream px-2.5 py-1 text-[10px] font-black uppercase tracking-widest mb-2">
-              Unlocked for life
+              UNLOCKED
             </span>
             <h3 className="font-display font-black text-cocoa text-2xl sm:text-3xl leading-[1.05] tracking-tight">
               Founding Chef #{status.rank}
             </h3>
             <p className="font-sans text-sm text-cocoa/75 mt-1.5 leading-relaxed max-w-md">
-              Permanent ranking, top search placement, 0% commission — yours, forever.
+              Permanent badge, top search placement, 0% commission.
             </p>
           </div>
         </div>
@@ -3666,7 +3666,7 @@ function FoundingHeroBanner() {
                 <span className="italic inline-block px-2 py-0.5 rounded-md bg-gradient-to-r from-yellow-200 via-yellow-400 to-amber-500 text-cocoa shadow-md shadow-amber-500/40">Founding Chef</span>{" "}badge
               </h3>
               <p className="font-sans text-sm text-cocoa/75 mt-2 leading-relaxed max-w-md">
-                One post about Ghorer Ranna and your badge is yours — forever.
+                One post about GhorerRanna and your badge is yours — forever.
               </p>
             </div>
 

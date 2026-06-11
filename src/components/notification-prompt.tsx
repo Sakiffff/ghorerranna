@@ -287,7 +287,7 @@ export function NotificationPrompt() {
         },
         {
           icon: <ChevronRight className="w-4 h-4" />,
-          label: 'Tap "Add" — Ghorer Ranna now lives on your Home Screen',
+          label: 'Tap "Add" — GhorerRanna now lives on your Home Screen',
         },
         {
           icon: <BellRing className="w-4 h-4" />,
@@ -298,7 +298,7 @@ export function NotificationPrompt() {
         { icon: <Settings className="w-4 h-4" />, label: "Open the iPhone Settings app" },
         {
           icon: <ChevronRight className="w-4 h-4" />,
-          label: 'Scroll down and tap "Ghorer Ranna"',
+          label: 'Scroll down and tap "GhorerRanna"',
         },
         { icon: <ChevronRight className="w-4 h-4" />, label: 'Tap "Notifications"' },
         { icon: <ToggleRight className="w-4 h-4" />, label: 'Turn "Allow Notifications" on' },
@@ -362,7 +362,7 @@ export function NotificationPrompt() {
                   </span>
                   <h2 className="text-lg font-bold text-cocoa tracking-tight">
                     {iosNeedsInstall
-                      ? "Add Ghorer Ranna to your Home Screen"
+                      ? "Add GhorerRanna to your Home Screen"
                       : "Allow notifications in a few quick taps"}
                   </h2>
                   <p className="text-xs text-muted-foreground mt-1 px-2">

@@ -119,7 +119,7 @@ export function FoundingShareCard({
             badge
           </h2>
           <p className="text-xs text-cocoa/70 max-w-sm mx-auto leading-relaxed">
-            Post about Ghorer Ranna on your Facebook once. Your badge unlocks the moment you click Share.
+            Post about GhorerRanna on your Facebook once. Your badge unlocks the moment you click Share.
           </p>
         </div>
 

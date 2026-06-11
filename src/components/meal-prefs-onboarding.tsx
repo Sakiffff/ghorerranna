@@ -54,7 +54,7 @@ export function MealPrefsOnboarding() {
     evaluate();
 
     // When the user enables notifications later (via the prompt or the
-    // "Get deal alerts" CTA or the account toggle), re-evaluate so the
+    // notification CTA or the account toggle), re-evaluate so the
     // meal-prefs dialog pops right after they opt in.
     const onEnabled = () => evaluate(true);
     window.addEventListener("gr:notifications-enabled", onEnabled);
