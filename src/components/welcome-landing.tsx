@@ -213,6 +213,23 @@ export function WelcomeLanding() {
               </Link>
             </div>
 
+            {/* Hero food photo */}
+            <div className="mt-8 sm:mt-10 relative mx-auto lg:mx-0 max-w-xl">
+              <div className="relative overflow-hidden rounded-3xl shadow-[0_25px_60px_-20px_rgba(60,30,10,0.45)] ring-1 ring-cocoa/10 aspect-[16/10]">
+                <img
+                  src={dishBiriyani}
+                  alt="Home-cooked Bangladeshi meal"
+                  className="absolute inset-0 w-full h-full object-cover hover:scale-105 transition-transform duration-[1200ms] ease-out"
+                  loading="eager"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-cocoa/40 via-transparent to-transparent" />
+                <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-cream/90 backdrop-blur px-3 py-1 text-[11px] font-bold text-cocoa shadow-md">
+                  <Sparkles className="w-3 h-3 text-turmeric" /> Real ghorer ranna
+                </div>
+              </div>
+              <div aria-hidden className="absolute -bottom-3 -right-3 w-24 h-24 rounded-full bg-mango/40 blur-2xl -z-10" />
+            </div>
+
             {/* Live chef count */}
             <ChefCountStat />
           </div>
