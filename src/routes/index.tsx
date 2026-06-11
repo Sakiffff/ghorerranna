@@ -3627,13 +3627,13 @@ function FoundingHeroBanner() {
           </div>
           <div className="flex-1 min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-cocoa text-cream px-2.5 py-1 text-[10px] font-black uppercase tracking-widest mb-2">
-              Unlocked for life
+              UNLOCKED
             </span>
             <h3 className="font-display font-black text-cocoa text-2xl sm:text-3xl leading-[1.05] tracking-tight">
               Founding Chef #{status.rank}
             </h3>
             <p className="font-sans text-sm text-cocoa/75 mt-1.5 leading-relaxed max-w-md">
-              Permanent ranking, top search placement, 0% commission — yours, forever.
+              Permanent badge, top search placement, 0% commission.
             </p>
           </div>
         </div>
