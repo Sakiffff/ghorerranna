@@ -19,9 +19,13 @@ import {
 } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { InstallAppButton } from "@/components/install-app-button";
-import welcomeHero from "@/assets/welcome-hero.jpg";
-import cookHero from "@/assets/cook-hero.jpg";
-import riderHero from "@/assets/rider-hero.jpg";
+import cookHeroAsset from "@/assets/cook-hero-v2.jpg.asset.json";
+import userHeroAsset from "@/assets/user-hero-v2.jpg.asset.json";
+import iconStep1 from "@/assets/icon-step-1.png.asset.json";
+import iconStep2 from "@/assets/icon-step-2.png.asset.json";
+import iconStep3 from "@/assets/icon-step-3.png.asset.json";
+const cookHero = cookHeroAsset.url;
+const riderHero = userHeroAsset.url;
 import dishBiriyani from "@/assets/dish-biriyani.jpg";
 import dishKhichuri from "@/assets/dish-khichuri.jpg";
 import dishRui from "@/assets/dish-rui.jpg";
