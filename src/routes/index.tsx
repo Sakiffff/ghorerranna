@@ -1367,7 +1367,7 @@ function ProfileMenu({
               className="mt-0.5 w-4 h-4 accent-cocoa"
             />
             <span className="text-sm text-cocoa">
-              Yes, I'm sure I want to log out of Ghorer Ranna.
+              Yes, I'm sure I want to log out of GhorerRanna.
             </span>
           </label>
           <DialogFooter className="gap-2">
@@ -2077,7 +2077,7 @@ function ChefsGrid({
                         No home kitchens serving {emptyLabel} yet
                       </h3>
                       <p className="text-sm text-muted-foreground mt-1.5">
-                        Be the first home chef on Ghorer Ranna to list {cuisine !== "All" ? cuisine : "this"} — claim the spot before anyone else in your area does.
+                        Be the first home chef on GhorerRanna to list {cuisine !== "All" ? cuisine : "this"} — claim the spot before anyone else in your area does.
                       </p>
                     </div>
                   </div>
@@ -2250,7 +2250,7 @@ export function DishDialog({
     if (!dish) return;
     const shareData = {
       title: dish.name,
-      text: `Check out ${dish.name} by ${dish.chef.name} on Ghorer Ranna`,
+      text: `Check out ${dish.name} by ${dish.chef.name} on GhorerRanna`,
       url: typeof window !== "undefined" ? window.location.href : "",
     };
     try {
@@ -3138,7 +3138,7 @@ function ChefSignupDialog({
         });
       }
 
-      toast.success(`Welcome, ${form.name}! 🎉`, { description: `${valid.length} dish(es) live on Ghorer Ranna.` });
+      toast.success(`Welcome, ${form.name}! 🎉`, { description: `${valid.length} dish(es) live on GhorerRanna.` });
       setOpen(false);
       reset();
       // Show the founding-chef unlock modal right after a successful publish.
