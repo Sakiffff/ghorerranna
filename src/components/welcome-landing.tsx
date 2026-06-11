@@ -117,18 +117,30 @@ export function WelcomeLanding() {
               <span>Home-made food, delivered with love</span>
             </div>
 
-            <h1 className="font-black tracking-tight leading-[1.02] sm:leading-[0.98] text-[2rem] xs:text-[2.4rem] sm:text-5xl md:text-6xl lg:text-[4.25rem] xl:text-[5rem] text-cocoa break-words hyphens-none">
+            <h1 className="font-black tracking-tight leading-[0.95] text-[2.4rem] xs:text-[2.8rem] sm:text-6xl md:text-7xl lg:text-[4.75rem] xl:text-[5.5rem] text-cocoa break-words hyphens-none">
               <span
-                className="wavy-text hero-brand-name"
+                className="hero-brand-name hero-line-reveal"
+                style={{ animationDelay: "60ms" }}
                 aria-label="GhorerRanna"
               >
-                {"GhorerRanna".split("").map((ch, i) => (
-                  <span key={i} style={{ ["--i" as never]: i }}>{ch}</span>
-                ))}
+                GhorerRanna
               </span>
-              <span className="block mt-1">thakte bahirer</span>
-              <span className="block">khabar keno?</span>
+              <span
+                className="block mt-2 hero-line-reveal"
+                style={{ animationDelay: "260ms" }}
+              >
+                <span className="hero-italic-accent">thakte</span>{" "}
+                <span>bahirer</span>
+              </span>
+              <span
+                className="block hero-line-reveal"
+                style={{ animationDelay: "440ms" }}
+              >
+                <span className="hero-underline">khabar keno</span>
+                <span className="text-turmeric">?</span>
+              </span>
             </h1>
+
 
             <p className="mt-6 sm:mt-7 text-base sm:text-lg text-cocoa/70 max-w-xl leading-relaxed">
               Order real <span className="font-semibold text-cocoa">ghorer ranna</span> from home chefs across Dhaka — biriyani, ilish, bhorta, khichuri, mishti — cooked with love, delivered warm.
