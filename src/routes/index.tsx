@@ -3559,7 +3559,7 @@ function Footer() {
       <div className="max-w-7xl mx-auto px-5 py-12 grid md:grid-cols-4 gap-8">
         <div className="md:col-span-2">
           <div className="flex items-center gap-2">
-            <img src={logoUrl} alt="Ghorer Ranna logo" width={40} height={40} className="w-10 h-10 rounded-2xl shadow-md object-contain" />
+            <img src={logoUrl} alt="GhorerRanna logo" width={40} height={40} className="w-10 h-10 rounded-2xl shadow-md object-contain" />
             <div className="font-display font-black text-xl text-cocoa">GhorerRanna</div>
           </div>
           <p className="mt-4 text-muted-foreground max-w-sm text-sm">
@@ -3570,7 +3570,7 @@ function Footer() {
               href="https://www.facebook.com/profile.php?id=61588968040424"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Ghorer Ranna on Facebook"
+              aria-label="GhorerRanna on Facebook"
               className="grid place-items-center w-10 h-10 rounded-full bg-background border border-cocoa/10 text-cocoa hover:bg-mango hover:border-mango hover:scale-110 transition-all shadow-sm"
             >
               <Facebook className="w-[18px] h-[18px]" />
@@ -3579,7 +3579,7 @@ function Footer() {
               href="https://www.instagram.com/ghorerranna_app/"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Ghorer Ranna on Instagram"
+              aria-label="GhorerRanna on Instagram"
               className="grid place-items-center w-10 h-10 rounded-full bg-background border border-cocoa/10 text-cocoa hover:bg-mango hover:border-mango hover:scale-110 transition-all shadow-sm"
             >
               <Instagram className="w-[18px] h-[18px]" />
@@ -3666,7 +3666,7 @@ function FoundingHeroBanner() {
                 <span className="italic inline-block px-2 py-0.5 rounded-md bg-gradient-to-r from-yellow-200 via-yellow-400 to-amber-500 text-cocoa shadow-md shadow-amber-500/40">Founding Chef</span>{" "}badge
               </h3>
               <p className="font-sans text-sm text-cocoa/75 mt-2 leading-relaxed max-w-md">
-                One post about Ghorer Ranna and your badge is yours — forever.
+                One post about GhorerRanna and your badge is yours — forever.
               </p>
             </div>
 
