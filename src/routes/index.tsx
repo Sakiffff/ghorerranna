@@ -139,10 +139,6 @@ import cuisineFuchka from "@/assets/cuisine-fuchka.jpg";
 import cuisineSingara from "@/assets/cuisine-singara.jpg";
 import cuisineShingaraSamosa from "@/assets/cuisine-shingara-samosa.jpg";
 import cuisineStreetFood from "@/assets/cuisine-street-food.jpg";
-import chefWoman from "@/assets/chef-woman-hero.jpg";
-import stepHome from "@/assets/step-home.png";
-import stepPhone from "@/assets/step-phone.png";
-import stepMeal from "@/assets/step-meal.png";
 import iconTrophy from "@/assets/icon-trophy.png";
 
 const CUISINE_PHOTOS: Record<string, string> = {
@@ -598,8 +594,7 @@ function Index() {
           setShowFavsOnly(false);
         }}
       />
-      <HowItWorks />
-      <ChefCTA />
+      <MoreItemsComing />
       <Footer />
 
       <CartSheet
@@ -3520,92 +3515,24 @@ function ChefSignupDialog({
   );
 }
 
-function HowItWorks() {
-  const steps = [
-    { n: "01", t: "Pick your kitchen", d: "Browse home chefs near you. Read reviews from real neighbors.", img: stepHome },
-    { n: "02", t: "Order your khabar", d: "Place an order for lunch or dinner.", img: stepPhone },
-    { n: "03", t: "Eat like family", d: "Hot, fresh, home-cooked food delivered.", img: stepMeal },
-  ];
+function MoreItemsComing() {
   return (
-    <section className="py-16 md:py-24 bg-cream">
-      <div className="max-w-7xl mx-auto px-5">
-        <h2 className="font-display font-black text-4xl md:text-5xl text-center text-cocoa mb-3">How it works</h2>
-        <p className="text-center text-muted-foreground mb-3">Three steps. Zero hassle. All ghorer khabar.</p>
-        <p className="text-center mb-12">
-          <Link
-            to="/faq"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-mango hover:text-turmeric transition-colors story-link"
-          >
-            Check out frequently asked questions →
-          </Link>
+    <section className="py-16 md:py-20 bg-cream">
+      <div className="max-w-3xl mx-auto px-5 text-center">
+        <div className="mx-auto mb-5 grid place-items-center w-16 h-16 rounded-2xl bg-gradient-to-br from-mango to-turmeric shadow-lg shadow-mango/30">
+          <Sparkles className="w-8 h-8 text-cream" strokeWidth={2.2} />
+        </div>
+        <h2 className="font-display font-black text-3xl sm:text-4xl text-cocoa tracking-tight">
+          More items to come
+        </h2>
+        <p className="mt-3 text-cocoa/65 text-sm sm:text-base max-w-md mx-auto">
+          New home chefs and fresh dishes are joining every week — stay tuned.
         </p>
-        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-10 sm:gap-6 md:gap-6 pt-6">
-          {steps.map((s, i) => (
-            <div key={s.n} className={`relative bg-background rounded-3xl p-6 sm:p-8 pt-14 border border-border ${i === 1 ? "md:translate-y-6" : ""}`}>
-              <img
-                src={s.img}
-                alt={s.t}
-                loading="lazy"
-                width={120}
-                height={120}
-                className="absolute -top-10 left-6 w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-xl"
-              />
-              <div className="font-display font-black text-4xl sm:text-5xl text-mango">{s.n}</div>
-              <h3 className="font-display font-bold text-xl sm:text-2xl text-cocoa mt-2">{s.t}</h3>
-              <p className="text-muted-foreground mt-2 text-sm sm:text-base">{s.d}</p>
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );
 }
 
-function ChefCTA() {
-  return (
-    <section id="become-chef" className="py-16 md:py-24">
-      <div className="max-w-6xl mx-auto px-5">
-        <div className="relative overflow-hidden rounded-[2.5rem] bg-cocoa text-cream grid md:grid-cols-2 shadow-2xl ring-1 ring-cocoa/20">
-          {/* Image side — full bleed, no cutout */}
-          <div className="relative h-64 sm:h-80 md:h-auto md:min-h-[520px] order-first md:order-last overflow-hidden">
-            <img
-              src={chefWoman}
-              alt="Confident home chef ready to cook"
-              loading="lazy"
-              width={1280}
-              height={1280}
-              className="absolute inset-0 w-full h-full object-cover object-center"
-            />
-            {/* Smooth blend into cocoa panel */}
-            <div className="absolute inset-0 bg-gradient-to-r from-cocoa via-cocoa/30 to-transparent md:bg-gradient-to-l" />
-            <div className="absolute inset-0 md:hidden bg-gradient-to-t from-cocoa via-cocoa/40 to-transparent" />
-          </div>
-
-          {/* Text side */}
-          <div className="relative z-10 p-8 sm:p-10 md:p-14 lg:p-16 flex flex-col justify-center">
-            <div className="text-mango font-semibold text-xs sm:text-sm uppercase tracking-[0.2em] mb-4">For home chefs</div>
-            <h2 className="font-display font-black text-4xl sm:text-5xl md:text-6xl leading-[1.02]">
-              Apnar ranna,<br />
-              <span className="italic text-mango">apnar income.</span>
-            </h2>
-            <p className="mt-5 text-base sm:text-lg opacity-85 max-w-md leading-relaxed">
-              List your menu, set your hours, cook from home. We handle delivery and customers — you keep what you earn.
-            </p>
-            <div className="mt-8">
-              <Link
-                to="/cooks"
-                className="inline-flex items-center gap-2 bg-primary text-cocoa font-bold px-7 py-4 rounded-full hover:bg-mango transition-all hover:scale-[1.02] shadow-xl shadow-primary/30"
-              >
-                Start cooking with us
-                <span aria-hidden>→</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function FooterNavLink({ to, children }: { to: string; children: React.ReactNode }) {
   const navigate = useNavigate();
