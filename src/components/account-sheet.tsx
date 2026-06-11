@@ -118,7 +118,7 @@ export function AccountSheet({
               {isChef ? (
                 <Row icon={<ChefHat className="w-4 h-4" />} label="Chef dashboard" sub="Manage your kitchen & orders" onClick={() => { onOpenChange(false); setTimeout(onOpenChefDash, 50); }} />
               ) : (
-                <Row icon={<ChefHat className="w-4 h-4" />} label="Become a Home Chef" sub="List your kitchen on Ghorer Ranna" highlight onClick={() => { onOpenChange(false); setTimeout(onBecomeChef, 50); }} />
+                <Row icon={<ChefHat className="w-4 h-4" />} label="I cook at home&nbsp;" sub="List your kitchen on GhorerRanna" highlight onClick={() => { onOpenChange(false); setTimeout(onBecomeChef, 50); }} />
               )}
               <Row icon={<BadgeCheck className="w-4 h-4" />} label="Notifications" sub={unread > 0 ? `${unread} unread` : "All caught up"} onClick={() => { setTab("notifications"); markAllRead(); }} />
               <div className="pt-1"><EnablePushButton /></div>

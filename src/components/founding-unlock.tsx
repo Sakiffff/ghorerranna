@@ -26,11 +26,11 @@ function PerksList() {
     <ul className="space-y-2 text-sm text-cocoa/80">
       {[
         <>
-          <strong className="text-cocoa">0% commission for life</strong> — we normally keep 15%, you keep all of it.
+          <strong className="text-cocoa">0% commission</strong> — you keep all of it.
         </>,
         <>Your dishes <strong className="text-cocoa">appear before non-founding chefs</strong> in search and home feed.</>,
         <>Customers <strong className="text-cocoa">trust founding chefs more</strong> — typically 2× more likely to order.</>,
-        <>Permanent <strong className="text-cocoa">#1–#20 ranking</strong>, badge on your profile, recognised for life.</>,
+        <>Permanent <strong className="text-cocoa">badge, top search placement, 0% commission.</strong></>,
       ].map((line, i) => (
         <li key={i} className="flex gap-2.5">
           <span className="mt-1 w-1.5 h-1.5 rounded-full bg-mango shrink-0" />
@@ -169,7 +169,7 @@ function UnlockedCelebrate({ rank, variant, onClose }: { rank: number; variant: 
           <Trophy className="w-10 h-10" strokeWidth={2.5} />
         </div>
         <div>
-          <div className="text-xs font-black uppercase tracking-widest text-cocoa/70">Unlocked for life</div>
+          <div className="text-xs font-black uppercase tracking-widest text-cocoa/70">UNLOCKED</div>
           <h2 className="font-display font-black text-3xl sm:text-4xl text-cocoa leading-tight mt-1">
             You're Founding Chef #{rank}
           </h2>

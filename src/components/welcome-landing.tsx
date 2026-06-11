@@ -138,9 +138,9 @@ export function WelcomeLanding() {
       <header className="sticky top-0 z-40 bg-cream/85 backdrop-blur-xl border-b border-cocoa/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-2.5 group">
-            <img src={logo} alt="Ghorer Ranna" className="h-10 w-10 rounded-xl object-contain shadow-sm group-hover:scale-105 transition-transform" />
+            <img src={logo} alt="GhorerRanna" className="h-10 w-10 rounded-xl object-contain shadow-sm group-hover:scale-105 transition-transform" />
             <div className="leading-tight">
-              <div className="font-black text-lg tracking-tight">Ghorer Ranna</div>
+              <div className="font-black text-lg tracking-tight">GhorerRanna</div>
               <div className="text-[10px] uppercase tracking-[0.18em] text-cocoa/55 -mt-0.5">ঘরের রান্না</div>
             </div>
           </Link>
@@ -307,7 +307,7 @@ export function WelcomeLanding() {
           <div className="text-center mb-10 sm:mb-14">
             <div className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-turmeric mb-3">Join the family</div>
             <h2 className="font-black text-3xl sm:text-5xl tracking-tight">Cook with us. Ride with us.</h2>
-            <p className="mt-3 text-cocoa/65 max-w-xl mx-auto">Two ways to earn with Ghorer Ranna — both built around your schedule.</p>
+            <p className="mt-3 text-cocoa/65 max-w-xl mx-auto">Two ways to earn with GhorerRanna — both built around your schedule.</p>
           </div>
 
           <div className="grid md:grid-cols-2 gap-5 sm:gap-7 items-stretch">
@@ -351,10 +351,10 @@ export function WelcomeLanding() {
                 <div className="p-4 sm:p-6 flex flex-col">
                   <div className="flex items-center gap-2 mb-2">
                     <Utensils className="w-5 h-5 text-turmeric shrink-0" />
-                    <h3 className="font-black text-lg sm:text-xl">Order from Ghorer Ranna</h3>
+                    <h3 className="font-black text-lg sm:text-xl">Order from GhorerRanna</h3>
                   </div>
                   <p className="text-xs sm:text-sm text-cocoa/65 mb-4 leading-relaxed flex-1">
-                    Real home-cooked Bangladeshi food, delivered hot to your door across Dhaka by Pathao. Sign up and start ordering today.
+                    Real home-cooked food from talented local chefs across Dhaka. No restaurants. Just GhorerRanna.
                   </p>
                   <div className="inline-flex items-center gap-1.5 text-cocoa font-bold text-sm group-hover:gap-3 transition-all mt-auto">
                     Start ordering <ArrowRight className="w-4 h-4" />
@@ -461,7 +461,7 @@ export function WelcomeLanding() {
             {[
               { icon: Smartphone, num: "01", title: "Browse", desc: "Pick from hundreds of home-cooked dishes near you. Filter by cuisine, dietary need, or chef." },
               { icon: ChefHat, num: "02", title: "Order", desc: "Your home chef gets the order instantly and starts cooking — fresh, just for you." },
-              { icon: Utensils, num: "03", title: "Enjoy", desc: "Pathao brings food cooked by Ghorer Ranna home chefs straight to your door. Rate your chef and reorder anytime." },
+              { icon: Utensils, num: "03", title: "Enjoy", desc: "Pathao brings food cooked by GhorerRanna home chefs straight to your door. Rate your chef and reorder anytime." },
             ].map((s, i) => (
               <div
                 key={s.num}
@@ -549,10 +549,10 @@ export function WelcomeLanding() {
             <div>
               <div className="flex items-center gap-2.5 mb-4">
                 <img src={logo} alt="" className="h-10 w-10 rounded-xl object-contain" />
-                <div className="font-black text-cream text-lg">Ghorer Ranna</div>
+                <div className="font-black text-cream text-lg">GhorerRanna</div>
               </div>
               <p className="text-sm leading-relaxed">
-                Bangladesh's home kitchen platform. Real home chefs. Real flavors. Delivered across Dhaka.
+                GhorerRanna thakte bahirer khabar keno?
               </p>
             </div>
             <div>
@@ -578,7 +578,7 @@ export function WelcomeLanding() {
             </div>
           </div>
           <div className="pt-6 border-t border-cream/10 text-xs text-cream/50 text-center">
-            © {new Date().getFullYear()} Ghorer Ranna. Cooked with love in Dhaka.
+            © {new Date().getFullYear()} GhorerRanna. Cooked with love in Dhaka.
           </div>
         </div>
       </footer>
