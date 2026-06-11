@@ -224,7 +224,7 @@ export function WelcomeLanding() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-cocoa/40 via-transparent to-transparent" />
                 <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-cream/90 backdrop-blur px-3 py-1 text-[11px] font-bold text-cocoa shadow-md">
-                  <Sparkles className="w-3 h-3 text-turmeric" /> Real ghorer ranna
+                  <MessageCircle className="w-3 h-3 text-turmeric" /> can i order this?
                 </div>
               </div>
               <div aria-hidden className="absolute -bottom-3 -right-3 w-24 h-24 rounded-full bg-mango/40 blur-2xl -z-10" />
