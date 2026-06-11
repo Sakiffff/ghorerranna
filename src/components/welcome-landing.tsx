@@ -82,7 +82,29 @@ function RotatingTagline() {
   );
 }
 
+function ChefCountStat() {
+  const fetchCount = useServerFn(getPublicChefCount);
+  const { data } = useQuery({
+    queryKey: ["public-chef-count"],
+    queryFn: () => fetchCount(),
+    staleTime: 5 * 60 * 1000,
+  });
+  const n = data?.count ?? 0;
+  return (
+    <div className="mt-8 sm:mt-10 flex justify-center lg:justify-start">
+      <div className="text-center lg:text-left">
+        <div className="font-black text-3xl sm:text-4xl text-cocoa tabular-nums">
+          {n}
+          <span className="text-cocoa/50 font-black"> </span>
+          <span className="text-base sm:text-lg align-middle text-cocoa/70 font-bold normal-case ml-1">home chefs available</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function WelcomeLanding() {
+
   const [scrollY, setScrollY] = useState(0);
   useEffect(() => {
     const onScroll = () => setScrollY(window.scrollY);
