@@ -24,6 +24,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as ApiPublicRCodeRouteImport } from './routes/api/public/r.$code'
 import { Route as ApiPublicHooksMealRemindersRouteImport } from './routes/api/public/hooks/meal-reminders'
 
@@ -102,6 +103,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/callback',
+  path: '/callback',
+  getParentRoute: () => AuthRoute,
+} as any)
 const ApiPublicRCodeRoute = ApiPublicRCodeRouteImport.update({
   id: '/api/public/r/$code',
   path: '/api/public/r/$code',
@@ -118,7 +124,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
-  '/auth': typeof AuthRoute
+  '/auth': typeof AuthRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/chef': typeof ChefRoute
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/refund-policy': typeof RefundPolicyRoute
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/api/public/hooks/meal-reminders': typeof ApiPublicHooksMealRemindersRoute
   '/api/public/r/$code': typeof ApiPublicRCodeRoute
 }
@@ -137,7 +144,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
-  '/auth': typeof AuthRoute
+  '/auth': typeof AuthRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/chef': typeof ChefRoute
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/refund-policy': typeof RefundPolicyRoute
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/api/public/hooks/meal-reminders': typeof ApiPublicHooksMealRemindersRoute
   '/api/public/r/$code': typeof ApiPublicRCodeRoute
 }
@@ -157,7 +165,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
-  '/auth': typeof AuthRoute
+  '/auth': typeof AuthRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/chef': typeof ChefRoute
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/refund-policy': typeof RefundPolicyRoute
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/api/public/hooks/meal-reminders': typeof ApiPublicHooksMealRemindersRoute
   '/api/public/r/$code': typeof ApiPublicRCodeRoute
 }
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/rider'
     | '/terms'
+    | '/auth/callback'
     | '/api/public/hooks/meal-reminders'
     | '/api/public/r/$code'
   fileRoutesByTo: FileRoutesByTo
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/rider'
     | '/terms'
+    | '/auth/callback'
     | '/api/public/hooks/meal-reminders'
     | '/api/public/r/$code'
   id:
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/rider'
     | '/terms'
+    | '/auth/callback'
     | '/api/public/hooks/meal-reminders'
     | '/api/public/r/$code'
   fileRoutesById: FileRoutesById
@@ -236,7 +248,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRoute
-  AuthRoute: typeof AuthRoute
+  AuthRoute: typeof AuthRouteWithChildren
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   ChefRoute: typeof ChefRoute
@@ -359,6 +371,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/api/public/r/$code': {
       id: '/api/public/r/$code'
       path: '/api/public/r/$code'
@@ -376,11 +395,21 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthRouteChildren {
+  AuthCallbackRoute: typeof AuthCallbackRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthCallbackRoute: AuthCallbackRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRoute,
-  AuthRoute: AuthRoute,
+  AuthRoute: AuthRouteWithChildren,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   ChefRoute: ChefRoute,
