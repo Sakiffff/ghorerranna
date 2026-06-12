@@ -80,7 +80,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCart((prev) => prev.filter((p) => p.dish.id !== id));
   }, []);
 
-  const clear = useCallback(() => setCart([]), []);
+  const clear = useCallback(() => {
+    setCart([]);
+    // Persist immediately — don't wait for the effect, in case the caller
+    // navigates / reloads synchronously after clear().
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.removeItem(CART_STORAGE_KEY);
+      } catch {
+        /* ignore */
+      }
+    }
+  }, []);
 
   const cartCount = cart.reduce((s, c) => s + c.qty, 0);
   const cartTotal = cart.reduce((s, c) => s + c.qty * c.dish.price, 0);
