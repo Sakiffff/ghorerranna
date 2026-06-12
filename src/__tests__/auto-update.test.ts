@@ -1,9 +1,8 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { renderToStaticMarkup } from "react-dom/server";
-import { createElement } from "react";
-import { hashAssetUrls, AutoUpdate } from "@/components/auto-update";
+import { hashAssetUrls } from "@/components/auto-update";
+
 
 describe("session persistence across deploys", () => {
   it("supabase client persists the session in localStorage so reloads keep users logged in", () => {
