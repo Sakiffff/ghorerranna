@@ -59,7 +59,10 @@ function AuthPage() {
         </div>
 
         <button
-          onClick={() => navigate({ to: "/" })}
+          onClick={() => {
+            try { sessionStorage.setItem("gr_guest", "1"); } catch {}
+            navigate({ to: "/" });
+          }}
           className="mt-4 w-full text-center text-sm font-semibold text-cocoa/80 hover:text-cocoa underline underline-offset-4 py-2"
         >
           Visit as a guest
