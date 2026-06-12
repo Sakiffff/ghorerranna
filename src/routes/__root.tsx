@@ -10,6 +10,7 @@ import { MealPrefsOnboarding } from "@/components/meal-prefs-onboarding";
 import { GlobalTabBar } from "@/components/global-tab-bar";
 import { TabSwipeLayout } from "@/components/tab-swipe-layout";
 import { RoutePrefetcher } from "@/components/route-prefetcher";
+import { AutoUpdate } from "@/components/auto-update";
 import logo from "@/assets/logo.png";
 
 import appCss from "../styles.css?url";
@@ -170,6 +171,7 @@ function RootComponent() {
           <NotificationPrompt />
           <MealPrefsOnboarding />
           <RoutePrefetcher />
+          <AutoUpdate />
         </CartProvider>
       </AuthProvider>
     </QueryClientProvider>
