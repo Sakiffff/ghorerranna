@@ -171,6 +171,7 @@ function RootComponent() {
           <NotificationPrompt />
           <MealPrefsOnboarding />
           <RoutePrefetcher />
+          <AutoUpdate />
         </CartProvider>
       </AuthProvider>
     </QueryClientProvider>
