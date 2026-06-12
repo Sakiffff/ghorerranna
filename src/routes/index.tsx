@@ -2051,7 +2051,7 @@ function ChefsGrid({
           </div>
         </div>
 
-        <div className="filter-rail mb-10">
+        <div id="dishes" className="filter-rail mb-10 scroll-mt-24">
           <div className="filter-rail__scroll">
             {DIETARY_TAGS.map((t) => {
               const on = dietary.has(t);
