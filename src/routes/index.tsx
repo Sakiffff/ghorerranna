@@ -568,7 +568,7 @@ function Index() {
           authLoading={authLoading}
         />
       </div>
-      <Hero onOrder={() => document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" })} />
+      <Hero onOrder={() => (document.getElementById("dishes") ?? document.getElementById("chefs"))?.scrollIntoView({ behavior: "smooth", block: "start" })} />
       <CuisineStrip selected={cuisine} onSelect={setCuisine} />
       <ChefsGrid
         items={filtered}
@@ -2051,7 +2051,7 @@ function ChefsGrid({
           </div>
         </div>
 
-        <div className="filter-rail mb-10">
+        <div id="dishes" className="filter-rail mb-10 scroll-mt-24">
           <div className="filter-rail__scroll">
             {DIETARY_TAGS.map((t) => {
               const on = dietary.has(t);

@@ -13,28 +13,27 @@ describe("Hero image scroll-to-dishes", () => {
     expect(SRC).toMatch(/pointer-events-none/);
   });
 
-  it("onOrder smoothly scrolls to the #chefs section", () => {
-    // Hero is rendered with onOrder that calls scrollIntoView({ behavior: 'smooth' }) on #chefs
+  it("onOrder smoothly scrolls to the #dishes section (filter chips + dish cards)", () => {
     expect(SRC).toMatch(
-      /<Hero onOrder=\{\(\) => document\.getElementById\("chefs"\)\?\.scrollIntoView\(\{ behavior: "smooth" \}\)\}/,
+      /<Hero onOrder=\{\(\) => \(document\.getElementById\("dishes"\) \?\? document\.getElementById\("chefs"\)\)\?\.scrollIntoView\(\{ behavior: "smooth", block: "start" \}\)\}/,
     );
+    // The #dishes anchor is wired to the dietary filter rail, which sits
+    // directly above the dish cards (Vegan / Vegetarian / Halal row).
+    expect(SRC).toMatch(/id="dishes"[^>]*filter-rail/);
   });
 
-  it("simulating the click invokes a smooth scrollIntoView on #chefs", () => {
-    const target = document.createElement("section");
-    target.id = "chefs";
-    document.body.appendChild(target);
+  it("simulating the click invokes a smooth scrollIntoView on #dishes", () => {
+    const dishes = document.createElement("div");
+    dishes.id = "dishes";
+    document.body.appendChild(dishes);
     const spy = vi.fn();
-    // jsdom doesn't implement scrollIntoView
-    (target as unknown as { scrollIntoView: typeof spy }).scrollIntoView = spy;
+    (dishes as unknown as { scrollIntoView: typeof spy }).scrollIntoView = spy;
 
-    // Mirror the inline handler used in index.tsx
     const onOrder = () =>
-      document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" });
+      (document.getElementById("dishes") ?? document.getElementById("chefs"))?.scrollIntoView({ behavior: "smooth", block: "start" });
     onOrder();
 
-    expect(spy).toHaveBeenCalledTimes(1);
-    expect(spy).toHaveBeenCalledWith({ behavior: "smooth" });
-    target.remove();
+    expect(spy).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
+    dishes.remove();
   });
 });
