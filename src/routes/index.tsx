@@ -516,8 +516,10 @@ function Index() {
   const cartCount = cart.reduce((s, c) => s + c.qty, 0);
   const cartTotal = cart.reduce((s, c) => s + c.qty * c.dish.price, 0);
 
-  // Show marketing landing page to unauthenticated visitors
-  if (!authLoading && !user) {
+  // Show marketing landing page to unauthenticated visitors,
+  // unless they explicitly chose "Visit as a guest" from /auth.
+  const isGuest = typeof window !== "undefined" && sessionStorage.getItem("gr_guest") === "1";
+  if (!authLoading && !user && !isGuest) {
     return <WelcomeLanding />;
   }
 
