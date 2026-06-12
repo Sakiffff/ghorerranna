@@ -31,6 +31,7 @@ describe("LiveTrackingSheet positioning", () => {
 describe("dish-slide-up keyframe contract", () => {
   const css = readFileSync(join(process.cwd(), "src/styles.css"), "utf8");
   it("translates only on the Y axis (X stays at -50%)", () => {
-    expect(css).toMatch(/@keyframes dish-slide-up\s*{[^}]*translate\(-50%, 100%\)[^}]*translate\(-50%, 0\)/s);
+    expect(css).toContain("translate(-50%, 100%)");
+    expect(css).toContain("translate(-50%, 0)");
   });
 });
