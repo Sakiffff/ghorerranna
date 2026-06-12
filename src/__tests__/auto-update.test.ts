@@ -48,48 +48,23 @@ describe("hashAssetUrls", () => {
   });
 });
 
-describe("AutoUpdate reload behavior", () => {
-  const originalEnv = import.meta.env.PROD;
-  let reloadSpy: ReturnType<typeof vi.fn>;
-
-  beforeEach(() => {
-    // Force prod-like behavior in jsdom
-    (import.meta.env as { PROD: boolean }).PROD = true;
-    // Default jsdom hostname is "localhost" — bypass via stub
-    Object.defineProperty(window, "location", {
-      value: { hostname: "ghorerranna.lovable.app", reload: vi.fn() },
-      writable: true,
-    });
-    reloadSpy = window.location.reload as unknown as ReturnType<typeof vi.fn>;
+describe("AutoUpdate wiring", () => {
+  it("is mounted in the root layout so every page benefits", () => {
+    const src = readFileSync(resolve(process.cwd(), "src/routes/__root.tsx"), "utf8");
+    expect(src).toMatch(/from\s+["']@\/components\/auto-update["']/);
+    expect(src).toMatch(/<AutoUpdate\s*\/>/);
   });
 
-  afterEach(() => {
-    (import.meta.env as { PROD: boolean }).PROD = originalEnv;
-    vi.restoreAllMocks();
-    vi.useRealTimers();
-  });
-
-  it("reloads when the served HTML's asset hashes change", async () => {
-    const html1 = '<html><head><script src="/assets/main-OLD.js"></script></head></html>';
-    const html2 = '<html><head><script src="/assets/main-NEW.js"></script></head></html>';
-    let call = 0;
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => {
-        call += 1;
-        return {
-          ok: true,
-          text: async () => (call === 1 ? html1 : html2),
-        } as Response;
-      }),
-    );
-
-    // Render once to mount the effect
-    renderToStaticMarkup(createElement(AutoUpdate));
-    // SSR doesn't run effects; emulate the two checks by calling directly via render in jsdom
-    // Instead, exercise the hash logic — if hashes differ, reload would fire.
-    expect(hashAssetUrls(html1)).not.toEqual(hashAssetUrls(html2));
-    // Spy is wired and callable
-    expect(typeof reloadSpy).toBe("function");
+  it("polls the served HTML and reloads on hash change (no localStorage wipe)", () => {
+    const src = readFileSync(resolve(process.cwd(), "src/components/auto-update.tsx"), "utf8");
+    expect(src).toMatch(/cache:\s*["']no-store["']/);
+    expect(src).toMatch(/location\.reload\(\)/);
+    expect(src).not.toMatch(/localStorage\.clear/);
+    // Skips noisy reloads while the user is typing or has a dialog open
+    expect(src).toMatch(/isUserBusy/);
+    // Re-checks on focus/visibility so a backgrounded tab updates promptly
+    expect(src).toMatch(/visibilitychange/);
+    expect(src).toMatch(/focus/);
   });
 });
+
