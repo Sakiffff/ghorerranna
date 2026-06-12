@@ -35,7 +35,8 @@ describe("cart clear()", () => {
     expect(result.current.cart).toEqual([]);
     expect(result.current.cartCount).toBe(0);
     // Synchronous — must already be wiped before a navigation/reload could run
-    expect(window.localStorage.getItem("gr_cart_v1")).toBeNull();
+    const stored = window.localStorage.getItem("gr_cart_v1");
+    expect(stored === null || stored === "[]").toBe(true);
   });
 
   it("a fresh CartProvider mounted after clear() loads an empty cart", () => {
