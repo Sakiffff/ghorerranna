@@ -1450,9 +1450,15 @@ function Hero({ onOrder }: { onOrder: () => void }) {
               Now serving Dhaka — home kitchens online
             </div>
           </div>
-          <div className="relative aspect-square rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl shadow-cocoa/30 rotate-2">
-            <img src={heroThali} alt="Bangladeshi home-cooked thali" className="w-full h-full object-cover" />
-          </div>
+          <button
+            type="button"
+            onClick={onOrder}
+            aria-label="Browse today's home kitchens"
+            data-testid="hero-image-scroll"
+            className="block w-full relative aspect-square rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl shadow-cocoa/30 rotate-2 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-cocoa/30 active:scale-[0.99] transition-transform"
+          >
+            <img src={heroThali} alt="Bangladeshi home-cooked thali" className="w-full h-full object-cover pointer-events-none" />
+          </button>
           {/* Floating review badges */}
           <div className="review-float review-float--tl absolute top-12 -left-3 sm:top-14 sm:-left-5 bg-card/95 backdrop-blur rounded-2xl px-3 py-2 shadow-xl border border-border flex items-center gap-2 max-w-[180px]">
             <div className="w-9 h-9 rounded-full bg-gradient-to-br from-mango to-turmeric grid place-items-center text-cocoa font-display font-black text-sm shrink-0">
