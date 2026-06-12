@@ -58,7 +58,14 @@ function AuthPage() {
           </Tabs>
         </div>
 
-        <p className="mt-6 text-center text-xs text-muted-foreground">
+        <button
+          onClick={() => navigate({ to: "/" })}
+          className="mt-4 w-full text-center text-sm font-semibold text-cocoa/80 hover:text-cocoa underline underline-offset-4 py-2"
+        >
+          Visit as a guest
+        </button>
+
+        <p className="mt-4 text-center text-xs text-muted-foreground">
           By continuing you agree to Ghorer Ranna's terms & community standards.
         </p>
       </div>
