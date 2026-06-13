@@ -3068,16 +3068,10 @@ function ChefSignupDialog({
   const addMenuItem = () => setMenu((prev) => [...prev, emptyMenuItem()]);
   const removeMenuItem = (i: number) => setMenu((prev) => prev.filter((_, idx) => idx !== i));
 
-  const onTrigger = (e: React.MouseEvent) => {
-    if (!user) {
-      e.preventDefault();
-      toast("Please log in first");
-      navigate({ to: "/auth" });
-    }
-  };
+  // Guests are allowed to open the dialog now — auth happens at publish time.
+  const onTrigger = (_e: React.MouseEvent) => { /* no-op: allow guests */ };
 
   const handleSubmit = async () => {
-    if (!user) return;
     if (!form.name.trim() || !form.area.trim() || !form.bkash.trim()) {
       toast.error("Please fill kitchen name, area and bKash number");
       return;
@@ -3091,12 +3085,101 @@ function ChefSignupDialog({
       toast.error("Add at least one dish with a price");
       return;
     }
+
+    // Guest path: collect email + password, stash full draft, send confirm email.
+    if (!user) {
+      const email = form.email.trim();
+      const password = form.password;
+      if (!email || !email.includes("@")) {
+        toast.error("Enter the email you'd like to sign up with so customers can reach you");
+        return;
+      }
+      if (password.length < 6) {
+        toast.error("Pick a password (at least 6 characters) to secure your kitchen");
+        return;
+      }
+      setBusy(true);
+      try {
+        const { fileToDataUrl, savePendingChef } = await import("@/lib/pending-chef");
+        const chefPhoto = photoFile
+          ? { photoDataUrl: await fileToDataUrl(photoFile), photoName: photoFile.name, photoType: photoFile.type }
+          : { photoDataUrl: null, photoName: null, photoType: null };
+        const menuItems = await Promise.all(
+          valid.map(async (m) => ({
+            name: m.name.trim(),
+            price: Number(m.price),
+            cuisine: m.cuisine,
+            mealType: m.mealType || null,
+            description: m.description.trim() || null,
+            servingPreset: m.servingPreset,
+            servingCustom: m.servingCustom.trim(),
+            prepTimeMinutes: (() => {
+              const n = Number(m.prepTimeMinutes);
+              return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+            })(),
+            dietary: Array.from(m.dietary),
+            allergens: m.allergens.split(",").map((s) => s.trim()).filter(Boolean),
+            photoDataUrl: m.photoFile ? await fileToDataUrl(m.photoFile) : null,
+            photoName: m.photoFile?.name ?? null,
+            photoType: m.photoFile?.type ?? null,
+          })),
+        );
+        savePendingChef({
+          email,
+          chef: {
+            name: form.name.trim(),
+            bio: form.bio.trim() || null,
+            area: form.area.trim(),
+            bkash: form.bkash.trim(),
+            open_time: form.open_time || null,
+            close_time: form.close_time || null,
+            order_cutoff_time: form.order_cutoff_time || null,
+            referral_code_used: form.referral_code_used.trim().toUpperCase() || null,
+            lat: pin[0],
+            lng: pin[1],
+            ...chefPhoto,
+          },
+          menu: menuItems,
+        });
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            data: { display_name: form.name.trim() },
+          },
+        });
+        if (error) {
+          const msg = error.message?.toLowerCase() ?? "";
+          if (msg.includes("registered") || msg.includes("exists")) {
+            toast.error("That email already has an account", {
+              description: "Log in with it and your kitchen will publish automatically.",
+              duration: 9000,
+            });
+            navigate({ to: "/auth" });
+            return;
+          }
+          throw error;
+        }
+        toast.success("Check your email to confirm 📨", {
+          description: "Your kitchen + menu are saved. The moment you tap the link in your inbox, you'll be logged in and your kitchen goes live.",
+          duration: 12000,
+        });
+        setOpen(false);
+      } catch (e) {
+        toast.error((e as Error).message);
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+
+    // Logged-in path (unchanged): publish directly.
     setBusy(true);
     try {
       let photo_url: string | null = null;
       if (photoFile) photo_url = await uploadImage("chef-photos", user.id, photoFile);
 
-      // Create or update chef
       const { data: existingChef } = await supabase.from("chefs").select("id").eq("user_id", user.id).maybeSingle();
       let chefId: string;
       const hoursPayload = {
@@ -3131,9 +3214,6 @@ function ChefSignupDialog({
         chefId = newChef.id;
       }
 
-      // Chef role is granted automatically by the grant_chef_role_on_insert trigger on chefs.
-
-      // Upload + insert dishes
       for (const m of valid) {
         let dish_photo: string | null = null;
         if (m.photoFile) dish_photo = await uploadImage("dish-photos", user.id, m.photoFile);
@@ -3163,7 +3243,6 @@ function ChefSignupDialog({
       toast.success(`Welcome, ${form.name}! 🎉`, { description: `${valid.length} dish(es) live on GhorerRanna.` });
       setOpen(false);
       reset();
-      // Show the founding-chef unlock modal right after a successful publish.
       setTimeout(() => setFoundingOpen(true), 250);
     } catch (e) {
       toast.error((e as Error).message);
