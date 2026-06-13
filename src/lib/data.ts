@@ -708,18 +708,12 @@ export function useRiderJobs(rider: RiderRow | null) {
     }
     const sel =
       "*, chef:chefs(name, area, bkash_number, user_id, lat, lng), order_items(*), order:orders(id, customer_name, phone, location, address_area, address_road, address_house, address_landmark, address_lat, address_lng, delivery_fee, delivery_method, total)";
-    // Only show available jobs when the rider is ONLINE and the chef has
-    // actually tapped "Find riders" (which bumps offer_round to >= 1).
-    // Otherwise riders would see — and be pinged about — orders the chef
-    // hasn't yet requested delivery for.
+    // Available (unassigned) jobs are fetched through a SECURITY DEFINER RPC
+    // that strips sensitive fields (delivery OTP, customer phone, exact
+    // street address, bKash details). Riders only get those fields after
+    // they accept the job, via the direct RLS-protected table read below.
     const availPromise = rider.is_online
-      ? supabase
-          .from("order_groups")
-          .select(sel)
-          .is("rider_id", null)
-          .eq("status", "Cooking")
-          .gt("offer_round", 0)
-          .order("updated_at", { ascending: true })
+      ? supabase.rpc("rider_available_jobs" as never, { _rider_id: rider.id } as never)
       : Promise.resolve({ data: [] as unknown[] });
     const [{ data: avail }, { data: own }] = await Promise.all([
       availPromise,
@@ -766,8 +760,13 @@ export function useRiderJobs(rider: RiderRow | null) {
       .channel(`rider-jobs-${rider.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "order_groups" }, () => load())
       .subscribe();
+    // Realtime now only delivers events for groups the rider is assigned to
+    // (RLS strips unassigned rows). Poll every 15s for newly offered jobs so
+    // riders still see fresh offers without leaking sensitive fields.
+    const poll = rider.is_online ? setInterval(() => load(), 15000) : null;
     return () => {
       supabase.removeChannel(ch);
+      if (poll) clearInterval(poll);
     };
   }, [rider, load]);
 

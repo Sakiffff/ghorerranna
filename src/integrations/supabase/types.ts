@@ -1536,6 +1536,7 @@ export type Database = {
         Args: { _referrer_id: string }
         Returns: undefined
       }
+      rider_available_jobs: { Args: { _rider_id: string }; Returns: Json }
       rider_can_access_group: {
         Args: { _group_id: string; _user_id: string }
         Returns: boolean
