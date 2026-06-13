@@ -38,7 +38,7 @@ async function loadAdmin() {
   return mod.supabaseAdmin;
 }
 
-async function assertAdmin(supabase: { rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> }, userId: string) {
+async function assertAdmin(supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" | "chef" | "rider" | "customer" }) => Promise<{ data: unknown; error: unknown }> }, userId: string) {
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
   if (error) throw new Error("Authorization check failed");
   if (!data) throw new Error("Forbidden");
