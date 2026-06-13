@@ -979,7 +979,8 @@ function RiderJobsView({
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data } = await supabase.from("chefs").select("id, name, area").limit(100);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data } = await (supabase.from("chefs_public" as any) as any).select("id, name, area").limit(100) as { data: Array<{ id: string; name: string | null; area: string | null }> | null };
       if (cancelled || !data) return;
       const out: Array<{ id: string; name: string; area: string | null; pos: [number, number] }> = [];
       for (const c of data) {
