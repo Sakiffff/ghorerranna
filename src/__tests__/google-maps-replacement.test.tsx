@@ -187,21 +187,20 @@ describe("Google Maps replacement", () => {
     vi.doUnmock("@/lib/google-maps-loader");
     vi.resetModules();
     (import.meta as any).env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY = "test_key";
-    // Intercept script insertion so happy-dom doesn't try to actually fetch.
-    const origAppend = document.head.appendChild.bind(document.head);
     const appended: HTMLScriptElement[] = [];
-    (document.head as any).appendChild = ((node: any) => {
+    const proto = (window as any).HTMLHeadElement.prototype;
+    const orig = proto.appendChild;
+    proto.appendChild = function (node: any) {
       if (node?.tagName === "SCRIPT") {
         appended.push(node);
-        // Simulate Google's script firing its callback after load.
         setTimeout(() => {
           (window as any).google = googleMock;
           (window as any).__gmapsInitCallback?.();
         }, 0);
         return node;
       }
-      return origAppend(node);
-    }) as any;
+      return orig.call(this, node);
+    };
     try {
       const mod = await import("@/lib/google-maps-loader");
       const g = await mod.loadGoogleMaps();
@@ -213,7 +212,7 @@ describe("Google Maps replacement", () => {
       expect(src).toContain("callback=__gmapsInitCallback");
       expect(src).toContain("loading=async");
     } finally {
-      (document.head as any).appendChild = origAppend;
+      proto.appendChild = orig;
     }
   });
 });
