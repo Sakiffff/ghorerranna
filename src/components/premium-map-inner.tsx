@@ -3,7 +3,6 @@ import { Clock, Navigation } from "lucide-react";
 import { getRoute, haversineKm, formatEta, type Route as RouteData } from "@/lib/routing";
 import {
   loadGoogleMaps,
-  DARK_MAP_STYLES,
   chefMarkerIcon,
   homeMarkerIcon,
   riderMarkerIcon,
