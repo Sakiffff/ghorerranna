@@ -178,6 +178,9 @@ function AdminPage() {
           <TabsContent value="pricing" className="mt-4">
             <AdminDeliveryPricing />
           </TabsContent>
+          <TabsContent value="referrals" className="mt-4">
+            <AdminReferrals />
+          </TabsContent>
         </Tabs>
       </main>
     </div>
