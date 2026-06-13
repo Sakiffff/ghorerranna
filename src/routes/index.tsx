@@ -3000,6 +3000,8 @@ function ChefSignupDialog({
     close_time: "22:00",
     order_cutoff_time: "",
     referral_code_used: initialRef,
+    email: "",
+    password: "",
   };
   // Hydrate from localStorage so a session refresh / accidental close
   // doesn't lose the user's progress mid-listing.
