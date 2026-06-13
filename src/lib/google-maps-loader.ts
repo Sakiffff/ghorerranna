@@ -1,3 +1,4 @@
+/// <reference types="google.maps" />
 // Singleton loader for the Google Maps JavaScript API.
 // Uses the Lovable-provided referrer-restricted browser key.
 // Loads with loading=async + callback so google.maps is fully initialised.
