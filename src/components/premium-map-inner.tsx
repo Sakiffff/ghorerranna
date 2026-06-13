@@ -61,8 +61,8 @@ export function PremiumMap({
         center: { lat: center[0], lng: center[1] },
         zoom: 14,
         disableDefaultUI: true,
+        keyboardShortcuts: false,
         gestureHandling: "greedy",
-        styles: DARK_MAP_STYLES,
         clickableIcons: false,
       });
       setReady(true);
