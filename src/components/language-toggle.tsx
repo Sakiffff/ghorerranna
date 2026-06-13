@@ -2,10 +2,10 @@ import { useEffect, useState, useCallback } from "react";
 
 declare global {
   interface Window {
-    google?: { translate?: { TranslateElement?: any } };
     googleTranslateElementInit?: () => void;
   }
 }
+
 
 const COOKIE = "googtrans";
 
@@ -44,7 +44,7 @@ function ensureScript() {
   window.googleTranslateElementInit = () => {
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      new (window.google!.translate as any).TranslateElement(
+      new ((window as any).google?.translate as any).TranslateElement(
         {
           pageLanguage: "en",
           includedLanguages: "en,bn",
