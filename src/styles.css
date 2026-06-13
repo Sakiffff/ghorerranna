@@ -841,3 +841,7 @@ html[data-lang="bn"] .wordmark-stack .wordmark-en {
 @media (prefers-reduced-motion: reduce) {
   .animate-gradient-shift, .animate-arrow-nudge { animation: none; }
 }
+
+/* Hide Google Maps bottom credit chrome (keyboard shortcuts, Terms, Report a map error, Map data ©…)
+   while keeping the required "Google" logo visible. */
+.gm-style-cc { display: none !important; }
