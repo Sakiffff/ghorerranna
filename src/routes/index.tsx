@@ -3601,6 +3601,43 @@ function ChefSignupDialog({
               <Plus className="w-4 h-4 mr-1" /> Add another dish to your menu
             </Button>
           </section>
+
+          {!user && (
+            <section className="space-y-3 border-t border-border pt-6">
+              <div className="flex items-center gap-3">
+                <span className="w-8 h-8 rounded-full bg-cocoa text-cream grid place-items-center font-display font-black text-sm shadow-md">3</span>
+                <div>
+                  <h4 className="font-display font-bold text-base sm:text-lg text-cocoa leading-tight">Create your chef account</h4>
+                  <p className="text-[11px] text-muted-foreground">We'll send a confirmation link — tap it and your kitchen goes live.</p>
+                </div>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <Label htmlFor="su-email">Email</Label>
+                  <Input
+                    id="su-email"
+                    type="email"
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    placeholder="you@example.com"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="su-pass">Password</Label>
+                  <Input
+                    id="su-pass"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={6}
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    placeholder="At least 6 characters"
+                  />
+                </div>
+              </div>
+            </section>
+          )}
         </div>
 
         {/* Sticky footer CTA */}
@@ -3610,10 +3647,16 @@ function ChefSignupDialog({
             disabled={busy}
             className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-5 sm:py-6 text-sm sm:text-base shadow-lg shadow-cocoa/20 transition-transform hover:scale-[1.01] disabled:hover:scale-100"
           >
-            {busy ? "Publishing your kitchen…" : (<><Rocket className="w-4 h-4 mr-2 inline-block" />Publish my kitchen & start earning</>)}
+            {busy
+              ? (user ? "Publishing your kitchen…" : "Saving your kitchen…")
+              : user
+                ? (<><Rocket className="w-4 h-4 mr-2 inline-block" />Publish my kitchen & start earning</>)
+                : (<><Rocket className="w-4 h-4 mr-2 inline-block" />Publish & create my chef account</>)}
           </Button>
           <p className="text-[10px] sm:text-[11px] text-muted-foreground text-center mt-2">
-            By publishing, you agree to keep your menu accurate & cook with care.
+            {user
+              ? "By publishing, you agree to keep your menu accurate & cook with care."
+              : "By publishing, you agree to our terms. We'll email you a confirmation link to finish."}
           </p>
         </div>
       </DialogPrimitive.Content>
