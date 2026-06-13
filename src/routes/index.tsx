@@ -3283,6 +3283,18 @@ function ChefSignupDialog({
                 <Label htmlFor="bio">A short note about your cooking (optional)</Label>
                 <Textarea id="bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} rows={2} placeholder="e.g. 20 years cooking biriyani for my family — now sharing it with you" />
               </div>
+              <div className="sm:col-span-2">
+                <Label htmlFor="ref">Referral code (optional)</Label>
+                <Input
+                  id="ref"
+                  value={form.referral_code_used}
+                  onChange={(e) => setForm({ ...form, referral_code_used: e.target.value.toUpperCase() })}
+                  placeholder="e.g. RA1"
+                  maxLength={12}
+                  className="uppercase"
+                />
+                <p className="text-[11px] text-muted-foreground mt-1">If another chef referred you, enter their code so they get credit.</p>
+              </div>
             </div>
 
             <div className="rounded-2xl border border-border bg-gradient-to-br from-cream to-cream/40 p-3 sm:p-4 space-y-3">
