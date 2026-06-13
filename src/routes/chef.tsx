@@ -35,6 +35,7 @@ import { MyDishesManager, STATUS_META, StatusTimeline } from "@/components/order
 import logo from "@/assets/logo.png";
 import { KitchenLocationPicker } from "@/components/kitchen-location-picker";
 import { FoundingShareBanner, FoundingUnlockModal } from "@/components/founding-unlock";
+import { ChefReferralCard } from "@/components/chef-referral-card";
 import pathaoLogo from "@/assets/pathao-logo.png.asset.json";
 
 export const Route = createFileRoute("/chef")({
@@ -887,6 +888,8 @@ function ProfileTab({ chef, onChange, onSignOut }: { chef: ChefRow; onChange: ()
       <Button onClick={() => setEditOpen(true)} className="w-full mt-4 rounded-full bg-leaf hover:bg-cocoa text-cream">
         <Pencil className="w-4 h-4 mr-1.5" /> Edit kitchen profile
       </Button>
+
+      <ChefReferralCard />
 
       <Button onClick={onSignOut} variant="outline" className="w-full mt-2 rounded-full">
         <LogOut className="w-4 h-4 mr-1.5" /> Sign out

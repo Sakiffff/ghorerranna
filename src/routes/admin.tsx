@@ -29,6 +29,7 @@ import { ChefPayoutsCard } from "@/components/chef-payouts-card";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { AdminDeliveryPricing } from "@/components/admin-delivery-pricing";
 import { AdminFinanceDashboard } from "@/components/admin-finance";
+import { AdminReferrals } from "@/components/admin-referrals";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -145,7 +146,7 @@ function AdminPage() {
       <main className="max-w-7xl mx-auto p-4">
         <Tabs defaultValue="finance">
           <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
-            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-7 sm:w-full sm:max-w-4xl">
+            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-8 sm:w-full sm:max-w-5xl">
               <TabsTrigger value="finance">Finance</TabsTrigger>
               <TabsTrigger value="payouts">Payouts</TabsTrigger>
               <TabsTrigger value="chefs">Chefs</TabsTrigger>
@@ -153,6 +154,7 @@ function AdminPage() {
               <TabsTrigger value="users">Users</TabsTrigger>
               <TabsTrigger value="disputes">Disputes</TabsTrigger>
               <TabsTrigger value="pricing">Pricing</TabsTrigger>
+              <TabsTrigger value="referrals">Referrals</TabsTrigger>
             </TabsList>
           </div>
 
@@ -176,6 +178,9 @@ function AdminPage() {
           </TabsContent>
           <TabsContent value="pricing" className="mt-4">
             <AdminDeliveryPricing />
+          </TabsContent>
+          <TabsContent value="referrals" className="mt-4">
+            <AdminReferrals />
           </TabsContent>
         </Tabs>
       </main>

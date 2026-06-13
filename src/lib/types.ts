@@ -116,6 +116,11 @@ export type ChefRow = {
   delivery_mode?: "own" | "pathao" | null;
   own_delivery_fee?: number | null;
   own_free_delivery_above?: number | null;
+  referral_code?: string | null;
+  referred_by?: string | null;
+  referral_code_used?: string | null;
+  valid_referral_count?: number | null;
+  reward_status?: "pending" | "eligible" | "rewarded" | null;
 };
 
 export type DishRow = {

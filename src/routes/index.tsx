@@ -2981,6 +2981,13 @@ function ChefSignupDialog({
   const [busy, setBusy] = useState(false);
   const [foundingOpen, setFoundingOpen] = useState(false);
   const DRAFT_KEY = "ghorer:chef-signup-draft:v1";
+  const initialRef = (() => {
+    if (typeof window === "undefined") return "";
+    try {
+      const u = new URL(window.location.href);
+      return (u.searchParams.get("ref") || "").toUpperCase().trim();
+    } catch { return ""; }
+  })();
   const emptyForm = {
     name: "",
     bio: "",
@@ -2989,6 +2996,7 @@ function ChefSignupDialog({
     open_time: "10:00",
     close_time: "22:00",
     order_cutoff_time: "",
+    referral_code_used: initialRef,
   };
   // Hydrate from localStorage so a session refresh / accidental close
   // doesn't lose the user's progress mid-listing.
@@ -3110,6 +3118,7 @@ function ChefSignupDialog({
             lat: pin[0],
             lng: pin[1],
             ...hoursPayload,
+            referral_code_used: form.referral_code_used.trim().toUpperCase() || null,
           })
           .select("id")
           .single();
@@ -3273,6 +3282,18 @@ function ChefSignupDialog({
               <div className="sm:col-span-2">
                 <Label htmlFor="bio">A short note about your cooking (optional)</Label>
                 <Textarea id="bio" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} rows={2} placeholder="e.g. 20 years cooking biriyani for my family — now sharing it with you" />
+              </div>
+              <div className="sm:col-span-2">
+                <Label htmlFor="ref">Referral code (optional)</Label>
+                <Input
+                  id="ref"
+                  value={form.referral_code_used}
+                  onChange={(e) => setForm({ ...form, referral_code_used: e.target.value.toUpperCase() })}
+                  placeholder="e.g. RA1"
+                  maxLength={12}
+                  className="uppercase"
+                />
+                <p className="text-[11px] text-muted-foreground mt-1">If another chef referred you, enter their code so they get credit.</p>
               </div>
             </div>
 
