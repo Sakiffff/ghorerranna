@@ -10,6 +10,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import { Wallet, CheckCircle2, XCircle, Clock, DollarSign } from "lucide-react";
+import { adminSaveOrderGroupEarningsFn } from "@/lib/admin-earnings.functions";
 
 type PendingOrder = {
   id: string;
