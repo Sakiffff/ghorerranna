@@ -130,7 +130,7 @@ export function useCatalog() {
     const [dishRes, chefRes, offersRes] = await Promise.all([
       supabase
         .from("dishes")
-        .select("*, chef:chefs!inner(*)")
+        .select("*")
         .eq("is_available", true)
         .order("created_at", { ascending: false }),
       // Public-safe view: excludes referral/reward internals (see migration).
@@ -146,15 +146,23 @@ export function useCatalog() {
     for (const o of (offersRes.data ?? []) as Array<{ id: string; dish_id: string; original_price: number; offer_price: number; expires_at: string }>) {
       offerMap.set(o.dish_id, { id: o.id, original_price: o.original_price, offer_price: o.offer_price, expires_at: o.expires_at });
     }
+    const chefList = !chefRes.error && chefRes.data ? (chefRes.data as ChefRow[]) : [];
+    const chefById = new Map<string, ChefRow>(chefList.map((c) => [c.id, c]));
     if (!chefRes.error && chefRes.data) {
       // founding_rank now lives on the chefs row (assigned by claim_founding_rank).
-      setChefs(chefRes.data as ChefRow[]);
+      setChefs(chefList);
     }
     if (!dishRes.error && dishRes.data) {
-      const withOffers = (dishRes.data as unknown as DishWithChef[]).map((d) => ({
-        ...d,
-        offer: offerMap.get(d.id) ?? null,
-      }));
+      // Join chef client-side from chefs_public — the chefs base table is
+      // RLS-locked to owner/admin, so a PostgREST embed returns 0 rows for
+      // normal customers (this was causing "0 dishes" for everyone else).
+      const withOffers = (dishRes.data as unknown as DishRow[])
+        .map((d) => {
+          const chef = chefById.get(d.chef_id);
+          if (!chef) return null;
+          return { ...d, chef, offer: offerMap.get(d.id) ?? null } as DishWithChef;
+        })
+        .filter((d): d is DishWithChef => d !== null);
       setDishes(withOffers);
     }
     setLoading(false);
