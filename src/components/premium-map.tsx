@@ -1,11 +1,22 @@
-import { lazy, Suspense, type ComponentProps } from "react";
+import { lazy, Suspense, useEffect, useState, type ComponentProps } from "react";
 import { ClientOnly } from "@/components/client-only";
+import { canUseGoogleMaps } from "@/lib/maps-host";
 
-const Inner = lazy(() =>
+const GoogleInner = lazy(() =>
   import("./premium-map-inner").then((m) => ({ default: m.PremiumMap }))
 );
+const OsmInner = lazy(() =>
+  import("./premium-map-osm-inner").then((m) => ({ default: m.PremiumMap }))
+);
 
-export function PremiumMap(props: ComponentProps<typeof Inner>) {
+function Picker(props: ComponentProps<typeof GoogleInner>) {
+  const [useGoogle, setUseGoogle] = useState(true);
+  useEffect(() => setUseGoogle(canUseGoogleMaps()), []);
+  const Inner = useGoogle ? GoogleInner : OsmInner;
+  return <Inner {...props} />;
+}
+
+export function PremiumMap(props: ComponentProps<typeof GoogleInner>) {
   const height = (props as { height?: number | string }).height ?? 280;
   const fallback = (
     <div
@@ -17,7 +28,7 @@ export function PremiumMap(props: ComponentProps<typeof Inner>) {
   return (
     <ClientOnly fallback={fallback}>
       <Suspense fallback={fallback}>
-        <Inner {...props} />
+        <Picker {...props} />
       </Suspense>
     </ClientOnly>
   );
