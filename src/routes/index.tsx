@@ -3257,11 +3257,6 @@ function ChefSignupDialog({
     <Dialog
       open={open}
       onOpenChange={(o) => {
-        if (o && !user) {
-          toast("Please log in first");
-          navigate({ to: "/auth" });
-          return;
-        }
         setOpen(o);
         if (!o) reset();
       }}
