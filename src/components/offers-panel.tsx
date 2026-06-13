@@ -63,7 +63,7 @@ export function OffersPanel({ openDishId = null }: { openDishId?: string | null 
     const chefIds = [...new Set(offerRows.map((o) => o.chef_id))];
     const [{ data: dishes }, { data: chefs }] = await Promise.all([
       supabase.from("dishes").select("*").in("id", dishIds),
-      supabase.from("chefs").select("*").in("id", chefIds),
+      supabase.from("chefs_public" as never).select("*").in("id", chefIds),
     ]);
     const dMap = new Map((dishes ?? []).map((d) => [d.id, d as DishRow]));
     const cMap = new Map((chefs ?? []).map((c) => [c.id, c as ChefRow]));
