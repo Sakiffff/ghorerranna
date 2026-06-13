@@ -3118,6 +3118,7 @@ function ChefSignupDialog({
             lat: pin[0],
             lng: pin[1],
             ...hoursPayload,
+            referral_code_used: form.referral_code_used.trim().toUpperCase() || null,
           })
           .select("id")
           .single();
