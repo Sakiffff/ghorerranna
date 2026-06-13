@@ -141,7 +141,14 @@ export type Database = {
           photo_url: string | null
           rating: number
           rating_count: number
+          referral_code: string | null
+          referral_code_used: string | null
+          referred_by: string | null
+          reward_marked_at: string | null
+          reward_marked_by: string | null
+          reward_status: string
           user_id: string
+          valid_referral_count: number
           verified: boolean
         }
         Insert: {
@@ -168,7 +175,14 @@ export type Database = {
           photo_url?: string | null
           rating?: number
           rating_count?: number
+          referral_code?: string | null
+          referral_code_used?: string | null
+          referred_by?: string | null
+          reward_marked_at?: string | null
+          reward_marked_by?: string | null
+          reward_status?: string
           user_id: string
+          valid_referral_count?: number
           verified?: boolean
         }
         Update: {
@@ -195,10 +209,25 @@ export type Database = {
           photo_url?: string | null
           rating?: number
           rating_count?: number
+          referral_code?: string | null
+          referral_code_used?: string | null
+          referred_by?: string | null
+          reward_marked_at?: string | null
+          reward_marked_by?: string | null
+          reward_status?: string
           user_id?: string
+          valid_referral_count?: number
           verified?: boolean
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "chefs_referred_by_fkey"
+            columns: ["referred_by"]
+            isOneToOne: false
+            referencedRelation: "chefs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       customer_addresses: {
         Row: {
@@ -1336,6 +1365,7 @@ export type Database = {
         Returns: undefined
       }
       gen_founding_share_code: { Args: never; Returns: string }
+      generate_chef_referral_code: { Args: { _name: string }; Returns: string }
       get_public_profiles: {
         Args: { _ids: string[] }
         Returns: {
@@ -1385,6 +1415,10 @@ export type Database = {
       owns_chef: {
         Args: { _chef_id: string; _user_id: string }
         Returns: boolean
+      }
+      recompute_referrer_counts: {
+        Args: { _referrer_id: string }
+        Returns: undefined
       }
       rider_can_access_group: {
         Args: { _group_id: string; _user_id: string }
