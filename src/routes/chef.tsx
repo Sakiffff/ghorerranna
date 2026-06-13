@@ -889,6 +889,8 @@ function ProfileTab({ chef, onChange, onSignOut }: { chef: ChefRow; onChange: ()
         <Pencil className="w-4 h-4 mr-1.5" /> Edit kitchen profile
       </Button>
 
+      <ChefReferralCard />
+
       <Button onClick={onSignOut} variant="outline" className="w-full mt-2 rounded-full">
         <LogOut className="w-4 h-4 mr-1.5" /> Sign out
       </Button>
