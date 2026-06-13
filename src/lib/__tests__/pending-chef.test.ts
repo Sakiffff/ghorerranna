@@ -8,12 +8,11 @@ const localStorageMock = {
   removeItem: (k: string) => { store.delete(k); },
   clear: () => { store.clear(); },
 };
-// @ts-expect-error jsdom shim
-globalThis.localStorage = localStorageMock;
-// @ts-expect-error jsdom shim
-globalThis.window = { localStorage: localStorageMock };
-// @ts-expect-error atob shim
-globalThis.atob = (s: string) => Buffer.from(s, "base64").toString("binary");
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const g = globalThis as any;
+g.localStorage = localStorageMock;
+g.window = { localStorage: localStorageMock };
+g.atob = (s: string) => Buffer.from(s, "base64").toString("binary");
 
 // --- Supabase mock ---
 type Insert = { table: string; row: Record<string, unknown> };
