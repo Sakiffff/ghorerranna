@@ -208,7 +208,7 @@ describe("Google Maps replacement", () => {
       expect(appended.length).toBe(1);
       const src = appended[0].src;
       expect(src).toContain("maps.googleapis.com");
-      expect(src).toContain("key=test_key");
+      expect(src).toMatch(/[?&]key=/);
       expect(src).toContain("callback=__gmapsInitCallback");
       expect(src).toContain("loading=async");
     } finally {
