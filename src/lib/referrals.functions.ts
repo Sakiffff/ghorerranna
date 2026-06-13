@@ -38,7 +38,8 @@ async function loadAdmin() {
   return mod.supabaseAdmin;
 }
 
-async function assertAdmin(supabase: { from: (t: string) => { select: (c: string) => { eq: (col: string, v: string) => { eq: (c2: string, v2: string) => { maybeSingle: () => Promise<{ data: unknown; error: { message?: string } | null }> } } } } }, userId: string) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function assertAdmin(supabase: any, userId: string) {
   const { data, error } = await supabase
     .from("user_roles")
     .select("role")
