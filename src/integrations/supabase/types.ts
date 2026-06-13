@@ -227,6 +227,13 @@ export type Database = {
             referencedRelation: "chefs"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "chefs_referred_by_fkey"
+            columns: ["referred_by"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       customer_addresses: {
@@ -462,6 +469,13 @@ export type Database = {
             referencedRelation: "chefs"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "dishes_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       disputes: {
@@ -560,6 +574,13 @@ export type Database = {
             columns: ["chef_id"]
             isOneToOne: false
             referencedRelation: "chefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "founding_share_visits_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
             referencedColumns: ["id"]
           },
         ]
@@ -757,6 +778,13 @@ export type Database = {
             columns: ["chef_id"]
             isOneToOne: false
             referencedRelation: "chefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_groups_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
             referencedColumns: ["id"]
           },
           {
@@ -1077,6 +1105,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "reviews_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "reviews_group_id_fkey"
             columns: ["group_id"]
             isOneToOne: true
@@ -1345,6 +1380,87 @@ export type Database = {
           user_id?: string | null
           vehicle?: string | null
           zone?: string | null
+        }
+        Relationships: []
+      }
+      chefs_public: {
+        Row: {
+          area: string | null
+          bio: string | null
+          bkash_number: string | null
+          close_time: string | null
+          created_at: string | null
+          delivery_mode: string | null
+          disabled: boolean | null
+          founding_rank: number | null
+          founding_shared_at: string | null
+          founding_unlocked: boolean | null
+          founding_unlocked_at: string | null
+          id: string | null
+          lat: number | null
+          lng: number | null
+          name: string | null
+          open_time: string | null
+          order_cutoff_time: string | null
+          own_delivery_fee: number | null
+          own_free_delivery_above: number | null
+          photo_url: string | null
+          rating: number | null
+          rating_count: number | null
+          user_id: string | null
+          verified: boolean | null
+        }
+        Insert: {
+          area?: string | null
+          bio?: string | null
+          bkash_number?: string | null
+          close_time?: string | null
+          created_at?: string | null
+          delivery_mode?: string | null
+          disabled?: boolean | null
+          founding_rank?: number | null
+          founding_shared_at?: string | null
+          founding_unlocked?: boolean | null
+          founding_unlocked_at?: string | null
+          id?: string | null
+          lat?: number | null
+          lng?: number | null
+          name?: string | null
+          open_time?: string | null
+          order_cutoff_time?: string | null
+          own_delivery_fee?: number | null
+          own_free_delivery_above?: number | null
+          photo_url?: string | null
+          rating?: number | null
+          rating_count?: number | null
+          user_id?: string | null
+          verified?: boolean | null
+        }
+        Update: {
+          area?: string | null
+          bio?: string | null
+          bkash_number?: string | null
+          close_time?: string | null
+          created_at?: string | null
+          delivery_mode?: string | null
+          disabled?: boolean | null
+          founding_rank?: number | null
+          founding_shared_at?: string | null
+          founding_unlocked?: boolean | null
+          founding_unlocked_at?: string | null
+          id?: string | null
+          lat?: number | null
+          lng?: number | null
+          name?: string | null
+          open_time?: string | null
+          order_cutoff_time?: string | null
+          own_delivery_fee?: number | null
+          own_free_delivery_above?: number | null
+          photo_url?: string | null
+          rating?: number | null
+          rating_count?: number | null
+          user_id?: string | null
+          verified?: boolean | null
         }
         Relationships: []
       }
