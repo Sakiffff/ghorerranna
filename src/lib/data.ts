@@ -134,7 +134,8 @@ export function useCatalog() {
         .eq("is_available", true)
         .order("created_at", { ascending: false }),
       // Public-safe view: excludes referral/reward internals (see migration).
-      supabase.from("chefs_public" as never).select("*").order("created_at", { ascending: false }),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (supabase.from("chefs_public" as any) as any).select("*").order("created_at", { ascending: false }),
       supabase
         .from("dish_offers")
         .select("id, dish_id, original_price, offer_price, expires_at")
