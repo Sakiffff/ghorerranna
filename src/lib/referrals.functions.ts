@@ -38,10 +38,11 @@ async function loadAdmin() {
   return mod.supabaseAdmin;
 }
 
-async function assertAdmin(supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" | "chef" | "rider" | "customer" }) => Promise<{ data: unknown; error: unknown }> }, userId: string) {
-  const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-  if (error) throw new Error("Authorization check failed");
-  if (!data) throw new Error("Forbidden");
+type AnySb = { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" }) => unknown };
+async function assertAdmin(supabase: AnySb, userId: string) {
+  const res = (await (supabase.rpc("has_role", { _user_id: userId, _role: "admin" }) as Promise<{ data: unknown; error: { message?: string } | null }>));
+  if (res.error) throw new Error("Authorization check failed");
+  if (!res.data) throw new Error("Forbidden");
 }
 
 export const getMyReferralStats = createServerFn({ method: "GET" })
