@@ -182,25 +182,38 @@ describe("Google Maps replacement", () => {
     await waitFor(() => expect(created.markers.length).toBe(2));
   });
 
-  it("loader injects Google Maps script with browser key", async () => {
+  it("loader injects Google Maps script with browser key + callback", async () => {
     delete (window as any).google;
     vi.doUnmock("@/lib/google-maps-loader");
     vi.resetModules();
     (import.meta as any).env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY = "test_key";
-    const mod = await import("@/lib/google-maps-loader");
-    const p = mod.loadGoogleMaps();
-    // resolve the script callback
-    setTimeout(() => {
-      (window as any).google = googleMock;
-      (window as any).__gmapsInitCallback?.();
-    }, 0);
-    const g = await p;
-    expect(g.maps).toBeDefined();
-    const scripts = Array.from(document.querySelectorAll("script"))
-      .map((s) => s.getAttribute("src") || "")
-      .filter((s) => s.includes("maps.googleapis.com"));
-    expect(scripts.length).toBeGreaterThan(0);
-    expect(scripts[0]).toContain("key=test_key");
-    expect(scripts[0]).toContain("callback=__gmapsInitCallback");
+    // Intercept script insertion so happy-dom doesn't try to actually fetch.
+    const origAppend = document.head.appendChild.bind(document.head);
+    const appended: HTMLScriptElement[] = [];
+    (document.head as any).appendChild = ((node: any) => {
+      if (node?.tagName === "SCRIPT") {
+        appended.push(node);
+        // Simulate Google's script firing its callback after load.
+        setTimeout(() => {
+          (window as any).google = googleMock;
+          (window as any).__gmapsInitCallback?.();
+        }, 0);
+        return node;
+      }
+      return origAppend(node);
+    }) as any;
+    try {
+      const mod = await import("@/lib/google-maps-loader");
+      const g = await mod.loadGoogleMaps();
+      expect(g.maps).toBeDefined();
+      expect(appended.length).toBe(1);
+      const src = appended[0].src;
+      expect(src).toContain("maps.googleapis.com");
+      expect(src).toContain("key=test_key");
+      expect(src).toContain("callback=__gmapsInitCallback");
+      expect(src).toContain("loading=async");
+    } finally {
+      (document.head as any).appendChild = origAppend;
+    }
   });
 });
