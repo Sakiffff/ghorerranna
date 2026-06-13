@@ -111,7 +111,7 @@ export function PremiumMap({
     polylineRef.current?.remove();
     polylineRef.current = null;
     if (route && route.coords.length > 1) {
-      polylineRef.current = L.polyline(route.coords.map(([lat, lng]) => [lat, lng]), {
+      polylineRef.current = L.polyline(route.coords.map(([lat, lng]) => [lat, lng] as [number, number]), {
         color: OSM_BRAND_GLOW,
         weight: 4,
         opacity: 0.95,
