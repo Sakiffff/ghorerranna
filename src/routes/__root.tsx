@@ -173,6 +173,7 @@ function RootComponent() {
           <MealPrefsOnboarding />
           <RoutePrefetcher />
           <AutoUpdate />
+          <PendingChefProcessor />
         </CartProvider>
       </AuthProvider>
     </QueryClientProvider>
