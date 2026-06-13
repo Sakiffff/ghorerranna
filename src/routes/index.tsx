@@ -438,12 +438,13 @@ function Index() {
 
   const requireAuth = () => {
     if (!user) {
-      toast("Please log in first", { description: "You need an account to do that." });
+      toast("Sign up to order", { description: "Create a free account to add dishes to your cart." });
       navigate({ to: "/auth" });
       return false;
     }
     return true;
   };
+
 
   const filtered = useMemo(() => {
     // Always include demo dishes in the searchable pool so search works on previews too.
