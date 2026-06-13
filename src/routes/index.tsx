@@ -418,23 +418,25 @@ function Index() {
     setEditNameOpen(true);
   };
 
-  // Open chef signup if URL has ?signup=chef (from /cooks CTAs)
+  // Open chef signup if URL has ?signup=chef (from /cooks CTAs) or ?ref=XXX
+  // (referral link from another chef). Guests are welcome to fill the form —
+  // they create their account at publish time so the referral is tied to the
+  // chef row they just submitted.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("signup") === "chef") {
-      if (!user) {
-        toast("Please log in first");
-        navigate({ to: "/auth" });
-      } else {
-        setChefSignupOpenGlobal(true);
+    const isSignupChef = params.get("signup") === "chef";
+    const hasRef = !!params.get("ref");
+    if (isSignupChef || hasRef) {
+      setChefSignupOpenGlobal(true);
+      // Clean ?signup= but keep ?ref= so the dialog can read it.
+      if (isSignupChef) {
+        params.delete("signup");
+        const qs = params.toString();
+        window.history.replaceState({}, "", window.location.pathname + (qs ? `?${qs}` : ""));
       }
-      // Clean the URL
-      params.delete("signup");
-      const qs = params.toString();
-      window.history.replaceState({}, "", window.location.pathname + (qs ? `?${qs}` : ""));
     }
-  }, [user]);
+  }, []);
 
   const requireAuth = () => {
     if (!user) {
