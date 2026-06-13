@@ -760,8 +760,13 @@ export function useRiderJobs(rider: RiderRow | null) {
       .channel(`rider-jobs-${rider.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "order_groups" }, () => load())
       .subscribe();
+    // Realtime now only delivers events for groups the rider is assigned to
+    // (RLS strips unassigned rows). Poll every 15s for newly offered jobs so
+    // riders still see fresh offers without leaking sensitive fields.
+    const poll = rider.is_online ? setInterval(() => load(), 15000) : null;
     return () => {
       supabase.removeChannel(ch);
+      if (poll) clearInterval(poll);
     };
   }, [rider, load]);
 
