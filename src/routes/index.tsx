@@ -2981,6 +2981,13 @@ function ChefSignupDialog({
   const [busy, setBusy] = useState(false);
   const [foundingOpen, setFoundingOpen] = useState(false);
   const DRAFT_KEY = "ghorer:chef-signup-draft:v1";
+  const initialRef = (() => {
+    if (typeof window === "undefined") return "";
+    try {
+      const u = new URL(window.location.href);
+      return (u.searchParams.get("ref") || "").toUpperCase().trim();
+    } catch { return ""; }
+  })();
   const emptyForm = {
     name: "",
     bio: "",
@@ -2989,6 +2996,7 @@ function ChefSignupDialog({
     open_time: "10:00",
     close_time: "22:00",
     order_cutoff_time: "",
+    referral_code_used: initialRef,
   };
   // Hydrate from localStorage so a session refresh / accidental close
   // doesn't lose the user's progress mid-listing.
