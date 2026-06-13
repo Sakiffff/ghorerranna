@@ -51,7 +51,28 @@ function AuthCallback() {
         }
 
         try { sessionStorage.removeItem("gr_guest"); } catch {}
-        toast.success("Email confirmed! Welcome to Ghorer Ranna 🍲");
+
+        // If the user signed up via the "Become a chef" flow, their full
+        // kitchen draft is stashed in localStorage. Publish it now so the
+        // moment they verify their email they land on the app already
+        // listed as a chef (and the referrer gets credit).
+        try {
+          const { loadPendingChef, submitPendingChef } = await import("@/lib/pending-chef");
+          const pending = loadPendingChef();
+          if (pending) {
+            const result = await submitPendingChef(data.session.user.id, pending);
+            if (result.ok) {
+              toast.success("Your kitchen is live! 🎉", { description: `${result.dishCount} dish(es) published. Welcome to Ghorer Ranna.` });
+            } else {
+              toast.error("We couldn't publish your kitchen automatically", { description: result.error });
+            }
+          } else {
+            toast.success("Email confirmed! Welcome to Ghorer Ranna 🍲");
+          }
+        } catch {
+          toast.success("Email confirmed! Welcome to Ghorer Ranna 🍲");
+        }
+
         // Clean the URL and go home
         window.history.replaceState({}, "", "/");
         navigate({ to: "/", replace: true });
