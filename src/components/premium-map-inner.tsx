@@ -3,7 +3,6 @@ import { Clock, Navigation } from "lucide-react";
 import { getRoute, haversineKm, formatEta, type Route as RouteData } from "@/lib/routing";
 import {
   loadGoogleMaps,
-  DARK_MAP_STYLES,
   chefMarkerIcon,
   homeMarkerIcon,
   riderMarkerIcon,
@@ -62,8 +61,8 @@ export function PremiumMap({
         center: { lat: center[0], lng: center[1] },
         zoom: 14,
         disableDefaultUI: true,
+        keyboardShortcuts: false,
         gestureHandling: "greedy",
-        styles: DARK_MAP_STYLES,
         clickableIcons: false,
       });
       setReady(true);
