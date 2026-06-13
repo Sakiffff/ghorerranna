@@ -10,6 +10,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import { Wallet, CheckCircle2, XCircle, Clock, DollarSign } from "lucide-react";
+import { adminSaveOrderGroupEarningsFn } from "@/lib/admin-earnings.functions";
 
 type PendingOrder = {
   id: string;
@@ -128,11 +129,11 @@ export function AdminFinanceDashboard() {
     const e = edits[g.id];
     const chef = Number(e?.chef ?? g.chef_earning);
     const rider = Number(e?.rider ?? g.rider_earning);
-    const { error } = await supabase
-      .from("order_groups")
-      .update({ chef_earning: chef, rider_earning: rider })
-      .eq("id", g.id);
-    if (error) return toast.error(error.message);
+    try {
+      await adminSaveOrderGroupEarningsFn({ data: { groupId: g.id, chefEarning: chef, riderEarning: rider } });
+    } catch (err) {
+      return toast.error(err instanceof Error ? err.message : "Failed to save earnings");
+    }
     toast.success("Earnings saved");
     setEdits((s) => {
       const n = { ...s };
