@@ -473,6 +473,7 @@ function Index() {
       <CuisineStrip selected={cuisine} onSelect={setCuisine} />
       <ChefsGrid
         items={filtered}
+        allDishes={dishes}
         allChefs={allChefs}
         loading={catalogLoading}
         search={search}
@@ -1823,6 +1824,7 @@ function DishCardSkeleton() {
 
 function ChefsGrid({
   items,
+  allDishes,
   allChefs,
   loading,
   search,
@@ -1842,6 +1844,7 @@ function ChefsGrid({
   cuisine,
 }: {
   items: DishWithChef[];
+  allDishes: DishWithChef[];
   allChefs: ChefRow[];
   loading: boolean;
   search: string;
@@ -1919,7 +1922,7 @@ function ChefsGrid({
         <FoundingHeroBanner />
 
 
-        <FeaturedKitchensRow chefs={allChefs} dishes={displayItems} onSelectChef={onSelectChef} />
+        <FeaturedKitchensRow chefs={allChefs} dishes={allDishes} onSelectChef={onSelectChef} />
 
         <div className="filter-rail mb-3">
           <div className="filter-rail__scroll">
