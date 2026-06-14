@@ -23,7 +23,7 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
   const platformFee = cart.length > 0 ? 9 : 0;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-primary via-mango to-turmeric">
+    <div className="min-h-screen bg-gradient-to-b from-primary via-mango to-turmeric flex flex-col">
       {/* Header */}
       <div className="px-5 pt-6 pb-10 flex items-center justify-between text-cocoa">
         <button
@@ -48,7 +48,7 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
       </div>
 
       {/* Sheet */}
-      <div className="bg-background rounded-t-[32px] -mt-4 px-5 pt-6 pb-40 min-h-[70vh] shadow-[0_-12px_40px_-12px_rgba(0,0,0,0.15)]">
+      <div className="bg-background rounded-t-[32px] -mt-4 px-5 pt-6 pb-40 flex-1 shadow-[0_-12px_40px_-12px_rgba(0,0,0,0.15)]">
         {cart.length === 0 ? (
           <div className="text-center py-10 px-5 rounded-3xl bg-gradient-to-br from-mango/25 via-turmeric/15 to-primary/10 border-2 border-dashed border-mango/50 relative overflow-hidden mt-4">
             <Sparkles className="absolute top-4 right-5 w-4 h-4 text-primary/70 animate-pulse" />
