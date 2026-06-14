@@ -7,6 +7,7 @@ import type { ChefRow, DishWithChef } from "@/lib/types";
 import { getAvailability, availabilityLabel, formatTime12 } from "@/lib/availability";
 import { FoundingChefBadge } from "@/components/founding-badge";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "@/lib/image";
+import { getChefDisplayPhoto } from "@/lib/chef-photo";
 
 export function ChefProfileSheet({
   chef,
