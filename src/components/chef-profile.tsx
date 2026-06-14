@@ -40,6 +40,7 @@ export function ChefProfileSheet({
 
   if (!chef) return null;
   const chefDishes = dishes.filter((d) => d.chef_id === chef.id);
+  const displayPhoto = getChefDisplayPhoto(chef, dishes);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
