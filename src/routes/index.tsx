@@ -1657,7 +1657,7 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
           {selected !== "All" && (
             <button
               onClick={() => onSelect("All")}
-              className="text-xs font-bold px-3 py-1.5 rounded-full bg-cocoa text-cream hover:bg-leaf transition flex items-center gap-1.5"
+              className="text-xs font-bold px-3 py-1.5 rounded-full bg-mango text-cocoa hover:bg-mango/80 shadow-md shadow-mango/40 transition flex items-center gap-1.5"
             >
               Showing: {selected} · clear ✕
             </button>
