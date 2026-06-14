@@ -26,6 +26,7 @@ function DefaultErrorComponent({ error, reset }: { error: Error; reset: () => vo
     const recover = async () => {
       if (navigator.onLine === false) return;
       try {
+        sessionStorage.setItem("__gr_recovering_home", "1");
         await clearAppAssetCaches();
       } finally {
         window.location.replace("/");
