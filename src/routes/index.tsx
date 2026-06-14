@@ -89,10 +89,6 @@ import { useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminBkash } from "@/lib/config.functions";
 import heroThali from "@/assets/hero-thali.jpg";
-import demoBiriyani from "@/assets/demo-biriyani.jpg";
-import demoIlish from "@/assets/demo-ilish.jpg";
-import demoBhorta from "@/assets/demo-bhorta.jpg";
-import demoKhichuri from "@/assets/demo-khichuri.jpg";
 import cuisineAll from "@/assets/cuisine-all.jpg";
 import cuisineBiriyani from "@/assets/cuisine-biriyani.jpg";
 import cuisineMaachBhaat from "@/assets/cuisine-maach-bhaat.jpg";
@@ -214,90 +210,9 @@ type Filter = "All" | "Breakfast" | "Lunch" | "Dinner" | "Snack" | "Under ৳200
 export const MEAL_TYPES = ["Breakfast", "Lunch", "Dinner", "Snack"] as const;
 export type MealType = (typeof MEAL_TYPES)[number];
 
-const DEMO_CHEF: ChefRow = {
-  id: "00000000-0000-4000-8000-000000000101",
-  user_id: "00000000-0000-4000-8000-000000000102",
-  name: "DEMO — Amma's Rannaghor",
-  bio: "Demo kitchen preview: this is how food lovers can see your home kitchen, menu, hours, and chef story on GhorerRanna. Sign up to list your own home kitchen like this.",
-  area: "Dhanmondi 27",
-  bkash_number: "",
-  photo_url: demoBiriyani,
-  verified: true,
-  rating: 4.9,
-  rating_count: 28,
-  // Always open for the demo so visitors can interact with the full flow
-  open_time: "00:00",
-  close_time: "23:59",
-  order_cutoff_time: null,
-  founding_rank: 1,
-};
-
-const DEMO_DISHES: DishWithChef[] = [
-  {
-    id: "00000000-0000-4000-8000-000000000201",
-    chef_id: DEMO_CHEF.id,
-    name: "Kachi Biriyani Plate",
-    description: "Slow-cooked mutton kachi biriyani with aloo bukhara, borhani on the side. Cooked the old-Dhaka way.",
-    price: 320,
-    cuisine: "Biriyani",
-    dietary_tags: ["Halal", "Spicy"],
-    allergens: ["Dairy"],
-    serving_size: "1 person · ~650g",
-    photo_url: demoBiriyani,
-    daily_stock: 12,
-    is_available: true,
-    chef: DEMO_CHEF,
-  },
-  {
-    id: "00000000-0000-4000-8000-000000000202",
-    chef_id: DEMO_CHEF.id,
-    name: "Shorshe Ilish (2 pcs)",
-    description: "Padma ilish in mustard gravy, with steamed white rice. A proper Bangali lunch.",
-    price: 380,
-    cuisine: "Maach-Bhaat",
-    dietary_tags: ["Halal"],
-    allergens: ["Fish", "Mustard"],
-    serving_size: "1 person · 2 pieces fish + rice",
-    photo_url: demoIlish,
-    daily_stock: 8,
-    is_available: true,
-    chef: DEMO_CHEF,
-  },
-  {
-    id: "00000000-0000-4000-8000-000000000203",
-    chef_id: DEMO_CHEF.id,
-    name: "Bhorta Platter (5 items)",
-    description: "Aloo, begun, shutki, dal and tomato bhorta with rice and ghee. Comfort food, ammar style.",
-    price: 220,
-    cuisine: "Bhorta",
-    dietary_tags: ["Halal", "Vegetarian"],
-    allergens: [],
-    serving_size: "1 person · 5 bhortas + rice",
-    photo_url: demoBhorta,
-    daily_stock: 15,
-    is_available: true,
-    chef: DEMO_CHEF,
-  },
-  {
-    id: "00000000-0000-4000-8000-000000000204",
-    chef_id: DEMO_CHEF.id,
-    name: "Family Khichuri Pot (4 ppl)",
-    description: "Bhuna khichuri with beef, served with achaar, dim bhaji and salad. Perfect for a rainy day.",
-    price: 850,
-    cuisine: "Khichuri",
-    dietary_tags: ["Halal"],
-    allergens: ["Dairy"],
-    serving_size: "Shareable · serves 4",
-    photo_url: demoKhichuri,
-    daily_stock: 4,
-    is_available: true,
-    chef: DEMO_CHEF,
-  },
-];
-
-const DEMO_DISH_IDS = new Set(DEMO_DISHES.map((d) => d.id));
-const isDemoDish = (dishId: string) => DEMO_DISH_IDS.has(dishId);
-const isDemoChef = (chefId: string) => chefId === DEMO_CHEF.id;
+// Demo kitchens were removed — visitors and signed-in users now see only
+// real listed home kitchens. While the catalog is loading, the grid shows a
+// bouncing-dots "Loading items" indicator instead of placeholder demos.
 
 function Index() {
   const { user, loading: authLoading, signOut } = useAuth();
@@ -449,20 +364,12 @@ function Index() {
 
 
   const filtered = useMemo(() => {
-    // Always include demo dishes in the searchable pool so search works on previews too.
-    // Avoid duplicates if a real dish ever shares an id.
-    const realIds = new Set(dishes.map((d) => d.id));
-    const pool = [...dishes, ...DEMO_DISHES.filter((d) => !realIds.has(d.id))];
-    return pool.filter((d) => {
+    return dishes.filter((d) => {
       if (showFavsOnly && !favorites.has(d.id)) return false;
       if (search) {
         const q = search.toLowerCase();
         const hay = `${d.name} ${d.chef.name} ${d.chef.area} ${d.cuisine ?? ""} ${d.description ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
-      } else if (isDemoDish(d.id) && dishes.length > 0) {
-        // When not searching and we have real dishes, hide demos from the main grid
-        // (the existing fallback handles the empty-state preview).
-        return false;
       }
       if (cuisine !== "All" && d.cuisine !== cuisine) return false;
       if (filter === "Under ৳200" && d.price >= 200) return false;
@@ -479,21 +386,12 @@ function Index() {
   }, [dishes, search, cuisine, filter, dietary, showFavsOnly, favorites]);
 
   const addToCart = useCallback((d: DishWithChef, qty = 1) => {
-    if (isDemoDish(d.id)) {
-      toast("This is a demo kitchen preview", { description: "Sign up to list your own home kitchen like this." });
-      navigate({ to: "/auth" });
-      return;
-    }
     if (!requireAuth()) return;
     const effective = d.offer ? { ...d, price: d.offer.offer_price } : d;
     ctxAddToCart(effective, qty);
-  }, [navigate, requireAuth, ctxAddToCart]);
+  }, [requireAuth, ctxAddToCart]);
 
   const handleToggleFav = useCallback(async (dishId: string) => {
-    if (isDemoDish(dishId)) {
-      toast("Demo preview only", { description: "Real kitchens can be saved after they go live." });
-      return;
-    }
     if (!requireAuth()) return;
     const added = await toggleFavDB(dishId);
     toast(added ? "Saved to favorites ❤️" : "Removed from favorites");
