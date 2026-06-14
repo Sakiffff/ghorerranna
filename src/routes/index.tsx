@@ -1554,6 +1554,25 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
     el.scrollBy({ left: dir * Math.round(el.clientWidth * 0.8), behavior: "smooth" });
   };
 
+  // Compute which categories are actually represented in the current menu.
+  // Includes: explicit dish.cuisine + any inferred via keyword match on name/desc.
+  const availableCuisines = useMemo(() => {
+    const set = new Set<string>();
+    for (const d of dishes) {
+      if (d.cuisine) set.add(d.cuisine);
+      const hay = `${d.name ?? ""} ${d.description ?? ""}`.toLowerCase();
+      for (const [cat, kws] of Object.entries(CATEGORY_KEYWORDS)) {
+        if (kws.some((k) => hay.includes(k.toLowerCase()))) set.add(cat);
+      }
+    }
+    // Always keep the currently selected one visible so the chip doesn't vanish mid-interaction.
+    if (selected !== "All") set.add(selected);
+    return set;
+  }, [dishes, selected]);
+
+  const visibleCuisines = CUISINES.filter((c) => availableCuisines.has(c.name));
+
+
   return (
     <section className="py-10 border-y border-border bg-cream">
       <div className="max-w-7xl mx-auto px-5 relative">
