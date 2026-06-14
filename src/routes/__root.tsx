@@ -183,6 +183,7 @@ function RootComponent() {
           <RoutePrefetcher />
           <AutoUpdate />
           <PendingChefProcessor />
+          <OfflineBanner />
         </CartProvider>
       </AuthProvider>
     </QueryClientProvider>
