@@ -472,7 +472,16 @@ function Index() {
         />
       </div>
       <Hero onOrder={() => (document.getElementById("dishes") ?? document.getElementById("chefs"))?.scrollIntoView({ behavior: "smooth", block: "start" })} />
-      <CuisineStrip selected={cuisine} onSelect={setCuisine} />
+      <CuisineStrip
+        selected={cuisine}
+        onSelect={(c) => {
+          setCuisine(c);
+          requestAnimationFrame(() =>
+            document.getElementById("dishes")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+          );
+        }}
+        dishes={dishes}
+      />
       <ChefsGrid
         items={filtered}
         allDishes={dishes}
@@ -1466,7 +1475,56 @@ function Hero({ onOrder }: { onOrder: () => void }) {
   );
 }
 
-function CuisineStrip({ selected, onSelect }: { selected: Cuisine | "All"; onSelect: (c: Cuisine | "All") => void }) {
+// Keyword map: detect category from dish name/description so adding e.g. a
+// "Fuchka" dish surfaces the "Street Food" chip automatically.
+const CATEGORY_KEYWORDS: Record<string, string[]> = {
+  "Street Food": ["fuchka", "puchka", "chotpoti", "chatpati", "jhalmuri", "singara", "samosa", "chaat", "phuchka", "ফুচকা", "চটপটি"],
+  Fuchka: ["fuchka", "puchka", "phuchka", "ফুচকা"],
+  Chatpati: ["chatpati", "chotpoti", "চটপটি"],
+  Singara: ["singara", "shingara", "সিঙ্গাড়া"],
+  "Shingara-Samosa": ["samosa", "singara", "shingara"],
+  Biriyani: ["biriyani", "biryani", "বিরিয়ানি"],
+  Kacchi: ["kacchi", "kachchi", "কাচ্চি"],
+  Tehari: ["tehari", "তেহারি"],
+  "Morog Polao": ["morog polao", "morog pulao", "মোরগ পোলাও"],
+  Khichuri: ["khichuri", "khichdi", "খিচুড়ি"],
+  "Bhuna Khichuri": ["bhuna khichuri"],
+  Ilish: ["ilish", "hilsa", "ইলিশ"],
+  "Panta-Ilish": ["panta", "পান্তা"],
+  "Shorshe Maach": ["shorshe", "sorshe", "mustard fish"],
+  "Maach-Bhaat": ["maach bhaat", "mach bhat", "fish curry", "মাছ"],
+  Chingri: ["chingri", "prawn", "shrimp", "চিংড়ি"],
+  Shutki: ["shutki", "dried fish", "শুটকি"],
+  Bhorta: ["bhorta", "ভর্তা"],
+  Bhaji: ["bhaji", "ভাজি"],
+  Daal: ["daal", "dal", "ডাল"],
+  Shobji: ["shobji", "sobji", "vegetable curry"],
+  Murgi: ["murgi", "chicken", "মুরগি"],
+  Gosht: ["gosht", "beef", "mutton", "গোশত"],
+  Kebab: ["kebab", "kabab", "কাবাব"],
+  Haleem: ["haleem", "হালিম"],
+  Nehari: ["nehari", "nihari"],
+  Paya: ["paya", "পায়া"],
+  "Kalo Bhuna": ["kalo bhuna", "kala bhuna"],
+  Rezala: ["rezala"],
+  Korma: ["korma"],
+  Paratha: ["paratha", "porota", "পরোটা"],
+  Luchi: ["luchi", "লুচি"],
+  "Naan-Roti": ["naan", "roti", "রুটি"],
+  Breakfast: ["breakfast", "নাস্তা"],
+  Pitha: ["pitha", "পিঠা"],
+  Mishti: ["mishti", "মিষ্টি", "sweet"],
+  Roshogolla: ["roshogolla", "rasgulla", "রসগোল্লা"],
+  Firni: ["firni", "ফিরনি"],
+  Payesh: ["payesh", "kheer", "পায়েস"],
+  Halua: ["halua", "halwa", "হালুয়া"],
+  Doi: ["doi", "yogurt", "দই"],
+  Borhani: ["borhani", "বোরহানি"],
+  Faluda: ["faluda"],
+  Iftar: ["iftar", "piyaju", "beguni", "chola", "ইফতার"],
+};
+
+function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All"; onSelect: (c: Cuisine | "All") => void; dishes: DishWithChef[] }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(false);
@@ -1495,6 +1553,25 @@ function CuisineStrip({ selected, onSelect }: { selected: Cuisine | "All"; onSel
     if (!el) return;
     el.scrollBy({ left: dir * Math.round(el.clientWidth * 0.8), behavior: "smooth" });
   };
+
+  // Compute which categories are actually represented in the current menu.
+  // Includes: explicit dish.cuisine + any inferred via keyword match on name/desc.
+  const availableCuisines = useMemo(() => {
+    const set = new Set<string>();
+    for (const d of dishes) {
+      if (d.cuisine) set.add(d.cuisine);
+      const hay = `${d.name ?? ""} ${d.description ?? ""}`.toLowerCase();
+      for (const [cat, kws] of Object.entries(CATEGORY_KEYWORDS)) {
+        if (kws.some((k) => hay.includes(k.toLowerCase()))) set.add(cat);
+      }
+    }
+    // Always keep the currently selected one visible so the chip doesn't vanish mid-interaction.
+    if (selected !== "All") set.add(selected);
+    return set;
+  }, [dishes, selected]);
+
+  const visibleCuisines = CUISINES.filter((c) => availableCuisines.has(c.name));
+
 
   return (
     <section className="py-10 border-y border-border bg-cream">
@@ -1553,7 +1630,7 @@ function CuisineStrip({ selected, onSelect }: { selected: Cuisine | "All"; onSel
             />
             <span className="text-sm font-semibold">All</span>
           </button>
-          {CUISINES.map((c) => {
+          {visibleCuisines.map((c) => {
             const active = selected === c.name;
             const photo = CUISINE_PHOTOS[c.name];
             return (
