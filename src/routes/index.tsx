@@ -1644,8 +1644,11 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
   // POPULAR = top quartile by dish count (min 3); HOT = heavy/spicy comfort food;
   // HEALTHY = light/veg-forward staples; NEW = fresh category with just 1 dish.
   // Priority: POPULAR > HOT > HEALTHY > NEW (one wins per chip).
-  const counts = visibleCuisinesCountsHelper(dishes);
-  const popularThreshold = computePopularThreshold(counts);
+  const counts = new Map<string, number>(visibleCuisines.map((c) => [c.name, dishCountFor(c.name)]));
+  const sortedCounts = [...counts.values()].sort((a, b) => b - a);
+  const popularThreshold = sortedCounts.length
+    ? sortedCounts[Math.max(0, Math.floor(sortedCounts.length * 0.25) - 1)] || sortedCounts[0]
+    : Infinity;
   type ChipBadge = { label: "NEW" | "POPULAR" | "HEALTHY" | "HOT"; cls: string; Icon: typeof Flame };
   const badgeFor = (name: string): ChipBadge | null => {
     const count = counts.get(name) ?? 0;
