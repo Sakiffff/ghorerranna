@@ -845,3 +845,15 @@ html[data-lang="bn"] .wordmark-stack .wordmark-en {
 /* Hide Google Maps bottom credit chrome (keyboard shortcuts, Terms, Report a map error, Map data ©…)
    while keeping the required "Google" logo visible. */
 .gm-style-cc { display: none !important; }
+
+/* Thin yellow scrollbar for search dropdown */
+.scrollbar-thin-yellow {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--mango, 45 95% 55%)) transparent;
+}
+.scrollbar-thin-yellow::-webkit-scrollbar { width: 3px; }
+.scrollbar-thin-yellow::-webkit-scrollbar-track { background: transparent; }
+.scrollbar-thin-yellow::-webkit-scrollbar-thumb {
+  background-color: #f5b800;
+  border-radius: 9999px;
+}
