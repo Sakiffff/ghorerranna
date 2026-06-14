@@ -1640,12 +1640,6 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
   return (
     <section className="py-10 border-y border-mango/30 bg-gradient-to-b from-cream via-mango/5 to-mango/15 relative overflow-hidden">
 
-      {/* Decorative floating illustrations */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-50">
-        <span className="absolute top-4 left-[8%] text-3xl chip-illus">🌶️</span>
-        <span className="absolute top-6 right-[10%] text-3xl chip-illus chip-illus-delay-1">🍯</span>
-        <span className="absolute bottom-4 left-[40%] text-2xl chip-illus chip-illus-delay-2">✨</span>
-      </div>
       <div className="max-w-7xl mx-auto px-5 relative">
         <div className="mb-5 flex items-end justify-between gap-3 flex-wrap">
           <div>
