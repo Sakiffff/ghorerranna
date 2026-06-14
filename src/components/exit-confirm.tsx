@@ -22,10 +22,18 @@ export function ExitConfirmDialog() {
   const location = useLocation();
   const isHome = location.pathname === "/";
 
+  const shouldGuardExit = () => {
+    if (typeof window === "undefined") return false;
+    if (!isHome) return false;
+    if (sessionStorage.getItem("__gr_recovering_home") === "1") return false;
+    return true;
+  };
+
   // Native browser warning for tab close / refresh — only on home
   useEffect(() => {
-    if (!isHome) return;
+    if (!shouldGuardExit()) return;
     const handler = (e: BeforeUnloadEvent) => {
+      if (!shouldGuardExit()) return;
       e.preventDefault();
       e.returnValue = "";
       return "";
@@ -37,10 +45,11 @@ export function ExitConfirmDialog() {
   // Intercept browser back button only on the home page
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (!isHome) return;
+    if (!shouldGuardExit()) return;
     window.history.pushState({ __exitGuard: true }, "");
 
     const onPop = () => {
+      if (!shouldGuardExit()) return;
       if (skipNext.current) {
         skipNext.current = false;
         return;
