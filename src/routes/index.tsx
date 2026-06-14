@@ -1630,7 +1630,7 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
             />
             <span className="text-sm font-semibold">All</span>
           </button>
-          {CUISINES.map((c) => {
+          {visibleCuisines.map((c) => {
             const active = selected === c.name;
             const photo = CUISINE_PHOTOS[c.name];
             return (
