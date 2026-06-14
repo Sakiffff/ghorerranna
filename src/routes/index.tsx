@@ -924,6 +924,7 @@ function SearchField({
   setShowSuggest,
   suggestions,
   pickSuggestion,
+  onAddToCart,
 }: {
   search: string;
   setSearch: (v: string) => void;
@@ -931,8 +932,9 @@ function SearchField({
   setSearchFocused: (v: boolean) => void;
   showSuggest: boolean;
   setShowSuggest: (v: boolean) => void;
-  suggestions: { kind: "dish" | "chef" | "area"; label: string; sub?: string }[];
-  pickSuggestion: (s: { kind: "dish" | "chef" | "area"; label: string; sub?: string }) => void;
+  suggestions: { kind: "dish" | "chef" | "area"; label: string; sub?: string; dish?: DishWithChef }[];
+  pickSuggestion: (s: { kind: "dish" | "chef" | "area"; label: string; sub?: string; dish?: DishWithChef }) => void;
+  onAddToCart: (d: DishWithChef) => boolean | void;
 }) {
   return (
     <div className="relative flex-1">
@@ -1009,33 +1011,73 @@ function SearchField({
                       <div className="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                         {g.title}
                       </div>
-                      {g.items.map((s, i) => (
-                        <button
-                          key={`${g.kind}-${i}-${s.label}`}
-                          onMouseDown={(e) => {
-                            e.preventDefault();
-                            pickSuggestion(s);
-                          }}
-                          className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-cream transition group/item"
-                        >
-                          <span
-                            className={`w-8 h-8 rounded-full grid place-items-center shrink-0 ${
-                              s.kind === "dish"
-                                ? "bg-mango/30 text-cocoa"
-                                : s.kind === "chef"
-                                  ? "bg-leaf/20 text-leaf"
-                                  : "bg-turmeric/25 text-cocoa"
-                            }`}
+                      {g.items.map((s, i) => {
+                        if (s.kind === "dish" && s.dish) {
+                          const d = s.dish;
+                          const img = getOptimizedImageUrl(d.photo_url, { width: 96, height: 96 }) || FALLBACK_DISH_IMG;
+                          return (
+                            <div
+                              key={`${g.kind}-${i}-${d.id}`}
+                              className="flex items-center gap-3 px-3 py-2 hover:bg-cream/70 transition group/item"
+                            >
+                              <button
+                                onMouseDown={(e) => {
+                                  e.preventDefault();
+                                  pickSuggestion(s);
+                                }}
+                                className="flex items-center gap-3 flex-1 min-w-0 text-left"
+                                aria-label={`Open ${d.name}`}
+                              >
+                                <img
+                                  src={img}
+                                  alt={d.name}
+                                  loading="lazy"
+                                  className="w-11 h-11 rounded-xl object-cover shrink-0 ring-1 ring-border/60"
+                                />
+                                <span className="flex-1 min-w-0">
+                                  <span className="block text-sm font-semibold text-cocoa truncate">{d.name}</span>
+                                  <span className="block text-xs text-muted-foreground truncate">
+                                    {d.chef.name} • ৳{d.price}
+                                  </span>
+                                </span>
+                              </button>
+                              <button
+                                onMouseDown={(e) => {
+                                  e.preventDefault();
+                                  onAddToCart(d);
+                                }}
+                                className="w-9 h-9 grid place-items-center rounded-full bg-primary text-primary-foreground shadow-sm hover:brightness-95 active:scale-95 transition shrink-0"
+                                aria-label={`Add ${d.name} to cart`}
+                              >
+                                <Plus className="w-4 h-4" strokeWidth={3} />
+                              </button>
+                            </div>
+                          );
+                        }
+                        return (
+                          <button
+                            key={`${g.kind}-${i}-${s.label}`}
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              pickSuggestion(s);
+                            }}
+                            className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-cream transition group/item"
                           >
-                            {s.kind === "dish" ? "🍛" : s.kind === "chef" ? <ChefHat className="w-4 h-4" /> : <MapPin className="w-4 h-4" />}
-                          </span>
-                          <span className="flex-1 min-w-0">
-                            <span className="block text-sm font-semibold text-cocoa truncate">{s.label}</span>
-                            {s.sub && <span className="block text-xs text-muted-foreground truncate">{s.sub}</span>}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground opacity-0 group-hover/item:opacity-100 transition">↵</span>
-                        </button>
-                      ))}
+                            <span
+                              className={`w-9 h-9 rounded-full grid place-items-center shrink-0 ${
+                                s.kind === "chef" ? "bg-leaf/20 text-leaf" : "bg-turmeric/25 text-cocoa"
+                              }`}
+                            >
+                              {s.kind === "chef" ? <ChefHat className="w-4 h-4" /> : <MapPin className="w-4 h-4" />}
+                            </span>
+                            <span className="flex-1 min-w-0">
+                              <span className="block text-sm font-semibold text-cocoa truncate">{s.label}</span>
+                              {s.sub && <span className="block text-xs text-muted-foreground truncate">{s.sub}</span>}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground opacity-0 group-hover/item:opacity-100 transition">↵</span>
+                          </button>
+                        );
+                      })}
                     </li>
                   ));
               })()}
