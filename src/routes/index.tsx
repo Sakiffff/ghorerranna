@@ -56,6 +56,8 @@ import {
   Wallet,
   Rocket,
   Sparkles,
+  Flame,
+  TrendingUp,
   Tag,
   Facebook,
   Instagram,
