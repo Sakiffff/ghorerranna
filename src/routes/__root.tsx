@@ -12,6 +12,7 @@ import { TabSwipeLayout } from "@/components/tab-swipe-layout";
 import { RoutePrefetcher } from "@/components/route-prefetcher";
 import { AutoUpdate } from "@/components/auto-update";
 import { PendingChefProcessor } from "@/components/pending-chef-processor";
+import { OfflineBanner } from "@/components/offline-banner";
 import logo from "@/assets/logo.png";
 
 import appCss from "../styles.css?url";
@@ -182,6 +183,7 @@ function RootComponent() {
           <RoutePrefetcher />
           <AutoUpdate />
           <PendingChefProcessor />
+          <OfflineBanner />
         </CartProvider>
       </AuthProvider>
     </QueryClientProvider>
