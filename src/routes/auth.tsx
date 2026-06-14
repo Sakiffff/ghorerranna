@@ -163,14 +163,16 @@ function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 6) {
+    const cleanEmail = sanitizeEmail(email);
+    const cleanPassword = sanitizePassword(password);
+    if (cleanPassword.length < 6) {
       toast.error("Password must be at least 6 characters");
       return;
     }
     setBusy(true);
     const { error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
+      email: cleanEmail,
+      password: cleanPassword,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
         data: { display_name: name.trim() },
