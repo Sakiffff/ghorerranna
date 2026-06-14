@@ -52,6 +52,6 @@ describe("first-load startup recovery", () => {
     const navHandler = sw.split('if (req.mode === "navigate")')[1]?.split('if (url.pathname.startsWith("/api/"))')[0] ?? "";
     expect(navHandler).toMatch(/cache\.put\(HOME_URL, res\.clone\(\)\)/);
     expect(navHandler).toMatch(/cache\.match\(HOME_URL\)/);
-    expect(navHandler).not.toMatch(/return;/);
+    expect(navHandler).toMatch(/event\.respondWith/);
   });
 });
