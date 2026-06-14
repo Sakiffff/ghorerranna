@@ -473,6 +473,7 @@ function Index() {
       <CuisineStrip selected={cuisine} onSelect={setCuisine} />
       <ChefsGrid
         items={filtered}
+        allDishes={dishes}
         allChefs={allChefs}
         loading={catalogLoading}
         search={search}
