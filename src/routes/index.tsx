@@ -1678,7 +1678,7 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
           type="button"
           aria-label="Scroll categories right"
           onClick={() => scrollBy(1)}
-          className={`hidden md:grid place-items-center absolute right-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-cocoa text-cream shadow-lg shadow-cocoa/20 border border-cocoa/20 transition ${
+          className={`hidden md:grid place-items-center absolute right-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-mango text-cocoa shadow-lg shadow-mango/40 border border-mango transition ${
             canRight ? "opacity-100 hover:scale-105" : "opacity-0 pointer-events-none"
           }`}
         >
