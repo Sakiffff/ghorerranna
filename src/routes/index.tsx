@@ -1824,6 +1824,7 @@ function DishCardSkeleton() {
 
 function ChefsGrid({
   items,
+  allDishes,
   allChefs,
   loading,
   search,
@@ -1843,6 +1844,7 @@ function ChefsGrid({
   cuisine,
 }: {
   items: DishWithChef[];
+  allDishes: DishWithChef[];
   allChefs: ChefRow[];
   loading: boolean;
   search: string;
