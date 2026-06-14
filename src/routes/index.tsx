@@ -2206,20 +2206,22 @@ function ChefsGrid({
           <div className="filter-rail__scroll">
             {DIETARY_TAGS.map((t) => {
               const on = dietary.has(t);
-              const meta: Record<string, { emoji: string; on: string; off: string }> = {
-                Vegan: { emoji: "🌱", on: "bg-leaf text-cream border-leaf shadow-md shadow-leaf/30", off: "bg-leaf/10 border-leaf/30 text-leaf hover:bg-leaf/20" },
-                Vegetarian: { emoji: "🥬", on: "bg-leaf text-cream border-leaf shadow-md shadow-leaf/30", off: "bg-leaf/10 border-leaf/30 text-leaf hover:bg-leaf/20" },
-                Halal: { emoji: "🕌", on: "bg-cocoa text-cream border-cocoa shadow-md shadow-cocoa/30", off: "bg-cocoa/10 border-cocoa/30 text-cocoa hover:bg-cocoa/20" },
-                "Gluten-free": { emoji: "🌾", on: "bg-mango text-cocoa border-mango shadow-md shadow-mango/40", off: "bg-mango/15 border-mango/40 text-cocoa hover:bg-mango/25" },
-                "Dairy-free": { emoji: "🥛", on: "bg-cocoa text-cream border-cocoa shadow-md shadow-cocoa/30", off: "bg-cream border-cocoa/30 text-cocoa hover:bg-cocoa/10" },
-                Spicy: { emoji: "🌶️", on: "bg-tomato text-cream border-tomato shadow-md shadow-tomato/40", off: "bg-tomato/10 border-tomato/40 text-tomato hover:bg-tomato/20" },
+              const meta: Record<string, { emoji: string }> = {
+                Vegan: { emoji: "🌱" },
+                Vegetarian: { emoji: "🥬" },
+                Halal: { emoji: "🕌" },
+                "Gluten-free": { emoji: "🌾" },
+                "Dairy-free": { emoji: "🥛" },
+                Spicy: { emoji: "🌶️" },
               };
-              const m = meta[t] ?? { emoji: "✨", on: "bg-leaf text-cream border-leaf", off: "bg-cream border-border text-muted-foreground hover:border-leaf" };
+              const m = meta[t] ?? { emoji: "✨" };
+              const onCls = "bg-mango text-cocoa border-mango shadow-md shadow-mango/40";
+              const offCls = "bg-mango/10 border-mango/40 text-cocoa hover:bg-mango/25 hover:border-mango";
               return (
                 <button
                   key={t}
                   onClick={() => toggleDietary(t)}
-                  className={`chip-card ${on ? "is-active" : ""} shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border-2 transition flex items-center gap-1.5 ${on ? m.on : m.off}`}
+                  className={`chip-card ${on ? "is-active" : ""} shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border-2 transition flex items-center gap-1.5 ${on ? onCls : offCls}`}
                 >
                   <span aria-hidden className="text-sm leading-none">{m.emoji}</span>
                   {t}
