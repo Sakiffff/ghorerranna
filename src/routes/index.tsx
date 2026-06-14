@@ -2221,7 +2221,7 @@ function ChefsGrid({
                 <button
                   key={t}
                   onClick={() => toggleDietary(t)}
-                  className={`chip-card ${on ? "is-active" : ""} shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border-2 transition flex items-center gap-1.5 ${on ? m.on : m.off}`}
+                  className={`chip-card ${on ? "is-active" : ""} shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border-2 transition flex items-center gap-1.5 ${on ? onCls : offCls}`}
                 >
                   <span aria-hidden className="text-sm leading-none">{m.emoji}</span>
                   {t}
