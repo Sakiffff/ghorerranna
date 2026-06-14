@@ -379,7 +379,7 @@ function Index() {
         if (mt !== filter) return false;
       }
       if (dietary.size > 0) {
-        for (const t of dietary) if (!d.dietary_tags.includes(t)) return false;
+        for (const t of dietary) if (!dishMatchesDietary(d, t)) return false;
       }
       return true;
     });
