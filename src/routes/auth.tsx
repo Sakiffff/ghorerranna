@@ -84,7 +84,14 @@ function SignInForm() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    // Sanitize inputs to avoid common mobile-keyboard / autofill pitfalls
+    // that make "correct" credentials fail:
+    //  - Email: lowercase + trim + strip zero-width / NBSP chars
+    //  - Password: trim edge whitespace + strip invisible chars (real spaces
+    //    inside passwords are preserved — only the edges are trimmed)
+    const cleanEmail = sanitizeEmail(email);
+    const cleanPassword = sanitizePassword(password);
+    const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password: cleanPassword });
     setBusy(false);
     if (error) {
       const msg = error.message?.toLowerCase() ?? "";
@@ -111,11 +118,34 @@ function SignInForm() {
     <form onSubmit={submit} className="space-y-3">
       <div>
         <Label htmlFor="si-email">Email</Label>
-        <Input id="si-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+        <Input
+          id="si-email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+        />
       </div>
       <div>
         <Label htmlFor="si-password">Password</Label>
-        <Input id="si-password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+        <Input
+          id="si-password"
+          type="password"
+          autoComplete="current-password"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••"
+        />
       </div>
       <Button type="submit" disabled={busy} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-6">
         {busy ? "Logging in…" : "Log in"}
