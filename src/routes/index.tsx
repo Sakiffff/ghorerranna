@@ -459,6 +459,8 @@ function Index() {
           onOpenCart={() => setCartOpen(true)}
           onOpenOrders={() => (requireAuth() ? setOrdersOpen(true) : null)}
           onOpenChefDash={() => (requireAuth() ? navigate({ to: "/chef" }) : null)}
+          onSelectDish={setSelected}
+          onAddToCart={addToCart}
           ordersCount={myOrders.length}
           user={user}
           isChef={myChefs.length > 0}
@@ -658,6 +660,8 @@ function Nav({
   onOpenCart,
   onOpenOrders,
   onOpenChefDash,
+  onSelectDish,
+  onAddToCart,
   ordersCount,
   user,
   isChef,
@@ -674,6 +678,8 @@ function Nav({
   onOpenCart: () => void;
   onOpenOrders: () => void;
   onOpenChefDash: () => void;
+  onSelectDish: (d: DishWithChef) => void;
+  onAddToCart: (d: DishWithChef) => boolean | void;
   ordersCount: number;
   user: { email?: string; id?: string } | null;
   isChef: boolean;
@@ -706,7 +712,7 @@ function Nav({
   }, []);
 
   // Build autocomplete suggestions: dishes, chefs, areas
-  type Suggestion = { kind: "dish" | "chef" | "area"; label: string; sub?: string };
+  type Suggestion = { kind: "dish" | "chef" | "area"; label: string; sub?: string; dish?: DishWithChef };
   const suggestions = useMemo<Suggestion[]>(() => {
     const q = search.trim().toLowerCase();
     if (!q) return [];
@@ -715,7 +721,7 @@ function Nav({
     const areasMap = new Map<string, Suggestion>();
     for (const d of searchPool) {
       if (d.name.toLowerCase().includes(q)) {
-        dishes.push({ kind: "dish", label: d.name, sub: `${d.chef.name} • ${d.chef.area}` });
+        dishes.push({ kind: "dish", label: d.name, sub: `${d.chef.name} • ${d.chef.area}`, dish: d });
       }
       if (d.chef.name.toLowerCase().includes(q) && !chefsMap.has(d.chef.id)) {
         chefsMap.set(d.chef.id, { kind: "chef", label: d.chef.name, sub: d.chef.area });
@@ -724,10 +730,10 @@ function Nav({
         areasMap.set(d.chef.area.toLowerCase(), { kind: "area", label: d.chef.area });
       }
     }
-    // De-dupe dishes by label, cap each section
+    // De-dupe dishes by id, cap each section
     const seenDish = new Set<string>();
     const uniqDishes = dishes.filter((s) => {
-      const k = s.label.toLowerCase();
+      const k = s.dish?.id ?? s.label.toLowerCase();
       if (seenDish.has(k)) return false;
       seenDish.add(k);
       return true;
@@ -740,6 +746,11 @@ function Nav({
   }, [search, searchPool]);
 
   const pickSuggestion = (s: Suggestion) => {
+    if (s.kind === "dish" && s.dish) {
+      setShowSuggest(false);
+      onSelectDish(s.dish);
+      return;
+    }
     setSearch(s.label);
     setShowSuggest(false);
     // Scroll to the chefs grid so users see results immediately
@@ -747,6 +758,7 @@ function Nav({
       document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 50);
   };
+
 
   return (
     <header className={`backdrop-blur-md bg-background/85 border-b border-border/60 ${scrolled ? "shadow-sm" : ""}`}>
