@@ -799,6 +799,7 @@ function Nav({
                 setShowSuggest={setShowSuggest}
                 suggestions={suggestions}
                 pickSuggestion={pickSuggestion}
+                onAddToCart={onAddToCart}
               />
             </div>
           )}
@@ -814,6 +815,7 @@ function Nav({
               setShowSuggest={setShowSuggest}
               suggestions={suggestions}
               pickSuggestion={pickSuggestion}
+              onAddToCart={onAddToCart}
             />
             <LocationPill
               location={location}
@@ -897,6 +899,7 @@ function Nav({
               setShowSuggest={setShowSuggest}
               suggestions={suggestions}
               pickSuggestion={pickSuggestion}
+              onAddToCart={onAddToCart}
             />
             <LocationPill
               location={location}
