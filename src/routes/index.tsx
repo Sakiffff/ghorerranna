@@ -920,21 +920,17 @@ function SearchField({
   pickSuggestion: (s: { kind: "dish" | "chef" | "area"; label: string; sub?: string }) => void;
 }) {
   return (
-    <div
-      className={`group relative flex-1 transition-all duration-300 ease-out ${
-        searchFocused ? "scale-[1.02]" : "scale-100"
-      }`}
-    >
+    <div className="relative flex-1">
       <div
-        className={`absolute -inset-0.5 rounded-full bg-gradient-to-r from-turmeric via-mango to-leaf opacity-0 blur transition-opacity duration-300 ${
-          searchFocused ? "opacity-60" : "group-hover:opacity-30"
+        className={`relative flex items-center bg-cream rounded-2xl transition-all duration-200 ${
+          searchFocused
+            ? "ring-2 ring-primary/70 border border-primary shadow-[0_4px_14px_-6px_rgba(234,124,32,0.35)]"
+            : "border border-border/70 shadow-sm hover:border-primary/40"
         }`}
-        aria-hidden
-      />
-      <div className="relative flex items-center bg-cream rounded-full border border-border focus-within:border-primary transition-colors shadow-sm">
+      >
         <Search
           className={`absolute left-3.5 w-4 h-4 transition-colors ${
-            searchFocused ? "text-leaf" : "text-muted-foreground"
+            searchFocused ? "text-primary" : "text-muted-foreground"
           }`}
         />
         <input
@@ -960,7 +956,7 @@ function SearchField({
           }}
           placeholder="Search biriyani, bhorta, chefs…"
           aria-label="Search dishes and chefs"
-          className="w-full bg-transparent rounded-full pl-10 pr-10 py-2.5 text-sm outline-none placeholder:text-muted-foreground"
+          className="w-full bg-transparent rounded-2xl pl-10 pr-10 py-2.5 text-sm outline-none placeholder:text-muted-foreground"
         />
         {search && (
           <button
