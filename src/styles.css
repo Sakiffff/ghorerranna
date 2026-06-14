@@ -857,3 +857,40 @@ html[data-lang="bn"] .wordmark-stack .wordmark-en {
   background-color: #f5b800;
   border-radius: 9999px;
 }
+
+/* Cuisine chip illustrated cards */
+@keyframes chip-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+@keyframes chip-spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes chip-pop {
+  0% { transform: scale(0.9); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes chip-steam {
+  0% { transform: translate(-50%, 0) scale(0.8); opacity: 0; }
+  30% { opacity: 0.7; }
+  100% { transform: translate(-50%, -22px) scale(1.4); opacity: 0; }
+}
+.chip-illus { animation: chip-float 4s ease-in-out infinite; }
+.chip-illus-delay-1 { animation-delay: -1.3s; }
+.chip-illus-delay-2 { animation-delay: -2.6s; }
+.chip-card { transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s; }
+.chip-card:hover { transform: translateY(-4px) rotate(-1deg); }
+.chip-card:active { transform: translateY(-1px) scale(0.97); }
+.chip-card.is-active { animation: chip-pop .45s cubic-bezier(.34,1.56,.64,1); }
+.chip-steam {
+  position: absolute; left: 50%; bottom: 60%;
+  width: 6px; height: 6px; border-radius: 9999px;
+  background: rgba(255,255,255,0.9); filter: blur(2px);
+  animation: chip-steam 2.4s ease-out infinite;
+}
+.chip-steam.s2 { animation-delay: .8s; left: 45%; }
+.chip-steam.s3 { animation-delay: 1.6s; left: 55%; }
+@media (prefers-reduced-motion: reduce) {
+  .chip-illus, .chip-steam, .chip-card.is-active { animation: none; }
+}
