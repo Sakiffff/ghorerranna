@@ -1539,6 +1539,45 @@ function dishMatchesCategory(d: { name?: string | null; description?: string | n
   return hay.includes(catLc);
 }
 
+// Auto-infer dietary tags from dish text so the filter chips work even when
+// chefs forget to tick the tag manually.
+const MEAT_KW = ["chicken", "murgi", "মুরগি", "beef", "gosht", "গোশত", "mutton", "lamb", "kebab", "kabab", "haleem", "nehari", "nihari", "paya", "kacchi", "tehari", "morog", "biryani", "biriyani", "bhuna", "rezala", "korma", "roast"];
+const FISH_KW = ["fish", "maach", "মাছ", "ilish", "hilsa", "ইলিশ", "chingri", "prawn", "shrimp", "চিংড়ি", "shutki", "shorshe"];
+const DAIRY_KW = ["milk", "doi", "yogurt", "দই", "ghee", "butter", "cream", "cheese", "paneer", "payesh", "kheer", "firni", "ফিরনি", "halua", "halwa", "mishti", "মিষ্টি", "roshogolla", "rasgulla", "borhani", "faluda", "malai", "khoya"];
+const EGG_KW = ["egg", "dim", "ডিম", "omelette"];
+const GLUTEN_KW = ["roti", "naan", "luchi", "paratha", "porota", "পরোটা", "rooti", "রুটি", "bread", "noodle", "pasta", "samosa", "singara", "shingara", "puri", "pitha", "পিঠা", "halua", "cake"];
+const SPICY_KW = ["spicy", "jhal", "jhaal", "ঝাল", "chili", "chilli", "mirchi", "hot ", "vindaloo", "fiery", "kacchi", "rezala", "bhuna", "vuna", "chatpati", "fuchka", "puchka"];
+
+function hasAny(hay: string, kws: string[]): boolean {
+  return kws.some((k) => hay.includes(k));
+}
+
+function dishMatchesDietary(d: { name?: string | null; description?: string | null; cuisine?: string | null; dietary_tags?: string[] }, tag: string): boolean {
+  // Explicit tag always wins
+  if (d.dietary_tags?.includes(tag)) return true;
+  const hay = `${d.name ?? ""} ${d.description ?? ""} ${d.cuisine ?? ""}`.toLowerCase();
+  const hasMeat = hasAny(hay, MEAT_KW);
+  const hasFish = hasAny(hay, FISH_KW);
+  const hasDairy = hasAny(hay, DAIRY_KW);
+  const hasEgg = hasAny(hay, EGG_KW);
+  switch (tag) {
+    case "Vegan":
+      return hay.includes("vegan") || (!hasMeat && !hasFish && !hasDairy && !hasEgg && hasAny(hay, ["bhorta", "ভর্তা", "daal", "dal", "ডাল", "shobji", "sobji", "bhaji", "ভাজি", "vegetable", "salad"]));
+    case "Vegetarian":
+      return hay.includes("vegetarian") || (!hasMeat && !hasFish);
+    case "Halal":
+      // BD home cooking is halal by default; exclude only if explicit non-halal markers appear.
+      return !hasAny(hay, ["pork", "bacon", "ham ", "alcohol", "wine", "beer", "rum"]);
+    case "Gluten-free":
+      return hay.includes("gluten-free") || hay.includes("gluten free") || (!hasAny(hay, GLUTEN_KW) && hasAny(hay, ["rice", "bhaat", "ভাত", "polao", "khichuri", "daal", "ডাল", "bhorta", "salad"]));
+    case "Dairy-free":
+      return hay.includes("dairy-free") || hay.includes("dairy free") || !hasDairy;
+    case "Spicy":
+      return hasAny(hay, SPICY_KW);
+    default:
+      return false;
+  }
+
 function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All"; onSelect: (c: Cuisine | "All") => void; dishes: DishWithChef[] }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
