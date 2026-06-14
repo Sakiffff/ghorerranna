@@ -1524,6 +1524,16 @@ const CATEGORY_KEYWORDS: Record<string, string[]> = {
   Iftar: ["iftar", "piyaju", "beguni", "chola", "ইফতার"],
 };
 
+// Single source of truth: does this dish belong to a given category?
+// Matches if explicit cuisine equals the category OR keywords hit the name/description.
+function dishMatchesCategory(d: { name?: string | null; description?: string | null; cuisine?: string | null }, cat: string): boolean {
+  if (d.cuisine === cat) return true;
+  const kws = CATEGORY_KEYWORDS[cat];
+  if (!kws) return false;
+  const hay = `${d.name ?? ""} ${d.description ?? ""}`.toLowerCase();
+  return kws.some((k) => hay.includes(k.toLowerCase()));
+}
+
 function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All"; onSelect: (c: Cuisine | "All") => void; dishes: DishWithChef[] }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
