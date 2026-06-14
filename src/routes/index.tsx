@@ -1724,8 +1724,11 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
               selected === "All" ? "border-mango shadow-xl shadow-mango/40" : "border-mango/30 hover:border-mango shadow-md"
             }`}
           >
+            <span className="absolute -top-2 -right-2 z-10 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wide shadow-md ring-2 bg-gradient-to-br from-mango to-amber-500 text-cocoa ring-amber-200 chip-illus">
+              <Sparkles className="w-2.5 h-2.5" strokeWidth={3} />
+              ALL
+            </span>
             <div className="relative">
-              <span aria-hidden className="absolute -top-3 -right-3 text-xl chip-illus">✨</span>
               <img
                 src={CUISINE_PHOTOS.All}
                 alt="All cuisines"
