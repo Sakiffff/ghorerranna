@@ -2315,8 +2315,8 @@ export function DishDialog({
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-12 h-12 rounded-full overflow-hidden bg-cream border border-border grid place-items-center shrink-0">
-                        {activeDish.chef.photo_url ? (
-                          <img src={getOptimizedImageUrl(activeDish.chef.photo_url, { width: 96, height: 96 })} alt={activeDish.chef.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                        {(activeDish.chef.photo_url || activeDish.photo_url) ? (
+                          <img src={getOptimizedImageUrl((activeDish.chef.photo_url || activeDish.photo_url) as string, { width: 96, height: 96 })} alt={activeDish.chef.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                         ) : (
                           <UserIcon className="w-5 h-5 text-cocoa/60" strokeWidth={2.5} />
                         )}
