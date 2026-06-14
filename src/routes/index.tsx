@@ -371,7 +371,7 @@ function Index() {
         const hay = `${d.name} ${d.chef.name} ${d.chef.area} ${d.cuisine ?? ""} ${d.description ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
-      if (cuisine !== "All" && d.cuisine !== cuisine) return false;
+      if (cuisine !== "All" && !dishMatchesCategory(d, cuisine)) return false;
       if (filter === "Under ৳200" && d.price >= 200) return false;
       if (filter === "Top rated" && Number(d.chef.rating) < 4.5) return false;
       if ((filter === "Breakfast" || filter === "Lunch" || filter === "Dinner" || filter === "Snack")) {
@@ -1524,6 +1524,16 @@ const CATEGORY_KEYWORDS: Record<string, string[]> = {
   Iftar: ["iftar", "piyaju", "beguni", "chola", "ইফতার"],
 };
 
+// Single source of truth: does this dish belong to a given category?
+// Matches if explicit cuisine equals the category OR keywords hit the name/description.
+function dishMatchesCategory(d: { name?: string | null; description?: string | null; cuisine?: string | null }, cat: string): boolean {
+  if (d.cuisine === cat) return true;
+  const kws = CATEGORY_KEYWORDS[cat];
+  if (!kws) return false;
+  const hay = `${d.name ?? ""} ${d.description ?? ""}`.toLowerCase();
+  return kws.some((k) => hay.includes(k.toLowerCase()));
+}
+
 function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All"; onSelect: (c: Cuisine | "All") => void; dishes: DishWithChef[] }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
@@ -1558,14 +1568,10 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
   // Includes: explicit dish.cuisine + any inferred via keyword match on name/desc.
   const availableCuisines = useMemo(() => {
     const set = new Set<string>();
-    for (const d of dishes) {
-      if (d.cuisine) set.add(d.cuisine);
-      const hay = `${d.name ?? ""} ${d.description ?? ""}`.toLowerCase();
-      for (const [cat, kws] of Object.entries(CATEGORY_KEYWORDS)) {
-        if (kws.some((k) => hay.includes(k.toLowerCase()))) set.add(cat);
-      }
+    for (const c of CUISINES) {
+      if (dishes.some((d) => dishMatchesCategory(d, c.name))) set.add(c.name);
     }
-    // Always keep the currently selected one visible so the chip doesn't vanish mid-interaction.
+    // Always keep the currently selected chip visible so it doesn't vanish mid-interaction.
     if (selected !== "All") set.add(selected);
     return set;
   }, [dishes, selected]);
