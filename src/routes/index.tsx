@@ -472,7 +472,16 @@ function Index() {
         />
       </div>
       <Hero onOrder={() => (document.getElementById("dishes") ?? document.getElementById("chefs"))?.scrollIntoView({ behavior: "smooth", block: "start" })} />
-      <CuisineStrip selected={cuisine} onSelect={setCuisine} />
+      <CuisineStrip
+        selected={cuisine}
+        onSelect={(c) => {
+          setCuisine(c);
+          requestAnimationFrame(() =>
+            document.getElementById("dishes")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+          );
+        }}
+        dishes={dishes}
+      />
       <ChefsGrid
         items={filtered}
         allDishes={dishes}
