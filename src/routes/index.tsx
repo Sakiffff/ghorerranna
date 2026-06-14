@@ -997,7 +997,7 @@ function SearchField({
               No matches for <span className="font-semibold text-cocoa">"{search}"</span>
             </div>
           ) : (
-            <ul className="max-h-80 overflow-y-auto py-1">
+            <ul className="max-h-80 overflow-y-auto py-1 scrollbar-thin-yellow">
               {(() => {
                 const groups = [
                   { kind: "dish" as const, title: "Dishes", items: suggestions.filter((s) => s.kind === "dish") },
