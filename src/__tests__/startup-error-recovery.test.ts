@@ -22,7 +22,7 @@ describe("first-load startup recovery", () => {
   it("clears only app asset caches before sending users safely home", () => {
     const router = read("src/router.tsx");
     expect(router).toMatch(/\/\^gr-assets-\//);
-    expect(router).not.toMatch(/caches\.keys\(\)[\s\S]{0,160}map\(\(name\) => window\.caches\.delete\(name\)\)/);
+    expect(router).not.toMatch(/Promise\.allSettled\(names\.map/);
   });
 
   it("uses client navigation for Go home so the leave-site prompt is not triggered", () => {
