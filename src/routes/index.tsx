@@ -371,7 +371,7 @@ function Index() {
         const hay = `${d.name} ${d.chef.name} ${d.chef.area} ${d.cuisine ?? ""} ${d.description ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
-      if (cuisine !== "All" && d.cuisine !== cuisine) return false;
+      if (cuisine !== "All" && !dishMatchesCategory(d, cuisine)) return false;
       if (filter === "Under ৳200" && d.price >= 200) return false;
       if (filter === "Top rated" && Number(d.chef.rating) < 4.5) return false;
       if ((filter === "Breakfast" || filter === "Lunch" || filter === "Dinner" || filter === "Snack")) {
