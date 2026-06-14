@@ -1922,7 +1922,7 @@ function ChefsGrid({
         <FoundingHeroBanner />
 
 
-        <FeaturedKitchensRow chefs={allChefs} dishes={displayItems} onSelectChef={onSelectChef} />
+        <FeaturedKitchensRow chefs={allChefs} dishes={allDishes} onSelectChef={onSelectChef} />
 
         <div className="filter-rail mb-3">
           <div className="filter-rail__scroll">
