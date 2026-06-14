@@ -1704,8 +1704,8 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
           {/* All chip */}
           <button
             onClick={() => onSelect("All")}
-            className={`chip-card ${selected === "All" ? "is-active" : ""} relative shrink-0 flex flex-col items-center gap-2 rounded-3xl px-4 pt-5 pb-3 border-2 min-w-[124px] bg-gradient-to-br from-cocoa/10 via-cream to-mango/20 ${
-              selected === "All" ? "border-cocoa shadow-xl shadow-cocoa/20" : "border-border/60 hover:border-cocoa/40 shadow-md"
+            className={`chip-card ${selected === "All" ? "is-active" : ""} relative shrink-0 flex flex-col items-center gap-2 rounded-3xl px-4 pt-5 pb-3 border-2 min-w-[124px] bg-gradient-to-br from-mango/40 via-mango/15 to-cream ${
+              selected === "All" ? "border-mango shadow-xl shadow-mango/40" : "border-mango/30 hover:border-mango shadow-md"
             }`}
           >
             <div className="relative">
