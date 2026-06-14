@@ -1,7 +1,9 @@
 // Service worker for Ghorer Ranna: push notifications + asset cache.
 // Bump CACHE_VERSION to invalidate old caches on deploy.
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const ASSET_CACHE = `gr-assets-${CACHE_VERSION}`;
+const SHELL_CACHE = `gr-shell-${CACHE_VERSION}`;
+const HOME_URL = "/";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
@@ -13,7 +15,7 @@ self.addEventListener("activate", (event) => {
     const names = await caches.keys();
     await Promise.all(
       names
-        .filter((n) => n.startsWith("gr-assets-") && n !== ASSET_CACHE)
+        .filter((n) => (n.startsWith("gr-assets-") && n !== ASSET_CACHE) || (n.startsWith("gr-shell-") && n !== SHELL_CACHE))
         .map((n) => caches.delete(n)),
     );
     await self.clients.claim();
@@ -33,7 +35,23 @@ self.addEventListener("fetch", (event) => {
   try { url = new URL(req.url); } catch { return; }
 
   if (url.origin !== self.location.origin) return;
-  if (req.mode === "navigate") return; // let HTML pass through to network
+  if (req.mode === "navigate") {
+    event.respondWith((async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      try {
+        const res = await fetch(req);
+        if (res && res.ok && res.type === "basic") {
+          cache.put(HOME_URL, res.clone()).catch(() => {});
+        }
+        return res;
+      } catch (_) {
+        const cachedHome = await cache.match(HOME_URL);
+        if (cachedHome) return cachedHome;
+        return new Response("Loading home…", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      }
+    })());
+    return;
+  }
   if (url.pathname.startsWith("/api/")) return;
   if (url.pathname.startsWith("/_server")) return;
   // Vite dev modules/optimized deps are intentionally volatile. Caching them
