@@ -1736,7 +1736,7 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
                 key={c.name}
                 onClick={() => onSelect(c.name)}
                 className={`chip-card ${active ? "is-active" : ""} relative shrink-0 flex flex-col items-center gap-2 rounded-3xl px-4 pt-5 pb-3 border-2 min-w-[124px] bg-gradient-to-br ${pal.bg} ${
-                  active ? `border-cocoa shadow-xl ${pal.glow}` : "border-border/60 hover:border-cocoa/40 shadow-md"
+                  active ? `border-mango shadow-xl ${pal.glow}` : "border-mango/30 hover:border-mango shadow-md"
                 }`}
               >
                 <div className="relative">
