@@ -63,7 +63,7 @@ describe("OfflineBanner", () => {
       fireEvent.click(screen.getByRole("button", { name: /retry/i }));
     });
     expect(reload).not.toHaveBeenCalled();
-    expect(screen.getByRole("status")).toHaveTextContent(/waiting for connection/i);
+    expect(screen.getByRole("status").textContent).toMatch(/waiting for connection/i);
 
     // Connectivity returns → queued reload fires automatically.
     await act(async () => setOnline(true));
