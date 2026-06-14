@@ -1,0 +1,41 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { isRecoverableStartupError } from "@/router";
+
+const read = (p: string) => readFileSync(resolve(process.cwd(), p), "utf8");
+
+describe("first-load startup recovery", () => {
+  it("recognizes stale deploy/chunk errors as recoverable startup errors", () => {
+    expect(isRecoverableStartupError(new Error("Failed to fetch dynamically imported module: /assets/index-old.js"))).toBe(true);
+    expect(isRecoverableStartupError(new Error("ChunkLoadError: Loading chunk home failed"))).toBe(true);
+    expect(isRecoverableStartupError(new Error("Random app bug"))).toBe(false);
+  });
+
+  it("does not show the dead-end try-again/go-home error page for recoverable startup errors", () => {
+    const router = read("src/router.tsx");
+    expect(router).toMatch(/isRecoverableStartupError\(error\)/);
+    expect(router).toMatch(/Loading home…/);
+    expect(router).toMatch(/window\.location\.replace\("\/"\)/);
+  });
+
+  it("clears only app asset caches before sending users safely home", () => {
+    const router = read("src/router.tsx");
+    expect(router).toMatch(/\/\^gr-assets-\//);
+    expect(router).not.toMatch(/caches\.keys\(\)[\s\S]{0,160}map\(\(name\) => window\.caches\.delete\(name\)\)/);
+  });
+
+  it("uses client navigation for Go home so the leave-site prompt is not triggered", () => {
+    const router = read("src/router.tsx");
+    const fallback = router.split("Something burnt in the kitchen")[1] ?? "";
+    expect(fallback).toMatch(/router\.navigate\(\{ to: "\/" \}\)/);
+    expect(fallback).not.toMatch(/href="\/"/);
+  });
+
+  it("marks home recovery so the exit prompt never blocks automatic startup recovery", () => {
+    const router = read("src/router.tsx");
+    const exit = read("src/components/exit-confirm.tsx");
+    expect(router).toMatch(/sessionStorage\.setItem\("__gr_recovering_home", "1"\)/);
+    expect(exit).toMatch(/sessionStorage\.getItem\("__gr_recovering_home"\) === "1"/);
+  });
+});
