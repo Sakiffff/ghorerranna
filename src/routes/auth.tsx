@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import logo from "@/assets/logo.png";
 import { BackButton } from "@/components/back-button";
+import { sanitizeEmail, sanitizePassword } from "@/lib/auth-sanitize";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -84,7 +85,14 @@ function SignInForm() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    // Sanitize inputs to avoid common mobile-keyboard / autofill pitfalls
+    // that make "correct" credentials fail:
+    //  - Email: lowercase + trim + strip zero-width / NBSP chars
+    //  - Password: trim edge whitespace + strip invisible chars (real spaces
+    //    inside passwords are preserved — only the edges are trimmed)
+    const cleanEmail = sanitizeEmail(email);
+    const cleanPassword = sanitizePassword(password);
+    const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password: cleanPassword });
     setBusy(false);
     if (error) {
       const msg = error.message?.toLowerCase() ?? "";
@@ -111,11 +119,34 @@ function SignInForm() {
     <form onSubmit={submit} className="space-y-3">
       <div>
         <Label htmlFor="si-email">Email</Label>
-        <Input id="si-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+        <Input
+          id="si-email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+        />
       </div>
       <div>
         <Label htmlFor="si-password">Password</Label>
-        <Input id="si-password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+        <Input
+          id="si-password"
+          type="password"
+          autoComplete="current-password"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••"
+        />
       </div>
       <Button type="submit" disabled={busy} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-6">
         {busy ? "Logging in…" : "Log in"}
@@ -132,14 +163,16 @@ function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 6) {
+    const cleanEmail = sanitizeEmail(email);
+    const cleanPassword = sanitizePassword(password);
+    if (cleanPassword.length < 6) {
       toast.error("Password must be at least 6 characters");
       return;
     }
     setBusy(true);
     const { error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
+      email: cleanEmail,
+      password: cleanPassword,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
         data: { display_name: name.trim() },
