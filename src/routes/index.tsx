@@ -1626,23 +1626,24 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
   const visibleCuisines = CUISINES.filter((c) => availableCuisines.has(c.name));
 
 
-  // Playful gradient palettes — cycle by index so the rail looks lively.
+  // Yellow-orange palettes only — keep the rail on-brand with the mango theme.
   const PALETTES = [
-    { bg: "from-mango/30 via-mango/10 to-cream", ring: "ring-mango/40", glow: "shadow-mango/30", accent: "bg-mango text-cocoa" },
-    { bg: "from-leaf/25 via-leaf/5 to-cream", ring: "ring-leaf/40", glow: "shadow-leaf/30", accent: "bg-leaf text-cream" },
-    { bg: "from-tomato/25 via-tomato/5 to-cream", ring: "ring-tomato/40", glow: "shadow-tomato/30", accent: "bg-tomato text-cream" },
-    { bg: "from-cocoa/15 via-cocoa/5 to-cream", ring: "ring-cocoa/30", glow: "shadow-cocoa/30", accent: "bg-cocoa text-cream" },
+    { bg: "from-mango/40 via-mango/15 to-cream", ring: "ring-mango/50", glow: "shadow-mango/40", accent: "bg-mango text-cocoa" },
+    { bg: "from-mango/25 via-cream to-mango/10", ring: "ring-mango/40", glow: "shadow-mango/30", accent: "bg-mango text-cocoa" },
+    { bg: "from-mango/55 via-mango/20 to-cream", ring: "ring-mango/60", glow: "shadow-mango/50", accent: "bg-mango text-cocoa" },
+    { bg: "from-cream via-mango/15 to-mango/30", ring: "ring-mango/45", glow: "shadow-mango/35", accent: "bg-mango text-cocoa" },
   ];
   const HOT_CATS = new Set(["Biriyani", "Kacchi", "Tehari", "Khichuri", "Haleem", "Nehari", "Morog Polao", "Bhuna Khichuri", "Iftar", "Paya", "Kebab"]);
 
   const dishCountFor = (name: string) => dishes.filter((d) => dishMatchesCategory(d, name)).length;
 
   return (
-    <section className="py-10 border-y border-border bg-gradient-to-b from-cream via-cream to-mango/5 relative overflow-hidden">
+    <section className="py-10 border-y border-mango/30 bg-gradient-to-b from-cream via-mango/5 to-mango/15 relative overflow-hidden">
+
       {/* Decorative floating illustrations */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-40">
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-50">
         <span className="absolute top-4 left-[8%] text-3xl chip-illus">🌶️</span>
-        <span className="absolute top-6 right-[10%] text-3xl chip-illus chip-illus-delay-1">🍃</span>
+        <span className="absolute top-6 right-[10%] text-3xl chip-illus chip-illus-delay-1">🍯</span>
         <span className="absolute bottom-4 left-[40%] text-2xl chip-illus chip-illus-delay-2">✨</span>
       </div>
       <div className="max-w-7xl mx-auto px-5 relative">
@@ -1656,7 +1657,7 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
           {selected !== "All" && (
             <button
               onClick={() => onSelect("All")}
-              className="text-xs font-bold px-3 py-1.5 rounded-full bg-cocoa text-cream hover:bg-leaf transition flex items-center gap-1.5"
+              className="text-xs font-bold px-3 py-1.5 rounded-full bg-mango text-cocoa hover:bg-mango/80 shadow-md shadow-mango/40 transition flex items-center gap-1.5"
             >
               Showing: {selected} · clear ✕
             </button>
@@ -1667,7 +1668,7 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
           type="button"
           aria-label="Scroll categories left"
           onClick={() => scrollBy(-1)}
-          className={`hidden md:grid place-items-center absolute left-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-cocoa text-cream shadow-lg shadow-cocoa/20 border border-cocoa/20 transition ${
+          className={`hidden md:grid place-items-center absolute left-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-mango text-cocoa shadow-lg shadow-mango/40 border border-mango transition ${
             canLeft ? "opacity-100 hover:scale-105" : "opacity-0 pointer-events-none"
           }`}
         >
@@ -1677,7 +1678,7 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
           type="button"
           aria-label="Scroll categories right"
           onClick={() => scrollBy(1)}
-          className={`hidden md:grid place-items-center absolute right-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-cocoa text-cream shadow-lg shadow-cocoa/20 border border-cocoa/20 transition ${
+          className={`hidden md:grid place-items-center absolute right-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-mango text-cocoa shadow-lg shadow-mango/40 border border-mango transition ${
             canRight ? "opacity-100 hover:scale-105" : "opacity-0 pointer-events-none"
           }`}
         >
@@ -1703,8 +1704,8 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
           {/* All chip */}
           <button
             onClick={() => onSelect("All")}
-            className={`chip-card ${selected === "All" ? "is-active" : ""} relative shrink-0 flex flex-col items-center gap-2 rounded-3xl px-4 pt-5 pb-3 border-2 min-w-[124px] bg-gradient-to-br from-cocoa/10 via-cream to-mango/20 ${
-              selected === "All" ? "border-cocoa shadow-xl shadow-cocoa/20" : "border-border/60 hover:border-cocoa/40 shadow-md"
+            className={`chip-card ${selected === "All" ? "is-active" : ""} relative shrink-0 flex flex-col items-center gap-2 rounded-3xl px-4 pt-5 pb-3 border-2 min-w-[124px] bg-gradient-to-br from-mango/40 via-mango/15 to-cream ${
+              selected === "All" ? "border-mango shadow-xl shadow-mango/40" : "border-mango/30 hover:border-mango shadow-md"
             }`}
           >
             <div className="relative">
@@ -1735,7 +1736,7 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
                 key={c.name}
                 onClick={() => onSelect(c.name)}
                 className={`chip-card ${active ? "is-active" : ""} relative shrink-0 flex flex-col items-center gap-2 rounded-3xl px-4 pt-5 pb-3 border-2 min-w-[124px] bg-gradient-to-br ${pal.bg} ${
-                  active ? `border-cocoa shadow-xl ${pal.glow}` : "border-border/60 hover:border-cocoa/40 shadow-md"
+                  active ? `border-mango shadow-xl ${pal.glow}` : "border-mango/30 hover:border-mango shadow-md"
                 }`}
               >
                 <div className="relative">
