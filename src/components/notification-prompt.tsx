@@ -141,6 +141,15 @@ export function NotificationPrompt() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!pushSupported()) return;
+    // CRITICAL: Only prompt signed-in users. Guests browsing as visitors
+    // should never see the notification CTA or modal — the prompt is
+    // strictly post-sign-up. As soon as they're signed in and land on the
+    // home page, the effect re-runs and opens the modal.
+    if (!userId) {
+      setOpen(false);
+      setShowFloating(false);
+      return;
+    }
     const isHome = pathname === "/";
 
     let cancelled = false;
@@ -150,12 +159,10 @@ export function NotificationPrompt() {
 
       // Already granted: silently ensure server has the subscription, hide UI
       if (perm === "granted") {
-        if (userId) {
-          try {
-            await ensurePushSubscriptionSaved();
-          } catch {
-            /* ignore */
-          }
+        try {
+          await ensurePushSubscriptionSaved();
+        } catch {
+          /* ignore */
         }
         setOpen(false);
         setShowFloating(false);

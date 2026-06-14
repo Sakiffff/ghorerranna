@@ -130,12 +130,20 @@ function fixVP(){
     var ua = navigator.userAgent || '';
     var isPhoneUA = /Mobi|Android|iPhone|iPod|SamsungBrowser/i.test(ua);
     if (!isPhoneUA) return;
-    if (sw && sw < 600 && iw > sw + 40) {
-      meta.setAttribute('content','width='+sw+', initial-scale=1, viewport-fit=cover');
+    /* Samsung Internet + some Android browsers in "Desktop site" mode report
+     * an innerWidth wider than the real screen (e.g. 980px on a 412px phone),
+     * which trips Tailwind's md: breakpoint (768px) and gives phone users the
+     * desktop layout. Force the viewport to the real device width whenever:
+     *   - innerWidth is wider than the physical screen width, OR
+     *   - innerWidth has crossed 768px on a phone UA (md: would trigger).
+     * Either condition means the layout viewport is lying about device size. */
+    if (sw && sw < 600 && (iw > sw + 40 || iw >= 768)) {
+      meta.setAttribute('content','width='+sw+', initial-scale=1, maximum-scale=1, viewport-fit=cover');
     }
   } catch(_){}
 }
 fixVP();
+window.addEventListener('resize', function(){ setTimeout(fixVP, 50); });
 window.addEventListener('orientationchange', function(){ setTimeout(fixVP, 50); });
 function isChunkErr(msg){if(!msg)return false;msg=String(msg);return msg.indexOf('Failed to fetch dynamically imported module')!==-1||msg.indexOf('error loading dynamically imported module')!==-1||msg.indexOf('Importing a module script failed')!==-1||/ChunkLoadError/i.test(msg)||/Loading chunk [\\w-]+ failed/i.test(msg)||/Loading CSS chunk/i.test(msg);}
 function recoverStale(){try{if(sessionStorage.getItem('__gr_stale_reload')==='1')return;sessionStorage.setItem('__gr_stale_reload','1');var done=function(){try{location.reload();}catch(_){}};var tasks=[];if(window.caches&&caches.keys){tasks.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}).catch(function(){}));}if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){tasks.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}).catch(function(){}));}Promise.all(tasks).then(done,done);setTimeout(done,1500);}catch(_){try{location.reload();}catch(__){}}}
