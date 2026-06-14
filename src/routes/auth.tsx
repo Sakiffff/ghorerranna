@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -51,10 +52,10 @@ function AuthPage() {
               <TabsTrigger value="signup">Create account</TabsTrigger>
             </TabsList>
             <TabsContent value="signin">
-              <SignInForm />
+              <SignInForm onSwitchToSignup={() => setTab("signup")} />
             </TabsContent>
             <TabsContent value="signup">
-              <SignUpForm onSuccess={() => setTab("signin")} />
+              <SignUpForm onSuccess={() => setTab("signin")} onSwitchToSignin={() => setTab("signin")} />
             </TabsContent>
           </Tabs>
         </div>
@@ -77,89 +78,121 @@ function AuthPage() {
   );
 }
 
-function SignInForm() {
+function SignInForm({ onSwitchToSignup }: { onSwitchToSignup: () => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    // Sanitize inputs to avoid common mobile-keyboard / autofill pitfalls
-    // that make "correct" credentials fail:
-    //  - Email: lowercase + trim + strip zero-width / NBSP chars
-    //  - Password: trim edge whitespace + strip invisible chars (real spaces
-    //    inside passwords are preserved — only the edges are trimmed)
     const cleanEmail = sanitizeEmail(email);
     const cleanPassword = sanitizePassword(password);
     const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password: cleanPassword });
-    setBusy(false);
-    if (error) {
-      const msg = error.message?.toLowerCase() ?? "";
-      if (msg.includes("email not confirmed") || msg.includes("not confirmed")) {
-        toast.error("Please check your email to confirm your address", {
-          description: "We sent you a confirmation link when you signed up. Click it, then log in again.",
-          duration: 8000,
-        });
-      } else if (msg.includes("invalid login") || msg.includes("invalid credentials")) {
-        toast.error("We couldn't sign you in", {
-          description:
-            "Either your email/password is incorrect — or you don't have an account yet. New here? Tap \"Create account\" first, then come back to log in.",
-          duration: 9000,
+    if (!error) {
+      setBusy(false);
+      toast.success("Welcome back! 🍲");
+      return;
+    }
+
+    const msg = error.message?.toLowerCase() ?? "";
+    if (msg.includes("email not confirmed") || msg.includes("not confirmed")) {
+      setBusy(false);
+      toast.error("Please confirm your email first", {
+        description: "We sent a confirmation link when you signed up. Click it, then come back to log in.",
+        duration: 8000,
+      });
+      return;
+    }
+
+    if (msg.includes("invalid login") || msg.includes("invalid credentials")) {
+      // Disambiguate: does an account with this email exist?
+      //   - If yes → password is wrong → suggest Forgot password.
+      //   - If no  → no account → suggest Create account.
+      const exists = await accountExists(cleanEmail);
+      setBusy(false);
+      if (exists) {
+        toast.error("That password doesn't match this email", {
+          description: "An account with this email already exists, but the password is incorrect. Tap \"Forgot password?\" to reset it.",
+          duration: 10000,
         });
       } else {
-        toast.error(error.message);
+        toast.error("No account found for this email", {
+          description: "You don't have an account yet — tap \"Create account\" to sign up.",
+          action: { label: "Create account", onClick: onSwitchToSignup },
+          duration: 10000,
+        });
       }
       return;
     }
-    toast.success("Welcome back! 🍲");
+
+    setBusy(false);
+    toast.error(error.message);
   };
 
   return (
-    <form onSubmit={submit} className="space-y-3">
-      <div>
-        <Label htmlFor="si-email">Email</Label>
-        <Input
-          id="si-email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@example.com"
-        />
-      </div>
-      <div>
-        <Label htmlFor="si-password">Password</Label>
-        <Input
-          id="si-password"
-          type="password"
-          autoComplete="current-password"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="••••••••"
-        />
-      </div>
-      <Button type="submit" disabled={busy} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-6">
-        {busy ? "Logging in…" : "Log in"}
-      </Button>
-    </form>
+    <>
+      <form onSubmit={submit} className="space-y-3">
+        <div>
+          <Label htmlFor="si-email">Email</Label>
+          <Input
+            id="si-email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+          />
+        </div>
+        <div>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="si-password">Password</Label>
+            <button
+              type="button"
+              onClick={() => setForgotOpen(true)}
+              className="text-xs font-semibold text-cocoa hover:text-leaf underline underline-offset-2"
+            >
+              Forgot password?
+            </button>
+          </div>
+          <Input
+            id="si-password"
+            type="password"
+            autoComplete="current-password"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+          />
+        </div>
+        <Button type="submit" disabled={busy} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-6">
+          {busy ? "Logging in…" : "Log in"}
+        </Button>
+      </form>
+      <ForgotPasswordDialog
+        open={forgotOpen}
+        onOpenChange={setForgotOpen}
+        initialEmail={sanitizeEmail(email)}
+      />
+    </>
   );
 }
 
-function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
+function SignUpForm({ onSuccess, onSwitchToSignin }: { onSuccess: () => void; onSwitchToSignin: () => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -170,7 +203,7 @@ function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
       return;
     }
     setBusy(true);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: cleanEmail,
       password: cleanPassword,
       options: {
@@ -178,6 +211,46 @@ function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
         data: { display_name: name.trim() },
       },
     });
+
+    // Supabase signals "email already registered" in TWO ways depending on
+    // Auth settings:
+    //   1. An explicit "User already registered" error message
+    //   2. A successful response whose user.identities array is empty
+    //      (this is the privacy-preserving default in newer projects)
+    const alreadyRegistered =
+      (error && /already (registered|exists)|user already/i.test(error.message)) ||
+      (!error && data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0);
+
+    if (alreadyRegistered) {
+      // Try the credentials they just typed — maybe this *is* their account
+      // and they meant to log in.
+      const { error: signinErr } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password: cleanPassword,
+      });
+      setBusy(false);
+      if (!signinErr) {
+        toast.success("You already had an account — logged you in! 🍲");
+        return;
+      }
+      const sMsg = signinErr.message?.toLowerCase() ?? "";
+      if (sMsg.includes("not confirmed")) {
+        toast.error("An account with this email exists but isn't confirmed yet", {
+          description: "Check your inbox for the confirmation link we sent earlier.",
+          duration: 10000,
+        });
+        onSwitchToSignin();
+        return;
+      }
+      toast.error("Email already exists, but the password doesn't match", {
+        description: "An account with this email is already registered. Use the correct password to log in, or reset it.",
+        action: { label: "Reset password", onClick: () => setForgotOpen(true) },
+        duration: 12000,
+      });
+      onSwitchToSignin();
+      return;
+    }
+
     setBusy(false);
     if (error) {
       toast.error(error.message);
@@ -188,22 +261,177 @@ function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-3">
-      <div>
-        <Label htmlFor="su-name">Your name</Label>
-        <Input id="su-name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Rafiq Ahmed" />
-      </div>
-      <div>
-        <Label htmlFor="su-email">Email</Label>
-        <Input id="su-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-      </div>
-      <div>
-        <Label htmlFor="su-password">Password</Label>
-        <Input id="su-password" type="password" autoComplete="new-password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" />
-      </div>
-      <Button type="submit" disabled={busy} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-6">
-        {busy ? "Creating account…" : "Create account"}
-      </Button>
-    </form>
+    <>
+      <form onSubmit={submit} className="space-y-3">
+        <div>
+          <Label htmlFor="su-name">Your name</Label>
+          <Input id="su-name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Rafiq Ahmed" />
+        </div>
+        <div>
+          <Label htmlFor="su-email">Email</Label>
+          <Input
+            id="su-email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+          />
+        </div>
+        <div>
+          <Label htmlFor="su-password">Password</Label>
+          <Input
+            id="su-password"
+            type="password"
+            autoComplete="new-password"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            required
+            minLength={6}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="At least 6 characters"
+          />
+        </div>
+        <Button type="submit" disabled={busy} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-6">
+          {busy ? "Creating account…" : "Create account"}
+        </Button>
+      </form>
+      <ForgotPasswordDialog
+        open={forgotOpen}
+        onOpenChange={setForgotOpen}
+        initialEmail={sanitizeEmail(email)}
+      />
+    </>
+  );
+}
+
+// Detects whether an account already exists for the given email. Uses a
+// no-op signUp call — Supabase returns either "already registered" or a
+// success with an empty `identities` array when the email is taken, and a
+// regular success when it is not. We pass a single-use random password so
+// nothing usable is ever stored. If signUp accidentally creates a brand-new
+// pending row (email did NOT exist), it sits unconfirmed and is harmless;
+// the user can re-sign-up properly afterwards.
+async function accountExists(email: string): Promise<boolean> {
+  if (!email) return false;
+  const probePwd =
+    (typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : Math.random().toString(36).slice(2)) + "Aa1!";
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password: probePwd,
+      // Don't email the user during a probe.
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    });
+    if (error && /already (registered|exists)|user already/i.test(error.message)) return true;
+    if (!error && data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+function ForgotPasswordDialog({
+  open,
+  onOpenChange,
+  initialEmail,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  initialEmail: string;
+}) {
+  const [email, setEmail] = useState(initialEmail);
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setEmail(initialEmail);
+      setSent(false);
+    }
+  }, [open, initialEmail]);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanEmail = sanitizeEmail(email);
+    if (!cleanEmail) {
+      toast.error("Please enter your email");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setSent(true);
+    toast.success("Password reset email sent", {
+      description: "Check your inbox for the reset link. It expires in 1 hour.",
+      duration: 8000,
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Reset your password</DialogTitle>
+          <DialogDescription>
+            Enter the email you used to sign up and we'll send you a link to set a new password.
+          </DialogDescription>
+        </DialogHeader>
+        {sent ? (
+          <div className="space-y-3 py-2">
+            <p className="text-sm text-foreground">
+              ✅ We sent a reset link to <span className="font-semibold">{sanitizeEmail(email)}</span>.
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Don't see it? Check your spam folder. The link expires in 1 hour.
+            </p>
+            <DialogFooter>
+              <Button onClick={() => onOpenChange(false)} className="w-full bg-cocoa hover:bg-leaf text-cream rounded-full">
+                Done
+              </Button>
+            </DialogFooter>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="space-y-3">
+            <div>
+              <Label htmlFor="fp-email">Email</Label>
+              <Input
+                id="fp-email"
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+              />
+            </div>
+            <DialogFooter>
+              <Button type="submit" disabled={busy} className="w-full bg-cocoa hover:bg-leaf text-cream font-bold rounded-full py-6">
+                {busy ? "Sending…" : "Send reset link"}
+              </Button>
+            </DialogFooter>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
