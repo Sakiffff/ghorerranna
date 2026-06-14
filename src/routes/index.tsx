@@ -1584,16 +1584,41 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
   const visibleCuisines = CUISINES.filter((c) => availableCuisines.has(c.name));
 
 
+  // Playful gradient palettes — cycle by index so the rail looks lively.
+  const PALETTES = [
+    { bg: "from-mango/30 via-mango/10 to-cream", ring: "ring-mango/40", glow: "shadow-mango/30", accent: "bg-mango text-cocoa" },
+    { bg: "from-leaf/25 via-leaf/5 to-cream", ring: "ring-leaf/40", glow: "shadow-leaf/30", accent: "bg-leaf text-cream" },
+    { bg: "from-tomato/25 via-tomato/5 to-cream", ring: "ring-tomato/40", glow: "shadow-tomato/30", accent: "bg-tomato text-cream" },
+    { bg: "from-cocoa/15 via-cocoa/5 to-cream", ring: "ring-cocoa/30", glow: "shadow-cocoa/30", accent: "bg-cocoa text-cream" },
+  ];
+  const HOT_CATS = new Set(["Biriyani", "Kacchi", "Tehari", "Khichuri", "Haleem", "Nehari", "Morog Polao", "Bhuna Khichuri", "Iftar", "Paya", "Kebab"]);
+
+  const dishCountFor = (name: string) => dishes.filter((d) => dishMatchesCategory(d, name)).length;
+
   return (
-    <section className="py-10 border-y border-border bg-cream">
+    <section className="py-10 border-y border-border bg-gradient-to-b from-cream via-cream to-mango/5 relative overflow-hidden">
+      {/* Decorative floating illustrations */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-40">
+        <span className="absolute top-4 left-[8%] text-3xl chip-illus">🌶️</span>
+        <span className="absolute top-6 right-[10%] text-3xl chip-illus chip-illus-delay-1">🍃</span>
+        <span className="absolute bottom-4 left-[40%] text-2xl chip-illus chip-illus-delay-2">✨</span>
+      </div>
       <div className="max-w-7xl mx-auto px-5 relative">
-        <div className="mb-5 flex items-end justify-between gap-3">
+        <div className="mb-5 flex items-end justify-between gap-3 flex-wrap">
           <div>
             <h2 className="font-display font-black text-2xl md:text-3xl text-cocoa leading-tight">
               Tap what you’re craving
             </h2>
             <p className="text-sm text-cocoa/60 mt-1">Only categories real home chefs are cooking right now.</p>
           </div>
+          {selected !== "All" && (
+            <button
+              onClick={() => onSelect("All")}
+              className="text-xs font-bold px-3 py-1.5 rounded-full bg-cocoa text-cream hover:bg-leaf transition flex items-center gap-1.5"
+            >
+              Showing: {selected} · clear ✕
+            </button>
+          )}
         </div>
         {/* Desktop arrows */}
         <button
@@ -1631,52 +1656,83 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
 
         <div
           ref={scrollerRef}
-          className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex gap-4 overflow-x-auto pb-3 pt-2 -mx-1 px-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
+          {/* All chip */}
           <button
             onClick={() => onSelect("All")}
-            className={`shrink-0 flex flex-col items-center gap-2 rounded-2xl px-4 py-3 border transition min-w-[110px] ${
-              selected === "All" ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border hover:border-primary text-cocoa"
+            className={`chip-card ${selected === "All" ? "is-active" : ""} relative shrink-0 flex flex-col items-center gap-2 rounded-3xl px-4 pt-5 pb-3 border-2 min-w-[124px] bg-gradient-to-br from-cocoa/10 via-cream to-mango/20 ${
+              selected === "All" ? "border-cocoa shadow-xl shadow-cocoa/20" : "border-border/60 hover:border-cocoa/40 shadow-md"
             }`}
           >
-            <img
-              src={CUISINE_PHOTOS.All}
-              alt="All cuisines"
-              loading="lazy"
-              width={64}
-              height={64}
-              className={`h-14 w-14 rounded-full object-cover ring-2 ${selected === "All" ? "ring-cream/40" : "ring-border"}`}
-            />
-            <span className="text-sm font-semibold">All</span>
+            <div className="relative">
+              <span aria-hidden className="absolute -top-3 -right-3 text-xl chip-illus">✨</span>
+              <img
+                src={CUISINE_PHOTOS.All}
+                alt="All cuisines"
+                loading="lazy"
+                width={72}
+                height={72}
+                className={`h-16 w-16 rounded-2xl object-cover ring-4 ring-cream shadow-lg ${selected === "All" ? "rotate-[-4deg]" : ""}`}
+              />
+            </div>
+            <span className="text-sm font-bold text-cocoa">All</span>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-cocoa/50">
+              {dishes.length} items
+            </span>
           </button>
-          {visibleCuisines.map((c) => {
+
+          {visibleCuisines.map((c, i) => {
             const active = selected === c.name;
             const photo = CUISINE_PHOTOS[c.name];
+            const pal = PALETTES[i % PALETTES.length];
+            const isHot = HOT_CATS.has(c.name);
+            const count = dishCountFor(c.name);
             return (
               <button
                 key={c.name}
                 onClick={() => onSelect(c.name)}
-                className={`shrink-0 flex flex-col items-center gap-2 rounded-2xl px-4 py-3 border transition min-w-[110px] ${
-                  active ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border hover:border-primary text-cocoa"
+                className={`chip-card ${active ? "is-active" : ""} relative shrink-0 flex flex-col items-center gap-2 rounded-3xl px-4 pt-5 pb-3 border-2 min-w-[124px] bg-gradient-to-br ${pal.bg} ${
+                  active ? `border-cocoa shadow-xl ${pal.glow}` : "border-border/60 hover:border-cocoa/40 shadow-md"
                 }`}
               >
-                {photo ? (
-                  <img
-                    src={photo}
-                    alt={c.name}
-                    loading="lazy"
-                    width={64}
-                    height={64}
-                    className={`h-14 w-14 rounded-full object-cover ring-2 ${active ? "ring-cream/40" : "ring-border"}`}
-                  />
-                ) : (
+                <div className="relative">
+                  {/* Floating emoji badge */}
                   <span
-                    className={`h-14 w-14 rounded-full flex items-center justify-center text-2xl ring-2 ${active ? "ring-cream/40 bg-cream/10" : "ring-border bg-muted"}`}
+                    aria-hidden
+                    className={`absolute -top-3 -right-3 grid place-items-center h-7 w-7 rounded-full text-base shadow-md ${pal.accent} chip-illus ${i % 2 ? "chip-illus-delay-1" : "chip-illus-delay-2"}`}
                   >
                     {c.emoji}
                   </span>
-                )}
-                <span className="text-sm font-semibold">{c.name}</span>
+                  {/* Steam puffs for hot dishes */}
+                  {isHot && (
+                    <>
+                      <span aria-hidden className="chip-steam" />
+                      <span aria-hidden className="chip-steam s2" />
+                      <span aria-hidden className="chip-steam s3" />
+                    </>
+                  )}
+                  {photo ? (
+                    <img
+                      src={photo}
+                      alt={c.name}
+                      loading="lazy"
+                      width={72}
+                      height={72}
+                      className={`h-16 w-16 rounded-2xl object-cover ring-4 ring-cream shadow-lg transition-transform ${active ? "rotate-[-4deg] scale-105" : ""}`}
+                    />
+                  ) : (
+                    <span
+                      className={`h-16 w-16 rounded-2xl flex items-center justify-center text-3xl ring-4 ring-cream shadow-lg ${pal.accent}`}
+                    >
+                      {c.emoji}
+                    </span>
+                  )}
+                </div>
+                <span className={`text-sm font-bold ${active ? "text-cocoa" : "text-cocoa"}`}>{c.name}</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-cocoa/50">
+                  {count} {count === 1 ? "dish" : "dishes"}
+                </span>
               </button>
             );
           })}
