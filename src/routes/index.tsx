@@ -1746,7 +1746,8 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
             const photo = CUISINE_PHOTOS[c.name];
             const pal = PALETTES[i % PALETTES.length];
             const isHot = HOT_CATS.has(c.name);
-            const count = dishCountFor(c.name);
+            const count = counts.get(c.name) ?? 0;
+            const badge = badgeFor(c.name);
             return (
               <button
                 key={c.name}
@@ -1755,14 +1756,15 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
                   active ? `border-mango shadow-xl ${pal.glow}` : "border-mango/30 hover:border-mango shadow-md"
                 }`}
               >
-                <div className="relative">
-                  {/* Floating emoji badge */}
+                {badge && (
                   <span
-                    aria-hidden
-                    className={`absolute -top-3 -right-3 grid place-items-center h-7 w-7 rounded-full text-base shadow-md ${pal.accent} chip-illus ${i % 2 ? "chip-illus-delay-1" : "chip-illus-delay-2"}`}
+                    className={`absolute -top-2 -right-2 z-10 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wide shadow-md ring-2 ${badge.cls} chip-illus ${i % 2 ? "chip-illus-delay-1" : "chip-illus-delay-2"}`}
                   >
-                    {c.emoji}
+                    <badge.Icon className="w-2.5 h-2.5" strokeWidth={3} />
+                    {badge.label}
                   </span>
+                )}
+                <div className="relative">
                   {/* Steam puffs for hot dishes */}
                   {isHot && (
                     <>
