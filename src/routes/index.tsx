@@ -1635,9 +1635,26 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
     { bg: "from-mango/55 via-mango/20 to-cream", ring: "ring-mango/60", glow: "shadow-mango/50", accent: "bg-mango text-cocoa" },
     { bg: "from-cream via-mango/15 to-mango/30", ring: "ring-mango/45", glow: "shadow-mango/35", accent: "bg-mango text-cocoa" },
   ];
-  const HOT_CATS = new Set(["Biriyani", "Kacchi", "Tehari", "Khichuri", "Haleem", "Nehari", "Morog Polao", "Bhuna Khichuri", "Iftar", "Paya", "Kebab"]);
+  const HOT_CATS = new Set(["Biriyani", "Kacchi", "Tehari", "Khichuri", "Haleem", "Nehari", "Morog Polao", "Bhuna Khichuri", "Iftar", "Paya", "Kebab", "Kalo Bhuna", "Rezala"]);
+  const HEALTHY_CATS = new Set(["Bhorta", "Bhaji", "Daal", "Shobji", "Doi", "Khichuri", "Panta-Ilish"]);
 
   const dishCountFor = (name: string) => dishes.filter((d) => dishMatchesCategory(d, name)).length;
+
+  // Auto-tagging algorithm: each category gets at most one floating badge.
+  // POPULAR = top quartile by dish count (min 3); HOT = heavy/spicy comfort food;
+  // HEALTHY = light/veg-forward staples; NEW = fresh category with just 1 dish.
+  // Priority: POPULAR > HOT > HEALTHY > NEW (one wins per chip).
+  const counts = visibleCuisinesCountsHelper(dishes);
+  const popularThreshold = computePopularThreshold(counts);
+  type ChipBadge = { label: "NEW" | "POPULAR" | "HEALTHY" | "HOT"; cls: string; Icon: typeof Flame };
+  const badgeFor = (name: string): ChipBadge | null => {
+    const count = counts.get(name) ?? 0;
+    if (count >= popularThreshold && count >= 3) return { label: "POPULAR", cls: "bg-gradient-to-br from-amber-400 to-orange-500 text-white ring-amber-200", Icon: TrendingUp };
+    if (HOT_CATS.has(name)) return { label: "HOT", cls: "bg-gradient-to-br from-red-500 to-orange-600 text-white ring-red-200", Icon: Flame };
+    if (HEALTHY_CATS.has(name)) return { label: "HEALTHY", cls: "bg-gradient-to-br from-lime-400 to-emerald-500 text-white ring-lime-200", Icon: Leaf };
+    if (count === 1) return { label: "NEW", cls: "bg-gradient-to-br from-yellow-300 to-amber-400 text-cocoa ring-yellow-200", Icon: Sparkles };
+    return null;
+  };
 
   return (
     <section className="py-10 border-y border-mango/30 bg-gradient-to-b from-cream via-mango/5 to-mango/15 relative overflow-hidden">
