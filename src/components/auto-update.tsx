@@ -64,6 +64,10 @@ function isUserBusy() {
 }
 
 async function fetchCurrentHash(): Promise<string | null> {
+  // Don't even attempt a poll while the browser knows it's offline — avoids
+  // spurious "can't reach the server" style errors in the console and stops
+  // us from reloading into a broken offline state.
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
   try {
     const res = await fetch("/", {
       cache: "no-store",
@@ -82,6 +86,11 @@ export function AutoUpdate() {
     if (isPreviewOrDev()) return;
     let cancelled = false;
     let baseline: string | null = null;
+    // Debounce: require TWO consecutive polls returning the same new hash
+    // before reloading. Stops a single flaky/proxied response from kicking
+    // every tab into a reload loop.
+    let candidate: string | null = null;
+    let candidateCount = 0;
     let pendingReload = false;
 
     const maybeReload = (next: string) => {
@@ -90,14 +99,29 @@ export function AutoUpdate() {
         baseline = next;
         return;
       }
-      if (next === baseline) return;
-      pendingReload = true;
-      tryReload();
+      if (next === baseline) {
+        candidate = null;
+        candidateCount = 0;
+        return;
+      }
+      if (candidate === next) {
+        candidateCount += 1;
+      } else {
+        candidate = next;
+        candidateCount = 1;
+      }
+      if (candidateCount >= 2) {
+        pendingReload = true;
+        tryReload();
+      }
     };
 
     const tryReload = () => {
       if (!pendingReload || cancelled) return;
       if (isUserBusy()) return;
+      // Never reload while offline — would land the user on the browser's
+      // "can't reach this site" error page.
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return;
       // Session in localStorage survives reload — user stays logged in.
       window.location.reload();
     };
@@ -107,7 +131,6 @@ export function AutoUpdate() {
       if (h) maybeReload(h);
     };
 
-    // Initial baseline + first poll
     check();
     const interval = window.setInterval(check, POLL_MS);
 
@@ -121,14 +144,20 @@ export function AutoUpdate() {
       check();
       tryReload();
     };
+    const onOnline = () => {
+      check();
+      tryReload();
+    };
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("focus", onFocus);
+    window.addEventListener("online", onOnline);
 
     return () => {
       cancelled = true;
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener("online", onOnline);
     };
   }, []);
 
