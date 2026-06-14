@@ -454,7 +454,7 @@ function Index() {
           onRefreshLocation={detectLocation}
           search={search}
           setSearch={setSearch}
-          searchPool={[...dishes, ...DEMO_DISHES]}
+          searchPool={dishes}
           cartCount={cartCount}
           onOpenCart={() => setCartOpen(true)}
           onOpenOrders={() => (requireAuth() ? setOrdersOpen(true) : null)}
@@ -576,7 +576,7 @@ function Index() {
         chef={profileChef}
         open={!!profileChef}
         onOpenChange={(o) => !o && setProfileChef(null)}
-        dishes={isDemoChef(profileChef?.id ?? "") ? DEMO_DISHES : dishes}
+        dishes={dishes}
         favorites={favorites}
         onToggleFav={handleToggleFav}
         onAdd={addToCart}
@@ -589,7 +589,7 @@ function Index() {
         chef={profileChef}
         open={!!profileChef}
         onOpenChange={(o) => !o && setProfileChef(null)}
-        dishes={isDemoChef(profileChef?.id ?? "") ? DEMO_DISHES : dishes}
+        dishes={dishes}
         favorites={favorites}
         onToggleFav={handleToggleFav}
         onAdd={addToCart}
@@ -1797,10 +1797,10 @@ const DishCard = memo(function DishCard({
         )}
         <button
           onClick={() => onAdd(c)}
-          disabled={closed && !isDemoDish(c.id)}
+          disabled={closed}
           className="mt-4 w-full bg-primary text-primary-foreground font-bold py-3 rounded-full hover:bg-cocoa hover:text-cream transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isDemoDish(c.id) ? "Sign up to list yours" : closed ? "Not accepting orders now" : "Add to cart"}
+          {closed ? "Not accepting orders now" : "Add to cart"}
         </button>
       </div>
     </article>
