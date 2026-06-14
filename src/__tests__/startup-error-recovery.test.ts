@@ -38,4 +38,10 @@ describe("first-load startup recovery", () => {
     expect(router).toMatch(/sessionStorage\.setItem\("__gr_recovering_home", "1"\)/);
     expect(exit).toMatch(/sessionStorage\.getItem\("__gr_recovering_home"\) === "1"/);
   });
+
+  it("does not register beforeunload, so refreshes and Go home never show the browser leave-site prompt", () => {
+    const exit = read("src/components/exit-confirm.tsx");
+    expect(exit).not.toMatch(/addEventListener\("beforeunload"/);
+    expect(exit).not.toMatch(/BeforeUnloadEvent/);
+  });
 });
