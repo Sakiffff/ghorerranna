@@ -1584,7 +1584,7 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
       <div className="max-w-7xl mx-auto px-5 relative">
         <div className="mb-5 flex items-end justify-between gap-3">
           <div>
-            <h2 className="font-serif text-2xl md:text-3xl text-cocoa leading-tight">
+            <h2 className="font-display font-black text-2xl md:text-3xl text-cocoa leading-tight">
               Tap what you’re craving
             </h2>
             <p className="text-sm text-cocoa/60 mt-1">Only categories real home chefs are cooking right now.</p>
