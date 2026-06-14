@@ -13,8 +13,9 @@ import logo from "@/assets/logo.png";
 
 /**
  * Shows a friendly "are you sure you want to leave?" prompt.
- * - Native beforeunload covers tab close / refresh (browser-controlled message).
- * - Custom AlertDialog covers in-app browser back navigation via popstate.
+ * Custom AlertDialog covers in-app browser back navigation via popstate.
+ * It intentionally avoids beforeunload so reload/update recovery can never be
+ * blocked by the browser's generic "want to leave site?" prompt.
  */
 export function ExitConfirmDialog() {
   const [open, setOpen] = useState(false);
@@ -28,19 +29,6 @@ export function ExitConfirmDialog() {
     if (sessionStorage.getItem("__gr_recovering_home") === "1") return false;
     return true;
   };
-
-  // Native browser warning for tab close / refresh — only on home
-  useEffect(() => {
-    if (!shouldGuardExit()) return;
-    const handler = (e: BeforeUnloadEvent) => {
-      if (!shouldGuardExit()) return;
-      e.preventDefault();
-      e.returnValue = "";
-      return "";
-    };
-    window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
-  }, [isHome]);
 
   // Intercept browser back button only on the home page
   useEffect(() => {
