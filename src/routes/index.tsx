@@ -1568,14 +1568,10 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
   // Includes: explicit dish.cuisine + any inferred via keyword match on name/desc.
   const availableCuisines = useMemo(() => {
     const set = new Set<string>();
-    for (const d of dishes) {
-      if (d.cuisine) set.add(d.cuisine);
-      const hay = `${d.name ?? ""} ${d.description ?? ""}`.toLowerCase();
-      for (const [cat, kws] of Object.entries(CATEGORY_KEYWORDS)) {
-        if (kws.some((k) => hay.includes(k.toLowerCase()))) set.add(cat);
-      }
+    for (const c of CUISINES) {
+      if (dishes.some((d) => dishMatchesCategory(d, c.name))) set.add(c.name);
     }
-    // Always keep the currently selected one visible so the chip doesn't vanish mid-interaction.
+    // Always keep the currently selected chip visible so it doesn't vanish mid-interaction.
     if (selected !== "All") set.add(selected);
     return set;
   }, [dishes, selected]);
