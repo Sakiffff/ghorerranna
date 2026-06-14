@@ -379,7 +379,7 @@ function Index() {
         if (mt !== filter) return false;
       }
       if (dietary.size > 0) {
-        for (const t of dietary) if (!d.dietary_tags.includes(t)) return false;
+        for (const t of dietary) if (!dishMatchesDietary(d, t)) return false;
       }
       return true;
     });
@@ -1539,6 +1539,48 @@ function dishMatchesCategory(d: { name?: string | null; description?: string | n
   return hay.includes(catLc);
 }
 
+// Auto-infer dietary tags from dish text so the filter chips work even when
+// chefs forget to tick the tag manually.
+const MEAT_KW = ["chicken", "murgi", "মুরগি", "beef", "gosht", "গোশত", "mutton", "lamb", "kebab", "kabab", "haleem", "nehari", "nihari", "paya", "kacchi", "tehari", "morog", "biryani", "biriyani", "bhuna", "rezala", "korma", "roast"];
+const FISH_KW = ["fish", "maach", "মাছ", "ilish", "hilsa", "ইলিশ", "chingri", "prawn", "shrimp", "চিংড়ি", "shutki", "shorshe"];
+const DAIRY_KW = ["milk", "doi", "yogurt", "দই", "ghee", "butter", "cream", "cheese", "paneer", "payesh", "kheer", "firni", "ফিরনি", "halua", "halwa", "mishti", "মিষ্টি", "roshogolla", "rasgulla", "borhani", "faluda", "malai", "khoya"];
+const EGG_KW = ["egg", "dim", "ডিম", "omelette"];
+const GLUTEN_KW = ["roti", "naan", "luchi", "paratha", "porota", "পরোটা", "rooti", "রুটি", "bread", "noodle", "pasta", "samosa", "singara", "shingara", "puri", "pitha", "পিঠা", "halua", "cake"];
+const SPICY_KW = ["spicy", "jhal", "jhaal", "ঝাল", "chili", "chilli", "mirchi", "hot ", "vindaloo", "fiery", "kacchi", "rezala", "bhuna", "vuna", "chatpati", "fuchka", "puchka"];
+
+function hasAny(hay: string, kws: string[]): boolean {
+  return kws.some((k) => hay.includes(k));
+}
+
+function dishMatchesDietary(d: { name?: string | null; description?: string | null; cuisine?: string | null; dietary_tags?: string[] }, tag: string): boolean {
+  // Explicit tag always wins
+  if (d.dietary_tags?.includes(tag)) return true;
+  const hay = `${d.name ?? ""} ${d.description ?? ""} ${d.cuisine ?? ""}`.toLowerCase();
+  const hasMeat = hasAny(hay, MEAT_KW);
+  const hasFish = hasAny(hay, FISH_KW);
+  const hasDairy = hasAny(hay, DAIRY_KW);
+  const hasEgg = hasAny(hay, EGG_KW);
+  switch (tag) {
+    case "Vegan":
+      return hay.includes("vegan") || (!hasMeat && !hasFish && !hasDairy && !hasEgg && hasAny(hay, ["bhorta", "ভর্তা", "daal", "dal", "ডাল", "shobji", "sobji", "bhaji", "ভাজি", "vegetable", "salad"]));
+    case "Vegetarian":
+      return hay.includes("vegetarian") || (!hasMeat && !hasFish);
+    case "Halal":
+      // BD home cooking is halal by default; exclude only if explicit non-halal markers appear.
+      return !hasAny(hay, ["pork", "bacon", "ham ", "alcohol", "wine", "beer", "rum"]);
+    case "Gluten-free":
+      return hay.includes("gluten-free") || hay.includes("gluten free") || (!hasAny(hay, GLUTEN_KW) && hasAny(hay, ["rice", "bhaat", "ভাত", "polao", "khichuri", "daal", "ডাল", "bhorta", "salad"]));
+    case "Dairy-free":
+      return hay.includes("dairy-free") || hay.includes("dairy free") || !hasDairy;
+    case "Spicy":
+      return hasAny(hay, SPICY_KW);
+    default:
+      return false;
+  }
+}
+
+
+
 function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All"; onSelect: (c: Cuisine | "All") => void; dishes: DishWithChef[] }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
@@ -2164,21 +2206,30 @@ function ChefsGrid({
           <div className="filter-rail__scroll">
             {DIETARY_TAGS.map((t) => {
               const on = dietary.has(t);
+              const meta: Record<string, { emoji: string; on: string; off: string }> = {
+                Vegan: { emoji: "🌱", on: "bg-leaf text-cream border-leaf shadow-md shadow-leaf/30", off: "bg-leaf/10 border-leaf/30 text-leaf hover:bg-leaf/20" },
+                Vegetarian: { emoji: "🥬", on: "bg-leaf text-cream border-leaf shadow-md shadow-leaf/30", off: "bg-leaf/10 border-leaf/30 text-leaf hover:bg-leaf/20" },
+                Halal: { emoji: "🕌", on: "bg-cocoa text-cream border-cocoa shadow-md shadow-cocoa/30", off: "bg-cocoa/10 border-cocoa/30 text-cocoa hover:bg-cocoa/20" },
+                "Gluten-free": { emoji: "🌾", on: "bg-mango text-cocoa border-mango shadow-md shadow-mango/40", off: "bg-mango/15 border-mango/40 text-cocoa hover:bg-mango/25" },
+                "Dairy-free": { emoji: "🥛", on: "bg-cocoa text-cream border-cocoa shadow-md shadow-cocoa/30", off: "bg-cream border-cocoa/30 text-cocoa hover:bg-cocoa/10" },
+                Spicy: { emoji: "🌶️", on: "bg-tomato text-cream border-tomato shadow-md shadow-tomato/40", off: "bg-tomato/10 border-tomato/40 text-tomato hover:bg-tomato/20" },
+              };
+              const m = meta[t] ?? { emoji: "✨", on: "bg-leaf text-cream border-leaf", off: "bg-cream border-border text-muted-foreground hover:border-leaf" };
               return (
                 <button
                   key={t}
                   onClick={() => toggleDietary(t)}
-                  className={`shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border transition ${
-                    on ? "bg-leaf text-cream border-leaf" : "bg-cream border-border text-muted-foreground hover:border-leaf"
-                  }`}
+                  className={`chip-card ${on ? "is-active" : ""} shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border-2 transition flex items-center gap-1.5 ${on ? m.on : m.off}`}
                 >
-                  {on ? "✓ " : ""}
+                  <span aria-hidden className="text-sm leading-none">{m.emoji}</span>
                   {t}
+                  {on && <span aria-hidden className="ml-0.5">✓</span>}
                 </button>
               );
             })}
           </div>
         </div>
+
 
         {loading ? (
           <div role="status" aria-live="polite" className="flex flex-col items-center justify-center py-20 gap-4">
