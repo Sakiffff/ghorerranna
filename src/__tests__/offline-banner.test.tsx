@@ -26,8 +26,8 @@ describe("OfflineBanner", () => {
   it("appears when the browser goes offline", () => {
     render(<OfflineBanner />);
     act(() => setOnline(false));
-    expect(screen.getByRole("status")).toHaveTextContent(/offline/i);
-    expect(screen.getByRole("button", { name: /retry/i })).toBeInTheDocument();
+    expect(screen.getByRole("status").textContent).toMatch(/offline/i);
+    expect(screen.getByRole("button", { name: /retry/i })).toBeTruthy();
   });
 
   it("Retry probes the network — on success reloads the page", async () => {
