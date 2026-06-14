@@ -1528,10 +1528,15 @@ const CATEGORY_KEYWORDS: Record<string, string[]> = {
 // Matches if explicit cuisine equals the category OR keywords hit the name/description.
 function dishMatchesCategory(d: { name?: string | null; description?: string | null; cuisine?: string | null }, cat: string): boolean {
   if (d.cuisine === cat) return true;
+  const catLc = cat.toLowerCase();
+  const cuisineLc = (d.cuisine ?? "").toLowerCase();
+  // Loose match on the dish's own cuisine string (e.g. "Murgir Roast" → Murgi)
+  if (cuisineLc && (cuisineLc.includes(catLc) || catLc.includes(cuisineLc))) return true;
   const kws = CATEGORY_KEYWORDS[cat];
-  if (!kws) return false;
-  const hay = `${d.name ?? ""} ${d.description ?? ""}`.toLowerCase();
-  return kws.some((k) => hay.includes(k.toLowerCase()));
+  const hay = `${d.name ?? ""} ${d.description ?? ""} ${cuisineLc}`.toLowerCase();
+  if (kws && kws.some((k) => hay.includes(k.toLowerCase()))) return true;
+  // Final fallback: the category name itself appears in the dish text
+  return hay.includes(catLc);
 }
 
 function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All"; onSelect: (c: Cuisine | "All") => void; dishes: DishWithChef[] }) {
