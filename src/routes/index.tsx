@@ -1577,6 +1577,9 @@ function dishMatchesDietary(d: { name?: string | null; description?: string | nu
     default:
       return false;
   }
+}
+
+
 
 function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All"; onSelect: (c: Cuisine | "All") => void; dishes: DishWithChef[] }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
