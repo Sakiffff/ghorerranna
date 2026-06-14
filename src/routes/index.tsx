@@ -474,7 +474,7 @@ function Index() {
       <ChefsGrid
         items={filtered}
         allChefs={allChefs}
-        loading={catalogLoading && dishes.length > 0}
+        loading={catalogLoading}
         search={search}
         setSearch={setSearch}
         filter={filter}
@@ -1973,7 +1973,14 @@ function ChefsGrid({
         </div>
 
         {loading ? (
-          <div className="text-center py-16 text-muted-foreground">Loading kitchens…</div>
+          <div role="status" aria-live="polite" className="flex flex-col items-center justify-center py-20 gap-4">
+            <div className="flex items-center gap-1.5" aria-hidden="true">
+              <span className="w-2.5 h-2.5 rounded-full bg-primary animate-bounce [animation-delay:-0.3s]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-primary animate-bounce [animation-delay:-0.15s]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-primary animate-bounce" />
+            </div>
+            <p className="text-sm font-medium text-muted-foreground tracking-tight">Loading items…</p>
+          </div>
         ) : (
           <>
             {isEmpty && (
