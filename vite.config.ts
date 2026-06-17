@@ -5,27 +5,26 @@ import path from "node:path";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { loadEnv } from "vite";
 
-export default defineConfig(({ mode }) => {
-  // Load all (non VITE_-prefixed) env vars into process.env for server routes
-  // (e.g. SUPABASE_SERVICE_ROLE_KEY, LOVABLE_API_KEY). Do NOT expose to client.
-  const serverEnv = loadEnv(mode ?? "development", process.cwd(), "");
-  Object.assign(process.env, serverEnv);
+// Load all (non VITE_-prefixed) env vars into process.env so server routes
+// (e.g. SUPABASE_SERVICE_ROLE_KEY, LOVABLE_API_KEY) can read them. These are
+// NOT exposed to the client bundle.
+const serverEnv = loadEnv(process.env.NODE_ENV ?? "development", process.cwd(), "");
+Object.assign(process.env, serverEnv);
 
-  return {
-    vite: {
-      resolve: {
-        alias: {
-          "entities/lib/decode.js": path.resolve(
-            __dirname,
-            "node_modules/entities/lib/decode.js",
-          ),
-          "entities/lib/encode.js": path.resolve(
-            __dirname,
-            "node_modules/entities/lib/encode.js",
-          ),
-          entities: path.resolve(__dirname, "node_modules/entities"),
-        },
+export default defineConfig({
+  vite: {
+    resolve: {
+      alias: {
+        "entities/lib/decode.js": path.resolve(
+          __dirname,
+          "node_modules/entities/lib/decode.js",
+        ),
+        "entities/lib/encode.js": path.resolve(
+          __dirname,
+          "node_modules/entities/lib/encode.js",
+        ),
+        entities: path.resolve(__dirname, "node_modules/entities"),
       },
     },
-  };
+  },
 });
