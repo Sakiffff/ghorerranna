@@ -11,20 +11,4 @@ import { loadEnv } from "vite";
 const serverEnv = loadEnv(process.env.NODE_ENV ?? "development", process.cwd(), "");
 Object.assign(process.env, serverEnv);
 
-export default defineConfig({
-  vite: {
-    resolve: {
-      alias: {
-        "entities/lib/decode.js": path.resolve(
-          __dirname,
-          "node_modules/entities/dist/esm/decode.js",
-        ),
-        "entities/lib/encode.js": path.resolve(
-          __dirname,
-          "node_modules/entities/dist/esm/escape.js",
-        ),
-        entities: path.resolve(__dirname, "node_modules/entities/dist/esm/index.js"),
-      },
-    },
-  },
-});
+export default defineConfig({});
