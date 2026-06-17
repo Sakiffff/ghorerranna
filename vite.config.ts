@@ -17,13 +17,13 @@ export default defineConfig({
       alias: {
         "entities/lib/decode.js": path.resolve(
           __dirname,
-          "node_modules/entities/lib/decode.js",
+          "node_modules/entities/dist/esm/decode.js",
         ),
         "entities/lib/encode.js": path.resolve(
           __dirname,
-          "node_modules/entities/lib/encode.js",
+          "node_modules/entities/dist/esm/escape.js",
         ),
-        entities: path.resolve(__dirname, "node_modules/entities"),
+        entities: path.resolve(__dirname, "node_modules/entities/dist/esm/index.js"),
       },
     },
   },
