@@ -305,7 +305,30 @@ export function NotificationPrompt() {
             </button>
 
 
-            {showHow ? (
+            {platform === "ios" ? (
+              <>
+                <div className="px-6 pt-10 pb-5 text-center">
+                  <div className="mx-auto w-16 h-16 rounded-2xl bg-black/5 grid place-items-center mb-4">
+                    <BellOff className="w-8 h-8 text-cocoa/70" />
+                  </div>
+                  <span className="inline-block text-[10px] font-bold tracking-widest uppercase text-primary bg-primary/10 px-2 py-1 rounded-full mb-3">
+                    iPhone
+                  </span>
+                  <h2 className="text-[21px] font-bold text-cocoa tracking-tight leading-tight">
+                    {IOS_UNAVAILABLE_MESSAGE}
+                  </h2>
+                </div>
+
+                <div className="p-5 pt-1">
+                  <button
+                    onClick={dismiss}
+                    className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-semibold text-sm shadow-md shadow-primary/30 hover:bg-primary/90 active:scale-[0.98] transition"
+                  >
+                    Got it
+                  </button>
+                </div>
+              </>
+            ) : showHow ? (
               <>
                 <div className="px-6 pt-8 pb-3 text-center">
                   <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary/70 grid place-items-center shadow-lg shadow-primary/30 mb-3">
@@ -315,14 +338,10 @@ export function NotificationPrompt() {
                     {platformLabel}
                   </span>
                   <h2 className="text-lg font-bold text-cocoa tracking-tight">
-                    {iosNeedsInstall
-                      ? "Add GhorerRanna to your Home Screen"
-                      : "Allow notifications in a few quick taps"}
+                    Allow notifications in a few quick taps
                   </h2>
                   <p className="text-xs text-muted-foreground mt-1 px-2">
-                    {iosNeedsInstall
-                      ? "On iPhone, notifications only work after adding the app to your Home Screen. It takes 10 seconds."
-                      : "Browsers don't let apps change this for you — follow these steps once and you're set."}
+                    Browsers don't let apps change this for you — follow these steps once and you're set.
                   </p>
                 </div>
 
@@ -363,14 +382,6 @@ export function NotificationPrompt() {
                     >
                       Copy shortcut to site settings
                     </button>
-                  )}
-                  {platform === "ios" && (
-                    <a
-                      href="app-settings:"
-                      className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-semibold text-sm shadow-md shadow-primary/30 hover:bg-primary/90 active:scale-[0.98] transition grid place-items-center"
-                    >
-                      Open iPhone Settings
-                    </a>
                   )}
                   <button
                     onClick={dismiss}
