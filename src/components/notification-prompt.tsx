@@ -262,51 +262,13 @@ export function NotificationPrompt() {
       label: 'Tap it, then switch "Notifications" to Allow',
     },
   ];
-  const iosNeedsInstall = iosNeedsInstallFirst(platform);
-  const iosSteps = iosNeedsInstall
-    ? [
-        {
-          icon: <ChevronRight className="w-4 h-4" />,
-          label: "Open this site in Safari (not Chrome or in-app browsers)",
-        },
-        {
-          icon: <ChevronRight className="w-4 h-4" />,
-          label: 'Tap the Share button (square with ↑) in the bottom toolbar',
-        },
-        {
-          icon: <ChevronRight className="w-4 h-4" />,
-          label: 'Scroll and tap "Add to Home Screen"',
-        },
-        {
-          icon: <ChevronRight className="w-4 h-4" />,
-          label: 'Tap "Add" — GhorerRanna now lives on your Home Screen',
-        },
-        {
-          icon: <BellRing className="w-4 h-4" />,
-          label: "Open the app from your Home Screen and tap the bell again",
-        },
-      ]
-    : [
-        { icon: <Settings className="w-4 h-4" />, label: "Open the iPhone Settings app" },
-        {
-          icon: <ChevronRight className="w-4 h-4" />,
-          label: 'Scroll down and tap "GhorerRanna"',
-        },
-        { icon: <ChevronRight className="w-4 h-4" />, label: 'Tap "Notifications"' },
-        { icon: <ToggleRight className="w-4 h-4" />, label: 'Turn "Allow Notifications" on' },
-        {
-          icon: <BellRing className="w-4 h-4" />,
-          label: "Come back here and tap the bell to subscribe",
-        },
-      ];
   const desktopSteps = [
     { icon: <Lock className="w-4 h-4" />, label: "Tap the 🔒 lock icon in the address bar" },
     { icon: <Bell className="w-4 h-4" />, label: 'Find "Notifications" in the list' },
     { icon: <ToggleRight className="w-4 h-4" />, label: "Change it from Block to Allow" },
     { icon: <ChevronRight className="w-4 h-4" />, label: "Reload this page" },
   ];
-  const steps =
-    platform === "android" ? androidSteps : platform === "ios" ? iosSteps : desktopSteps;
+  const steps = platform === "android" ? androidSteps : desktopSteps;
   const platformLabel =
     platform === "android"
       ? "Android · Chrome"
