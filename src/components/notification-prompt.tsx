@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import {
   Bell,
-  BellRing,
+  BellOff,
   ChevronRight,
   Gift,
   Lock,
@@ -26,6 +26,7 @@ import bell3dAsset from "@/assets/icon-bell-3d.png";
 // but coming back to the homepage from anywhere re-shows it.
 const COOLDOWN_KEY = "gr_push_prompt_cooldown_until";
 const COOLDOWN_MS = 45 * 1000; // 45 seconds
+const IOS_UNAVAILABLE_MESSAGE = "notification still not available in ios versions";
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -140,7 +141,6 @@ export function NotificationPrompt() {
   // Re-evaluate every time pathname changes (i.e. user lands/returns to "/")
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (!pushSupported()) return;
     // CRITICAL: Only prompt signed-in users. Guests browsing as visitors
     // should never see the notification CTA or modal — the prompt is
     // strictly post-sign-up. As soon as they're signed in and land on the
@@ -151,6 +151,23 @@ export function NotificationPrompt() {
       return;
     }
     const isHome = pathname === "/";
+    const platformNow = detectPlatform();
+
+    if (platformNow === "ios") {
+      setPermission("default");
+      setShowFloating(false);
+      setShowHow(false);
+      if (!isHome) {
+        setOpen(false);
+        return;
+      }
+      const until = Number(sessionStorage.getItem(COOLDOWN_KEY) || 0);
+      if (Date.now() < until) return;
+      setOpen(true);
+      return;
+    }
+
+    if (!pushSupported()) return;
 
     let cancelled = false;
     const evaluate = async () => {
@@ -206,6 +223,12 @@ export function NotificationPrompt() {
     setBusy(true);
     try {
       const platformNow = detectPlatform();
+
+      if (platformNow === "ios") {
+        toast(IOS_UNAVAILABLE_MESSAGE);
+        dismiss();
+        return;
+      }
 
       // iOS Safari can't subscribe to push until the app is added to the
       // Home Screen. Show the install-first walkthrough instead of failing.
