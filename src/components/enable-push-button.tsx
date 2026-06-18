@@ -8,6 +8,13 @@ import {
   removePushSubscription,
 } from "@/lib/push.functions";
 
+const IOS_UNAVAILABLE_MESSAGE = "notification still not available in ios versions";
+
+function isIOS() {
+  if (typeof navigator === "undefined") return false;
+  return /iphone|ipad|ipod/i.test(navigator.userAgent || "");
+}
+
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
@@ -17,7 +24,7 @@ function urlBase64ToUint8Array(base64String: string) {
   return arr;
 }
 
-type Status = "unsupported" | "denied" | "off" | "on" | "loading";
+type Status = "unsupported" | "ios-unavailable" | "denied" | "off" | "on" | "loading";
 
 export function EnablePushButton({ compact = false }: { compact?: boolean }) {
   const { user } = useAuth();
@@ -27,6 +34,10 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
     let cancelled = false;
     (async () => {
       if (typeof window === "undefined") return;
+      if (isIOS()) {
+        if (!cancelled) setStatus("ios-unavailable");
+        return;
+      }
       if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
         if (!cancelled) setStatus("unsupported");
         return;
@@ -64,6 +75,11 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
   const enable = async () => {
     if (!user) {
       toast.error("Please log in to enable notifications");
+      return;
+    }
+    if (isIOS()) {
+      setStatus("ios-unavailable");
+      toast(IOS_UNAVAILABLE_MESSAGE);
       return;
     }
     setStatus("loading");
@@ -127,6 +143,14 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
     return compact ? null : (
       <div className="flex items-center gap-2 text-xs text-muted-foreground px-3 py-2">
         <BellOff className="w-4 h-4" /> Push not supported on this browser
+      </div>
+    );
+  }
+
+  if (status === "ios-unavailable") {
+    return compact ? null : (
+      <div className="flex items-center gap-2 text-xs text-muted-foreground px-3 py-2">
+        <BellOff className="w-4 h-4" /> {IOS_UNAVAILABLE_MESSAGE}
       </div>
     );
   }
