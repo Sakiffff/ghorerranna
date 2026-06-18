@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import {
   Bell,
-  BellRing,
+  BellOff,
   ChevronRight,
   Gift,
   Lock,
@@ -26,6 +26,7 @@ import bell3dAsset from "@/assets/icon-bell-3d.png";
 // but coming back to the homepage from anywhere re-shows it.
 const COOLDOWN_KEY = "gr_push_prompt_cooldown_until";
 const COOLDOWN_MS = 45 * 1000; // 45 seconds
+const IOS_UNAVAILABLE_MESSAGE = "notification still not available in ios versions";
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -40,29 +41,6 @@ type Platform = "ios" | "android" | "desktop";
 
 function pushSupported() {
   return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-}
-
-function isStandalonePWA() {
-  if (typeof window === "undefined") return false;
-  const nav = window.navigator as Navigator & { standalone?: boolean };
-  return window.matchMedia?.("(display-mode: standalone)").matches || nav.standalone === true;
-}
-
-function iosVersion(): number | null {
-  if (typeof navigator === "undefined") return null;
-  const m = navigator.userAgent.match(/OS (\d+)_(\d+)(?:_(\d+))? like Mac OS X/);
-  if (!m) return null;
-  return parseFloat(`${m[1]}.${m[2]}`);
-}
-
-/**
- * iOS only supports Web Push from iOS 16.4+ AND only when the site is
- * installed to the Home Screen (running in standalone display mode).
- */
-function iosNeedsInstallFirst(platform: Platform) {
-  if (platform !== "ios") return false;
-  if (isStandalonePWA()) return false;
-  return true;
 }
 
 async function getPushRegistration() {
@@ -140,7 +118,6 @@ export function NotificationPrompt() {
   // Re-evaluate every time pathname changes (i.e. user lands/returns to "/")
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (!pushSupported()) return;
     // CRITICAL: Only prompt signed-in users. Guests browsing as visitors
     // should never see the notification CTA or modal — the prompt is
     // strictly post-sign-up. As soon as they're signed in and land on the
@@ -151,6 +128,23 @@ export function NotificationPrompt() {
       return;
     }
     const isHome = pathname === "/";
+    const platformNow = detectPlatform();
+
+    if (platformNow === "ios") {
+      setPermission("default");
+      setShowFloating(false);
+      setShowHow(false);
+      if (!isHome) {
+        setOpen(false);
+        return;
+      }
+      const until = Number(sessionStorage.getItem(COOLDOWN_KEY) || 0);
+      if (Date.now() < until) return;
+      setOpen(true);
+      return;
+    }
+
+    if (!pushSupported()) return;
 
     let cancelled = false;
     const evaluate = async () => {
@@ -207,19 +201,10 @@ export function NotificationPrompt() {
     try {
       const platformNow = detectPlatform();
 
-      // iOS Safari can't subscribe to push until the app is added to the
-      // Home Screen. Show the install-first walkthrough instead of failing.
       if (platformNow === "ios") {
-        const ver = iosVersion();
-        if (ver !== null && ver < 16.4) {
-          toast.error("iOS 16.4 or newer is required for notifications. Please update iOS.");
-          dismiss();
-          return;
-        }
-        if (!isStandalonePWA()) {
-          setShowHow(true);
-          return;
-        }
+        toast(IOS_UNAVAILABLE_MESSAGE);
+        dismiss();
+        return;
       }
 
       if (!pushSupported()) {
@@ -277,51 +262,13 @@ export function NotificationPrompt() {
       label: 'Tap it, then switch "Notifications" to Allow',
     },
   ];
-  const iosNeedsInstall = iosNeedsInstallFirst(platform);
-  const iosSteps = iosNeedsInstall
-    ? [
-        {
-          icon: <ChevronRight className="w-4 h-4" />,
-          label: "Open this site in Safari (not Chrome or in-app browsers)",
-        },
-        {
-          icon: <ChevronRight className="w-4 h-4" />,
-          label: 'Tap the Share button (square with ↑) in the bottom toolbar',
-        },
-        {
-          icon: <ChevronRight className="w-4 h-4" />,
-          label: 'Scroll and tap "Add to Home Screen"',
-        },
-        {
-          icon: <ChevronRight className="w-4 h-4" />,
-          label: 'Tap "Add" — GhorerRanna now lives on your Home Screen',
-        },
-        {
-          icon: <BellRing className="w-4 h-4" />,
-          label: "Open the app from your Home Screen and tap the bell again",
-        },
-      ]
-    : [
-        { icon: <Settings className="w-4 h-4" />, label: "Open the iPhone Settings app" },
-        {
-          icon: <ChevronRight className="w-4 h-4" />,
-          label: 'Scroll down and tap "GhorerRanna"',
-        },
-        { icon: <ChevronRight className="w-4 h-4" />, label: 'Tap "Notifications"' },
-        { icon: <ToggleRight className="w-4 h-4" />, label: 'Turn "Allow Notifications" on' },
-        {
-          icon: <BellRing className="w-4 h-4" />,
-          label: "Come back here and tap the bell to subscribe",
-        },
-      ];
   const desktopSteps = [
     { icon: <Lock className="w-4 h-4" />, label: "Tap the 🔒 lock icon in the address bar" },
     { icon: <Bell className="w-4 h-4" />, label: 'Find "Notifications" in the list' },
     { icon: <ToggleRight className="w-4 h-4" />, label: "Change it from Block to Allow" },
     { icon: <ChevronRight className="w-4 h-4" />, label: "Reload this page" },
   ];
-  const steps =
-    platform === "android" ? androidSteps : platform === "ios" ? iosSteps : desktopSteps;
+  const steps = platform === "android" ? androidSteps : desktopSteps;
   const platformLabel =
     platform === "android"
       ? "Android · Chrome"
@@ -358,7 +305,30 @@ export function NotificationPrompt() {
             </button>
 
 
-            {showHow ? (
+            {platform === "ios" ? (
+              <>
+                <div className="px-6 pt-10 pb-5 text-center">
+                  <div className="mx-auto w-16 h-16 rounded-2xl bg-black/5 grid place-items-center mb-4">
+                    <BellOff className="w-8 h-8 text-cocoa/70" />
+                  </div>
+                  <span className="inline-block text-[10px] font-bold tracking-widest uppercase text-primary bg-primary/10 px-2 py-1 rounded-full mb-3">
+                    iPhone
+                  </span>
+                  <h2 className="text-[21px] font-bold text-cocoa tracking-tight leading-tight">
+                    {IOS_UNAVAILABLE_MESSAGE}
+                  </h2>
+                </div>
+
+                <div className="p-5 pt-1">
+                  <button
+                    onClick={dismiss}
+                    className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-semibold text-sm shadow-md shadow-primary/30 hover:bg-primary/90 active:scale-[0.98] transition"
+                  >
+                    Got it
+                  </button>
+                </div>
+              </>
+            ) : showHow ? (
               <>
                 <div className="px-6 pt-8 pb-3 text-center">
                   <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary/70 grid place-items-center shadow-lg shadow-primary/30 mb-3">
@@ -368,14 +338,10 @@ export function NotificationPrompt() {
                     {platformLabel}
                   </span>
                   <h2 className="text-lg font-bold text-cocoa tracking-tight">
-                    {iosNeedsInstall
-                      ? "Add GhorerRanna to your Home Screen"
-                      : "Allow notifications in a few quick taps"}
+                    Allow notifications in a few quick taps
                   </h2>
                   <p className="text-xs text-muted-foreground mt-1 px-2">
-                    {iosNeedsInstall
-                      ? "On iPhone, notifications only work after adding the app to your Home Screen. It takes 10 seconds."
-                      : "Browsers don't let apps change this for you — follow these steps once and you're set."}
+                    Browsers don't let apps change this for you — follow these steps once and you're set.
                   </p>
                 </div>
 
@@ -416,14 +382,6 @@ export function NotificationPrompt() {
                     >
                       Copy shortcut to site settings
                     </button>
-                  )}
-                  {platform === "ios" && (
-                    <a
-                      href="app-settings:"
-                      className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-semibold text-sm shadow-md shadow-primary/30 hover:bg-primary/90 active:scale-[0.98] transition grid place-items-center"
-                    >
-                      Open iPhone Settings
-                    </a>
                   )}
                   <button
                     onClick={dismiss}
