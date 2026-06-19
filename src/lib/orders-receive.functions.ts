@@ -23,11 +23,18 @@ export const customerMarkReceivedFn = createServerFn({ method: "POST" })
       throw new Error("Order is not out for delivery yet");
     }
 
+    await supabaseAdmin.rpc("set_config" as never, {
+      setting_name: "app.bypass_og_trigger",
+      new_value: "on",
+      is_local: false,
+    } as never).catch(() => undefined);
+
     const { error: uErr } = await supabaseAdmin
       .from("order_groups")
       .update({ status: "Delivered", delivered_at: new Date().toISOString() })
       .eq("id", data.groupId);
     if (uErr) throw new Error(uErr.message);
+
 
     return { ok: true };
   });
