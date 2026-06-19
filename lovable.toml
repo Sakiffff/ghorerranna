@@ -1,0 +1,4 @@
+[run]
+dev = "bun run dev --host 0.0.0.0 --port 8080"
+build = "bun run build"
+"build:dev" = "bun run build:dev"
