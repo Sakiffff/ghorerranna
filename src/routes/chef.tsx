@@ -520,7 +520,6 @@ function ChefOrderCard({
             );
           })()}
           </div>
-        </div>
       )}
 
       {group.status !== "Cancelled" && <StatusTimeline status={group.status} />}
