@@ -73,6 +73,7 @@ export type DBOrder = {
   trx_id: string;
   total: number;
   delivery_fee: number;
+  platform_fee: number;
   discount: number;
   delivery_method: string;
   promo_code: string | null;

@@ -112,6 +112,14 @@ export function OrdersPanel() {
   const [details, setDetails] = useState<{ order: DBOrder; group: DBOrderGroup } | null>(null);
   const [deleting, setDeleting] = useState<DBOrder | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
+  const [expandedBill, setExpandedBill] = useState<Set<string>>(new Set());
+  const toggleBill = (id: string) =>
+    setExpandedBill((p) => {
+      const n = new Set(p);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
 
   const handleReorder = async (order: DBOrder) => {
     const added = await reorderToCart(order, addToCart);
