@@ -17,7 +17,7 @@ import {
   BadgeCheck,
   ChevronRight,
   Bell,
-  Bike,
+  
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,7 +36,7 @@ import logo from "@/assets/logo.png";
 import { KitchenLocationPicker } from "@/components/kitchen-location-picker";
 import { FoundingShareBanner, FoundingUnlockModal } from "@/components/founding-unlock";
 import { ChefReferralCard } from "@/components/chef-referral-card";
-import pathaoLogo from "@/assets/pathao-logo.png.asset.json";
+
 
 export const Route = createFileRoute("/chef")({
   head: () => ({
@@ -629,20 +629,7 @@ function CancelOrderButton({ groupId }: { groupId: string }) {
   );
 }
 
-function RiderSection({ group, chef, reload }: { group: DBOrderGroup; chef: ChefRow; reload: () => void }) {
-  const usesPathao = (chef.delivery_mode ?? "pathao") === "pathao";
-  const pathaoUrl = "https://pathao.com/";
-  const order = (group as DBOrderGroup & { order?: { location?: string; phone?: string | null; address_area?: string | null; address_road?: string | null; address_house?: string | null; address_landmark?: string | null } }).order;
-  const fullAddress = [
-    order?.address_house,
-    order?.address_road ? `Road ${order.address_road}` : null,
-    order?.address_area,
-    order?.address_landmark ? `(${order.address_landmark})` : null,
-  ].filter(Boolean).join(", ") || order?.location || "";
-  const customerPhone = order?.phone ?? "";
-
-  const [showPathaoModal, setShowPathaoModal] = useState(false);
-
+function RiderSection({ group, reload }: { group: DBOrderGroup; chef: ChefRow; reload: () => void }) {
   const advanceToOnTheWay = async () => {
     try {
       const { error } = await supabase
@@ -650,110 +637,28 @@ function RiderSection({ group, chef, reload }: { group: DBOrderGroup; chef: Chef
         .update({ status: "On the way" as OrderStatus, picked_up_at: new Date().toISOString() })
         .eq("id", group.id);
       if (error) throw error;
-      toast.success(usesPathao ? "Marked as out for delivery via Pathao" : "Marked as out for delivery");
-      setShowPathaoModal(false);
+      toast.success("Sent to delivery man — waiting for customer to confirm receipt");
       reload();
     } catch (e) { toast.error((e as Error).message); }
-  };
-  const markDelivered = async () => {
-    try {
-      const { error } = await supabase
-        .from("order_groups")
-        .update({ status: "Delivered" as OrderStatus, delivered_at: new Date().toISOString() })
-        .eq("id", group.id);
-      if (error) throw error;
-      toast.success("Marked as delivered ✅");
-      reload();
-    } catch (e) { toast.error((e as Error).message); }
-  };
-
-
-  const copyAddress = async () => {
-    try {
-      await navigator.clipboard.writeText(fullAddress);
-      toast.success("Address copied — paste it as the drop-off in Pathao");
-    } catch { /* ignore */ }
   };
 
   if (group.status === "Cooking") {
-    if (!usesPathao) {
-      return (
-        <div className="mt-3 rounded-xl border border-dashed border-border p-3 bg-cream/40 space-y-2">
-          <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Your own delivery</div>
-          <div className="text-xs text-cocoa">Hand the order to your delivery person, then mark it out for delivery.</div>
-          <Button onClick={advanceToOnTheWay} className="w-full bg-leaf hover:bg-cocoa text-cream rounded-full">
-            Mark as Out for delivery →
-          </Button>
-        </div>
-      );
-    }
     return (
-      <>
-        <div className="mt-3 rounded-xl border border-dashed border-border p-3 bg-cream/40 space-y-2">
-          <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Delivery via Pathao</div>
-          <Button onClick={() => setShowPathaoModal(true)} className="w-full bg-mango hover:bg-turmeric text-cocoa rounded-full">
-            Open Pathao to send food <Bike className="w-4 h-4 ml-2" />
-          </Button>
-          <Button onClick={advanceToOnTheWay} variant="outline" className="w-full rounded-full text-xs">
-            I've booked Pathao → mark as Out for delivery
-          </Button>
-        </div>
-
-        {showPathaoModal && (
-          <div className="fixed inset-0 z-50 grid place-items-center bg-background/70 backdrop-blur-sm p-4" onClick={() => setShowPathaoModal(false)}>
-            <div className="bg-card rounded-3xl border border-border shadow-2xl w-full max-w-md p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
-              <div className="flex items-center gap-2">
-                <Bike className="w-5 h-5 text-mango" />
-                <h3 className="font-display font-black text-lg text-cocoa">Book this delivery on Pathao</h3>
-              </div>
-              <div className="rounded-xl bg-cream/60 border border-border p-3 text-xs space-y-2">
-                <div>
-                  <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Customer address</div>
-                  <div className="text-cocoa font-semibold mt-0.5 break-words">{fullAddress}</div>
-                </div>
-                {customerPhone && (
-                  <div>
-                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Customer phone</div>
-                    <div className="text-cocoa font-semibold mt-0.5">{customerPhone}</div>
-                  </div>
-                )}
-                <Button onClick={copyAddress} variant="outline" size="sm" className="w-full rounded-full text-xs">
-                  Copy customer address
-                </Button>
-              </div>
-              <ol className="text-xs text-cocoa list-decimal list-inside space-y-1">
-                <li>Tap <b>Open Pathao</b> below.</li>
-                <li>Paste the customer address as the drop-off location.</li>
-                <li>Confirm the ride in the Pathao app.</li>
-                <li>Come back here and tap <b>I've booked it</b>.</li>
-              </ol>
-              <a href={pathaoUrl} target="_blank" rel="noopener noreferrer" className="block">
-                <Button className="w-full bg-mango hover:bg-turmeric text-cocoa rounded-full">
-                  Open Pathao <Bike className="w-4 h-4 ml-2" />
-                </Button>
-              </a>
-              <Button onClick={advanceToOnTheWay} className="w-full bg-leaf hover:bg-cocoa text-cream rounded-full">
-                I've booked it → Out for delivery
-              </Button>
-              <button type="button" onClick={() => setShowPathaoModal(false)} className="w-full text-xs text-muted-foreground hover:text-cocoa">
-                Close
-              </button>
-            </div>
-          </div>
-        )}
-      </>
+      <div className="mt-3 rounded-xl border border-dashed border-border p-3 bg-cream/40 space-y-2">
+        <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Delivery</div>
+        <div className="text-xs text-cocoa">Hand the order to your delivery person, then tap below.</div>
+        <Button onClick={advanceToOnTheWay} className="w-full bg-leaf hover:bg-cocoa text-cream rounded-full">
+          Sent to delivery man →
+        </Button>
+      </div>
     );
   }
 
   if (group.status === "On the way") {
     return (
       <div className="mt-3 rounded-xl border border-leaf/30 bg-leaf/5 p-3 space-y-2">
-        <div className="text-[10px] uppercase tracking-widest text-leaf font-bold">
-          {usesPathao ? "Out for delivery via Pathao" : "Out for delivery"}
-        </div>
-        <Button onClick={markDelivered} className="w-full bg-leaf hover:bg-cocoa text-cream rounded-full">
-          Mark as Delivered ✅
-        </Button>
+        <div className="text-[10px] uppercase tracking-widest text-leaf font-bold">Out for delivery</div>
+        <div className="text-xs text-cocoa">The customer will confirm delivery once they receive the food.</div>
       </div>
     );
   }
@@ -1102,19 +1007,17 @@ function EditChefDialog({
                 <div className="font-bold text-sm text-cocoa leading-tight">I have my own rider</div>
                 <div className="text-[11px] text-muted-foreground mt-0.5">Set your own delivery charge</div>
               </button>
-              <button
-                type="button"
-                onClick={() => setDeliveryMode("pathao")}
-                className={`rounded-2xl border-2 p-3 text-left transition-all ${
-                  deliveryMode === "pathao"
-                    ? "border-leaf bg-leaf/10 shadow-sm"
-                    : "border-border bg-card hover:border-leaf/40"
-                }`}
+              <div
+                aria-disabled="true"
+                className="rounded-2xl border-2 border-border bg-muted/30 p-3 text-left opacity-70 cursor-not-allowed relative"
               >
-                <img src={pathaoLogo.url} alt="Pathao" className="w-6 h-6 mb-1.5 object-contain" />
-                <div className="font-bold text-sm text-cocoa leading-tight">Use Pathao Instant</div>
-                <div className="text-[11px] text-muted-foreground mt-0.5">Auto-calculated per order</div>
-              </button>
+                <img src={logo} alt="Ghorer Ranna" className="w-6 h-6 mb-1.5 object-contain rounded" />
+                <div className="font-bold text-sm text-cocoa leading-tight">Use Our Riders</div>
+                <div className="text-[11px] text-muted-foreground mt-0.5">Coming soon</div>
+                <span className="absolute top-2 right-2 text-[9px] font-black uppercase tracking-widest bg-mango text-cocoa rounded-full px-2 py-0.5">
+                  Soon
+                </span>
+              </div>
             </div>
 
             {deliveryMode === "own" && (
@@ -1144,14 +1047,9 @@ function EditChefDialog({
                 </div>
               </div>
             )}
-
-            {deliveryMode === "pathao" && (
-              <p className="mt-2 text-[11px] text-muted-foreground leading-snug">
-                When an order comes in, you'll get the customer's address to paste into the Pathao app for instant delivery.
-              </p>
-            )}
           </div>
         </div>
+
 
 
         <div className="mt-5 flex gap-2 justify-end">

@@ -25,6 +25,7 @@ import { StatusTimeline, STATUS_META } from "@/components/order-tracking";
 import { LiveTrackingSheet } from "@/components/live-tracking-sheet";
 import { supabase } from "@/integrations/supabase/client";
 import { deleteMyOrderFn } from "@/lib/orders-delete.functions";
+import { customerMarkReceivedFn } from "@/lib/orders-receive.functions";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -126,6 +127,16 @@ export function OrdersPanel() {
     if (added > 0) {
       setDetails(null);
       navigate({ to: "/cart" });
+    }
+  };
+
+  const markGroupReceived = async (groupId: string, refetch: () => void) => {
+    try {
+      await customerMarkReceivedFn({ data: { groupId } });
+      toast.success("Marked as received — enjoy your meal!");
+      refetch();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't mark as received");
     }
   };
 
@@ -316,6 +327,15 @@ export function OrdersPanel() {
                               <Navigation className="w-4 h-4 mr-1.5" /> Live track
                             </Button>
                           )}
+                          {g.status === "On the way" && (
+                            <Button
+                              onClick={() => markGroupReceived(g.id, reload)}
+                              data-testid={`customer-received-${g.id}`}
+                              className="flex-1 h-10 rounded-full bg-leaf hover:bg-cocoa text-cream font-bold text-sm"
+                            >
+                              I have received ✓
+                            </Button>
+                          )}
                           {canReview && (
                             <Button
                               onClick={() => setReviewing({ order: o, group: g })}
@@ -325,6 +345,7 @@ export function OrdersPanel() {
                             </Button>
                           )}
                         </div>
+
                       </div>
                     );
                   })}
