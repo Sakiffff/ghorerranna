@@ -213,9 +213,17 @@ export function OrdersPanel() {
                     </div>
                   </div>
                   <div className="text-right flex flex-col items-end gap-1">
-                    <div className="font-display font-black text-cocoa">
-                      ৳{o.total + o.delivery_fee}
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleBill(o.id)}
+                      className="font-display font-black text-cocoa hover:text-leaf inline-flex items-center gap-1"
+                      aria-expanded={expandedBill.has(o.id)}
+                      aria-label="Show payment breakdown"
+                      data-testid={`bill-toggle-${o.id}`}
+                    >
+                      ৳{o.total + (o.platform_fee ?? 0)}
+                      <span className="text-[10px] font-bold text-muted-foreground">{expandedBill.has(o.id) ? "▲" : "▼"}</span>
+                    </button>
                     <div className="text-[10px] text-muted-foreground">
                       {new Date(o.created_at).toLocaleTimeString([], {
                         hour: "2-digit",
@@ -232,6 +240,37 @@ export function OrdersPanel() {
                     </button>
                   </div>
                 </div>
+                {expandedBill.has(o.id) && (
+                  <div
+                    className="mt-3 rounded-xl bg-background border border-border p-3 text-xs space-y-1"
+                    data-testid={`bill-breakdown-${o.id}`}
+                  >
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Food subtotal</span>
+                      <span data-testid={`bill-food-${o.id}`}>৳{o.total}</span>
+                    </div>
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Platform fee</span>
+                      <span data-testid={`bill-platform-${o.id}`}>৳{o.platform_fee ?? 0}</span>
+                    </div>
+                    {o.discount > 0 && (
+                      <div className="flex justify-between text-leaf">
+                        <span>Discount</span>
+                        <span>−৳{o.discount}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between font-display font-black text-cocoa pt-1.5 border-t border-border">
+                      <span>You paid us</span>
+                      <span data-testid={`bill-total-${o.id}`}>
+                        ৳{o.total + (o.platform_fee ?? 0) - (o.discount || 0)}
+                      </span>
+                    </div>
+                    <div className="text-[10px] text-muted-foreground pt-1">
+                      Delivery is arranged directly with the chef and not included here.
+                    </div>
+                  </div>
+                )}
+
 
                 <div className="mt-3 space-y-3">
                   {o.order_groups.map((g) => {
