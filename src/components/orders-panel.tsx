@@ -521,7 +521,7 @@ function DeliveredDetailsSheet({
   const items = order.order_groups.flatMap((g) =>
     g.order_items.map((i) => ({ ...i, _chef: g.chef.name })),
   );
-  const itemsTotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+  void items.reduce((s, i) => s + i.price * i.qty, 0);
 
   const contentRef = useRef<HTMLDivElement | null>(null);
   const closing = useRef(false);
