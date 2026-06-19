@@ -487,11 +487,38 @@ function ChefOrderCard({
               )}
             </div>
             <div className="text-right">
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Order total</div>
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Food total</div>
               <div className="font-display font-black text-cocoa mt-0.5">
-                ৳{order.total + order.delivery_fee - (order.discount ?? 0)}
+                ৳{group.subtotal}
               </div>
             </div>
+          </div>
+          {(() => {
+            const isFounding = !!chef.founding_unlocked;
+            const pct = isFounding ? 0 : (chef.commission_pct ?? 15);
+            const keep = Math.round(group.subtotal * (1 - pct / 100));
+            return (
+              <div className={`mt-2 pt-2 border-t border-border/60 rounded-lg ${isFounding ? "bg-leaf/10" : "bg-cream/80"} p-2`}>
+                {isFounding ? (
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-widest text-leaf font-black">★ Founding chef · 0% commission</div>
+                      <div className="text-[11px] text-cocoa">You keep the full amount</div>
+                    </div>
+                    <div className="font-display font-black text-leaf text-lg">৳{keep}</div>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">After {pct}% commission</div>
+                      <div className="text-[11px] text-cocoa">You get to keep this much</div>
+                    </div>
+                    <div className="font-display font-black text-cocoa text-lg">৳{keep}</div>
+                  </div>
+                )}
+              </div>
+            );
+          })()
           </div>
         </div>
       )}
