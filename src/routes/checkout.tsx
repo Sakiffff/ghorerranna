@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, MapPin, Copy, Check, Phone, User as UserIcon, Locate, Info } from "lucide-react";
+import { ArrowLeft, MapPin, Copy, Check, Phone, User as UserIcon, Locate, Info, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,8 +9,6 @@ import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { placeOrder } from "@/lib/data";
 import { getAdminBkash } from "@/lib/config.functions";
-import { quoteDelivery, type DeliveryQuote } from "@/lib/delivery.functions";
-import { DeliveryQuoteCard } from "@/components/delivery-quote";
 import { CheckoutMap } from "@/components/checkout-map";
 
 export const Route = createFileRoute("/checkout")({
