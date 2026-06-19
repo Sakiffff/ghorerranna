@@ -1007,19 +1007,17 @@ function EditChefDialog({
                 <div className="font-bold text-sm text-cocoa leading-tight">I have my own rider</div>
                 <div className="text-[11px] text-muted-foreground mt-0.5">Set your own delivery charge</div>
               </button>
-              <button
-                type="button"
-                onClick={() => setDeliveryMode("pathao")}
-                className={`rounded-2xl border-2 p-3 text-left transition-all ${
-                  deliveryMode === "pathao"
-                    ? "border-leaf bg-leaf/10 shadow-sm"
-                    : "border-border bg-card hover:border-leaf/40"
-                }`}
+              <div
+                aria-disabled="true"
+                className="rounded-2xl border-2 border-border bg-muted/30 p-3 text-left opacity-70 cursor-not-allowed relative"
               >
-                <img src={pathaoLogo.url} alt="Pathao" className="w-6 h-6 mb-1.5 object-contain" />
-                <div className="font-bold text-sm text-cocoa leading-tight">Use Pathao Instant</div>
-                <div className="text-[11px] text-muted-foreground mt-0.5">Auto-calculated per order</div>
-              </button>
+                <img src={logo} alt="Ghorer Ranna" className="w-6 h-6 mb-1.5 object-contain rounded" />
+                <div className="font-bold text-sm text-cocoa leading-tight">Use Our Riders</div>
+                <div className="text-[11px] text-muted-foreground mt-0.5">Coming soon</div>
+                <span className="absolute top-2 right-2 text-[9px] font-black uppercase tracking-widest bg-mango text-cocoa rounded-full px-2 py-0.5">
+                  Soon
+                </span>
+              </div>
             </div>
 
             {deliveryMode === "own" && (
@@ -1049,14 +1047,9 @@ function EditChefDialog({
                 </div>
               </div>
             )}
-
-            {deliveryMode === "pathao" && (
-              <p className="mt-2 text-[11px] text-muted-foreground leading-snug">
-                When an order comes in, you'll get the customer's address to paste into the Pathao app for instant delivery.
-              </p>
-            )}
           </div>
         </div>
+
 
 
         <div className="mt-5 flex gap-2 justify-end">
