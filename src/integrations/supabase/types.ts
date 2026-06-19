@@ -1591,6 +1591,10 @@ export type Database = {
         Args: { _group_id: string; _otp: string }
         Returns: undefined
       }
+      customer_mark_received: {
+        Args: { _group_id: string }
+        Returns: undefined
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
