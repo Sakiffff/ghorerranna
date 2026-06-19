@@ -116,20 +116,19 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
             {/* Totals */}
             <div className="mt-5 space-y-2.5 px-1">
               <div className="flex justify-between text-sm text-muted-foreground">
-                <span>Subtotal</span>
+                <span>Food subtotal</span>
                 <span className="text-cocoa font-semibold">৳{cartTotal}</span>
-              </div>
-              <div className="flex justify-between text-sm text-muted-foreground">
-                <span>Delivery</span>
-                <span className="text-cocoa font-semibold">Calculated at checkout</span>
               </div>
               <div className="flex justify-between text-sm text-muted-foreground">
                 <span>Platform fee</span>
                 <span className="text-cocoa font-semibold">৳{platformFee}</span>
               </div>
               <div className="border-t border-dashed border-border pt-3 flex justify-between items-center">
-                <span className="font-display font-black text-lg text-cocoa">Subtotal</span>
+                <span className="font-display font-black text-lg text-cocoa">Pay now</span>
                 <span className="font-display font-black text-2xl text-primary">৳{cartTotal + platformFee}</span>
+              </div>
+              <div className="text-[11px] text-cocoa/70 bg-amber-50 border border-amber-200 rounded-lg p-2 leading-relaxed">
+                <b>Note:</b> Delivery charge is <b>not included</b>. It's set or negotiated by the chef and paid directly to them. You can call the chef at checkout to confirm.
               </div>
             </div>
 

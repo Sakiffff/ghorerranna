@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, MapPin, Copy, Check, Phone, User as UserIcon, Locate, Info } from "lucide-react";
+import { ArrowLeft, MapPin, Copy, Check, Phone, User as UserIcon, Locate, Info, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,8 +9,6 @@ import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { placeOrder } from "@/lib/data";
 import { getAdminBkash } from "@/lib/config.functions";
-import { quoteDelivery, type DeliveryQuote } from "@/lib/delivery.functions";
-import { DeliveryQuoteCard } from "@/components/delivery-quote";
 import { CheckoutMap } from "@/components/checkout-map";
 
 export const Route = createFileRoute("/checkout")({
@@ -65,10 +63,6 @@ function CheckoutPage() {
   const seededRef = useRef(false);
   const placedRef = useRef(false);
 
-  // Per-chef quotes (sum to total delivery). Keyed by chef_id.
-  const [quotes, setQuotes] = useState<Record<string, DeliveryQuote>>({});
-  const [quoteLoading, setQuoteLoading] = useState(false);
-
   // Subtotal per chef
   const chefSubtotals = useMemo(() => {
     const m = new Map<string, number>();
@@ -77,54 +71,12 @@ function CheckoutPage() {
   }, [cart]);
 
   const uniqueChefs = useMemo(() => {
-    const m = new Map<string, { id: string; name: string }>();
-    for (const c of cart) m.set(c.chef.id, { id: c.chef.id, name: c.chef.name });
+    const m = new Map<string, { id: string; name: string; phone: string }>();
+    for (const c of cart) m.set(c.chef.id, { id: c.chef.id, name: c.chef.name, phone: c.chef.bkash_number });
     return Array.from(m.values());
   }, [cart]);
 
-  useEffect(() => {
-    if (!pin || uniqueChefs.length === 0) return;
-    let cancelled = false;
-    setQuoteLoading(true);
-    Promise.all(
-      uniqueChefs.map((c) =>
-        quoteDelivery({
-          data: {
-            chefId: c.id,
-            customerLat: pin[0],
-            customerLng: pin[1],
-            orderValue: chefSubtotals.get(c.id) ?? 0,
-          },
-        })
-          .then((q) => [c.id, q] as const)
-          .catch(() => null),
-      ),
-    ).then((results) => {
-      if (cancelled) return;
-      const next: Record<string, DeliveryQuote> = {};
-      for (const r of results) if (r) next[r[0]] = r[1];
-      setQuotes(next);
-      setQuoteLoading(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [pin, uniqueChefs, chefSubtotals]);
-
-  const delivery = useMemo(() => {
-    let sum = 0;
-    for (const c of uniqueChefs) {
-      const q = quotes[c.id];
-      if (!q || q.mode === "unavailable") continue;
-      sum += q.fee;
-    }
-    return sum;
-  }, [quotes, uniqueChefs]);
-  const hasUnavailable = useMemo(
-    () => Object.values(quotes).some((q) => q.mode === "unavailable"),
-    [quotes],
-  );
-  const grand = cartTotal + delivery + platformFee;
+  const grand = cartTotal + platformFee;
 
   // Empty cart guard
   useEffect(() => {
@@ -215,8 +167,6 @@ function CheckoutPage() {
     if (!house.trim()) return toast.error("House/flat is required");
     if (!road.trim()) return toast.error("Road number is required");
     if (!pin) return toast.error("Please pin your location on the map");
-    if (hasUnavailable) return toast.error("Delivery is unavailable for one of your chefs.");
-    if (quoteLoading || Object.keys(quotes).length === 0) return toast.error("Calculating delivery — try again in a moment");
     if (!/^01[0-9]{9}$/.test(senderNumber.trim())) return toast.error("Enter the bKash number you sent from");
     if (trxId.trim().length < 6) return toast.error("Enter your bKash Transaction ID (TrxID)");
 
@@ -230,7 +180,7 @@ function CheckoutPage() {
         location: locStr,
         trxId: trxId.trim(),
         bkashSenderNumber: senderNumber.trim(),
-        deliveryFee: delivery,
+        deliveryFee: 0,
         deliveryMethod: "bkash",
         phone: phone.trim(),
         addressArea: area.trim(),
@@ -319,7 +269,7 @@ function CheckoutPage() {
               <div className="font-display font-bold text-cocoa flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-leaf" /> Pin your exact location
               </div>
-              <div className="text-xs text-muted-foreground mt-0.5">Tap on the map to drop a pin — we'll compute the delivery charge from there.</div>
+              <div className="text-xs text-muted-foreground mt-0.5">Tap on the map to drop a pin so the chef knows where to deliver.</div>
             </div>
             <Button
               type="button"
@@ -401,19 +351,38 @@ function CheckoutPage() {
           </div>
         </section>
 
-        {/* Delivery charge per chef */}
-        {pin && (
-          <section className="space-y-2">
+        {/* Delivery handled by chef */}
+        <section className="rounded-2xl border border-amber-300/60 bg-amber-50 p-4 space-y-3">
+          <div className="flex items-start gap-2">
+            <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="text-sm text-cocoa">
+              <div className="font-display font-bold mb-0.5">Delivery charge is separate</div>
+              <p className="text-xs leading-relaxed text-cocoa/80">
+                The amount below covers only your food + platform fee. Delivery is arranged
+                directly between you and the chef — the charge is set or negotiated by the chef
+                and paid separately to them on delivery.
+              </p>
+            </div>
+          </div>
+          <div className="space-y-2">
             {uniqueChefs.map((c) => (
-              <DeliveryQuoteCard
+              <a
                 key={c.id}
-                quote={quotes[c.id] ?? null}
-                loading={quoteLoading && !quotes[c.id]}
-                chefLabel={uniqueChefs.length > 1 ? c.name : undefined}
-              />
+                href={c.phone ? `tel:${c.phone}` : undefined}
+                className={`flex items-center justify-between gap-3 rounded-xl bg-white border border-amber-200 px-3 py-2.5 ${c.phone ? "hover:bg-amber-50/60 active:scale-[0.99]" : "opacity-60 pointer-events-none"} transition`}
+              >
+                <div className="min-w-0">
+                  <div className="text-[11px] uppercase tracking-wide text-amber-700 font-bold">Call chef</div>
+                  <div className="font-display font-bold text-cocoa truncate">{c.name}</div>
+                  <div className="text-xs text-muted-foreground">to know their delivery charge</div>
+                </div>
+                <div className="shrink-0 w-10 h-10 rounded-full bg-leaf text-white grid place-items-center shadow-sm">
+                  <Phone className="w-4 h-4" />
+                </div>
+              </a>
             ))}
-          </section>
-        )}
+          </div>
+        </section>
 
         {/* Totals */}
         <section className="bg-card rounded-2xl border border-border/60 shadow-sm p-4 space-y-1.5">
@@ -422,17 +391,14 @@ function CheckoutPage() {
             <span className="font-semibold text-cocoa">৳{cartTotal}</span>
           </div>
           <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">Delivery</span>
-            <span className="font-semibold text-cocoa">{pin ? `৳${delivery}` : "Pin location"}</span>
-          </div>
-          <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">Platform fee</span>
             <span className="font-semibold text-cocoa">৳{platformFee}</span>
           </div>
           <div className="border-t border-dashed border-border pt-2 mt-1 flex justify-between items-center">
-            <span className="font-display font-black text-lg text-cocoa">Grand total</span>
+            <span className="font-display font-black text-lg text-cocoa">Pay now</span>
             <span className="font-display font-black text-2xl text-primary">৳{grand}</span>
           </div>
+          <div className="text-[11px] text-muted-foreground pt-1">+ delivery charge paid directly to the chef</div>
         </section>
       </div>
 
