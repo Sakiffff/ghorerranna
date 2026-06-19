@@ -518,7 +518,7 @@ function ChefOrderCard({
                 )}
               </div>
             );
-          })()
+          })()}
           </div>
         </div>
       )}
