@@ -63,10 +63,6 @@ function CheckoutPage() {
   const seededRef = useRef(false);
   const placedRef = useRef(false);
 
-  // Per-chef quotes (sum to total delivery). Keyed by chef_id.
-  const [quotes, setQuotes] = useState<Record<string, DeliveryQuote>>({});
-  const [quoteLoading, setQuoteLoading] = useState(false);
-
   // Subtotal per chef
   const chefSubtotals = useMemo(() => {
     const m = new Map<string, number>();
@@ -75,54 +71,12 @@ function CheckoutPage() {
   }, [cart]);
 
   const uniqueChefs = useMemo(() => {
-    const m = new Map<string, { id: string; name: string }>();
-    for (const c of cart) m.set(c.chef.id, { id: c.chef.id, name: c.chef.name });
+    const m = new Map<string, { id: string; name: string; phone: string }>();
+    for (const c of cart) m.set(c.chef.id, { id: c.chef.id, name: c.chef.name, phone: c.chef.bkash_number });
     return Array.from(m.values());
   }, [cart]);
 
-  useEffect(() => {
-    if (!pin || uniqueChefs.length === 0) return;
-    let cancelled = false;
-    setQuoteLoading(true);
-    Promise.all(
-      uniqueChefs.map((c) =>
-        quoteDelivery({
-          data: {
-            chefId: c.id,
-            customerLat: pin[0],
-            customerLng: pin[1],
-            orderValue: chefSubtotals.get(c.id) ?? 0,
-          },
-        })
-          .then((q) => [c.id, q] as const)
-          .catch(() => null),
-      ),
-    ).then((results) => {
-      if (cancelled) return;
-      const next: Record<string, DeliveryQuote> = {};
-      for (const r of results) if (r) next[r[0]] = r[1];
-      setQuotes(next);
-      setQuoteLoading(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [pin, uniqueChefs, chefSubtotals]);
-
-  const delivery = useMemo(() => {
-    let sum = 0;
-    for (const c of uniqueChefs) {
-      const q = quotes[c.id];
-      if (!q || q.mode === "unavailable") continue;
-      sum += q.fee;
-    }
-    return sum;
-  }, [quotes, uniqueChefs]);
-  const hasUnavailable = useMemo(
-    () => Object.values(quotes).some((q) => q.mode === "unavailable"),
-    [quotes],
-  );
-  const grand = cartTotal + delivery + platformFee;
+  const grand = cartTotal + platformFee;
 
   // Empty cart guard
   useEffect(() => {
