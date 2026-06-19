@@ -112,6 +112,14 @@ export function OrdersPanel() {
   const [details, setDetails] = useState<{ order: DBOrder; group: DBOrderGroup } | null>(null);
   const [deleting, setDeleting] = useState<DBOrder | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
+  const [expandedBill, setExpandedBill] = useState<Set<string>>(new Set());
+  const toggleBill = (id: string) =>
+    setExpandedBill((p) => {
+      const n = new Set(p);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
 
   const handleReorder = async (order: DBOrder) => {
     const added = await reorderToCart(order, addToCart);
@@ -205,9 +213,17 @@ export function OrdersPanel() {
                     </div>
                   </div>
                   <div className="text-right flex flex-col items-end gap-1">
-                    <div className="font-display font-black text-cocoa">
-                      ৳{o.total + o.delivery_fee}
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleBill(o.id)}
+                      className="font-display font-black text-cocoa hover:text-leaf inline-flex items-center gap-1"
+                      aria-expanded={expandedBill.has(o.id)}
+                      aria-label="Show payment breakdown"
+                      data-testid={`bill-toggle-${o.id}`}
+                    >
+                      ৳{o.total + (o.platform_fee ?? 0)}
+                      <span className="text-[10px] font-bold text-muted-foreground">{expandedBill.has(o.id) ? "▲" : "▼"}</span>
+                    </button>
                     <div className="text-[10px] text-muted-foreground">
                       {new Date(o.created_at).toLocaleTimeString([], {
                         hour: "2-digit",
@@ -224,6 +240,37 @@ export function OrdersPanel() {
                     </button>
                   </div>
                 </div>
+                {expandedBill.has(o.id) && (
+                  <div
+                    className="mt-3 rounded-xl bg-background border border-border p-3 text-xs space-y-1"
+                    data-testid={`bill-breakdown-${o.id}`}
+                  >
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Food subtotal</span>
+                      <span data-testid={`bill-food-${o.id}`}>৳{o.total}</span>
+                    </div>
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Platform fee</span>
+                      <span data-testid={`bill-platform-${o.id}`}>৳{o.platform_fee ?? 0}</span>
+                    </div>
+                    {o.discount > 0 && (
+                      <div className="flex justify-between text-leaf">
+                        <span>Discount</span>
+                        <span>−৳{o.discount}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between font-display font-black text-cocoa pt-1.5 border-t border-border">
+                      <span>You paid us</span>
+                      <span data-testid={`bill-total-${o.id}`}>
+                        ৳{o.total + (o.platform_fee ?? 0) - (o.discount || 0)}
+                      </span>
+                    </div>
+                    <div className="text-[10px] text-muted-foreground pt-1">
+                      Delivery is arranged directly with the chef and not included here.
+                    </div>
+                  </div>
+                )}
+
 
                 <div className="mt-3 space-y-3">
                   {o.order_groups.map((g) => {
@@ -474,7 +521,7 @@ function DeliveredDetailsSheet({
   const items = order.order_groups.flatMap((g) =>
     g.order_items.map((i) => ({ ...i, _chef: g.chef.name })),
   );
-  const itemsTotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+  
 
   const contentRef = useRef<HTMLDivElement | null>(null);
   const closing = useRef(false);
@@ -620,12 +667,12 @@ function DeliveredDetailsSheet({
                   <Receipt className="w-3.5 h-3.5" /> Bill
                 </div>
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Items</span>
-                  <span>৳{itemsTotal}</span>
+                  <span>Food subtotal</span>
+                  <span>৳{order.total}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Delivery</span>
-                  <span>৳{order.delivery_fee}</span>
+                  <span>Platform fee</span>
+                  <span>৳{order.platform_fee ?? 0}</span>
                 </div>
                 {order.discount > 0 && (
                   <div className="flex justify-between text-leaf">
@@ -634,10 +681,14 @@ function DeliveredDetailsSheet({
                   </div>
                 )}
                 <div className="flex justify-between font-display font-black text-cocoa text-base pt-2 border-t border-border mt-1">
-                  <span>Total paid</span>
-                  <span>৳{order.total + order.delivery_fee - (order.discount || 0)}</span>
+                  <span>You paid us</span>
+                  <span>৳{order.total + (order.platform_fee ?? 0) - (order.discount || 0)}</span>
+                </div>
+                <div className="text-[10px] text-muted-foreground pt-1">
+                  Delivery is arranged directly with the chef and not included here.
                 </div>
               </div>
+
             </div>
 
             {/* Sticky CTA */}
