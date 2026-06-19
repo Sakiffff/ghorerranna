@@ -269,7 +269,7 @@ function CheckoutPage() {
               <div className="font-display font-bold text-cocoa flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-leaf" /> Pin your exact location
               </div>
-              <div className="text-xs text-muted-foreground mt-0.5">Tap on the map to drop a pin — we'll compute the delivery charge from there.</div>
+              <div className="text-xs text-muted-foreground mt-0.5">Tap on the map to drop a pin so the chef knows where to deliver.</div>
             </div>
             <Button
               type="button"
