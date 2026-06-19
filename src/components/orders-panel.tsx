@@ -667,12 +667,12 @@ function DeliveredDetailsSheet({
                   <Receipt className="w-3.5 h-3.5" /> Bill
                 </div>
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Items</span>
-                  <span>৳{itemsTotal}</span>
+                  <span>Food subtotal</span>
+                  <span>৳{order.total}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Delivery</span>
-                  <span>৳{order.delivery_fee}</span>
+                  <span>Platform fee</span>
+                  <span>৳{order.platform_fee ?? 0}</span>
                 </div>
                 {order.discount > 0 && (
                   <div className="flex justify-between text-leaf">
@@ -681,10 +681,14 @@ function DeliveredDetailsSheet({
                   </div>
                 )}
                 <div className="flex justify-between font-display font-black text-cocoa text-base pt-2 border-t border-border mt-1">
-                  <span>Total paid</span>
-                  <span>৳{order.total + order.delivery_fee - (order.discount || 0)}</span>
+                  <span>You paid us</span>
+                  <span>৳{order.total + (order.platform_fee ?? 0) - (order.discount || 0)}</span>
+                </div>
+                <div className="text-[10px] text-muted-foreground pt-1">
+                  Delivery is arranged directly with the chef and not included here.
                 </div>
               </div>
+
             </div>
 
             {/* Sticky CTA */}
