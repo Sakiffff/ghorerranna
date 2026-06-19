@@ -316,6 +316,15 @@ export function OrdersPanel() {
                               <Navigation className="w-4 h-4 mr-1.5" /> Live track
                             </Button>
                           )}
+                          {g.status === "On the way" && (
+                            <Button
+                              onClick={() => markGroupReceived(g.id, reload)}
+                              data-testid={`customer-received-${g.id}`}
+                              className="flex-1 h-10 rounded-full bg-leaf hover:bg-cocoa text-cream font-bold text-sm"
+                            >
+                              I have received ✓
+                            </Button>
+                          )}
                           {canReview && (
                             <Button
                               onClick={() => setReviewing({ order: o, group: g })}
@@ -325,6 +334,7 @@ export function OrdersPanel() {
                             </Button>
                           )}
                         </div>
+
                       </div>
                     );
                   })}
