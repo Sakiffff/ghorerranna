@@ -167,8 +167,6 @@ function CheckoutPage() {
     if (!house.trim()) return toast.error("House/flat is required");
     if (!road.trim()) return toast.error("Road number is required");
     if (!pin) return toast.error("Please pin your location on the map");
-    if (hasUnavailable) return toast.error("Delivery is unavailable for one of your chefs.");
-    if (quoteLoading || Object.keys(quotes).length === 0) return toast.error("Calculating delivery — try again in a moment");
     if (!/^01[0-9]{9}$/.test(senderNumber.trim())) return toast.error("Enter the bKash number you sent from");
     if (trxId.trim().length < 6) return toast.error("Enter your bKash Transaction ID (TrxID)");
 
@@ -182,7 +180,7 @@ function CheckoutPage() {
         location: locStr,
         trxId: trxId.trim(),
         bkashSenderNumber: senderNumber.trim(),
-        deliveryFee: delivery,
+        deliveryFee: 0,
         deliveryMethod: "bkash",
         phone: phone.trim(),
         addressArea: area.trim(),
