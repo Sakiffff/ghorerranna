@@ -130,6 +130,16 @@ export function OrdersPanel() {
     }
   };
 
+  const markGroupReceived = async (groupId: string, refetch: () => void) => {
+    try {
+      await customerMarkReceivedFn({ data: { groupId } });
+      toast.success("Marked as received — enjoy your meal!");
+      refetch();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't mark as received");
+    }
+  };
+
   const confirmDelete = async () => {
     if (!deleting) return;
     setDeleteBusy(true);
