@@ -171,21 +171,25 @@ export function AdminFinanceDashboard() {
     <div className="space-y-6">
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Card className="p-4">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground"><Clock className="w-3.5 h-3.5" />Pending payments</div>
-          <div className="text-2xl font-black text-yellow-600 mt-1">{pending.length}</div>
+        <Card className="p-4 border-l-4 border-l-yellow-500">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide"><Clock className="w-3.5 h-3.5" />Pending</div>
+          <div className="text-3xl font-black text-yellow-600 mt-1 tabular-nums">{pending.length}</div>
+          <div className="text-xs text-muted-foreground">payments to verify</div>
         </Card>
-        <Card className="p-4">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground"><DollarSign className="w-3.5 h-3.5" />Week revenue</div>
-          <div className="text-2xl font-black mt-1">৳{totalOrderValue}</div>
+        <Card className="p-4 border-l-4 border-l-primary">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide"><DollarSign className="w-3.5 h-3.5" />Revenue</div>
+          <div className="text-3xl font-black mt-1 tabular-nums">৳{totalOrderValue}</div>
+          <div className="text-xs text-muted-foreground">this week</div>
         </Card>
-        <Card className="p-4">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground"><Wallet className="w-3.5 h-3.5" />Week platform profit</div>
-          <div className="text-2xl font-black text-green-600 mt-1">৳{platformProfit}</div>
+        <Card className="p-4 border-l-4 border-l-green-600">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide"><Wallet className="w-3.5 h-3.5" />Profit</div>
+          <div className="text-3xl font-black text-green-600 mt-1 tabular-nums">৳{platformProfit}</div>
+          <div className="text-xs text-muted-foreground">platform · week</div>
         </Card>
-        <Card className="p-4">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground"><CheckCircle2 className="w-3.5 h-3.5" />Paid groups (week)</div>
-          <div className="text-2xl font-black mt-1">{weekly.length}</div>
+        <Card className="p-4 border-l-4 border-l-blue-500">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide"><CheckCircle2 className="w-3.5 h-3.5" />Paid groups</div>
+          <div className="text-3xl font-black mt-1 tabular-nums">{weekly.length}</div>
+          <div className="text-xs text-muted-foreground">delivered this week</div>
         </Card>
       </div>
 
