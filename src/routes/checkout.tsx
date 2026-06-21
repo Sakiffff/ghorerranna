@@ -310,6 +310,17 @@ function CheckoutPage() {
           <div className="px-4 py-2 text-[11px] text-muted-foreground border-t border-border/60">
             {pin ? `Pinned: ${pin[0].toFixed(5)}, ${pin[1].toFixed(5)}` : "No location pinned yet"}
           </div>
+          <div className="px-4 pb-3 pt-1 border-t border-border/60 bg-cream/30">
+            <div className="text-[10px] uppercase tracking-wider font-bold text-leaf mb-1">
+              Location shown like this to chef
+            </div>
+            <div className="text-[11px] text-cocoa font-mono leading-relaxed break-words bg-white rounded-md border border-border/60 px-2 py-1.5">
+              {(house || road || area || landmark || pin)
+                ? `${house || "[house]"}, Road ${road || "[road]"}, ${area || "[area]"}${landmark ? " (" + landmark + ")" : ""}${pin ? ` [${pin[0].toFixed(5)},${pin[1].toFixed(5)}]` : ""}`
+                : "Fill the address fields and pin your location to preview"}
+            </div>
+            <div className="text-[10px] text-muted-foreground mt-1">Double-check before submitting — this is exactly what the chef will see.</div>
+          </div>
         </section>
 
         {/* Payment — Manual bKash */}
