@@ -30,8 +30,14 @@ describe("LiveTrackingSheet positioning", () => {
 
 describe("dish-slide-up keyframe contract", () => {
   const css = readFileSync(join(process.cwd(), "src/styles.css"), "utf8");
-  it("translates only on the Y axis (X stays at -50%)", () => {
-    expect(css).toContain("translate(-50%, 100%)");
-    expect(css).toContain("translate(-50%, 0)");
+  it("animates only translateY so it does not fight Tailwind v4's native `translate` centering (-translate-x-1/2)", () => {
+    // Tailwind v4 emits `-translate-x-1/2` via the native CSS `translate` property.
+    // If the keyframe also sets `transform: translate(-50%, ...)`, both stack and
+    // shift the sheet -100% on X during the animation (off-screen left), then
+    // snap to center when the animation ends. Keep keyframe Y-only.
+    const block = css.match(/@keyframes dish-slide-up\s*{[\s\S]*?\n}/)?.[0] ?? "";
+    expect(block).toContain("translateY(100%)");
+    expect(block).toContain("translateY(0)");
+    expect(block).not.toMatch(/translate\(\s*-?50%/);
   });
 });
