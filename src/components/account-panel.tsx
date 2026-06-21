@@ -57,8 +57,10 @@ export function AccountPanel({
   );
   const riderAvailableCount = availableJobs.length;
   const [displayName, setDisplayName] = useState<string | null>(activeCached?.displayName ?? null);
-  const [notifs, setNotifs] = useState<Notif[]>([]);
-  const [tab, setTab] = useState<"account" | "notifications">("account");
+  const [tab, setTab] = useState<"account" | "contact">("account");
+  const [contactSubject, setContactSubject] = useState("");
+  const [contactMessage, setContactMessage] = useState("");
+  const [contactSending, setContactSending] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editName, setEditName] = useState("");
   const [newPassword, setNewPassword] = useState("");
