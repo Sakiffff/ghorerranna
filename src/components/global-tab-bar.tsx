@@ -23,8 +23,17 @@ export function GlobalTabBar() {
     }
     let active = true;
     const refresh = async () => {
+      const seenKey = `ghorer:contact-seen:${user.id}`;
+      let lastSeen = 0;
+      try { lastSeen = Number(localStorage.getItem(seenKey) || 0); } catch { /* ignore */ }
+      const sinceIso = new Date(lastSeen || 0).toISOString();
       const [{ count: u }, { data: activeGroups }] = await Promise.all([
-        supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("read", false),
+        supabase
+          .from("disputes")
+          .select("id", { count: "exact", head: true })
+          .eq("customer_id", user.id)
+          .not("admin_replied_at", "is", null)
+          .gt("admin_replied_at", sinceIso),
         supabase.from("order_groups").select("order_id, orders!inner(customer_id)").eq("orders.customer_id", user.id).neq("status", "Delivered"),
       ]);
       if (active) {
@@ -34,7 +43,9 @@ export function GlobalTabBar() {
       }
     };
     refresh();
-    return () => { active = false; };
+    const onSeen = () => refresh();
+    window.addEventListener("ghorer:contact-seen", onSeen);
+    return () => { active = false; window.removeEventListener("ghorer:contact-seen", onSeen); };
   }, [user?.id, loc.pathname]);
 
   // Hide on auth & admin & rider routes
