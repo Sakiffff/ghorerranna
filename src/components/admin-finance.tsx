@@ -146,24 +146,17 @@ export function AdminFinanceDashboard() {
   // Weekly aggregates
   const weekStart = startOfWeek();
   const weekly = groups.filter((g) => new Date(g.updated_at) >= weekStart);
-  const chefTotals = new Map<string, { name: string; total: number; orders: number }>();
-  const riderTotals = new Map<string, { name: string; total: number; orders: number }>();
+  const chefTotals = new Map<string, { name: string; total: number; orders: number; subtotal: number }>();
   let platformProfit = 0;
   let totalOrderValue = 0;
   for (const g of weekly) {
     totalOrderValue += g.orders.total;
     const chefName = g.chefs?.name ?? "—";
-    const ct = chefTotals.get(g.chef_id) ?? { name: chefName, total: 0, orders: 0 };
+    const ct = chefTotals.get(g.chef_id) ?? { name: chefName, total: 0, orders: 0, subtotal: 0 };
     ct.total += g.chef_earning;
+    ct.subtotal += g.subtotal;
     ct.orders += 1;
     chefTotals.set(g.chef_id, ct);
-    if (g.rider_id) {
-      const riderName = g.riders?.name ?? "—";
-      const rt = riderTotals.get(g.rider_id) ?? { name: riderName, total: 0, orders: 0 };
-      rt.total += g.rider_earning;
-      rt.orders += 1;
-      riderTotals.set(g.rider_id, rt);
-    }
     platformProfit += g.subtotal - g.chef_earning + (g.orders.delivery_fee - g.rider_earning);
   }
 
@@ -261,40 +254,42 @@ export function AdminFinanceDashboard() {
         <TabsContent value="earnings" className="mt-3 space-y-4">
           <Card className="p-4">
             <h3 className="font-display font-bold mb-3">Chef earnings (this week)</h3>
+            <p className="text-xs text-muted-foreground mb-3">Includes ৳0 records (founding-chef orders where we kept 0%).</p>
             <Table>
               <TableHeader>
-                <TableRow><TableHead>Chef</TableHead><TableHead>Orders</TableHead><TableHead className="text-right">Earnings</TableHead></TableRow>
+                <TableRow>
+                  <TableHead>Chef</TableHead>
+                  <TableHead>Orders</TableHead>
+                  <TableHead>Subtotal</TableHead>
+                  <TableHead>Kept %</TableHead>
+                  <TableHead className="text-right">Earnings</TableHead>
+                </TableRow>
               </TableHeader>
               <TableBody>
-                {Array.from(chefTotals.entries()).map(([id, t]) => (
-                  <TableRow key={id}>
-                    <TableCell className="font-medium">{t.name}</TableCell>
-                    <TableCell>{t.orders}</TableCell>
-                    <TableCell className="text-right font-bold text-green-600">৳{t.total}</TableCell>
-                  </TableRow>
-                ))}
-                {chefTotals.size === 0 && <TableRow><TableCell colSpan={3} className="text-center py-4 text-muted-foreground">No paid orders this week</TableCell></TableRow>}
+                {Array.from(chefTotals.entries()).map(([id, t]) => {
+                  const keptPct = t.subtotal > 0 ? Math.round(((t.subtotal - t.total) / t.subtotal) * 100) : 0;
+                  return (
+                    <TableRow key={id}>
+                      <TableCell className="font-medium">{t.name}</TableCell>
+                      <TableCell>{t.orders}</TableCell>
+                      <TableCell className="tabular-nums">৳{t.subtotal}</TableCell>
+                      <TableCell>
+                        <Badge variant={keptPct === 0 ? "secondary" : "default"} className={keptPct === 0 ? "bg-muted text-foreground" : ""}>
+                          {keptPct}% kept
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right font-bold text-green-600 tabular-nums">৳{t.total}</TableCell>
+                    </TableRow>
+                  );
+                })}
+                {chefTotals.size === 0 && <TableRow><TableCell colSpan={5} className="text-center py-4 text-muted-foreground">No paid orders this week</TableCell></TableRow>}
               </TableBody>
             </Table>
           </Card>
 
-          <Card className="p-4">
-            <h3 className="font-display font-bold mb-3">Rider earnings (this week)</h3>
-            <Table>
-              <TableHeader>
-                <TableRow><TableHead>Rider</TableHead><TableHead>Deliveries</TableHead><TableHead className="text-right">Earnings</TableHead></TableRow>
-              </TableHeader>
-              <TableBody>
-                {Array.from(riderTotals.entries()).map(([id, t]) => (
-                  <TableRow key={id}>
-                    <TableCell className="font-medium">{t.name}</TableCell>
-                    <TableCell>{t.orders}</TableCell>
-                    <TableCell className="text-right font-bold text-green-600">৳{t.total}</TableCell>
-                  </TableRow>
-                ))}
-                {riderTotals.size === 0 && <TableRow><TableCell colSpan={3} className="text-center py-4 text-muted-foreground">No deliveries this week</TableCell></TableRow>}
-              </TableBody>
-            </Table>
+          <Card className="p-6 text-center">
+            <h3 className="font-display font-bold mb-2">Rider earnings</h3>
+            <p className="text-sm text-muted-foreground">Coming soon for users.</p>
           </Card>
         </TabsContent>
 
