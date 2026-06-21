@@ -850,34 +850,37 @@ type PayoutRow = {
   notes: string | null;
 };
 
-type ChefLite = { id: string; name: string; commission_pct: number | null; founding_unlocked: boolean | null };
+type ChefLite = { id: string; name: string; founding_unlocked: boolean | null };
 
 function PayoutsTab({ adminId }: { adminId: string }) {
   const [delivered, setDelivered] = useState<DeliveredGroup[]>([]);
   const [payouts, setPayouts] = useState<PayoutRow[]>([]);
   const [chefs, setChefs] = useState<ChefLite[]>([]);
+  const [defaultPct, setDefaultPct] = useState<number>(15);
   const [loading, setLoading] = useState(true);
   const [trxInput, setTrxInput] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
-    const [g, p, c] = await Promise.all([
+    const [g, p, c, cfg] = await Promise.all([
       supabase
         .from("order_groups")
         .select(
-          "id, chef_id, subtotal, delivered_at, updated_at, order_id, chef:chefs(name, bkash_number, user_id, commission_pct, founding_unlocked), order:orders(id, customer_name, phone)",
+          "id, chef_id, subtotal, delivered_at, updated_at, order_id, chef:chefs(name, bkash_number, user_id, founding_unlocked), order:orders(id, customer_name, phone)",
         )
         .eq("status", "Delivered")
         .order("delivered_at", { ascending: false }),
       supabase.from("chef_payouts").select("*").order("paid_at", { ascending: false }),
-      supabase.from("chefs").select("id, name, commission_pct, founding_unlocked"),
+      supabase.from("chefs").select("id, name, founding_unlocked"),
+      supabase.from("admin_finance_config").select("commission_pct").maybeSingle(),
     ]);
     if (g.error) toast.error(g.error.message);
     else setDelivered((g.data ?? []) as unknown as DeliveredGroup[]);
     if (p.error) toast.error(p.error.message);
     else setPayouts((p.data ?? []) as PayoutRow[]);
     if (!c.error) setChefs((c.data ?? []) as ChefLite[]);
+    if (cfg.data?.commission_pct != null) setDefaultPct(Number(cfg.data.commission_pct));
     setLoading(false);
   };
 
