@@ -428,11 +428,8 @@ export function LiveTrackingSheet({
             </Button>
           )}
 
-          {!isDelivered && phase === "wait" && (
-            <div className="rounded-xl bg-mango/20 border border-mango/40 p-3 text-xs text-cocoa">
-              Looking for a rider — you'll be notified the second one accepts.
-            </div>
-          )}
+
+
         </div>
       </div>
     </div>
