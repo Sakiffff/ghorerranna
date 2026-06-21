@@ -187,40 +187,43 @@ export function LiveTrackingSheet({
                   </div>
                 </div>
 
-                {/* Continuous flowing stream */}
+                {/* Continuous flowing dot stream */}
                 <svg
-                  viewBox="0 0 200 60"
+                  viewBox="0 0 200 40"
                   preserveAspectRatio="none"
-                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[58%] w-[58%] h-24 z-0"
+                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[55%] h-10 z-0 overflow-visible"
                   aria-hidden
                 >
-                  {/* Faint guide line */}
-                  <path
-                    d="M 4 30 Q 100 -6 196 30"
-                    fill="none"
+                  {/* Faint guide */}
+                  <line
+                    x1="2"
+                    y1="20"
+                    x2="198"
+                    y2="20"
                     stroke="hsl(var(--cocoa))"
-                    strokeOpacity="0.08"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
+                    strokeOpacity="0.1"
+                    strokeWidth="1"
                   />
-                  {/* Flowing dot stream — dashed stroke with marching dashoffset */}
-                  <path
-                    d="M 4 30 Q 100 -6 196 30"
-                    fill="none"
-                    stroke="hsl(var(--turmeric))"
-                    strokeWidth="3.5"
+                  {/* Marching dots */}
+                  <line
+                    x1="2"
+                    y1="20"
+                    x2="198"
+                    y2="20"
+                    stroke="hsl(var(--cocoa))"
+                    strokeOpacity="0.55"
+                    strokeWidth="3"
                     strokeLinecap="round"
-                    strokeDasharray="0.1 9"
-                    pathLength="100"
+                    strokeDasharray="0 10"
                   >
                     <animate
                       attributeName="stroke-dashoffset"
-                      from="0"
-                      to="-18"
-                      dur="1.4s"
+                      from="10"
+                      to="0"
+                      dur="1s"
                       repeatCount="indefinite"
                     />
-                  </path>
+                  </line>
                 </svg>
 
                 {/* Home tile */}
