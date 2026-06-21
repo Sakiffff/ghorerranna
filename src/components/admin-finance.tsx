@@ -36,7 +36,7 @@ type OrderGroup = {
   rider_earning: number;
   status: string;
   updated_at: string;
-  chefs: { name: string } | null;
+  chefs: { name: string; founding_unlocked: boolean | null } | null;
   riders: { name: string } | null;
   orders: { customer_name: string; total: number; delivery_fee: number; payment_status: string };
 };
