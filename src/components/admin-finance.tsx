@@ -174,83 +174,86 @@ export function AdminFinanceDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Card className="p-4 border-l-4 border-l-yellow-500">
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide"><Clock className="w-3.5 h-3.5" />Pending</div>
-          <div className="text-3xl font-black text-yellow-600 mt-1 tabular-nums">{pending.length}</div>
-          <div className="text-xs text-muted-foreground">payments to verify</div>
-        </Card>
-        <Card className="p-4 border-l-4 border-l-primary">
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide"><DollarSign className="w-3.5 h-3.5" />Revenue</div>
-          <div className="text-3xl font-black mt-1 tabular-nums">৳{totalOrderValue}</div>
-          <div className="text-xs text-muted-foreground">this week</div>
-        </Card>
-        <Card className="p-4 border-l-4 border-l-green-600">
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide"><Wallet className="w-3.5 h-3.5" />Profit</div>
-          <div className="text-3xl font-black text-green-600 mt-1 tabular-nums">৳{platformProfit}</div>
-          <div className="text-xs text-muted-foreground">platform · week</div>
-        </Card>
-        <Card className="p-4 border-l-4 border-l-blue-500">
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide"><CheckCircle2 className="w-3.5 h-3.5" />Paid groups</div>
-          <div className="text-3xl font-black mt-1 tabular-nums">{weekly.length}</div>
-          <div className="text-xs text-muted-foreground">delivered this week</div>
-        </Card>
+      {/* KPIs — editorial, theme-aligned */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-border rounded-2xl overflow-hidden border border-border">
+        {[
+          { label: "Pending", value: String(pending.length), sub: "payments to verify", icon: Clock },
+          { label: "Revenue", value: `৳${totalOrderValue}`, sub: "gross · this week", icon: DollarSign },
+          { label: "Profit", value: `৳${platformProfit}`, sub: "platform · this week", icon: Wallet },
+          { label: "Delivered", value: String(weekly.length), sub: "groups · this week", icon: CheckCircle2 },
+        ].map((k) => (
+          <div key={k.label} className="bg-card p-5">
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <k.icon className="w-3 h-3" />{k.label}
+            </div>
+            <div className="font-display text-[26px] leading-none font-black text-cocoa mt-2 tabular-nums">{k.value}</div>
+            <div className="text-[11px] text-muted-foreground mt-1">{k.sub}</div>
+          </div>
+        ))}
       </div>
 
       {/* Settings */}
-      <Card className="p-4 space-y-3">
-        <h3 className="font-display font-bold">Platform bKash number</h3>
-        <p className="text-xs text-muted-foreground">Customers will be shown this number at checkout to send money to.</p>
+      <Card className="p-5 space-y-3 rounded-2xl border-border bg-cream/40 shadow-none">
+        <div>
+          <h3 className="font-display text-[15px] font-bold text-cocoa tracking-tight">Platform bKash number</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">Shown to customers at checkout for payment.</p>
+        </div>
         <div className="flex gap-2 items-end">
           <div className="flex-1">
-            <Label className="text-xs">bKash number (Personal/Merchant)</Label>
-            <Input value={bkash} onChange={(e) => setBkash(e.target.value)} placeholder="01XXXXXXXXX" inputMode="numeric" maxLength={11} />
+            <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">bKash number</Label>
+            <Input value={bkash} onChange={(e) => setBkash(e.target.value)} placeholder="01XXXXXXXXX" inputMode="numeric" maxLength={11} className="rounded-xl bg-card" />
           </div>
-          <Button onClick={saveBkash} disabled={savingBkash}>{savingBkash ? "Saving…" : "Save"}</Button>
+          <Button onClick={saveBkash} disabled={savingBkash} className="rounded-xl bg-cocoa hover:bg-leaf text-cream">{savingBkash ? "Saving…" : "Save"}</Button>
         </div>
       </Card>
 
       <Tabs defaultValue="pending">
-        <TabsList>
-          <TabsTrigger value="pending">Pending payments ({pending.length})</TabsTrigger>
-          <TabsTrigger value="earnings">Weekly earnings</TabsTrigger>
-          <TabsTrigger value="orders">All paid groups</TabsTrigger>
+        <TabsList className="bg-transparent border-b border-border rounded-none w-full justify-start gap-6 h-auto p-0">
+          <TabsTrigger value="pending" className="relative rounded-none bg-transparent px-0 pb-3 pt-0 text-sm font-medium text-muted-foreground data-[state=active]:text-cocoa data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:after:absolute data-[state=active]:after:-bottom-px data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[2px] data-[state=active]:after:bg-cocoa">
+            Pending payments<span className="ml-1.5 text-muted-foreground/70 tabular-nums">({pending.length})</span>
+          </TabsTrigger>
+          <TabsTrigger value="earnings" className="relative rounded-none bg-transparent px-0 pb-3 pt-0 text-sm font-medium text-muted-foreground data-[state=active]:text-cocoa data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:after:absolute data-[state=active]:after:-bottom-px data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[2px] data-[state=active]:after:bg-cocoa">
+            Weekly earnings
+          </TabsTrigger>
+          <TabsTrigger value="orders" className="relative rounded-none bg-transparent px-0 pb-3 pt-0 text-sm font-medium text-muted-foreground data-[state=active]:text-cocoa data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:after:absolute data-[state=active]:after:-bottom-px data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[2px] data-[state=active]:after:bg-cocoa">
+            All paid groups
+          </TabsTrigger>
         </TabsList>
 
+
         {/* Pending payments */}
-        <TabsContent value="pending" className="mt-3">
-          <Card className="overflow-x-auto">
+        <TabsContent value="pending" className="mt-5">
+          <Card className="overflow-x-auto rounded-2xl border-border shadow-none">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Submitted</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Sender #</TableHead>
-                  <TableHead>TrxID</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                <TableRow className="hover:bg-transparent border-border">
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Submitted</TableHead>
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Customer</TableHead>
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Amount</TableHead>
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Sender #</TableHead>
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">TrxID</TableHead>
+                  <TableHead className="text-right text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {loading && <TableRow><TableCell colSpan={6} className="text-center py-6 text-muted-foreground">Loading…</TableCell></TableRow>}
+                {loading && <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">Loading…</TableCell></TableRow>}
                 {!loading && pending.length === 0 && (
-                  <TableRow><TableCell colSpan={6} className="text-center py-6 text-muted-foreground">No pending payments</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No pending payments</TableCell></TableRow>
                 )}
                 {pending.map((p) => {
                   const total = p.total + p.delivery_fee + p.platform_fee;
                   return (
-                    <TableRow key={p.id}>
-                      <TableCell className="text-xs whitespace-nowrap">{new Date(p.payment_submitted_at ?? p.created_at).toLocaleString()}</TableCell>
-                      <TableCell className="font-medium">{p.customer_name}</TableCell>
-                      <TableCell className="font-bold">৳{total}</TableCell>
-                      <TableCell className="font-mono text-xs">{p.bkash_sender_number ?? "—"}</TableCell>
-                      <TableCell className="font-mono text-xs">{p.bkash_trx_id ?? "—"}</TableCell>
+                    <TableRow key={p.id} className="border-border">
+                      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">{new Date(p.payment_submitted_at ?? p.created_at).toLocaleString()}</TableCell>
+                      <TableCell className="font-medium text-cocoa">{p.customer_name}</TableCell>
+                      <TableCell className="font-display font-bold text-cocoa tabular-nums">৳{total}</TableCell>
+                      <TableCell className="font-mono text-xs text-cocoa/80">{p.bkash_sender_number ?? "—"}</TableCell>
+                      <TableCell className="font-mono text-xs text-cocoa/80">{p.bkash_trx_id ?? "—"}</TableCell>
                       <TableCell className="text-right space-x-2 whitespace-nowrap">
-                        <Button size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => verify(p.id, "paid")}>
+                        <Button size="sm" className="rounded-full bg-cocoa hover:bg-leaf text-cream h-8" onClick={() => verify(p.id, "paid")}>
                           <CheckCircle2 className="w-3.5 h-3.5 mr-1" />Mark paid
                         </Button>
-                        <Button size="sm" variant="destructive" onClick={() => verify(p.id, "rejected")}>
+                        <Button size="sm" variant="outline" className="rounded-full h-8 border-border text-muted-foreground hover:text-destructive hover:border-destructive" onClick={() => verify(p.id, "rejected")}>
                           <XCircle className="w-3.5 h-3.5 mr-1" />Reject
                         </Button>
                       </TableCell>
@@ -263,51 +266,54 @@ export function AdminFinanceDashboard() {
         </TabsContent>
 
         {/* Weekly earnings summary */}
-        <TabsContent value="earnings" className="mt-3 space-y-4">
-          <Card className="p-4">
-            <h3 className="font-display font-bold mb-3">Chef earnings (this week)</h3>
-            <p className="text-xs text-muted-foreground mb-3">Includes ৳0 records (founding-chef orders where we kept 0%).</p>
+        <TabsContent value="earnings" className="mt-5 space-y-4">
+          <Card className="p-5 rounded-2xl border-border shadow-none">
+            <div className="flex items-baseline justify-between mb-4">
+              <h3 className="font-display text-[15px] font-bold text-cocoa tracking-tight">Chef earnings · this week</h3>
+              <p className="text-[11px] text-muted-foreground">Includes ৳0 founding-chef orders</p>
+            </div>
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Chef</TableHead>
-                  <TableHead>Orders</TableHead>
-                  <TableHead>Subtotal</TableHead>
-                  <TableHead>Kept %</TableHead>
-                  <TableHead className="text-right">Earnings</TableHead>
+                <TableRow className="hover:bg-transparent border-border">
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Chef</TableHead>
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Orders</TableHead>
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Subtotal</TableHead>
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Kept %</TableHead>
+                  <TableHead className="text-right text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Earnings</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {Array.from(chefTotals.entries()).map(([id, t]) => {
                   const keptPct = t.pct;
                   return (
-                    <TableRow key={id}>
-                      <TableCell className="font-medium">{t.name}</TableCell>
-                      <TableCell>{t.orders}</TableCell>
-                      <TableCell className="tabular-nums">৳{t.subtotal}</TableCell>
+                    <TableRow key={id} className="border-border">
+                      <TableCell className="font-medium text-cocoa">{t.name}</TableCell>
+                      <TableCell className="text-cocoa/80 tabular-nums">{t.orders}</TableCell>
+                      <TableCell className="tabular-nums text-cocoa/80">৳{t.subtotal}</TableCell>
                       <TableCell>
-                        <Badge variant={keptPct === 0 ? "secondary" : "default"} className={keptPct === 0 ? "bg-muted text-foreground" : ""}>
+                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${keptPct === 0 ? "bg-cream text-cocoa/70 border border-border" : "bg-cocoa text-cream"}`}>
                           {keptPct}% kept
-                        </Badge>
+                        </span>
                       </TableCell>
-                      <TableCell className="text-right font-bold text-green-600 tabular-nums">৳{t.total}</TableCell>
+                      <TableCell className="text-right font-display font-bold text-cocoa tabular-nums">৳{t.total}</TableCell>
                     </TableRow>
                   );
                 })}
-                {chefTotals.size === 0 && <TableRow><TableCell colSpan={5} className="text-center py-4 text-muted-foreground">No paid orders this week</TableCell></TableRow>}
+                {chefTotals.size === 0 && <TableRow><TableCell colSpan={5} className="text-center py-6 text-muted-foreground">No paid orders this week</TableCell></TableRow>}
               </TableBody>
             </Table>
           </Card>
 
-          <Card className="p-6 text-center">
-            <h3 className="font-display font-bold mb-2">Rider earnings</h3>
-            <p className="text-sm text-muted-foreground">Coming soon for users.</p>
+          <Card className="p-6 text-center rounded-2xl border-dashed border-border bg-cream/30 shadow-none">
+            <h3 className="font-display text-[14px] font-bold text-cocoa mb-1">Rider earnings</h3>
+            <p className="text-xs text-muted-foreground">Coming soon.</p>
           </Card>
         </TabsContent>
 
         {/* Per-order earning editor */}
-        <TabsContent value="orders" className="mt-3">
-          <Card className="overflow-x-auto">
+        <TabsContent value="orders" className="mt-5">
+          <Card className="overflow-x-auto rounded-2xl border-border shadow-none">
+
             <Table>
               <TableHeader>
                 <TableRow>
