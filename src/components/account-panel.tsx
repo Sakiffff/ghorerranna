@@ -273,38 +273,44 @@ export function AccountPanel({
 
   return (
     <div className="pt-6 pb-24">
+      {/* Editorial header — flat, no gradient avatar */}
       <div className="px-5">
         <div className="flex items-center gap-3">
-          <div className="w-14 h-14 rounded-full bg-gradient-to-br from-mango via-primary to-turmeric text-cocoa font-display font-black text-2xl grid place-items-center shadow-md">
+          <div className="w-12 h-12 rounded-full bg-cocoa text-cream font-display font-bold text-lg grid place-items-center">
             {initial}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="font-display font-bold text-cocoa text-lg truncate">{shownName}</div>
-            <div className="text-xs text-muted-foreground truncate">{user?.email}</div>
-            {isChef && (
-              <span className="mt-1 mr-1 inline-flex items-center gap-1 text-[10px] font-bold bg-leaf/15 text-leaf border border-leaf/30 rounded-full px-2 py-0.5">
-                <ChefHat className="w-3 h-3" /> Home Chef
-              </span>
-            )}
-            {/* Rider badge removed */}
+            <div className="font-display font-bold text-cocoa text-[17px] leading-tight truncate">{shownName}</div>
+            <div className="text-[12px] text-muted-foreground truncate">{user?.email}</div>
           </div>
+          {isChef && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-leaf border border-leaf/40 rounded-full px-2 py-0.5">
+              <ChefHat className="w-3 h-3" /> Chef
+            </span>
+          )}
         </div>
       </div>
 
-      <div className="px-5 pt-4">
-        <div className="grid grid-cols-2 bg-cream rounded-full p-1 border border-border">
-          <button
-            onClick={() => setTab("account")}
-            className={`text-xs font-bold py-2 rounded-full transition ${tab === "account" ? "bg-card text-cocoa shadow-sm" : "text-muted-foreground"}`}
-          >
-            Account
-          </button>
-          <button
-            onClick={() => setTab("contact")}
-            className={`relative text-xs font-bold py-2 rounded-full transition ${tab === "contact" ? "bg-card text-cocoa shadow-sm" : "text-muted-foreground"}`}
-          >
-            Contact us
-          </button>
+      {/* Underline-style segmented control */}
+      <div className="px-5 pt-5">
+        <div className="flex gap-6 border-b border-border">
+          {(["account", "contact"] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`relative pb-2.5 text-[13px] font-semibold tracking-tight transition-colors ${
+                tab === t ? "text-cocoa" : "text-muted-foreground hover:text-cocoa"
+              }`}
+            >
+              {t === "account" ? "Account" : "Contact us"}
+              {t === "contact" && unreadReplies > 0 && (
+                <span className="ml-1.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-leaf text-cream text-[9px] font-black align-middle">
+                  {unreadReplies > 9 ? "9+" : unreadReplies}
+                </span>
+              )}
+              {tab === t && <span className="absolute -bottom-px left-0 right-0 h-[2px] bg-cocoa" />}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -317,7 +323,13 @@ export function AccountPanel({
             ) : (
               onBecomeChef && <Row icon={<ChefHat className="w-4 h-4" />} label="I cook at home&nbsp;" sub="List your kitchen on GhorerRanna" highlight onClick={onBecomeChef} />
             )}
-            <Row icon={<MessageCircle className="w-4 h-4" />} label="Contact us" sub="Send the team a message" onClick={() => setTab("contact")} />
+            <Row
+              icon={<MessageCircle className="w-4 h-4" />}
+              label="Contact us"
+              sub={unreadReplies > 0 ? `${unreadReplies} new repl${unreadReplies === 1 ? "y" : "ies"} from the team` : "Send the team a message"}
+              onClick={() => setTab("contact")}
+              badge={unreadReplies}
+            />
             <div className="pt-1 px-2"><EnablePushButton /></div>
             <button
               onClick={async () => { await signOut(); toast("Signed out"); }}
@@ -327,82 +339,109 @@ export function AccountPanel({
             </button>
           </div>
         ) : (
-          <div className="space-y-3 px-2">
-            <div className="text-xs text-muted-foreground">
-              Have a question, complaint, or suggestion? Send us a message and our team will reply.
-            </div>
-            <div>
-              <Label className="text-xs font-semibold text-cocoa block mb-1">Subject</Label>
-              <Input
-                value={contactSubject}
-                onChange={(e) => setContactSubject(e.target.value.slice(0, 120))}
-                placeholder="What's this about?"
-                maxLength={120}
-              />
-            </div>
-            <div>
-              <Label className="text-xs font-semibold text-cocoa block mb-1">
-                Phone number <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                type="tel"
-                value={contactPhone}
-                onChange={(e) => setContactPhone(e.target.value.slice(0, 20))}
-                placeholder="01XXXXXXXXX"
-                required
-                maxLength={20}
-              />
-              <div className="text-[10px] text-muted-foreground mt-1">
-                Required so our team can call you back.
+          <div className="px-2 pt-2">
+            {/* Compose card — flat, sharp corners on outer, subtle borders */}
+            <section className="border border-border bg-card">
+              <header className="px-4 py-3 border-b border-border flex items-baseline justify-between">
+                <h2 className="font-display text-[15px] font-bold text-cocoa tracking-tight">Send a message</h2>
+                <span className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Support</span>
+              </header>
+              <div className="p-4 space-y-3.5">
+                <div>
+                  <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">Subject</Label>
+                  <Input
+                    value={contactSubject}
+                    onChange={(e) => setContactSubject(e.target.value.slice(0, 120))}
+                    placeholder="What's this about?"
+                    maxLength={120}
+                    className="rounded-none border-0 border-b border-border focus-visible:ring-0 focus-visible:border-cocoa px-0 h-9"
+                  />
+                </div>
+                <div>
+                  <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">
+                    Phone <span className="text-destructive normal-case">*</span>
+                  </Label>
+                  <Input
+                    type="tel"
+                    value={contactPhone}
+                    onChange={(e) => setContactPhone(e.target.value.slice(0, 20))}
+                    placeholder="01XXXXXXXXX"
+                    required
+                    maxLength={20}
+                    className="rounded-none border-0 border-b border-border focus-visible:ring-0 focus-visible:border-cocoa px-0 h-9"
+                  />
+                  <div className="text-[10px] text-muted-foreground mt-1">Required — so our team can reach you.</div>
+                </div>
+                <div>
+                  <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">Message</Label>
+                  <Textarea
+                    value={contactMessage}
+                    onChange={(e) => setContactMessage(e.target.value.slice(0, 2000))}
+                    placeholder="Type your message here…"
+                    rows={5}
+                    maxLength={2000}
+                    className="rounded-none border border-border focus-visible:ring-0 focus-visible:border-cocoa resize-none"
+                  />
+                  <div className="text-[10px] text-muted-foreground mt-1 text-right tabular-nums">{contactMessage.length}/2000</div>
+                </div>
+                <Button
+                  onClick={sendContact}
+                  disabled={contactSending || !user?.id}
+                  className="w-full rounded-none bg-cocoa hover:bg-leaf text-cream h-10 font-semibold tracking-tight"
+                >
+                  {contactSending ? "Sending…" : "Send message"}
+                </Button>
               </div>
-            </div>
-            <div>
-              <Label className="text-xs font-semibold text-cocoa block mb-1">Message</Label>
-              <Textarea
-                value={contactMessage}
-                onChange={(e) => setContactMessage(e.target.value.slice(0, 2000))}
-                placeholder="Type your message here…"
-                rows={6}
-                maxLength={2000}
-              />
-              <div className="text-[10px] text-muted-foreground mt-1 text-right">{contactMessage.length}/2000</div>
-            </div>
-            <Button onClick={sendContact} disabled={contactSending || !user?.id} className="w-full bg-cocoa hover:bg-leaf text-cream">
-              <Send className="w-4 h-4 mr-2" /> {contactSending ? "Sending…" : "Send message"}
-            </Button>
+            </section>
 
-            {/* Previous queries & replies */}
-            <div className="pt-4">
-              <div className="text-xs font-bold text-cocoa mb-2">Previous queries & replies</div>
+            {/* Conversation log */}
+            <section className="mt-6">
+              <div className="flex items-baseline justify-between mb-3 px-1">
+                <h2 className="font-display text-[13px] font-bold uppercase tracking-[0.14em] text-cocoa">
+                  Previous queries &amp; replies
+                </h2>
+                {myQueries.length > 0 && (
+                  <span className="text-[10px] text-muted-foreground tabular-nums">{myQueries.length} total</span>
+                )}
+              </div>
               {queriesLoading ? (
-                <div className="text-xs text-muted-foreground">Loading…</div>
+                <div className="text-xs text-muted-foreground px-1">Loading…</div>
               ) : myQueries.length === 0 ? (
-                <div className="text-xs text-muted-foreground">No previous messages yet.</div>
+                <div className="text-xs text-muted-foreground px-1">No previous messages yet.</div>
               ) : (
-                <ul className="space-y-2">
-                  {myQueries.map((q) => (
-                    <li key={q.id} className="rounded-xl border border-border bg-card p-3">
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <div className="text-xs font-semibold text-cocoa truncate">{q.subject.replace(/^Contact:\s*/, "")}</div>
-                        <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{q.status.replace("_", " ")}</span>
-                      </div>
-                      <div className="text-[11px] text-muted-foreground mb-1.5">{new Date(q.created_at).toLocaleString()}</div>
-                      <div className="text-xs text-cocoa/90 whitespace-pre-wrap">{q.description}</div>
-                      {q.admin_reply ? (
-                        <div className="mt-2 rounded-lg bg-leaf/10 border border-leaf/30 p-2">
-                          <div className="text-[10px] font-bold text-leaf uppercase tracking-wide mb-0.5">
-                            Reply from team {q.admin_replied_at ? `• ${new Date(q.admin_replied_at).toLocaleString()}` : ""}
-                          </div>
-                          <div className="text-xs text-cocoa whitespace-pre-wrap">{q.admin_reply}</div>
+                <ol className="relative border-l border-border ml-2 pl-4 space-y-5">
+                  {myQueries.map((q) => {
+                    const isUnread = q.admin_replied_at && new Date(q.admin_replied_at).getTime() > lastSeen;
+                    return (
+                      <li key={q.id} className="relative">
+                        <span className={`absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full ring-2 ring-background ${isUnread ? "bg-leaf" : "bg-border"}`} />
+                        <div className="flex items-baseline justify-between gap-2">
+                          <h3 className="text-[13px] font-semibold text-cocoa truncate">
+                            {q.subject.replace(/^Contact:\s*/, "")}
+                          </h3>
+                          <time className="text-[10px] text-muted-foreground shrink-0 tabular-nums">
+                            {new Date(q.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                          </time>
                         </div>
-                      ) : (
-                        <div className="mt-2 text-[11px] text-muted-foreground italic">Awaiting reply…</div>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+                        <p className="text-[12px] text-cocoa/80 whitespace-pre-wrap mt-1 leading-relaxed">{q.description}</p>
+                        {q.admin_reply ? (
+                          <div className="mt-2 border-l-2 border-leaf pl-3 py-1">
+                            <div className="text-[10px] font-bold uppercase tracking-wider text-leaf">
+                              Team reply{q.admin_replied_at ? ` · ${new Date(q.admin_replied_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : ""}
+                            </div>
+                            <p className="text-[12px] text-cocoa whitespace-pre-wrap mt-0.5 leading-relaxed">{q.admin_reply}</p>
+                          </div>
+                        ) : (
+                          <div className="mt-1.5 text-[11px] text-muted-foreground italic">
+                            {q.status === "resolved" ? "Marked resolved" : "Awaiting reply"}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
               )}
-            </div>
+            </section>
           </div>
         )}
       </div>
