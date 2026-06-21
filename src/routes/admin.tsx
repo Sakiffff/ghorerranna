@@ -898,7 +898,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
     { chefName: string; bkash: string; gross: number; fee: number; net: number; pct: number; count: number }
   >();
   for (const g of unpaid) {
-    const pct = chefCommissionPct(g.chef ?? chefById.get(g.chef_id) ?? null);
+    const pct = chefCommissionPct(g.chef ?? chefById.get(g.chef_id) ?? null, defaultPct);
     const { fee, net } = splitForChef(g.subtotal, pct);
     const cur = owedByChef.get(g.chef_id) ?? {
       chefName: g.chef?.name ?? "—",
@@ -934,7 +934,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
   for (const c of chefs) {
     earningsByChef.set(c.id, {
       chefName: c.name,
-      pct: chefCommissionPct(c),
+      pct: chefCommissionPct(c, defaultPct),
       gross: 0,
       commissionKept: 0,
       netToChef: 0,
@@ -945,7 +945,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
   }
   for (const g of delivered) {
     const chefMeta = g.chef ?? chefById.get(g.chef_id) ?? null;
-    const pct = chefCommissionPct(chefMeta);
+    const pct = chefCommissionPct(chefMeta, defaultPct);
     const { fee, net } = splitForChef(g.subtotal, pct);
     const row = earningsByChef.get(g.chef_id) ?? {
       chefName: g.chef?.name ?? "—",
@@ -967,7 +967,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
   }
 
   const markPaid = async (g: DeliveredGroup) => {
-    const pct = chefCommissionPct(g.chef ?? chefById.get(g.chef_id) ?? null);
+    const pct = chefCommissionPct(g.chef ?? chefById.get(g.chef_id) ?? null, defaultPct);
     const { fee, net } = splitForChef(g.subtotal, pct);
     setBusy(g.id);
     const { error } = await supabase.from("chef_payouts").insert({
@@ -998,7 +998,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
     if (!confirm(`Mark all ${groups.length} delivered orders for this chef as paid?`)) return;
     setBusy(`chef-${chefId}`);
     const rows = groups.map((g) => {
-      const pct = chefCommissionPct(g.chef ?? chefById.get(g.chef_id) ?? null);
+      const pct = chefCommissionPct(g.chef ?? chefById.get(g.chef_id) ?? null, defaultPct);
       const { fee, net } = splitForChef(g.subtotal, pct);
       return {
         chef_id: g.chef_id,
@@ -1171,7 +1171,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
               </TableRow>
             )}
             {unpaid.map((g) => {
-              const pct = chefCommissionPct(g.chef ?? chefById.get(g.chef_id) ?? null);
+              const pct = chefCommissionPct(g.chef ?? chefById.get(g.chef_id) ?? null, defaultPct);
               const { fee, net } = splitForChef(g.subtotal, pct);
               return (
                 <TableRow key={g.id}>
