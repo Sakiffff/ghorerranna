@@ -14,14 +14,38 @@ describe("Account panel: Contact us replaces Notifications", () => {
     expect(panel).not.toMatch(/BadgeCheck/);
   });
 
-  it("account-panel exposes a Contact us tab that inserts into disputes", () => {
+  it("account-panel exposes a Contact us tab that inserts into disputes with required phone", () => {
     expect(panel).toMatch(/Contact us/);
     expect(panel).toMatch(/from\("disputes"\)\s*\.insert/);
     expect(panel).toMatch(/order_id:\s*null/);
+    expect(panel).toMatch(/contact_phone/);
+    expect(panel).toMatch(/Phone number is required/);
+  });
+
+  it("account-panel shows previous queries & replies", () => {
+    expect(panel).toMatch(/Previous queries & replies/);
+    expect(panel).toMatch(/admin_reply/);
+    expect(panel).toMatch(/Reply from team/);
   });
 
   it("account-sheet still has Contact us (not Notifications)", () => {
     expect(sheet).toMatch(/Contact us/);
     expect(sheet).not.toMatch(/Notifications/);
+  });
+});
+
+describe("Admin disputes: reply + view profile", () => {
+  const admin = read("src/routes/admin.tsx");
+
+  it("admin can send a reply that updates admin_reply and admin_replied_at", () => {
+    expect(admin).toMatch(/admin_reply:/);
+    expect(admin).toMatch(/admin_replied_at:/);
+    expect(admin).toMatch(/Send reply/);
+  });
+
+  it("admin can view the user's profile from a dispute", () => {
+    expect(admin).toMatch(/View profile/);
+    expect(admin).toMatch(/adminGetUserInfo/);
+    expect(admin).toMatch(/UserProfileDialog/);
   });
 });

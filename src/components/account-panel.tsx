@@ -60,7 +60,18 @@ export function AccountPanel({
   const [tab, setTab] = useState<"account" | "contact">("account");
   const [contactSubject, setContactSubject] = useState("");
   const [contactMessage, setContactMessage] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
   const [contactSending, setContactSending] = useState(false);
+  const [myQueries, setMyQueries] = useState<Array<{
+    id: string;
+    subject: string;
+    description: string;
+    status: string;
+    created_at: string;
+    admin_reply: string | null;
+    admin_replied_at: string | null;
+  }>>([]);
+  const [queriesLoading, setQueriesLoading] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editName, setEditName] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -92,10 +103,30 @@ export function AccountPanel({
 
   useEffect(() => {
     if (!user?.id) return;
-    supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle().then(({ data }) => {
+    supabase.from("profiles").select("display_name, phone").eq("id", user.id).maybeSingle().then(({ data }) => {
       setDisplayName(data?.display_name ?? null);
+      if (data?.phone) setContactPhone((p) => p || data.phone!);
     });
   }, [user?.id]);
+
+  const loadMyQueries = async () => {
+    if (!user?.id) return;
+    setQueriesLoading(true);
+    const { data } = await supabase
+      .from("disputes")
+      .select("id, subject, description, status, created_at, admin_reply, admin_replied_at")
+      .eq("customer_id", user.id)
+      .is("order_id", null)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    setMyQueries((data ?? []) as any);
+    setQueriesLoading(false);
+  };
+
+  useEffect(() => {
+    if (tab === "contact") loadMyQueries();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, user?.id]);
 
   // Keep role+name cache fresh so next mount renders instantly with no flicker.
   useEffect(() => {
@@ -131,7 +162,10 @@ export function AccountPanel({
     if (!user?.id) return;
     const s = contactSubject.trim();
     const m = contactMessage.trim();
+    const ph = contactPhone.trim();
     if (!s || !m) return toast.error("Please add a subject and message");
+    if (!ph) return toast.error("Phone number is required so we can reach you");
+    if (!/^[+0-9\s-]{7,20}$/.test(ph)) return toast.error("Please enter a valid phone number");
     if (s.length > 120 || m.length > 2000) return toast.error("Message too long");
     setContactSending(true);
     const { error } = await supabase.from("disputes").insert({
@@ -140,13 +174,18 @@ export function AccountPanel({
       description: m,
       status: "open",
       order_id: null,
+      contact_phone: ph,
     });
+    if (!error) {
+      // Remember phone on profile so future contacts auto-fill
+      await supabase.from("profiles").update({ phone: ph }).eq("id", user.id);
+    }
     setContactSending(false);
     if (error) return toast.error(error.message);
     toast.success("Message sent — we'll get back to you soon");
     setContactSubject("");
     setContactMessage("");
-    setTab("account");
+    loadMyQueries();
   };
 
   const openEdit = async () => {
@@ -286,6 +325,22 @@ export function AccountPanel({
               />
             </div>
             <div>
+              <Label className="text-xs font-semibold text-cocoa block mb-1">
+                Phone number <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                type="tel"
+                value={contactPhone}
+                onChange={(e) => setContactPhone(e.target.value.slice(0, 20))}
+                placeholder="01XXXXXXXXX"
+                required
+                maxLength={20}
+              />
+              <div className="text-[10px] text-muted-foreground mt-1">
+                Required so our team can call you back.
+              </div>
+            </div>
+            <div>
               <Label className="text-xs font-semibold text-cocoa block mb-1">Message</Label>
               <Textarea
                 value={contactMessage}
@@ -299,6 +354,39 @@ export function AccountPanel({
             <Button onClick={sendContact} disabled={contactSending || !user?.id} className="w-full bg-cocoa hover:bg-leaf text-cream">
               <Send className="w-4 h-4 mr-2" /> {contactSending ? "Sending…" : "Send message"}
             </Button>
+
+            {/* Previous queries & replies */}
+            <div className="pt-4">
+              <div className="text-xs font-bold text-cocoa mb-2">Previous queries & replies</div>
+              {queriesLoading ? (
+                <div className="text-xs text-muted-foreground">Loading…</div>
+              ) : myQueries.length === 0 ? (
+                <div className="text-xs text-muted-foreground">No previous messages yet.</div>
+              ) : (
+                <ul className="space-y-2">
+                  {myQueries.map((q) => (
+                    <li key={q.id} className="rounded-xl border border-border bg-card p-3">
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <div className="text-xs font-semibold text-cocoa truncate">{q.subject.replace(/^Contact:\s*/, "")}</div>
+                        <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{q.status.replace("_", " ")}</span>
+                      </div>
+                      <div className="text-[11px] text-muted-foreground mb-1.5">{new Date(q.created_at).toLocaleString()}</div>
+                      <div className="text-xs text-cocoa/90 whitespace-pre-wrap">{q.description}</div>
+                      {q.admin_reply ? (
+                        <div className="mt-2 rounded-lg bg-leaf/10 border border-leaf/30 p-2">
+                          <div className="text-[10px] font-bold text-leaf uppercase tracking-wide mb-0.5">
+                            Reply from team {q.admin_replied_at ? `• ${new Date(q.admin_replied_at).toLocaleString()}` : ""}
+                          </div>
+                          <div className="text-xs text-cocoa whitespace-pre-wrap">{q.admin_reply}</div>
+                        </div>
+                      ) : (
+                        <div className="mt-2 text-[11px] text-muted-foreground italic">Awaiting reply…</div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         )}
       </div>

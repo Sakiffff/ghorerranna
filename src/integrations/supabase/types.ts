@@ -481,6 +481,9 @@ export type Database = {
       disputes: {
         Row: {
           admin_notes: string | null
+          admin_replied_at: string | null
+          admin_reply: string | null
+          contact_phone: string | null
           created_at: string
           customer_id: string
           description: string
@@ -492,6 +495,9 @@ export type Database = {
         }
         Insert: {
           admin_notes?: string | null
+          admin_replied_at?: string | null
+          admin_reply?: string | null
+          contact_phone?: string | null
           created_at?: string
           customer_id: string
           description: string
@@ -503,6 +509,9 @@ export type Database = {
         }
         Update: {
           admin_notes?: string | null
+          admin_replied_at?: string | null
+          admin_reply?: string | null
+          contact_phone?: string | null
           created_at?: string
           customer_id?: string
           description?: string

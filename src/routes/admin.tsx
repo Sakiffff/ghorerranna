@@ -22,6 +22,8 @@ import { toast } from "sonner";
 import { ShieldCheck, Loader2, ArrowLeft, Send, Trash2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { adminDeleteUser } from "@/lib/admin.functions";
+import { adminGetUserInfo } from "@/lib/admin-user-info.functions";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { adminDeleteOrderGroupFn } from "@/lib/admin-delete-delivery.functions";
 import { sendPushToUsers } from "@/lib/push.functions";
 import { notifyChefPayoutPaid } from "@/lib/notify.functions";
@@ -68,6 +70,9 @@ type DisputeRow = {
   description: string;
   status: string;
   admin_notes: string | null;
+  admin_reply: string | null;
+  admin_replied_at: string | null;
+  contact_phone: string | null;
   created_at: string;
 };
 
@@ -609,6 +614,8 @@ function DisputesTab() {
   const [disputes, setDisputes] = useState<DisputeRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Record<string, string>>({});
+  const [replies, setReplies] = useState<Record<string, string>>({});
+  const [profileUserId, setProfileUserId] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -632,6 +639,16 @@ function DisputesTab() {
       toast.success("Dispute updated");
       load();
     }
+  };
+
+  const sendReply = async (id: string, current: string | null) => {
+    const text = (replies[id] ?? current ?? "").trim();
+    if (!text) return toast.error("Reply can't be empty");
+    await updateDispute(id, {
+      admin_reply: text,
+      admin_replied_at: new Date().toISOString(),
+      status: "in_review",
+    });
   };
 
   if (loading) return <Loading />;
@@ -666,9 +683,26 @@ function DisputesTab() {
               <p className="text-xs text-muted-foreground font-mono">
                 {d.order_id ? `Order ${d.order_id.slice(0, 8)}…` : "Contact message"} • {new Date(d.created_at).toLocaleString()}
               </p>
-
+              <div className="mt-1 flex items-center gap-2 flex-wrap text-xs">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-6 px-2 text-[11px]"
+                  onClick={() => setProfileUserId(d.customer_id)}
+                >
+                  View profile
+                </Button>
+                {d.contact_phone && (
+                  <a
+                    href={`tel:${d.contact_phone}`}
+                    className="text-[11px] font-medium text-leaf underline"
+                  >
+                    📞 {d.contact_phone}
+                  </a>
+                )}
+              </div>
             </div>
-            <div className="flex gap-1">
+            <div className="flex gap-1 flex-wrap justify-end">
               {["open", "in_review", "resolved", "rejected"].map((s) => (
                 <Button
                   key={s}
@@ -681,12 +715,28 @@ function DisputesTab() {
               ))}
             </div>
           </div>
-          <p className="text-sm mb-3">{d.description}</p>
+          <p className="text-sm mb-3 whitespace-pre-wrap">{d.description}</p>
+
+          <div className="space-y-2 mb-3">
+            <label className="text-xs font-medium text-muted-foreground">
+              Reply to user {d.admin_replied_at ? `(last sent ${new Date(d.admin_replied_at).toLocaleString()})` : ""}
+            </label>
+            <Textarea
+              defaultValue={d.admin_reply ?? ""}
+              placeholder="Type a reply the user will see in their Contact us tab…"
+              onChange={(e) => setReplies((p) => ({ ...p, [d.id]: e.target.value }))}
+              rows={3}
+            />
+            <Button size="sm" onClick={() => sendReply(d.id, d.admin_reply)}>
+              <Send className="w-3.5 h-3.5 mr-1" /> Send reply
+            </Button>
+          </div>
+
           <div className="space-y-2">
-            <label className="text-xs font-medium text-muted-foreground">Admin notes</label>
+            <label className="text-xs font-medium text-muted-foreground">Internal notes</label>
             <Textarea
               defaultValue={d.admin_notes ?? ""}
-              placeholder="Internal notes about resolution…"
+              placeholder="Private notes (not shown to user)…"
               onChange={(e) => setEditing((p) => ({ ...p, [d.id]: e.target.value }))}
               rows={2}
             />
@@ -700,6 +750,56 @@ function DisputesTab() {
           </div>
         </Card>
       ))}
+      <UserProfileDialog userId={profileUserId} onClose={() => setProfileUserId(null)} />
+    </div>
+  );
+}
+
+function UserProfileDialog({ userId, onClose }: { userId: string | null; onClose: () => void }) {
+  const [info, setInfo] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+  const getInfo = useServerFn(adminGetUserInfo);
+
+  useEffect(() => {
+    if (!userId) { setInfo(null); return; }
+    setLoading(true);
+    getInfo({ data: { userId } })
+      .then((r: any) => setInfo(r))
+      .catch((e: any) => toast.error(e?.message || "Could not load user"))
+      .finally(() => setLoading(false));
+  }, [userId, getInfo]);
+
+  return (
+    <Dialog open={!!userId} onOpenChange={(o: boolean) => { if (!o) onClose(); }}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>User profile</DialogTitle>
+        </DialogHeader>
+        {loading || !info ? (
+          <div className="py-6 grid place-items-center"><Loader2 className="w-5 h-5 animate-spin" /></div>
+        ) : (
+          <div className="space-y-2 text-sm">
+            <Row k="Name" v={info.profile?.display_name ?? "—"} />
+            <Row k="Email" v={info.email ?? "—"} />
+            <Row k="Phone (contact)" v={info.profile?.phone ?? info.phone_auth ?? "—"} />
+            <Row k="Roles" v={(info.roles ?? []).join(", ") || "customer"} />
+            <Row k="Joined" v={info.auth_created_at ? new Date(info.auth_created_at).toLocaleString() : "—"} />
+            <Row k="Last sign-in" v={info.last_sign_in_at ? new Date(info.last_sign_in_at).toLocaleString() : "—"} />
+            <Row k="Orders placed" v={String(info.order_count ?? 0)} />
+            <Row k="Referral code" v={info.profile?.referral_code ?? "—"} />
+            <Row k="User ID" v={userId!} />
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Row({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="flex items-start justify-between gap-3 border-b border-border/60 pb-1.5">
+      <span className="text-xs text-muted-foreground">{k}</span>
+      <span className="text-xs font-medium text-cocoa text-right break-all">{v}</span>
     </div>
   );
 }
