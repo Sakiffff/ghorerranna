@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
 import { useChefOrders, useMyRider, useRiderJobs } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
-import { Bell, ChefHat, LogOut, Pencil, ChevronRight, BadgeCheck, Bike } from "lucide-react";
+import { ChefHat, LogOut, Pencil, ChevronRight, MessageCircle, Send } from "lucide-react";
 import { EnablePushButton } from "@/components/enable-push-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
@@ -11,17 +11,10 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogD
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { getMyMealPrefs, saveMyMealPrefs } from "@/lib/meal-prefs.functions";
 import { Switch } from "@/components/ui/switch";
 
-type Notif = {
-  id: string;
-  title: string;
-  body: string | null;
-  link: string | null;
-  read: boolean;
-  created_at: string;
-};
 
 type AccountCache = { isChef: boolean; isRider: boolean; displayName: string | null };
 
@@ -64,8 +57,10 @@ export function AccountPanel({
   );
   const riderAvailableCount = availableJobs.length;
   const [displayName, setDisplayName] = useState<string | null>(activeCached?.displayName ?? null);
-  const [notifs, setNotifs] = useState<Notif[]>([]);
-  const [tab, setTab] = useState<"account" | "notifications">("account");
+  const [tab, setTab] = useState<"account" | "contact">("account");
+  const [contactSubject, setContactSubject] = useState("");
+  const [contactMessage, setContactMessage] = useState("");
+  const [contactSending, setContactSending] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editName, setEditName] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -100,13 +95,6 @@ export function AccountPanel({
     supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle().then(({ data }) => {
       setDisplayName(data?.display_name ?? null);
     });
-    supabase
-      .from("notifications")
-      .select("id, title, body, link, read, created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(30)
-      .then(({ data }) => setNotifs((data ?? []) as Notif[]));
   }, [user?.id]);
 
   // Keep role+name cache fresh so next mount renders instantly with no flicker.
@@ -136,14 +124,29 @@ export function AccountPanel({
     );
   }
 
-  const unread = notifs.filter((n) => !n.read).length;
   const initial = (displayName || user?.email || "?").trim().charAt(0).toUpperCase();
   const shownName = displayName || user?.email?.split("@")[0] || "Your profile";
 
-  const markAllRead = async () => {
-    if (!user?.id || unread === 0) return;
-    await supabase.from("notifications").update({ read: true }).eq("user_id", user.id).eq("read", false);
-    setNotifs((p) => p.map((n) => ({ ...n, read: true })));
+  const sendContact = async () => {
+    if (!user?.id) return;
+    const s = contactSubject.trim();
+    const m = contactMessage.trim();
+    if (!s || !m) return toast.error("Please add a subject and message");
+    if (s.length > 120 || m.length > 2000) return toast.error("Message too long");
+    setContactSending(true);
+    const { error } = await supabase.from("disputes").insert({
+      customer_id: user.id,
+      subject: `Contact: ${s}`,
+      description: m,
+      status: "open",
+      order_id: null,
+    });
+    setContactSending(false);
+    if (error) return toast.error(error.message);
+    toast.success("Message sent — we'll get back to you soon");
+    setContactSubject("");
+    setContactMessage("");
+    setTab("account");
   };
 
   const openEdit = async () => {
@@ -242,15 +245,10 @@ export function AccountPanel({
             Account
           </button>
           <button
-            onClick={() => { setTab("notifications"); markAllRead(); }}
-            className={`relative text-xs font-bold py-2 rounded-full transition ${tab === "notifications" ? "bg-card text-cocoa shadow-sm" : "text-muted-foreground"}`}
+            onClick={() => setTab("contact")}
+            className={`relative text-xs font-bold py-2 rounded-full transition ${tab === "contact" ? "bg-card text-cocoa shadow-sm" : "text-muted-foreground"}`}
           >
-            Notifications
-            {unread > 0 && (
-              <span className="ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-leaf text-cream text-[10px] font-black">
-                {unread}
-              </span>
-            )}
+            Contact us
           </button>
         </div>
       </div>
@@ -264,8 +262,7 @@ export function AccountPanel({
             ) : (
               onBecomeChef && <Row icon={<ChefHat className="w-4 h-4" />} label="I cook at home&nbsp;" sub="List your kitchen on GhorerRanna" highlight onClick={onBecomeChef} />
             )}
-            {/* Rider dashboard removed — Ghorer Ranna now uses Pathao for delivery */}
-            <Row icon={<BadgeCheck className="w-4 h-4" />} label="Notifications" sub={unread > 0 ? `${unread} unread` : "All caught up"} onClick={() => { setTab("notifications"); markAllRead(); }} />
+            <Row icon={<MessageCircle className="w-4 h-4" />} label="Contact us" sub="Send the team a message" onClick={() => setTab("contact")} />
             <div className="pt-1 px-2"><EnablePushButton /></div>
             <button
               onClick={async () => { await signOut(); toast("Signed out"); }}
@@ -275,40 +272,37 @@ export function AccountPanel({
             </button>
           </div>
         ) : (
-          <div className="space-y-2 px-2">
-            {notifs.length === 0 ? (
-              <div className="px-3 py-12 text-center text-sm text-muted-foreground">No notifications yet</div>
-            ) : notifs.map((n) => {
-              const target = (n.link && n.link.startsWith("/") ? n.link : "/") as string;
-              const handleOpen = async () => {
-                if (!n.read && user?.id) {
-                  await supabase.from("notifications").update({ read: true }).eq("id", n.id);
-                  setNotifs((p) => p.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
-                }
-                navigate({ to: target as "/" });
-              };
-              return (
-                <button
-                  key={n.id}
-                  type="button"
-                  onClick={handleOpen}
-                  className={`w-full text-left px-3 py-2.5 rounded-xl border transition active:scale-[0.99] hover:shadow-sm ${n.read ? "border-border bg-card hover:bg-cream/60" : "border-mango/40 bg-mango/10 hover:bg-mango/15"}`}
-                >
-                  <div className="flex items-start gap-2">
-                    {!n.read && <span className="mt-1.5 w-2 h-2 rounded-full bg-leaf shrink-0" aria-hidden />}
-                    <div className="flex-1 min-w-0">
-                      <div className="font-semibold text-sm text-cocoa">{n.title}</div>
-                      {n.body && <div className="text-xs text-muted-foreground mt-0.5">{n.body}</div>}
-                      <div className="text-[10px] text-muted-foreground mt-1">{new Date(n.created_at).toLocaleString()}</div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground opacity-60 mt-0.5 shrink-0" />
-                  </div>
-                </button>
-              );
-            })}
+          <div className="space-y-3 px-2">
+            <div className="text-xs text-muted-foreground">
+              Have a question, complaint, or suggestion? Send us a message and our team will reply.
+            </div>
+            <div>
+              <Label className="text-xs font-semibold text-cocoa block mb-1">Subject</Label>
+              <Input
+                value={contactSubject}
+                onChange={(e) => setContactSubject(e.target.value.slice(0, 120))}
+                placeholder="What's this about?"
+                maxLength={120}
+              />
+            </div>
+            <div>
+              <Label className="text-xs font-semibold text-cocoa block mb-1">Message</Label>
+              <Textarea
+                value={contactMessage}
+                onChange={(e) => setContactMessage(e.target.value.slice(0, 2000))}
+                placeholder="Type your message here…"
+                rows={6}
+                maxLength={2000}
+              />
+              <div className="text-[10px] text-muted-foreground mt-1 text-right">{contactMessage.length}/2000</div>
+            </div>
+            <Button onClick={sendContact} disabled={contactSending || !user?.id} className="w-full bg-cocoa hover:bg-leaf text-cream">
+              <Send className="w-4 h-4 mr-2" /> {contactSending ? "Sending…" : "Send message"}
+            </Button>
           </div>
         )}
       </div>
+
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
