@@ -813,8 +813,19 @@ function Loading() {
 }
 
 /* ---------------- Payouts ---------------- */
-// We do not take a commission from chefs. Chefs receive 100% of their subtotal.
-const PLATFORM_FEE_PCT = 0;
+// Commission: founding chefs always pay 0%. Everyone else uses admin_finance_config.commission_pct (default 15).
+export function chefCommissionPct(
+  chef: { founding_unlocked?: boolean | null } | null | undefined,
+  defaultPct: number,
+): number {
+  if (chef?.founding_unlocked) return 0;
+  return defaultPct;
+}
+
+export function splitForChef(subtotal: number, pct: number): { fee: number; net: number } {
+  const fee = Math.round((subtotal * pct) / 100);
+  return { fee, net: subtotal - fee };
+}
 
 type DeliveredGroup = {
   id: string;
@@ -823,7 +834,7 @@ type DeliveredGroup = {
   delivered_at: string | null;
   updated_at: string;
   order_id: string;
-  chef: { name: string; bkash_number: string; user_id: string } | null;
+  chef: { name: string; bkash_number: string; user_id: string; founding_unlocked: boolean | null } | null;
   order: { id: string; customer_name: string; phone: string | null } | null;
 };
 
@@ -839,29 +850,37 @@ type PayoutRow = {
   notes: string | null;
 };
 
+type ChefLite = { id: string; name: string; founding_unlocked: boolean | null };
+
 function PayoutsTab({ adminId }: { adminId: string }) {
   const [delivered, setDelivered] = useState<DeliveredGroup[]>([]);
   const [payouts, setPayouts] = useState<PayoutRow[]>([]);
+  const [chefs, setChefs] = useState<ChefLite[]>([]);
+  const [defaultPct, setDefaultPct] = useState<number>(15);
   const [loading, setLoading] = useState(true);
   const [trxInput, setTrxInput] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
-    const [g, p] = await Promise.all([
+    const [g, p, c, cfg] = await Promise.all([
       supabase
         .from("order_groups")
         .select(
-          "id, chef_id, subtotal, delivered_at, updated_at, order_id, chef:chefs(name, bkash_number, user_id), order:orders(id, customer_name, phone)",
+          "id, chef_id, subtotal, delivered_at, updated_at, order_id, chef:chefs(name, bkash_number, user_id, founding_unlocked), order:orders(id, customer_name, phone)",
         )
         .eq("status", "Delivered")
         .order("delivered_at", { ascending: false }),
       supabase.from("chef_payouts").select("*").order("paid_at", { ascending: false }),
+      supabase.from("chefs").select("id, name, founding_unlocked"),
+      supabase.from("admin_finance_config").select("commission_pct").maybeSingle(),
     ]);
     if (g.error) toast.error(g.error.message);
     else setDelivered((g.data ?? []) as unknown as DeliveredGroup[]);
     if (p.error) toast.error(p.error.message);
     else setPayouts((p.data ?? []) as PayoutRow[]);
+    if (!c.error) setChefs((c.data ?? []) as ChefLite[]);
+    if (cfg.data?.commission_pct != null) setDefaultPct(Number(cfg.data.commission_pct));
     setLoading(false);
   };
 
@@ -871,21 +890,23 @@ function PayoutsTab({ adminId }: { adminId: string }) {
 
   const paidGroupIds = new Set(payouts.map((p) => p.group_id));
   const unpaid = delivered.filter((d) => !paidGroupIds.has(d.id));
+  const chefById = new Map(chefs.map((c) => [c.id, c]));
 
   // Aggregate owed per chef
   const owedByChef = new Map<
     string,
-    { chefName: string; bkash: string; gross: number; fee: number; net: number; count: number }
+    { chefName: string; bkash: string; gross: number; fee: number; net: number; pct: number; count: number }
   >();
   for (const g of unpaid) {
-    const fee = Math.round((g.subtotal * PLATFORM_FEE_PCT) / 100);
-    const net = g.subtotal - fee;
+    const pct = chefCommissionPct(g.chef ?? chefById.get(g.chef_id) ?? null, defaultPct);
+    const { fee, net } = splitForChef(g.subtotal, pct);
     const cur = owedByChef.get(g.chef_id) ?? {
       chefName: g.chef?.name ?? "—",
       bkash: g.chef?.bkash_number ?? "—",
       gross: 0,
       fee: 0,
       net: 0,
+      pct,
       count: 0,
     };
     cur.gross += g.subtotal;
@@ -895,9 +916,59 @@ function PayoutsTab({ adminId }: { adminId: string }) {
     owedByChef.set(g.chef_id, cur);
   }
 
+  // All-time earnings per chef (paid + unpaid delivered orders) — includes 0% commission chefs.
+  const earningsByChef = new Map<
+    string,
+    {
+      chefName: string;
+      pct: number;
+      gross: number;
+      commissionKept: number;
+      netToChef: number;
+      paidNet: number;
+      pendingNet: number;
+      orders: number;
+    }
+  >();
+  // Seed with every chef so 0-commission/no-pending chefs still appear
+  for (const c of chefs) {
+    earningsByChef.set(c.id, {
+      chefName: c.name,
+      pct: chefCommissionPct(c, defaultPct),
+      gross: 0,
+      commissionKept: 0,
+      netToChef: 0,
+      paidNet: 0,
+      pendingNet: 0,
+      orders: 0,
+    });
+  }
+  for (const g of delivered) {
+    const chefMeta = g.chef ?? chefById.get(g.chef_id) ?? null;
+    const pct = chefCommissionPct(chefMeta, defaultPct);
+    const { fee, net } = splitForChef(g.subtotal, pct);
+    const row = earningsByChef.get(g.chef_id) ?? {
+      chefName: g.chef?.name ?? "—",
+      pct,
+      gross: 0,
+      commissionKept: 0,
+      netToChef: 0,
+      paidNet: 0,
+      pendingNet: 0,
+      orders: 0,
+    };
+    row.gross += g.subtotal;
+    row.commissionKept += fee;
+    row.netToChef += net;
+    row.orders += 1;
+    if (paidGroupIds.has(g.id)) row.paidNet += net;
+    else row.pendingNet += net;
+    earningsByChef.set(g.chef_id, row);
+  }
+
   const markPaid = async (g: DeliveredGroup) => {
-    const fee = Math.round((g.subtotal * PLATFORM_FEE_PCT) / 100);
-    const net = g.subtotal - fee;
+    const pct = chefCommissionPct(g.chef ?? chefById.get(g.chef_id) ?? null, defaultPct);
+    const { fee, net } = splitForChef(g.subtotal, pct);
     setBusy(g.id);
     const { error } = await supabase.from("chef_payouts").insert({
       chef_id: g.chef_id,
@@ -927,13 +998,14 @@ function PayoutsTab({ adminId }: { adminId: string }) {
     if (!confirm(`Mark all ${groups.length} delivered orders for this chef as paid?`)) return;
     setBusy(`chef-${chefId}`);
     const rows = groups.map((g) => {
-      const fee = Math.round((g.subtotal * PLATFORM_FEE_PCT) / 100);
+      const pct = chefCommissionPct(g.chef ?? chefById.get(g.chef_id) ?? null, defaultPct);
+      const { fee, net } = splitForChef(g.subtotal, pct);
       return {
         chef_id: g.chef_id,
         group_id: g.id,
         gross_amount: g.subtotal,
         platform_fee: fee,
-        net_amount: g.subtotal - fee,
+        net_amount: net,
         paid_by: adminId,
       };
     });
@@ -957,13 +1029,15 @@ function PayoutsTab({ adminId }: { adminId: string }) {
 
   const totalOwed = Array.from(owedByChef.values()).reduce((s, v) => s + v.net, 0);
   const totalPaidLifetime = payouts.reduce((s, p) => s + p.net_amount, 0);
+  const totalCommissionLifetime = payouts.reduce((s, p) => s + (p.platform_fee ?? 0), 0)
+    + Array.from(owedByChef.values()).reduce((s, v) => s + v.fee, 0);
 
   return (
     <div className="space-y-4">
       {/* Summary */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         <Card className="p-4">
-          <div className="text-xs text-muted-foreground">Owed to chefs</div>
+          <div className="text-xs text-muted-foreground">Owed to chefs (pending)</div>
           <div className="text-2xl font-bold">৳{totalOwed}</div>
           <div className="text-xs text-muted-foreground mt-1">{unpaid.length} unpaid orders</div>
         </Card>
@@ -972,19 +1046,18 @@ function PayoutsTab({ adminId }: { adminId: string }) {
           <div className="text-2xl font-bold">৳{totalPaidLifetime}</div>
         </Card>
         <Card className="p-4">
-          <div className="text-xs text-muted-foreground">Commission from chefs</div>
-          <div className="text-2xl font-bold text-primary">৳0</div>
-          <div className="text-xs text-muted-foreground mt-1">We don't charge chefs.</div>
+          <div className="text-xs text-muted-foreground">Commission kept (all time)</div>
+          <div className="text-2xl font-bold text-primary">৳{totalCommissionLifetime}</div>
+          <div className="text-xs text-muted-foreground mt-1">Across paid + pending</div>
         </Card>
       </div>
 
       {/* Owed per chef */}
       <Card className="p-0 overflow-hidden overflow-x-auto">
         <div className="p-4 border-b">
-          <h3 className="font-semibold">Owed to each chef (per delivered order)</h3>
+          <h3 className="font-semibold">Pending payouts (per chef)</h3>
           <p className="text-xs text-muted-foreground">
-            Customers pay you directly via bKash. Use this table to track per-order payouts you push to chefs.
-            Most chefs will use the "Withdraw" button on their dashboard — see requests below.
+            Gross is what customers paid for the food. We keep the commission %; send the chef the net via bKash.
           </p>
         </div>
         <Table>
@@ -993,6 +1066,9 @@ function PayoutsTab({ adminId }: { adminId: string }) {
               <TableHead>Chef</TableHead>
               <TableHead>bKash</TableHead>
               <TableHead>Orders</TableHead>
+              <TableHead>Gross</TableHead>
+              <TableHead>Commission %</TableHead>
+              <TableHead>We keep</TableHead>
               <TableHead>Net to send</TableHead>
               <TableHead className="text-right">Action</TableHead>
             </TableRow>
@@ -1000,7 +1076,7 @@ function PayoutsTab({ adminId }: { adminId: string }) {
           <TableBody>
             {owedByChef.size === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
                   Nothing owed right now. 🎉
                 </TableCell>
               </TableRow>
@@ -1010,6 +1086,9 @@ function PayoutsTab({ adminId }: { adminId: string }) {
                 <TableCell className="font-medium">{v.chefName}</TableCell>
                 <TableCell className="font-mono text-xs">{v.bkash}</TableCell>
                 <TableCell>{v.count}</TableCell>
+                <TableCell>৳{v.gross}</TableCell>
+                <TableCell>{v.pct}%</TableCell>
+                <TableCell className="text-primary font-semibold">৳{v.fee}</TableCell>
                 <TableCell className="font-bold">৳{v.net}</TableCell>
                 <TableCell className="text-right">
                   <Button
@@ -1026,6 +1105,44 @@ function PayoutsTab({ adminId }: { adminId: string }) {
         </Table>
       </Card>
 
+      {/* All-time earnings per chef */}
+      <Card className="p-0 overflow-hidden overflow-x-auto">
+        <div className="p-4 border-b">
+          <h3 className="font-semibold">Earnings — all time (per chef)</h3>
+          <p className="text-xs text-muted-foreground">
+            Lifetime totals across every delivered order. Includes chefs on 0% commission.
+          </p>
+        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Chef</TableHead>
+              <TableHead>Orders</TableHead>
+              <TableHead>Gross</TableHead>
+              <TableHead>Commission %</TableHead>
+              <TableHead>We kept</TableHead>
+              <TableHead>Paid to chef</TableHead>
+              <TableHead>Still pending</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {Array.from(earningsByChef.entries())
+              .sort((a, b) => b[1].gross - a[1].gross || a[1].chefName.localeCompare(b[1].chefName))
+              .map(([chefId, v]) => (
+                <TableRow key={chefId}>
+                  <TableCell className="font-medium">{v.chefName}</TableCell>
+                  <TableCell>{v.orders}</TableCell>
+                  <TableCell>৳{v.gross}</TableCell>
+                  <TableCell>{v.pct}%</TableCell>
+                  <TableCell className="text-primary font-semibold">৳{v.commissionKept}</TableCell>
+                  <TableCell className="font-bold">৳{v.paidNet}</TableCell>
+                  <TableCell>৳{v.pendingNet}</TableCell>
+                </TableRow>
+              ))}
+          </TableBody>
+        </Table>
+      </Card>
+
       {/* Unpaid order detail */}
       <Card className="p-0 overflow-hidden overflow-x-auto">
         <div className="p-4 border-b">
@@ -1037,6 +1154,9 @@ function PayoutsTab({ adminId }: { adminId: string }) {
               <TableHead>Delivered</TableHead>
               <TableHead>Chef</TableHead>
               <TableHead>Customer</TableHead>
+              <TableHead>Gross</TableHead>
+              <TableHead>%</TableHead>
+              <TableHead>We keep</TableHead>
               <TableHead>Net to chef</TableHead>
               <TableHead>bKash TrxID (optional)</TableHead>
               <TableHead className="text-right">Action</TableHead>
@@ -1045,14 +1165,14 @@ function PayoutsTab({ adminId }: { adminId: string }) {
           <TableBody>
             {unpaid.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
                   All caught up.
                 </TableCell>
               </TableRow>
             )}
             {unpaid.map((g) => {
-              const fee = Math.round((g.subtotal * PLATFORM_FEE_PCT) / 100);
-              const net = g.subtotal - fee;
+              const pct = chefCommissionPct(g.chef ?? chefById.get(g.chef_id) ?? null, defaultPct);
+              const { fee, net } = splitForChef(g.subtotal, pct);
               return (
                 <TableRow key={g.id}>
                   <TableCell className="text-xs">
@@ -1065,6 +1185,9 @@ function PayoutsTab({ adminId }: { adminId: string }) {
                       <div className="text-muted-foreground font-mono">{g.order.phone}</div>
                     )}
                   </TableCell>
+                  <TableCell>৳{g.subtotal}</TableCell>
+                  <TableCell>{pct}%</TableCell>
+                  <TableCell className="text-primary font-semibold">৳{fee}</TableCell>
                   <TableCell className="font-bold">৳{net}</TableCell>
                   <TableCell>
                     <Input
@@ -1097,6 +1220,8 @@ function PayoutsTab({ adminId }: { adminId: string }) {
           <TableHeader>
             <TableRow>
               <TableHead>Paid at</TableHead>
+              <TableHead>Gross</TableHead>
+              <TableHead>We kept</TableHead>
               <TableHead>Net</TableHead>
               <TableHead>TrxID</TableHead>
             </TableRow>
@@ -1105,13 +1230,15 @@ function PayoutsTab({ adminId }: { adminId: string }) {
             {payouts.slice(0, 20).map((p) => (
               <TableRow key={p.id}>
                 <TableCell className="text-xs">{new Date(p.paid_at).toLocaleString()}</TableCell>
+                <TableCell>৳{p.gross_amount}</TableCell>
+                <TableCell className="text-primary font-semibold">৳{p.platform_fee}</TableCell>
                 <TableCell className="font-bold">৳{p.net_amount}</TableCell>
                 <TableCell className="font-mono text-xs">{p.bkash_trx_id ?? "—"}</TableCell>
               </TableRow>
             ))}
             {payouts.length === 0 && (
               <TableRow>
-                <TableCell colSpan={3} className="text-center text-muted-foreground py-6">
+                <TableCell colSpan={5} className="text-center text-muted-foreground py-6">
                   No payouts recorded yet.
                 </TableCell>
               </TableRow>
