@@ -3,41 +3,55 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /**
- * The dish-slide-up keyframe animates `transform: translate(-50%, ...)`.
- * For the sheet to land centered (not shifted -50% of its width to the left),
- * it must be positioned at `left-1/2` with a matching `-translate-x-1/2`.
- * Using `left-0 right-0 mx-auto` here caused a brief off-center flash.
+ * Every bottom-anchored sheet that uses the dish-slide-up keyframe
+ * MUST center via inline `left: 50%` + `transform: translate3d(-50%, 0, 0)`,
+ * never via Tailwind's `-translate-x-1/2` (which writes the native
+ * CSS `translate` property and stacks with the keyframe `transform`,
+ * shifting the sheet -100% on X for the duration of the animation).
  */
-describe("LiveTrackingSheet positioning", () => {
-  const src = readFileSync(
+describe("Bottom-anchored slide-up sheets stay centered", () => {
+  const liveTracking = readFileSync(
     join(process.cwd(), "src/components/live-tracking-sheet.tsx"),
     "utf8",
   );
+  const indexRoute = readFileSync(
+    join(process.cwd(), "src/routes/index.tsx"),
+    "utf8",
+  );
+  const ordersPanel = readFileSync(
+    join(process.cwd(), "src/components/orders-panel.tsx"),
+    "utf8",
+  );
 
-  it("anchors the sheet at left-1/2 with -translate-x-1/2 so the slide-up keyframe stays centered", () => {
-    expect(src).toMatch(/left-1\/2[^"]*-translate-x-1\/2/);
-    expect(src).toContain("animate-dish-slide-up");
+  it("LiveTrackingSheet anchors with inline transform and never uses -translate-x-1/2 with the slide-up animation", () => {
+    expect(liveTracking).toContain('transform: "translate3d(-50%, 0, 0)"');
+    expect(liveTracking).toContain("animate-dish-slide-up");
+    expect(liveTracking).toContain("will-change-transform");
+    expect(liveTracking).not.toMatch(/-translate-x-1\/2[^"]*animate-dish-slide-up/);
   });
 
-  it("does not use the broken `left-0 right-0 mx-auto` combo with the translate(-50%) keyframe", () => {
-    expect(src).not.toMatch(/left-0 right-0 mx-auto[^"]*animate-dish-slide-up/);
+  it("dish detail dialog anchors with the same inline transform", () => {
+    expect(indexRoute).toMatch(
+      /transform:\s*"translate3d\(-50%,\s*0,\s*0\)"[^}]*}\s*[^>]*animate-dish-slide-up/s,
+    );
   });
 
-  it("keeps will-change-transform for a smooth GPU-accelerated slide", () => {
-    expect(src).toContain("will-change-transform");
+  it("orders panel sheet anchors with the same inline transform", () => {
+    expect(ordersPanel).toContain('transform: "translate3d(-50%, 0, 0)"');
+    expect(ordersPanel).toContain("animate-dish-slide-up");
   });
 });
 
-describe("dish-slide-up keyframe contract", () => {
+describe("dish-slide-up keyframe preserves the -50% X centering", () => {
   const css = readFileSync(join(process.cwd(), "src/styles.css"), "utf8");
-  it("animates only translateY so it does not fight Tailwind v4's native `translate` centering (-translate-x-1/2)", () => {
-    // Tailwind v4 emits `-translate-x-1/2` via the native CSS `translate` property.
-    // If the keyframe also sets `transform: translate(-50%, ...)`, both stack and
-    // shift the sheet -100% on X during the animation (off-screen left), then
-    // snap to center when the animation ends. Keep keyframe Y-only.
-    const block = css.match(/@keyframes dish-slide-up\s*{[\s\S]*?\n}/)?.[0] ?? "";
-    expect(block).toContain("translateY(100%)");
-    expect(block).toContain("translateY(0)");
-    expect(block).not.toMatch(/translate\(\s*-?50%/);
+
+  it("animates translate3d(-50%, Y, 0) so the inline X centering is never dropped mid-animation", () => {
+    const up = css.match(/@keyframes dish-slide-up\s*{[\s\S]*?\n}/)?.[0] ?? "";
+    expect(up).toContain("translate3d(-50%, 100%, 0)");
+    expect(up).toContain("translate3d(-50%, 0, 0)");
+
+    const down = css.match(/@keyframes dish-slide-down\s*{[\s\S]*?\n}/)?.[0] ?? "";
+    expect(down).toContain("translate3d(-50%, 0, 0)");
+    expect(down).toContain("translate3d(-50%, 100%, 0)");
   });
 });
