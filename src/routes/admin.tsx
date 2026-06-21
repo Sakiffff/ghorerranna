@@ -764,8 +764,8 @@ function UserProfileDialog({ userId, onClose }: { userId: string | null; onClose
     if (!userId) { setInfo(null); return; }
     setLoading(true);
     getInfo({ data: { userId } })
-      .then((r) => setInfo(r))
-      .catch((e) => toast.error(e?.message || "Could not load user"))
+      .then((r: any) => setInfo(r))
+      .catch((e: any) => toast.error(e?.message || "Could not load user"))
       .finally(() => setLoading(false));
   }, [userId, getInfo]);
 
