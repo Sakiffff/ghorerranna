@@ -124,9 +124,25 @@ export function AccountPanel({
   };
 
   useEffect(() => {
-    if (tab === "contact") loadMyQueries();
+    if (tab === "contact") {
+      loadMyQueries();
+      // Mark all replies as seen
+      if (user?.id) {
+        try { localStorage.setItem(`ghorer:contact-seen:${user.id}`, String(Date.now())); } catch { /* ignore */ }
+        window.dispatchEvent(new Event("ghorer:contact-seen"));
+      }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, user?.id]);
+
+  const seenKey = user?.id ? `ghorer:contact-seen:${user.id}` : null;
+  const lastSeen = (() => {
+    if (!seenKey || typeof window === "undefined") return 0;
+    try { return Number(localStorage.getItem(seenKey) || 0); } catch { return 0; }
+  })();
+  const unreadReplies = myQueries.filter(
+    (q) => q.admin_replied_at && new Date(q.admin_replied_at).getTime() > lastSeen,
+  ).length;
 
   // Keep role+name cache fresh so next mount renders instantly with no flicker.
   useEffect(() => {
