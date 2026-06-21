@@ -485,7 +485,7 @@ export type Database = {
           customer_id: string
           description: string
           id: string
-          order_id: string
+          order_id: string | null
           status: string
           subject: string
           updated_at: string
@@ -496,7 +496,7 @@ export type Database = {
           customer_id: string
           description: string
           id?: string
-          order_id: string
+          order_id?: string | null
           status?: string
           subject: string
           updated_at?: string
@@ -507,7 +507,7 @@ export type Database = {
           customer_id?: string
           description?: string
           id?: string
-          order_id?: string
+          order_id?: string | null
           status?: string
           subject?: string
           updated_at?: string
