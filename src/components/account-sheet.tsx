@@ -1,18 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Bell, ChefHat, LogOut, Pencil, ChevronRight, BadgeCheck } from "lucide-react";
+import { ChefHat, LogOut, Pencil, ChevronRight, MessageCircle, Send } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { EnablePushButton } from "@/components/enable-push-button";
-
-type Notif = {
-  id: string;
-  title: string;
-  body: string | null;
-  link: string | null;
-  read: boolean;
-  created_at: string;
-};
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { useEffect } from "react";
 
 export function AccountSheet({
   open,
@@ -34,8 +29,10 @@ export function AccountSheet({
   onSignOut: () => void;
 }) {
   const [displayName, setDisplayName] = useState<string | null>(null);
-  const [notifs, setNotifs] = useState<Notif[]>([]);
-  const [tab, setTab] = useState<"account" | "notifications">("account");
+  const [tab, setTab] = useState<"account" | "contact">("account");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     if (!user?.id || !open) return;
@@ -45,23 +42,40 @@ export function AccountSheet({
       .eq("id", user.id)
       .maybeSingle()
       .then(({ data }) => setDisplayName(data?.display_name ?? null));
-    supabase
-      .from("notifications")
-      .select("id, title, body, link, read, created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(30)
-      .then(({ data }) => setNotifs((data ?? []) as Notif[]));
   }, [user?.id, open]);
 
-  const unread = notifs.filter((n) => !n.read).length;
   const initial = (displayName || user?.email || "?").trim().charAt(0).toUpperCase();
   const shownName = displayName || user?.email?.split("@")[0] || "Your profile";
 
-  const markAllRead = async () => {
-    if (!user?.id || unread === 0) return;
-    await supabase.from("notifications").update({ read: true }).eq("user_id", user.id).eq("read", false);
-    setNotifs((p) => p.map((n) => ({ ...n, read: true })));
+  const sendContact = async () => {
+    if (!user?.id) return;
+    const s = subject.trim();
+    const m = message.trim();
+    if (!s || !m) {
+      toast.error("Please add a subject and message");
+      return;
+    }
+    if (s.length > 120 || m.length > 2000) {
+      toast.error("Message too long");
+      return;
+    }
+    setSending(true);
+    const { error } = await supabase.from("disputes").insert({
+      customer_id: user.id,
+      subject: `Contact: ${s}`,
+      description: m,
+      status: "open",
+      order_id: null,
+    });
+    setSending(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Message sent — we'll get back to you soon");
+    setSubject("");
+    setMessage("");
+    setTab("account");
   };
 
   return (
@@ -95,18 +109,10 @@ export function AccountSheet({
               Account
             </button>
             <button
-              onClick={() => {
-                setTab("notifications");
-                markAllRead();
-              }}
-              className={`relative text-xs font-bold py-2 rounded-full transition ${tab === "notifications" ? "bg-card text-cocoa shadow-sm" : "text-muted-foreground"}`}
+              onClick={() => setTab("contact")}
+              className={`text-xs font-bold py-2 rounded-full transition ${tab === "contact" ? "bg-card text-cocoa shadow-sm" : "text-muted-foreground"}`}
             >
-              Notifications
-              {unread > 0 && (
-                <span className="ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-leaf text-cream text-[10px] font-black">
-                  {unread}
-                </span>
-              )}
+              Contact us
             </button>
           </div>
         </div>
@@ -120,7 +126,7 @@ export function AccountSheet({
               ) : (
                 <Row icon={<ChefHat className="w-4 h-4" />} label="I cook at home&nbsp;" sub="List your kitchen on GhorerRanna" highlight onClick={() => { onOpenChange(false); setTimeout(onBecomeChef, 50); }} />
               )}
-              <Row icon={<BadgeCheck className="w-4 h-4" />} label="Notifications" sub={unread > 0 ? `${unread} unread` : "All caught up"} onClick={() => { setTab("notifications"); markAllRead(); }} />
+              <Row icon={<MessageCircle className="w-4 h-4" />} label="Contact us" sub="Send the team a message" onClick={() => setTab("contact")} />
               <div className="pt-1"><EnablePushButton /></div>
               <button
                 onClick={() => { onOpenChange(false); setTimeout(onSignOut, 50); }}
@@ -130,18 +136,33 @@ export function AccountSheet({
               </button>
             </div>
           ) : (
-            <div className="space-y-2">
-              {notifs.length === 0 ? (
-                <div className="px-3 py-12 text-center text-sm text-muted-foreground">
-                  No notifications yet
-                </div>
-              ) : notifs.map((n) => (
-                <div key={n.id} className={`px-3 py-2.5 rounded-xl border ${n.read ? "border-border bg-card" : "border-mango/40 bg-mango/10"}`}>
-                  <div className="font-semibold text-sm text-cocoa">{n.title}</div>
-                  {n.body && <div className="text-xs text-muted-foreground mt-0.5">{n.body}</div>}
-                  <div className="text-[10px] text-muted-foreground mt-1">{new Date(n.created_at).toLocaleString()}</div>
-                </div>
-              ))}
+            <div className="space-y-3 px-2">
+              <div className="text-xs text-muted-foreground">
+                Have a question, complaint, or suggestion? Send us a message and our team will reply.
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-cocoa block mb-1">Subject</label>
+                <Input
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value.slice(0, 120))}
+                  placeholder="What's this about?"
+                  maxLength={120}
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-cocoa block mb-1">Message</label>
+                <Textarea
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value.slice(0, 2000))}
+                  placeholder="Type your message here…"
+                  rows={6}
+                  maxLength={2000}
+                />
+                <div className="text-[10px] text-muted-foreground mt-1 text-right">{message.length}/2000</div>
+              </div>
+              <Button onClick={sendContact} disabled={sending || !user?.id} className="w-full">
+                <Send className="w-4 h-4 mr-2" /> {sending ? "Sending…" : "Send message"}
+              </Button>
             </div>
           )}
         </div>

@@ -62,7 +62,7 @@ type DishAdmin = {
 
 type DisputeRow = {
   id: string;
-  order_id: string;
+  order_id: string | null;
   customer_id: string;
   subject: string;
   description: string;
@@ -70,6 +70,7 @@ type DisputeRow = {
   admin_notes: string | null;
   created_at: string;
 };
+
 
 type ProfileRow = {
   id: string;
@@ -663,8 +664,9 @@ function DisputesTab() {
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground font-mono">
-                Order {d.order_id.slice(0, 8)}… • {new Date(d.created_at).toLocaleString()}
+                {d.order_id ? `Order ${d.order_id.slice(0, 8)}…` : "Contact message"} • {new Date(d.created_at).toLocaleString()}
               </p>
+
             </div>
             <div className="flex gap-1">
               {["open", "in_review", "resolved", "rejected"].map((s) => (
