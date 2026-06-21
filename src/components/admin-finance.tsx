@@ -146,21 +146,30 @@ export function AdminFinanceDashboard() {
     load();
   };
 
-  // Weekly aggregates
+  // Weekly aggregates — uses delivered groups, computes earnings via commission %
   const weekStart = startOfWeek();
   const weekly = groups.filter((g) => new Date(g.updated_at) >= weekStart);
-  const chefTotals = new Map<string, { name: string; total: number; orders: number; subtotal: number }>();
+  const chefTotals = new Map<
+    string,
+    { name: string; total: number; orders: number; subtotal: number; pct: number; kept: number }
+  >();
   let platformProfit = 0;
   let totalOrderValue = 0;
   for (const g of weekly) {
     totalOrderValue += g.orders.total;
+    const pct = chefCommissionPct(g.chefs ?? null, defaultPct);
+    const { fee, net } = splitForChef(g.subtotal, pct);
     const chefName = g.chefs?.name ?? "—";
-    const ct = chefTotals.get(g.chef_id) ?? { name: chefName, total: 0, orders: 0, subtotal: 0 };
-    ct.total += g.chef_earning;
+    const ct =
+      chefTotals.get(g.chef_id) ??
+      { name: chefName, total: 0, orders: 0, subtotal: 0, pct, kept: 0 };
+    ct.total += net;
+    ct.kept += fee;
     ct.subtotal += g.subtotal;
     ct.orders += 1;
+    ct.pct = pct;
     chefTotals.set(g.chef_id, ct);
-    platformProfit += g.subtotal - g.chef_earning + (g.orders.delivery_fee - g.rider_earning);
+    platformProfit += fee + (g.orders.delivery_fee - g.rider_earning);
   }
 
   return (
