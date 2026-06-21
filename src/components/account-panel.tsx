@@ -162,7 +162,10 @@ export function AccountPanel({
     if (!user?.id) return;
     const s = contactSubject.trim();
     const m = contactMessage.trim();
+    const ph = contactPhone.trim();
     if (!s || !m) return toast.error("Please add a subject and message");
+    if (!ph) return toast.error("Phone number is required so we can reach you");
+    if (!/^[+0-9\s-]{7,20}$/.test(ph)) return toast.error("Please enter a valid phone number");
     if (s.length > 120 || m.length > 2000) return toast.error("Message too long");
     setContactSending(true);
     const { error } = await supabase.from("disputes").insert({
@@ -171,13 +174,18 @@ export function AccountPanel({
       description: m,
       status: "open",
       order_id: null,
+      contact_phone: ph,
     });
+    if (!error) {
+      // Remember phone on profile so future contacts auto-fill
+      await supabase.from("profiles").update({ phone: ph }).eq("id", user.id);
+    }
     setContactSending(false);
     if (error) return toast.error(error.message);
     toast.success("Message sent — we'll get back to you soon");
     setContactSubject("");
     setContactMessage("");
-    setTab("account");
+    loadMyQueries();
   };
 
   const openEdit = async () => {
