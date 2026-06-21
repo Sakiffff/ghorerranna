@@ -95,13 +95,6 @@ export function AccountPanel({
     supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle().then(({ data }) => {
       setDisplayName(data?.display_name ?? null);
     });
-    supabase
-      .from("notifications")
-      .select("id, title, body, link, read, created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(30)
-      .then(({ data }) => setNotifs((data ?? []) as Notif[]));
   }, [user?.id]);
 
   // Keep role+name cache fresh so next mount renders instantly with no flicker.
