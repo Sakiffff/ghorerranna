@@ -23,9 +23,9 @@ describe("Account panel: Contact us replaces Notifications", () => {
   });
 
   it("account-panel shows previous queries & replies", () => {
-    expect(panel).toMatch(/Previous queries & replies/);
+    expect(panel).toMatch(/Previous queries &(amp;)? replies/);
     expect(panel).toMatch(/admin_reply/);
-    expect(panel).toMatch(/Reply from team/);
+    expect(panel).toMatch(/Team reply/);
   });
 
   it("account-sheet still has Contact us (not Notifications)", () => {
