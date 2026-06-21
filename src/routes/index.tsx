@@ -1662,20 +1662,32 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
   };
 
   return (
-    <section className="py-10 border-y border-mango/30 bg-gradient-to-b from-cream via-mango/5 to-mango/15 relative overflow-hidden">
+    <section className="py-12 border-y border-mango/30 bg-[radial-gradient(ellipse_at_top,_hsl(var(--mango)/0.18),_transparent_60%),linear-gradient(to_bottom,hsl(var(--cream)),hsl(var(--mango)/0.10))] relative overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-multiply" style={{ backgroundImage: "radial-gradient(hsl(var(--cocoa)) 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
 
       <div className="max-w-7xl mx-auto px-5 relative">
-        <div className="mb-5 flex items-end justify-between gap-3 flex-wrap">
-          <div>
-            <h2 className="font-display font-black text-2xl md:text-3xl text-cocoa leading-tight">
-              Tap what you’re craving
+        <div className="mb-6 flex items-end justify-between gap-4 flex-wrap">
+          <div className="max-w-xl">
+            <div className="inline-flex items-center gap-2 mb-3">
+              <span className="h-px w-8 bg-cocoa/40" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-cocoa/70">On the menu today</span>
+            </div>
+            <h2 className="font-display font-black text-3xl md:text-4xl text-cocoa leading-[1.05] tracking-tight">
+              What are you{" "}
+              <span className="relative inline-block">
+                <span className="relative z-10">craving</span>
+                <span aria-hidden className="absolute left-0 right-0 bottom-1 h-3 bg-mango/60 -skew-x-6 rounded-sm" />
+              </span>
+              ?
             </h2>
-            <p className="text-sm text-cocoa/60 mt-1">Only categories real home chefs are cooking right now.</p>
+            <p className="text-sm md:text-[15px] text-cocoa/65 mt-2 leading-relaxed">
+              Hand-picked from the home kitchens cooking right now — tap a flavour to dive in.
+            </p>
           </div>
           {selected !== "All" && (
             <button
               onClick={() => onSelect("All")}
-              className="text-xs font-bold px-3 py-1.5 rounded-full bg-mango text-cocoa hover:bg-mango/80 shadow-md shadow-mango/40 transition flex items-center gap-1.5"
+              className="text-xs font-bold px-3.5 py-2 rounded-full bg-cocoa text-cream hover:bg-cocoa/90 shadow-sm transition flex items-center gap-1.5"
             >
               Showing: {selected} · clear ✕
             </button>
