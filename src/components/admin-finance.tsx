@@ -65,6 +65,7 @@ export function AdminFinanceDashboard() {
   const [savingBkash, setSavingBkash] = useState(false);
   const [edits, setEdits] = useState<Record<string, { chef: string; rider: string }>>({});
   const [loading, setLoading] = useState(true);
+  const [defaultPct, setDefaultPct] = useState(15);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -76,15 +77,16 @@ export function AdminFinanceDashboard() {
         .order("created_at", { ascending: false }),
       supabase
         .from("order_groups")
-        .select("id, order_id, chef_id, rider_id, subtotal, chef_earning, rider_earning, status, updated_at, chefs(name), riders(name), orders!inner(customer_name, total, delivery_fee, payment_status)")
-        .eq("orders.payment_status", "paid")
+        .select("id, order_id, chef_id, rider_id, subtotal, chef_earning, rider_earning, status, updated_at, chefs(name, founding_unlocked), riders(name), orders!inner(customer_name, total, delivery_fee, payment_status)")
+        .eq("status", "Delivered")
         .order("updated_at", { ascending: false })
-        .limit(100),
-      supabase.from("admin_finance_config").select("platform_bkash_number").maybeSingle(),
+        .limit(200),
+      supabase.from("admin_finance_config").select("platform_bkash_number, commission_pct").maybeSingle(),
     ]);
     setPending((pend ?? []) as PendingOrder[]);
     setGroups((gs ?? []) as unknown as OrderGroup[]);
     if (cfg?.platform_bkash_number) setBkash(cfg.platform_bkash_number);
+    if (cfg?.commission_pct != null) setDefaultPct(Number(cfg.commission_pct));
     setLoading(false);
   }, []);
 
