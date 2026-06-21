@@ -1729,7 +1729,7 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
 
         <div
           ref={scrollerRef}
-          className="flex gap-4 overflow-x-auto overflow-y-visible pb-3 pt-5 -mx-1 px-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex gap-4 overflow-x-auto overflow-y-visible pb-8 pt-5 -mx-1 px-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {/* All chip */}
           <button
