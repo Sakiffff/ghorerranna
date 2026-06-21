@@ -894,3 +894,13 @@ html[data-lang="bn"] .wordmark-stack .wordmark-en {
 @media (prefers-reduced-motion: reduce) {
   .chip-illus, .chip-steam, .chip-card.is-active { animation: none; }
 }
+
+@keyframes track-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.animate-track-float { animation: track-float 2.8s ease-in-out infinite; }
+.animate-track-float-delay { animation: track-float 2.8s ease-in-out -1.4s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-track-float, .animate-track-float-delay { animation: none; }
+}

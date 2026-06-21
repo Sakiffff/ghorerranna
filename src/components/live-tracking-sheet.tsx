@@ -160,67 +160,78 @@ export function LiveTrackingSheet({
         {/* MAP / Illustration */}
         <div className="px-3 pt-3">
           {phase === "to-customer" ? (
-            <div className="relative rounded-2xl border border-border h-[300px] overflow-hidden bg-gradient-to-br from-cream via-cream to-mango/10">
-              {/* Subtle grid texture */}
+            <div className="relative rounded-2xl border border-border h-[300px] overflow-hidden bg-cream">
+              {/* Subtle dot field */}
               <div
-                className="absolute inset-0 opacity-[0.04]"
+                className="absolute inset-0 opacity-[0.06]"
                 style={{
                   backgroundImage:
-                    "linear-gradient(hsl(var(--cocoa)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--cocoa)) 1px, transparent 1px)",
-                  backgroundSize: "24px 24px",
+                    "radial-gradient(hsl(var(--cocoa)) 1px, transparent 1px)",
+                  backgroundSize: "18px 18px",
                 }}
               />
-              {/* Soft glow */}
-              <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-mango/30 blur-3xl" />
+              {/* Warm ambient glow */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[220px] rounded-full bg-mango/20 blur-3xl" />
 
-              <div className="relative h-full flex items-center justify-between px-8">
+              <div className="relative h-full flex items-center justify-between px-10">
                 {/* Rider tile */}
-                <div className="flex flex-col items-center gap-3 z-10">
+                <div className="flex flex-col items-center gap-3 z-10 animate-track-float">
                   <div className="relative">
-                    <div className="absolute inset-0 rounded-2xl bg-mango/40 blur-xl" />
-                    <div className="relative w-20 h-20 rounded-2xl bg-gradient-to-br from-mango to-turmeric grid place-items-center shadow-lg ring-1 ring-cocoa/5">
-                      <Bike className="w-10 h-10 text-cocoa" strokeWidth={2.25} />
+                    <div className="absolute inset-0 rounded-2xl bg-mango/50 blur-2xl" />
+                    <div className="relative w-20 h-20 rounded-2xl bg-mango grid place-items-center shadow-[0_8px_24px_-8px_hsl(var(--mango)/0.6)] ring-1 ring-cocoa/10">
+                      <Bike className="w-10 h-10 text-cocoa" strokeWidth={2} />
                     </div>
                   </div>
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-cocoa/70">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-cocoa/60">
                     Rider
                   </div>
                 </div>
 
-                {/* Animated path */}
+                {/* Continuous flowing stream */}
                 <svg
                   viewBox="0 0 200 60"
                   preserveAspectRatio="none"
-                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[55%] w-[55%] h-20 z-0"
+                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[58%] w-[58%] h-24 z-0"
                   aria-hidden
                 >
+                  {/* Faint guide line */}
                   <path
-                    d="M 4 30 Q 100 -10 196 30"
+                    d="M 4 30 Q 100 -6 196 30"
                     fill="none"
                     stroke="hsl(var(--cocoa))"
-                    strokeOpacity="0.18"
-                    strokeWidth="2"
-                    strokeDasharray="1 7"
+                    strokeOpacity="0.08"
+                    strokeWidth="1.5"
                     strokeLinecap="round"
                   />
-                  <circle r="3.5" fill="hsl(var(--turmeric))">
-                    <animateMotion
-                      dur="2.4s"
+                  {/* Flowing dot stream — dashed stroke with marching dashoffset */}
+                  <path
+                    d="M 4 30 Q 100 -6 196 30"
+                    fill="none"
+                    stroke="hsl(var(--turmeric))"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeDasharray="0.1 9"
+                    pathLength="100"
+                  >
+                    <animate
+                      attributeName="stroke-dashoffset"
+                      from="0"
+                      to="-18"
+                      dur="1.4s"
                       repeatCount="indefinite"
-                      path="M 4 30 Q 100 -10 196 30"
                     />
-                  </circle>
+                  </path>
                 </svg>
 
                 {/* Home tile */}
-                <div className="flex flex-col items-center gap-3 z-10">
+                <div className="flex flex-col items-center gap-3 z-10 animate-track-float-delay">
                   <div className="relative">
-                    <div className="absolute inset-0 rounded-2xl bg-turmeric/40 blur-xl" />
-                    <div className="relative w-20 h-20 rounded-2xl bg-gradient-to-br from-turmeric to-mango grid place-items-center shadow-lg ring-1 ring-cocoa/5">
-                      <HomeIcon className="w-10 h-10 text-cocoa" strokeWidth={2.25} />
+                    <div className="absolute inset-0 rounded-2xl bg-turmeric/50 blur-2xl" />
+                    <div className="relative w-20 h-20 rounded-2xl bg-turmeric grid place-items-center shadow-[0_8px_24px_-8px_hsl(var(--turmeric)/0.6)] ring-1 ring-cocoa/10">
+                      <HomeIcon className="w-10 h-10 text-cocoa" strokeWidth={2} />
                     </div>
                   </div>
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-cocoa/70">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-cocoa/60">
                     Your home
                   </div>
                 </div>
