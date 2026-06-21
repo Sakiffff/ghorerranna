@@ -279,7 +279,7 @@ export function AdminFinanceDashboard() {
               </TableHeader>
               <TableBody>
                 {Array.from(chefTotals.entries()).map(([id, t]) => {
-                  const keptPct = t.subtotal > 0 ? Math.round(((t.subtotal - t.total) / t.subtotal) * 100) : 0;
+                  const keptPct = t.pct;
                   return (
                     <TableRow key={id}>
                       <TableCell className="font-medium">{t.name}</TableCell>
