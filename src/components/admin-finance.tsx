@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "sonner";
 import { Wallet, CheckCircle2, XCircle, Clock, DollarSign } from "lucide-react";
 import { adminSaveOrderGroupEarningsFn } from "@/lib/admin-earnings.functions";
+import { chefCommissionPct, splitForChef } from "@/routes/admin";
 
 type PendingOrder = {
   id: string;
@@ -35,7 +36,7 @@ type OrderGroup = {
   rider_earning: number;
   status: string;
   updated_at: string;
-  chefs: { name: string } | null;
+  chefs: { name: string; founding_unlocked: boolean | null } | null;
   riders: { name: string } | null;
   orders: { customer_name: string; total: number; delivery_fee: number; payment_status: string };
 };
@@ -64,6 +65,7 @@ export function AdminFinanceDashboard() {
   const [savingBkash, setSavingBkash] = useState(false);
   const [edits, setEdits] = useState<Record<string, { chef: string; rider: string }>>({});
   const [loading, setLoading] = useState(true);
+  const [defaultPct, setDefaultPct] = useState(15);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -75,15 +77,16 @@ export function AdminFinanceDashboard() {
         .order("created_at", { ascending: false }),
       supabase
         .from("order_groups")
-        .select("id, order_id, chef_id, rider_id, subtotal, chef_earning, rider_earning, status, updated_at, chefs(name), riders(name), orders!inner(customer_name, total, delivery_fee, payment_status)")
-        .eq("orders.payment_status", "paid")
+        .select("id, order_id, chef_id, rider_id, subtotal, chef_earning, rider_earning, status, updated_at, chefs(name, founding_unlocked), riders(name), orders!inner(customer_name, total, delivery_fee, payment_status)")
+        .eq("status", "Delivered")
         .order("updated_at", { ascending: false })
-        .limit(100),
-      supabase.from("admin_finance_config").select("platform_bkash_number").maybeSingle(),
+        .limit(200),
+      supabase.from("admin_finance_config").select("platform_bkash_number, commission_pct").maybeSingle(),
     ]);
     setPending((pend ?? []) as PendingOrder[]);
     setGroups((gs ?? []) as unknown as OrderGroup[]);
     if (cfg?.platform_bkash_number) setBkash(cfg.platform_bkash_number);
+    if (cfg?.commission_pct != null) setDefaultPct(Number(cfg.commission_pct));
     setLoading(false);
   }, []);
 
@@ -143,21 +146,30 @@ export function AdminFinanceDashboard() {
     load();
   };
 
-  // Weekly aggregates
+  // Weekly aggregates — uses delivered groups, computes earnings via commission %
   const weekStart = startOfWeek();
   const weekly = groups.filter((g) => new Date(g.updated_at) >= weekStart);
-  const chefTotals = new Map<string, { name: string; total: number; orders: number; subtotal: number }>();
+  const chefTotals = new Map<
+    string,
+    { name: string; total: number; orders: number; subtotal: number; pct: number; kept: number }
+  >();
   let platformProfit = 0;
   let totalOrderValue = 0;
   for (const g of weekly) {
     totalOrderValue += g.orders.total;
+    const pct = chefCommissionPct(g.chefs ?? null, defaultPct);
+    const { fee, net } = splitForChef(g.subtotal, pct);
     const chefName = g.chefs?.name ?? "—";
-    const ct = chefTotals.get(g.chef_id) ?? { name: chefName, total: 0, orders: 0, subtotal: 0 };
-    ct.total += g.chef_earning;
+    const ct =
+      chefTotals.get(g.chef_id) ??
+      { name: chefName, total: 0, orders: 0, subtotal: 0, pct, kept: 0 };
+    ct.total += net;
+    ct.kept += fee;
     ct.subtotal += g.subtotal;
     ct.orders += 1;
+    ct.pct = pct;
     chefTotals.set(g.chef_id, ct);
-    platformProfit += g.subtotal - g.chef_earning + (g.orders.delivery_fee - g.rider_earning);
+    platformProfit += fee + (g.orders.delivery_fee - g.rider_earning);
   }
 
   return (
@@ -267,7 +279,7 @@ export function AdminFinanceDashboard() {
               </TableHeader>
               <TableBody>
                 {Array.from(chefTotals.entries()).map(([id, t]) => {
-                  const keptPct = t.subtotal > 0 ? Math.round(((t.subtotal - t.total) / t.subtotal) * 100) : 0;
+                  const keptPct = t.pct;
                   return (
                     <TableRow key={id}>
                       <TableCell className="font-medium">{t.name}</TableCell>
