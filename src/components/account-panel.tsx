@@ -60,7 +60,18 @@ export function AccountPanel({
   const [tab, setTab] = useState<"account" | "contact">("account");
   const [contactSubject, setContactSubject] = useState("");
   const [contactMessage, setContactMessage] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
   const [contactSending, setContactSending] = useState(false);
+  const [myQueries, setMyQueries] = useState<Array<{
+    id: string;
+    subject: string;
+    description: string;
+    status: string;
+    created_at: string;
+    admin_reply: string | null;
+    admin_replied_at: string | null;
+  }>>([]);
+  const [queriesLoading, setQueriesLoading] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editName, setEditName] = useState("");
   const [newPassword, setNewPassword] = useState("");
