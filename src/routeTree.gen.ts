@@ -32,6 +32,7 @@ import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/em
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as ApiPublicRCodeRouteImport } from './routes/api/public/r.$code'
 import { Route as ApiPublicHooksMealRemindersRouteImport } from './routes/api/public/hooks/meal-reminders'
+import { Route as ApiPublicHooksChefDailyReminderRouteImport } from './routes/api/public/hooks/chef-daily-reminder'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -150,6 +151,12 @@ const ApiPublicHooksMealRemindersRoute =
     path: '/api/public/hooks/meal-reminders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksChefDailyReminderRoute =
+  ApiPublicHooksChefDailyReminderRouteImport.update({
+    id: '/api/public/hooks/chef-daily-reminder',
+    path: '/api/public/hooks/chef-daily-reminder',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -170,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/api/public/hooks/chef-daily-reminder': typeof ApiPublicHooksChefDailyReminderRoute
   '/api/public/hooks/meal-reminders': typeof ApiPublicHooksMealRemindersRoute
   '/api/public/r/$code': typeof ApiPublicRCodeRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -195,6 +203,7 @@ export interface FileRoutesByTo {
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/api/public/hooks/chef-daily-reminder': typeof ApiPublicHooksChefDailyReminderRoute
   '/api/public/hooks/meal-reminders': typeof ApiPublicHooksMealRemindersRoute
   '/api/public/r/$code': typeof ApiPublicRCodeRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -221,6 +230,7 @@ export interface FileRoutesById {
   '/rider': typeof RiderRoute
   '/terms': typeof TermsRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/api/public/hooks/chef-daily-reminder': typeof ApiPublicHooksChefDailyReminderRoute
   '/api/public/hooks/meal-reminders': typeof ApiPublicHooksMealRemindersRoute
   '/api/public/r/$code': typeof ApiPublicRCodeRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -248,6 +258,7 @@ export interface FileRouteTypes {
     | '/rider'
     | '/terms'
     | '/auth/callback'
+    | '/api/public/hooks/chef-daily-reminder'
     | '/api/public/hooks/meal-reminders'
     | '/api/public/r/$code'
     | '/lovable/email/auth/preview'
@@ -273,6 +284,7 @@ export interface FileRouteTypes {
     | '/rider'
     | '/terms'
     | '/auth/callback'
+    | '/api/public/hooks/chef-daily-reminder'
     | '/api/public/hooks/meal-reminders'
     | '/api/public/r/$code'
     | '/lovable/email/auth/preview'
@@ -298,6 +310,7 @@ export interface FileRouteTypes {
     | '/rider'
     | '/terms'
     | '/auth/callback'
+    | '/api/public/hooks/chef-daily-reminder'
     | '/api/public/hooks/meal-reminders'
     | '/api/public/r/$code'
     | '/lovable/email/auth/preview'
@@ -323,6 +336,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   RiderRoute: typeof RiderRoute
   TermsRoute: typeof TermsRoute
+  ApiPublicHooksChefDailyReminderRoute: typeof ApiPublicHooksChefDailyReminderRoute
   ApiPublicHooksMealRemindersRoute: typeof ApiPublicHooksMealRemindersRoute
   ApiPublicRCodeRoute: typeof ApiPublicRCodeRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -493,6 +507,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksMealRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/chef-daily-reminder': {
+      id: '/api/public/hooks/chef-daily-reminder'
+      path: '/api/public/hooks/chef-daily-reminder'
+      fullPath: '/api/public/hooks/chef-daily-reminder'
+      preLoaderRoute: typeof ApiPublicHooksChefDailyReminderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -524,6 +545,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   RiderRoute: RiderRoute,
   TermsRoute: TermsRoute,
+  ApiPublicHooksChefDailyReminderRoute: ApiPublicHooksChefDailyReminderRoute,
   ApiPublicHooksMealRemindersRoute: ApiPublicHooksMealRemindersRoute,
   ApiPublicRCodeRoute: ApiPublicRCodeRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
