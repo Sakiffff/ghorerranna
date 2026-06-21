@@ -103,10 +103,30 @@ export function AccountPanel({
 
   useEffect(() => {
     if (!user?.id) return;
-    supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle().then(({ data }) => {
+    supabase.from("profiles").select("display_name, phone").eq("id", user.id).maybeSingle().then(({ data }) => {
       setDisplayName(data?.display_name ?? null);
+      if (data?.phone) setContactPhone((p) => p || data.phone!);
     });
   }, [user?.id]);
+
+  const loadMyQueries = async () => {
+    if (!user?.id) return;
+    setQueriesLoading(true);
+    const { data } = await supabase
+      .from("disputes")
+      .select("id, subject, description, status, created_at, admin_reply, admin_replied_at")
+      .eq("customer_id", user.id)
+      .is("order_id", null)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    setMyQueries((data ?? []) as any);
+    setQueriesLoading(false);
+  };
+
+  useEffect(() => {
+    if (tab === "contact") loadMyQueries();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, user?.id]);
 
   // Keep role+name cache fresh so next mount renders instantly with no flicker.
   useEffect(() => {
