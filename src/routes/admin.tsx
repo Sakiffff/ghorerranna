@@ -121,22 +121,35 @@ function AdminPage() {
     );
   }
 
+  const tabs: { value: string; label: string }[] = [
+    { value: "finance", label: "Finance" },
+    { value: "payouts", label: "Payouts" },
+    { value: "chefs", label: "Chefs" },
+    { value: "dishes", label: "Dishes" },
+    { value: "users", label: "Users" },
+    { value: "disputes", label: "Disputes" },
+    { value: "pricing", label: "Pricing" },
+    { value: "referrals", label: "Referrals" },
+  ];
+
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b bg-card">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+    <div className="min-h-screen bg-muted/30">
+      <header className="sticky top-0 z-30 border-b bg-card/85 backdrop-blur supports-[backdrop-filter]:bg-card/70">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="h-6 w-6 text-primary" />
-            <div>
-              <h1 className="text-xl font-bold">Admin panel</h1>
-              <p className="text-xs text-muted-foreground">Ghorer Ranna platform controls</p>
+            <div className="h-9 w-9 rounded-lg bg-primary/10 grid place-items-center">
+              <ShieldCheck className="h-5 w-5 text-primary" />
+            </div>
+            <div className="leading-tight">
+              <h1 className="text-lg font-bold">Admin</h1>
+              <p className="text-[11px] text-muted-foreground">Ghorer Ranna controls</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <NotificationsBell />
             <Link to="/">
               <Button variant="outline" size="sm">
-                <ArrowLeft className="h-4 w-4 mr-2" /> Back to app
+                <ArrowLeft className="h-4 w-4 mr-2" /> App
               </Button>
             </Link>
           </div>
@@ -145,45 +158,61 @@ function AdminPage() {
 
       <main className="max-w-7xl mx-auto p-4">
         <Tabs defaultValue="finance">
-          <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
-            <TabsList className="inline-flex w-max sm:grid sm:grid-cols-8 sm:w-full sm:max-w-5xl">
-              <TabsTrigger value="finance">Finance</TabsTrigger>
-              <TabsTrigger value="payouts">Payouts</TabsTrigger>
-              <TabsTrigger value="chefs">Chefs</TabsTrigger>
-              <TabsTrigger value="dishes">Dishes</TabsTrigger>
-              <TabsTrigger value="users">Users</TabsTrigger>
-              <TabsTrigger value="disputes">Disputes</TabsTrigger>
-              <TabsTrigger value="pricing">Pricing</TabsTrigger>
-              <TabsTrigger value="referrals">Referrals</TabsTrigger>
-            </TabsList>
+          <div className="sticky top-[57px] z-20 -mx-4 px-4 py-2 bg-muted/40 backdrop-blur border-b mb-4">
+            <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
+              <TabsList className="inline-flex w-max sm:grid sm:grid-cols-8 sm:w-full sm:max-w-5xl h-10">
+                {tabs.map((t) => (
+                  <TabsTrigger key={t.value} value={t.value} className="text-sm font-medium">
+                    {t.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
           </div>
 
-          <TabsContent value="finance" className="mt-4">
+          <TabsContent value="finance" className="mt-2">
+            <SectionHeader title="Finance" subtitle="Verify payments and review earnings" />
             <AdminFinanceDashboard />
           </TabsContent>
-          <TabsContent value="payouts" className="mt-4">
+          <TabsContent value="payouts" className="mt-2">
+            <SectionHeader title="Payouts" subtitle="Money owed and sent to chefs" />
             <PayoutsTab adminId={user.id} />
           </TabsContent>
-          <TabsContent value="chefs" className="mt-4">
+          <TabsContent value="chefs" className="mt-2">
+            <SectionHeader title="Chefs" subtitle="Approve, disable, and audit kitchens" />
             <ChefsTab />
           </TabsContent>
-          <TabsContent value="dishes" className="mt-4">
+          <TabsContent value="dishes" className="mt-2">
+            <SectionHeader title="Dishes" subtitle="Publish or hide dishes across the platform" />
             <DishesTab />
           </TabsContent>
-          <TabsContent value="users" className="mt-4">
+          <TabsContent value="users" className="mt-2">
+            <SectionHeader title="Users" subtitle="Roles and account management" />
             <UsersTab />
           </TabsContent>
-          <TabsContent value="disputes" className="mt-4">
+          <TabsContent value="disputes" className="mt-2">
+            <SectionHeader title="Disputes" subtitle="Customer complaints needing review" />
             <DisputesTab />
           </TabsContent>
-          <TabsContent value="pricing" className="mt-4">
+          <TabsContent value="pricing" className="mt-2">
+            <SectionHeader title="Delivery pricing" subtitle="Rider fares and bonuses" />
             <AdminDeliveryPricing />
           </TabsContent>
-          <TabsContent value="referrals" className="mt-4">
+          <TabsContent value="referrals" className="mt-2">
+            <SectionHeader title="Referrals" subtitle="Invite codes and rewards" />
             <AdminReferrals />
           </TabsContent>
         </Tabs>
       </main>
+    </div>
+  );
+}
+
+function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <div className="mb-4">
+      <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+      {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
     </div>
   );
 }
