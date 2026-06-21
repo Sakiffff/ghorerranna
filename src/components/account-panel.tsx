@@ -124,14 +124,29 @@ export function AccountPanel({
     );
   }
 
-  const unread = notifs.filter((n) => !n.read).length;
   const initial = (displayName || user?.email || "?").trim().charAt(0).toUpperCase();
   const shownName = displayName || user?.email?.split("@")[0] || "Your profile";
 
-  const markAllRead = async () => {
-    if (!user?.id || unread === 0) return;
-    await supabase.from("notifications").update({ read: true }).eq("user_id", user.id).eq("read", false);
-    setNotifs((p) => p.map((n) => ({ ...n, read: true })));
+  const sendContact = async () => {
+    if (!user?.id) return;
+    const s = contactSubject.trim();
+    const m = contactMessage.trim();
+    if (!s || !m) return toast.error("Please add a subject and message");
+    if (s.length > 120 || m.length > 2000) return toast.error("Message too long");
+    setContactSending(true);
+    const { error } = await supabase.from("disputes").insert({
+      customer_id: user.id,
+      subject: `Contact: ${s}`,
+      description: m,
+      status: "open",
+      order_id: null,
+    });
+    setContactSending(false);
+    if (error) return toast.error(error.message);
+    toast.success("Message sent — we'll get back to you soon");
+    setContactSubject("");
+    setContactMessage("");
+    setTab("account");
   };
 
   const openEdit = async () => {
