@@ -188,43 +188,12 @@ export function LiveTrackingSheet({
                 </div>
 
                 {/* Continuous flowing dot stream */}
-                <svg
-                  viewBox="0 0 200 40"
-                  preserveAspectRatio="none"
-                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[55%] h-10 z-0 overflow-visible"
+                <div
+                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[52%] h-3 z-0 overflow-hidden"
                   aria-hidden
                 >
-                  {/* Faint guide */}
-                  <line
-                    x1="2"
-                    y1="20"
-                    x2="198"
-                    y2="20"
-                    stroke="hsl(var(--cocoa))"
-                    strokeOpacity="0.1"
-                    strokeWidth="1"
-                  />
-                  {/* Marching dots */}
-                  <line
-                    x1="2"
-                    y1="20"
-                    x2="198"
-                    y2="20"
-                    stroke="hsl(var(--cocoa))"
-                    strokeOpacity="0.55"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeDasharray="0 10"
-                  >
-                    <animate
-                      attributeName="stroke-dashoffset"
-                      from="10"
-                      to="0"
-                      dur="1s"
-                      repeatCount="indefinite"
-                    />
-                  </line>
-                </svg>
+                  <div className="track-dots-stream h-full w-[200%] flex items-center" />
+                </div>
 
                 {/* Home tile */}
                 <div className="flex flex-col items-center gap-3 z-10 animate-track-float-delay">

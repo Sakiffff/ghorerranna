@@ -904,3 +904,18 @@ html[data-lang="bn"] .wordmark-stack .wordmark-en {
 @media (prefers-reduced-motion: reduce) {
   .animate-track-float, .animate-track-float-delay { animation: none; }
 }
+
+.track-dots-stream {
+  background-image: radial-gradient(circle, hsl(var(--cocoa) / 0.55) 1.5px, transparent 2px);
+  background-size: 14px 100%;
+  background-repeat: repeat-x;
+  background-position: 0 center;
+  animation: track-dots-march 1s linear infinite;
+}
+@keyframes track-dots-march {
+  from { background-position: 0 center; }
+  to { background-position: -14px center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track-dots-stream { animation: none; }
+}
