@@ -157,17 +157,86 @@ export function LiveTrackingSheet({
           </button>
         </div>
 
-        {/* MAP */}
+        {/* MAP / Illustration */}
         <div className="px-3 pt-3">
-          <PremiumMap
-            riderPos={phase === "wait" || phase === "done" ? null : riderPos}
-            chefPos={phase !== "to-customer" ? chefPos : null}
-            customerPos={customerPos}
-            destination={dest}
-            destinationLabel={destLabel}
-            perspective="customer"
-            height={300}
-          />
+          {phase === "to-customer" ? (
+            <div className="rounded-2xl bg-gradient-to-br from-leaf/10 via-mango/10 to-turmeric/15 border border-border h-[300px] grid place-items-center overflow-hidden relative">
+              <svg
+                viewBox="0 0 400 200"
+                className="w-full h-full"
+                aria-label="Rider heading to your home"
+              >
+                <defs>
+                  <linearGradient id="trackGrad" x1="0" x2="1">
+                    <stop offset="0" stopColor="hsl(var(--leaf))" stopOpacity="0.3" />
+                    <stop offset="1" stopColor="hsl(var(--leaf))" stopOpacity="0.9" />
+                  </linearGradient>
+                </defs>
+                {/* Dotted path */}
+                <path
+                  d="M 70 130 Q 200 40 330 130"
+                  fill="none"
+                  stroke="url(#trackGrad)"
+                  strokeWidth="3"
+                  strokeDasharray="2 10"
+                  strokeLinecap="round"
+                >
+                  <animate
+                    attributeName="stroke-dashoffset"
+                    from="0"
+                    to="-24"
+                    dur="1.2s"
+                    repeatCount="indefinite"
+                  />
+                </path>
+                {/* Bicycle (left) */}
+                <g transform="translate(40 100)">
+                  <circle cx="15" cy="35" r="14" fill="none" stroke="hsl(var(--cocoa))" strokeWidth="3" />
+                  <circle cx="55" cy="35" r="14" fill="none" stroke="hsl(var(--cocoa))" strokeWidth="3" />
+                  <path
+                    d="M 15 35 L 35 15 L 55 35 M 35 15 L 30 35 M 35 15 L 42 8"
+                    fill="none"
+                    stroke="hsl(var(--cocoa))"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  {/* Delivery bag */}
+                  <rect x="20" y="0" width="16" height="14" rx="2" fill="hsl(var(--mango))" stroke="hsl(var(--cocoa))" strokeWidth="2" />
+                  {/* Rider head */}
+                  <circle cx="42" cy="-2" r="5" fill="hsl(var(--cocoa))" />
+                </g>
+                {/* Home (right) */}
+                <g transform="translate(300 90)">
+                  <path
+                    d="M 0 30 L 30 5 L 60 30 L 60 65 L 0 65 Z"
+                    fill="hsl(var(--cream))"
+                    stroke="hsl(var(--leaf))"
+                    strokeWidth="3"
+                    strokeLinejoin="round"
+                  />
+                  <rect x="22" y="40" width="16" height="25" fill="hsl(var(--leaf))" />
+                  <path d="M 0 30 L 30 5 L 60 30" fill="hsl(var(--leaf))" opacity="0.2" />
+                </g>
+              </svg>
+              <div className="absolute bottom-3 left-0 right-0 text-center">
+                <div className="inline-flex items-center gap-2 bg-cream/90 backdrop-blur px-3 py-1.5 rounded-full border border-border text-xs font-semibold text-cocoa shadow-sm">
+                  <Bike className="w-3.5 h-3.5 text-leaf" />
+                  Picked up · heading to your home
+                </div>
+              </div>
+            </div>
+          ) : (
+            <PremiumMap
+              riderPos={phase === "wait" || phase === "done" ? null : riderPos}
+              chefPos={chefPos}
+              customerPos={customerPos}
+              destination={dest}
+              destinationLabel={destLabel}
+              perspective="customer"
+              height={300}
+            />
+          )}
         </div>
 
         {/* Status */}
