@@ -770,7 +770,7 @@ function UserProfileDialog({ userId, onClose }: { userId: string | null; onClose
   }, [userId, getInfo]);
 
   return (
-    <Dialog open={!!userId} onOpenChange={(o) => !o && onClose()}>
+    <Dialog open={!!userId} onOpenChange={(o: boolean) => { if (!o) onClose(); }}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>User profile</DialogTitle>
