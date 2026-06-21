@@ -366,31 +366,14 @@ export function LiveTrackingSheet({
               ))}
             </ul>
             {(() => {
-              const deliveryFee = Number(order.delivery_fee ?? 0);
               const platformFee = 9;
               const discount = Number(order.discount ?? 0);
-              const totalPaid = group.subtotal + deliveryFee + platformFee - discount;
-              const methodLabel =
-                group.selected_rider_type === "walker"
-                  ? "Walking delivery"
-                  : group.selected_rider_type === "cyclist"
-                  ? "Bicycle delivery"
-                  : group.selected_rider_type === "scooter"
-                  ? "Scooter delivery"
-                  : null;
+              const foodTotal = group.subtotal + platformFee - discount;
               return (
                 <div className="border-t border-border mt-2 pt-2 space-y-1 text-sm">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Subtotal</span>
                     <span className="text-cocoa font-semibold">৳{group.subtotal}</span>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <span className="text-muted-foreground min-w-0">
-                      Delivery fee{methodLabel && (
-                        <span className="text-muted-foreground/80"> ({methodLabel})</span>
-                      )}
-                    </span>
-                    <span className="text-cocoa font-semibold shrink-0">৳{deliveryFee}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Platform fee</span>
@@ -403,8 +386,11 @@ export function LiveTrackingSheet({
                     </div>
                   )}
                   <div className="border-t border-dashed border-border pt-2 flex justify-between items-center">
-                    <span className="font-display font-black text-cocoa">Total paid</span>
-                    <span className="font-display font-black text-primary text-lg">৳{totalPaid}</span>
+                    <span className="font-display font-black text-cocoa">Food total</span>
+                    <span className="font-display font-black text-primary text-lg">৳{foodTotal}</span>
+                  </div>
+                  <div className="text-[11px] text-muted-foreground italic pt-1">
+                    Delivery charges are added separately at handover.
                   </div>
                 </div>
               );
@@ -442,11 +428,8 @@ export function LiveTrackingSheet({
             </Button>
           )}
 
-          {!isDelivered && phase === "wait" && (
-            <div className="rounded-xl bg-mango/20 border border-mango/40 p-3 text-xs text-cocoa">
-              Looking for a rider — you'll be notified the second one accepts.
-            </div>
-          )}
+
+
         </div>
       </div>
     </div>
