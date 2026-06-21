@@ -174,49 +174,52 @@ export function AdminFinanceDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Card className="p-4 border-l-4 border-l-yellow-500">
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide"><Clock className="w-3.5 h-3.5" />Pending</div>
-          <div className="text-3xl font-black text-yellow-600 mt-1 tabular-nums">{pending.length}</div>
-          <div className="text-xs text-muted-foreground">payments to verify</div>
-        </Card>
-        <Card className="p-4 border-l-4 border-l-primary">
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide"><DollarSign className="w-3.5 h-3.5" />Revenue</div>
-          <div className="text-3xl font-black mt-1 tabular-nums">৳{totalOrderValue}</div>
-          <div className="text-xs text-muted-foreground">this week</div>
-        </Card>
-        <Card className="p-4 border-l-4 border-l-green-600">
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide"><Wallet className="w-3.5 h-3.5" />Profit</div>
-          <div className="text-3xl font-black text-green-600 mt-1 tabular-nums">৳{platformProfit}</div>
-          <div className="text-xs text-muted-foreground">platform · week</div>
-        </Card>
-        <Card className="p-4 border-l-4 border-l-blue-500">
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide"><CheckCircle2 className="w-3.5 h-3.5" />Paid groups</div>
-          <div className="text-3xl font-black mt-1 tabular-nums">{weekly.length}</div>
-          <div className="text-xs text-muted-foreground">delivered this week</div>
-        </Card>
+      {/* KPIs — editorial, theme-aligned */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-border rounded-2xl overflow-hidden border border-border">
+        {[
+          { label: "Pending", value: String(pending.length), sub: "payments to verify", icon: Clock },
+          { label: "Revenue", value: `৳${totalOrderValue}`, sub: "gross · this week", icon: DollarSign },
+          { label: "Profit", value: `৳${platformProfit}`, sub: "platform · this week", icon: Wallet },
+          { label: "Delivered", value: String(weekly.length), sub: "groups · this week", icon: CheckCircle2 },
+        ].map((k) => (
+          <div key={k.label} className="bg-card p-5">
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <k.icon className="w-3 h-3" />{k.label}
+            </div>
+            <div className="font-display text-[26px] leading-none font-black text-cocoa mt-2 tabular-nums">{k.value}</div>
+            <div className="text-[11px] text-muted-foreground mt-1">{k.sub}</div>
+          </div>
+        ))}
       </div>
 
       {/* Settings */}
-      <Card className="p-4 space-y-3">
-        <h3 className="font-display font-bold">Platform bKash number</h3>
-        <p className="text-xs text-muted-foreground">Customers will be shown this number at checkout to send money to.</p>
+      <Card className="p-5 space-y-3 rounded-2xl border-border bg-cream/40 shadow-none">
+        <div>
+          <h3 className="font-display text-[15px] font-bold text-cocoa tracking-tight">Platform bKash number</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">Shown to customers at checkout for payment.</p>
+        </div>
         <div className="flex gap-2 items-end">
           <div className="flex-1">
-            <Label className="text-xs">bKash number (Personal/Merchant)</Label>
-            <Input value={bkash} onChange={(e) => setBkash(e.target.value)} placeholder="01XXXXXXXXX" inputMode="numeric" maxLength={11} />
+            <Label className="text-[11px] uppercase tracking-wider text-muted-foreground">bKash number</Label>
+            <Input value={bkash} onChange={(e) => setBkash(e.target.value)} placeholder="01XXXXXXXXX" inputMode="numeric" maxLength={11} className="rounded-xl bg-card" />
           </div>
-          <Button onClick={saveBkash} disabled={savingBkash}>{savingBkash ? "Saving…" : "Save"}</Button>
+          <Button onClick={saveBkash} disabled={savingBkash} className="rounded-xl bg-cocoa hover:bg-leaf text-cream">{savingBkash ? "Saving…" : "Save"}</Button>
         </div>
       </Card>
 
       <Tabs defaultValue="pending">
-        <TabsList>
-          <TabsTrigger value="pending">Pending payments ({pending.length})</TabsTrigger>
-          <TabsTrigger value="earnings">Weekly earnings</TabsTrigger>
-          <TabsTrigger value="orders">All paid groups</TabsTrigger>
+        <TabsList className="bg-transparent border-b border-border rounded-none w-full justify-start gap-6 h-auto p-0">
+          <TabsTrigger value="pending" className="relative rounded-none bg-transparent px-0 pb-3 pt-0 text-sm font-medium text-muted-foreground data-[state=active]:text-cocoa data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:after:absolute data-[state=active]:after:-bottom-px data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[2px] data-[state=active]:after:bg-cocoa">
+            Pending payments<span className="ml-1.5 text-muted-foreground/70 tabular-nums">({pending.length})</span>
+          </TabsTrigger>
+          <TabsTrigger value="earnings" className="relative rounded-none bg-transparent px-0 pb-3 pt-0 text-sm font-medium text-muted-foreground data-[state=active]:text-cocoa data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:after:absolute data-[state=active]:after:-bottom-px data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[2px] data-[state=active]:after:bg-cocoa">
+            Weekly earnings
+          </TabsTrigger>
+          <TabsTrigger value="orders" className="relative rounded-none bg-transparent px-0 pb-3 pt-0 text-sm font-medium text-muted-foreground data-[state=active]:text-cocoa data-[state=active]:shadow-none data-[state=active]:bg-transparent data-[state=active]:after:absolute data-[state=active]:after:-bottom-px data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[2px] data-[state=active]:after:bg-cocoa">
+            All paid groups
+          </TabsTrigger>
         </TabsList>
+
 
         {/* Pending payments */}
         <TabsContent value="pending" className="mt-3">
