@@ -108,6 +108,7 @@ export function OrdersPanel() {
   const { addToCart } = useCart();
   const { orders, loading: ordersLoading, reload } = useMyOrders();
   const [reviewedGroups, setReviewedGroups] = useState<Set<string>>(new Set());
+  const [reviewedLoaded, setReviewedLoaded] = useState(false);
   const [tracking, setTracking] = useState<{ order: DBOrder; group: DBOrderGroup } | null>(null);
   const [reviewing, setReviewing] = useState<{ order: DBOrder; group: DBOrderGroup } | null>(null);
   const [details, setDetails] = useState<{ order: DBOrder; group: DBOrderGroup } | null>(null);
