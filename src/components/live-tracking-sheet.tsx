@@ -189,10 +189,11 @@ export function LiveTrackingSheet({
 
                 {/* Continuous flowing dot stream */}
                 <div
-                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[52%] h-3 z-0 overflow-hidden"
-                  aria-hidden
+                  className="track-route-connector absolute left-28 right-28 top-1/2 -translate-y-1/2 z-[1] h-4 overflow-hidden"
+                  data-testid="delivery-route-connector"
+                  aria-hidden="true"
                 >
-                  <div className="track-dots-stream h-full w-[200%] flex items-center" />
+                  <div className="track-dots-stream h-full w-full" />
                 </div>
 
                 {/* Home tile */}
