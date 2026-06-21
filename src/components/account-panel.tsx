@@ -325,6 +325,22 @@ export function AccountPanel({
               />
             </div>
             <div>
+              <Label className="text-xs font-semibold text-cocoa block mb-1">
+                Phone number <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                type="tel"
+                value={contactPhone}
+                onChange={(e) => setContactPhone(e.target.value.slice(0, 20))}
+                placeholder="01XXXXXXXXX"
+                required
+                maxLength={20}
+              />
+              <div className="text-[10px] text-muted-foreground mt-1">
+                Required so our team can call you back.
+              </div>
+            </div>
+            <div>
               <Label className="text-xs font-semibold text-cocoa block mb-1">Message</Label>
               <Textarea
                 value={contactMessage}
@@ -338,6 +354,39 @@ export function AccountPanel({
             <Button onClick={sendContact} disabled={contactSending || !user?.id} className="w-full bg-cocoa hover:bg-leaf text-cream">
               <Send className="w-4 h-4 mr-2" /> {contactSending ? "Sending…" : "Send message"}
             </Button>
+
+            {/* Previous queries & replies */}
+            <div className="pt-4">
+              <div className="text-xs font-bold text-cocoa mb-2">Previous queries & replies</div>
+              {queriesLoading ? (
+                <div className="text-xs text-muted-foreground">Loading…</div>
+              ) : myQueries.length === 0 ? (
+                <div className="text-xs text-muted-foreground">No previous messages yet.</div>
+              ) : (
+                <ul className="space-y-2">
+                  {myQueries.map((q) => (
+                    <li key={q.id} className="rounded-xl border border-border bg-card p-3">
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <div className="text-xs font-semibold text-cocoa truncate">{q.subject.replace(/^Contact:\s*/, "")}</div>
+                        <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{q.status.replace("_", " ")}</span>
+                      </div>
+                      <div className="text-[11px] text-muted-foreground mb-1.5">{new Date(q.created_at).toLocaleString()}</div>
+                      <div className="text-xs text-cocoa/90 whitespace-pre-wrap">{q.description}</div>
+                      {q.admin_reply ? (
+                        <div className="mt-2 rounded-lg bg-leaf/10 border border-leaf/30 p-2">
+                          <div className="text-[10px] font-bold text-leaf uppercase tracking-wide mb-0.5">
+                            Reply from team {q.admin_replied_at ? `• ${new Date(q.admin_replied_at).toLocaleString()}` : ""}
+                          </div>
+                          <div className="text-xs text-cocoa whitespace-pre-wrap">{q.admin_reply}</div>
+                        </div>
+                      ) : (
+                        <div className="mt-2 text-[11px] text-muted-foreground italic">Awaiting reply…</div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         )}
       </div>
