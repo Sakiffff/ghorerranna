@@ -158,7 +158,16 @@ export function OrdersPanel() {
   };
 
   useEffect(() => {
-    if (user) fetchMyReviewedGroups(user.id).then(setReviewedGroups);
+    if (!user) {
+      setReviewedGroups(new Set());
+      setReviewedLoaded(true);
+      return;
+    }
+    setReviewedLoaded(false);
+    fetchMyReviewedGroups(user.id).then((s) => {
+      setReviewedGroups(s);
+      setReviewedLoaded(true);
+    });
   }, [user, orders.length]);
 
   // Keep tracking sheet in sync with realtime updates
@@ -169,7 +178,10 @@ export function OrdersPanel() {
     if (fresh && g) setTracking({ order: fresh, group: g });
   }, [orders, tracking?.group.id, tracking?.order.id]);
 
-  const showSkeleton = (authLoading && !user) || (!!user && ordersLoading && orders.length === 0);
+  const showSkeleton =
+    (authLoading && !user) ||
+    (!!user && ordersLoading && orders.length === 0) ||
+    (!!user && !reviewedLoaded);
 
   return (
     <div className="px-5 pt-6 pb-24">
