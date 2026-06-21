@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { LiveTrackingSheet } from "@/components/live-tracking-sheet";
@@ -70,7 +71,7 @@ describe("LiveTrackingSheet delivery route connector", () => {
     render(<LiveTrackingSheet open order={order} group={group} onClose={() => {}} onRate={() => {}} />);
 
     const connector = screen.getByTestId("delivery-route-connector");
-    expect(connector).toBeInTheDocument();
+    expect(connector).toBeTruthy();
     expect(connector.className).toContain("track-route-connector");
     expect(connector.querySelector(".track-dots-stream")).not.toBeNull();
     expect(screen.queryByTestId("premium-map")).toBeNull();
