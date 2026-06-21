@@ -160,69 +160,80 @@ export function LiveTrackingSheet({
         {/* MAP / Illustration */}
         <div className="px-3 pt-3">
           {phase === "to-customer" ? (
-            <div className="rounded-2xl bg-gradient-to-br from-leaf/10 via-mango/10 to-turmeric/15 border border-border h-[300px] grid place-items-center overflow-hidden relative">
-              <svg
-                viewBox="0 0 400 200"
-                className="w-full h-full"
-                aria-label="Rider heading to your home"
-              >
-                <defs>
-                  <linearGradient id="trackGrad" x1="0" x2="1">
-                    <stop offset="0" stopColor="hsl(var(--leaf))" stopOpacity="0.3" />
-                    <stop offset="1" stopColor="hsl(var(--leaf))" stopOpacity="0.9" />
-                  </linearGradient>
-                </defs>
-                {/* Dotted path */}
-                <path
-                  d="M 70 130 Q 200 40 330 130"
-                  fill="none"
-                  stroke="url(#trackGrad)"
-                  strokeWidth="3"
-                  strokeDasharray="2 10"
-                  strokeLinecap="round"
+            <div className="relative rounded-2xl border border-border h-[300px] overflow-hidden bg-gradient-to-br from-cream via-cream to-mango/10">
+              {/* Subtle grid texture */}
+              <div
+                className="absolute inset-0 opacity-[0.04]"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(hsl(var(--cocoa)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--cocoa)) 1px, transparent 1px)",
+                  backgroundSize: "24px 24px",
+                }}
+              />
+              {/* Soft glow */}
+              <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-mango/30 blur-3xl" />
+
+              <div className="relative h-full flex items-center justify-between px-8">
+                {/* Rider tile */}
+                <div className="flex flex-col items-center gap-3 z-10">
+                  <div className="relative">
+                    <div className="absolute inset-0 rounded-2xl bg-mango/40 blur-xl" />
+                    <div className="relative w-20 h-20 rounded-2xl bg-gradient-to-br from-mango to-turmeric grid place-items-center shadow-lg ring-1 ring-cocoa/5">
+                      <Bike className="w-10 h-10 text-cocoa" strokeWidth={2.25} />
+                    </div>
+                  </div>
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-cocoa/70">
+                    Rider
+                  </div>
+                </div>
+
+                {/* Animated path */}
+                <svg
+                  viewBox="0 0 200 60"
+                  preserveAspectRatio="none"
+                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[55%] w-[55%] h-20 z-0"
+                  aria-hidden
                 >
-                  <animate
-                    attributeName="stroke-dashoffset"
-                    from="0"
-                    to="-24"
-                    dur="1.2s"
-                    repeatCount="indefinite"
-                  />
-                </path>
-                {/* Bicycle (left) */}
-                <g transform="translate(40 100)">
-                  <circle cx="15" cy="35" r="14" fill="none" stroke="hsl(var(--cocoa))" strokeWidth="3" />
-                  <circle cx="55" cy="35" r="14" fill="none" stroke="hsl(var(--cocoa))" strokeWidth="3" />
                   <path
-                    d="M 15 35 L 35 15 L 55 35 M 35 15 L 30 35 M 35 15 L 42 8"
+                    d="M 4 30 Q 100 -10 196 30"
                     fill="none"
                     stroke="hsl(var(--cocoa))"
-                    strokeWidth="3"
+                    strokeOpacity="0.18"
+                    strokeWidth="2"
+                    strokeDasharray="1 7"
                     strokeLinecap="round"
-                    strokeLinejoin="round"
                   />
-                  {/* Delivery bag */}
-                  <rect x="20" y="0" width="16" height="14" rx="2" fill="hsl(var(--mango))" stroke="hsl(var(--cocoa))" strokeWidth="2" />
-                  {/* Rider head */}
-                  <circle cx="42" cy="-2" r="5" fill="hsl(var(--cocoa))" />
-                </g>
-                {/* Home (right) */}
-                <g transform="translate(300 90)">
-                  <path
-                    d="M 0 30 L 30 5 L 60 30 L 60 65 L 0 65 Z"
-                    fill="hsl(var(--cream))"
-                    stroke="hsl(var(--leaf))"
-                    strokeWidth="3"
-                    strokeLinejoin="round"
-                  />
-                  <rect x="22" y="40" width="16" height="25" fill="hsl(var(--leaf))" />
-                  <path d="M 0 30 L 30 5 L 60 30" fill="hsl(var(--leaf))" opacity="0.2" />
-                </g>
-              </svg>
-              <div className="absolute bottom-3 left-0 right-0 text-center">
-                <div className="inline-flex items-center gap-2 bg-cream/90 backdrop-blur px-3 py-1.5 rounded-full border border-border text-xs font-semibold text-cocoa shadow-sm">
-                  <Bike className="w-3.5 h-3.5 text-leaf" />
-                  Picked up · heading to your home
+                  <circle r="3.5" fill="hsl(var(--turmeric))">
+                    <animateMotion
+                      dur="2.4s"
+                      repeatCount="indefinite"
+                      path="M 4 30 Q 100 -10 196 30"
+                    />
+                  </circle>
+                </svg>
+
+                {/* Home tile */}
+                <div className="flex flex-col items-center gap-3 z-10">
+                  <div className="relative">
+                    <div className="absolute inset-0 rounded-2xl bg-turmeric/40 blur-xl" />
+                    <div className="relative w-20 h-20 rounded-2xl bg-gradient-to-br from-turmeric to-mango grid place-items-center shadow-lg ring-1 ring-cocoa/5">
+                      <HomeIcon className="w-10 h-10 text-cocoa" strokeWidth={2.25} />
+                    </div>
+                  </div>
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-cocoa/70">
+                    Your home
+                  </div>
+                </div>
+              </div>
+
+              {/* Status pill */}
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
+                <div className="inline-flex items-center gap-2 bg-cocoa text-cream px-4 py-2 rounded-full text-xs font-semibold shadow-lg">
+                  <span className="relative flex w-2 h-2">
+                    <span className="absolute inset-0 rounded-full bg-mango animate-ping opacity-75" />
+                    <span className="relative rounded-full w-2 h-2 bg-mango" />
+                  </span>
+                  Picked up · on the way to you
                 </div>
               </div>
             </div>
