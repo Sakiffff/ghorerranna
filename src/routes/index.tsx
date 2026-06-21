@@ -75,7 +75,9 @@ import {
   useFavorites,
   placeOrder,
   uploadImage,
+  fetchReviewsForChef,
   type DBOrderGroup,
+  type ReviewRow,
 } from "@/lib/data";
 import { CUISINES, DIETARY_TAGS, type Cuisine, type CartItem, type DishWithChef, type ChefRow } from "@/lib/types";
 import { getAvailability, availabilityLabel } from "@/lib/availability";
@@ -2752,7 +2754,11 @@ export function DishDialog({
                       </button>
                     </div>
                   </div>
+
+                  {/* Reviews on chef */}
+                  <ChefReviewsBlock chefId={activeDish.chef.id} chefName={activeDish.chef.name} />
                 </div>
+
 
                 {/* Sticky CTA bar */}
                 <div className="px-4 sm:px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-background border-t border-border/60">
@@ -2782,6 +2788,75 @@ export function DishDialog({
     </Dialog>
   );
 }
+
+function ChefReviewsBlock({ chefId, chefName }: { chefId: string; chefName: string }) {
+  const [reviews, setReviews] = useState<ReviewRow[] | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetchReviewsForChef(chefId)
+      .then((r) => !cancelled && setReviews(r))
+      .catch(() => !cancelled && setReviews([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [chefId]);
+
+  if (reviews === null) {
+    return (
+      <div className="mt-5">
+        <div className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground mb-2">
+          Reviews on chef
+        </div>
+        <div className="h-16 rounded-2xl bg-cream/60 border border-border animate-pulse" />
+      </div>
+    );
+  }
+  if (reviews.length === 0) {
+    return (
+      <div className="mt-5">
+        <div className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground mb-2">
+          Reviews on chef
+        </div>
+        <p className="text-xs text-muted-foreground italic px-1">
+          No reviews on {chefName} yet — be the first.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-5">
+      <div className="flex items-baseline justify-between mb-2">
+        <div className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground">
+          Reviews on chef
+        </div>
+        <div className="text-[10px] text-muted-foreground">{reviews.length} total</div>
+      </div>
+      <div className="space-y-2">
+        {reviews.slice(0, 5).map((r) => (
+          <div key={r.id} className="rounded-xl border border-border bg-cream/60 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs font-semibold text-cocoa truncate">
+                {r.profiles?.display_name ?? "Customer"}
+              </div>
+              <div className="flex items-center gap-0.5 shrink-0">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Star
+                    key={n}
+                    className={`w-3 h-3 ${n <= r.rating ? "fill-turmeric text-turmeric" : "text-border"}`}
+                  />
+                ))}
+              </div>
+            </div>
+            {r.comment && (
+              <p className="text-[12px] text-muted-foreground mt-1 leading-snug">{r.comment}</p>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 
 function CartSheet({
   open,

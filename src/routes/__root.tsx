@@ -176,7 +176,7 @@ function RootComponent() {
             <Outlet />
           </TabSwipeLayout>
           <GlobalTabBar />
-          <Toaster position="top-center" richColors />
+          <Toaster position="top-center" />
           <ExitConfirmDialog />
           <NotificationPrompt />
           <MealPrefsOnboarding />
