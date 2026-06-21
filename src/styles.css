@@ -932,3 +932,17 @@ html[data-lang="bn"] .wordmark-stack .wordmark-en {
 @media (prefers-reduced-motion: reduce) {
   .track-dots-stream { animation: none; }
 }
+
+/* Admin panel — scannable tables */
+.admin-shell table thead th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: hsl(var(--muted-foreground));
+}
+.admin-shell table tbody tr:nth-child(even) {
+  background: color-mix(in oklab, var(--muted) 35%, transparent);
+}
+.admin-shell table tbody tr:hover {
+  background: color-mix(in oklab, var(--accent) 55%, transparent);
+}
