@@ -146,24 +146,17 @@ export function AdminFinanceDashboard() {
   // Weekly aggregates
   const weekStart = startOfWeek();
   const weekly = groups.filter((g) => new Date(g.updated_at) >= weekStart);
-  const chefTotals = new Map<string, { name: string; total: number; orders: number }>();
-  const riderTotals = new Map<string, { name: string; total: number; orders: number }>();
+  const chefTotals = new Map<string, { name: string; total: number; orders: number; subtotal: number }>();
   let platformProfit = 0;
   let totalOrderValue = 0;
   for (const g of weekly) {
     totalOrderValue += g.orders.total;
     const chefName = g.chefs?.name ?? "—";
-    const ct = chefTotals.get(g.chef_id) ?? { name: chefName, total: 0, orders: 0 };
+    const ct = chefTotals.get(g.chef_id) ?? { name: chefName, total: 0, orders: 0, subtotal: 0 };
     ct.total += g.chef_earning;
+    ct.subtotal += g.subtotal;
     ct.orders += 1;
     chefTotals.set(g.chef_id, ct);
-    if (g.rider_id) {
-      const riderName = g.riders?.name ?? "—";
-      const rt = riderTotals.get(g.rider_id) ?? { name: riderName, total: 0, orders: 0 };
-      rt.total += g.rider_earning;
-      rt.orders += 1;
-      riderTotals.set(g.rider_id, rt);
-    }
     platformProfit += g.subtotal - g.chef_earning + (g.orders.delivery_fee - g.rider_earning);
   }
 
