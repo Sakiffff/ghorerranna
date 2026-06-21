@@ -15,14 +15,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { getMyMealPrefs, saveMyMealPrefs } from "@/lib/meal-prefs.functions";
 import { Switch } from "@/components/ui/switch";
 
-type Notif = {
-  id: string;
-  title: string;
-  body: string | null;
-  link: string | null;
-  read: boolean;
-  created_at: string;
-};
 
 type AccountCache = { isChef: boolean; isRider: boolean; displayName: string | null };
 
