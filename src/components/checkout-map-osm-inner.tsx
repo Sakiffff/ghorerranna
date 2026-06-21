@@ -61,8 +61,7 @@ export function CheckoutMap({
     } else {
       markerRef.current.setLatLng(ll);
     }
-    mapRef.current.panTo(ll);
-    if (mapRef.current.getZoom() < 15) mapRef.current.setZoom(15);
+    mapRef.current.setView(ll, Math.max(mapRef.current.getZoom(), 17), { animate: true });
   }, [ready, pin?.[0], pin?.[1]]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <div ref={containerRef} className="h-full w-full" data-testid="checkout-osm-map" />;

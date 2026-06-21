@@ -69,8 +69,8 @@ export function CheckoutMap({
     } else {
       markerRef.current.setPosition(ll);
     }
-    mapRef.current.panTo(ll);
-    if ((mapRef.current.getZoom() ?? 0) < 15) mapRef.current.setZoom(15);
+    mapRef.current.setCenter(ll);
+    if ((mapRef.current.getZoom() ?? 0) < 16) mapRef.current.setZoom(17);
   }, [ready, pin?.[0], pin?.[1]]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <div ref={containerRef} className="h-full w-full" data-testid="checkout-google-map" />;

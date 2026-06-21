@@ -85,14 +85,36 @@ function CheckoutPage() {
     if (cart.length === 0) navigate({ to: "/cart" });
   }, [cart.length, cartHydrated, navigate]);
 
-  // Pre-fill name from auth metadata
+  // Pre-fill from auth metadata + last-used checkout info from localStorage
   useEffect(() => {
-    if (!user || seededRef.current) return;
+    if (seededRef.current) return;
     seededRef.current = true;
-    const md = (user.user_metadata ?? {}) as Record<string, string>;
-    setName(md.display_name || md.full_name || "");
-    setPhone(md.phone || "");
+    const md = (user?.user_metadata ?? {}) as Record<string, string>;
+    let saved: Partial<{ name: string; phone: string; area: string; house: string; road: string; landmark: string; pin: [number, number]; senderNumber: string }> = {};
+    try {
+      const raw = typeof window !== "undefined" ? window.localStorage.getItem("gr.checkout.last") : null;
+      if (raw) saved = JSON.parse(raw);
+    } catch { /* ignore */ }
+    setName(saved.name || md.display_name || md.full_name || "");
+    setPhone(saved.phone || md.phone || "");
+    if (saved.area) setArea(saved.area);
+    if (saved.house) setHouse(saved.house);
+    if (saved.road) setRoad(saved.road);
+    if (saved.landmark) setLandmark(saved.landmark);
+    if (saved.pin && Array.isArray(saved.pin) && saved.pin.length === 2) setPin([saved.pin[0], saved.pin[1]]);
+    if (saved.senderNumber) setSenderNumber(saved.senderNumber);
   }, [user]);
+
+  // Persist whenever user-entered fields change
+  useEffect(() => {
+    if (!seededRef.current || typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(
+        "gr.checkout.last",
+        JSON.stringify({ name, phone, area, house, road, landmark, pin, senderNumber }),
+      );
+    } catch { /* ignore */ }
+  }, [name, phone, area, house, road, landmark, pin, senderNumber]);
 
   useEffect(() => {
     getAdminBkash().then((r) => setAdminBkash(r.number)).catch(() => {});
