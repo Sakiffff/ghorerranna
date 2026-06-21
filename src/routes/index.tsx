@@ -2754,7 +2754,11 @@ export function DishDialog({
                       </button>
                     </div>
                   </div>
+
+                  {/* Reviews on chef */}
+                  <ChefReviewsBlock chefId={activeDish.chef.id} chefName={activeDish.chef.name} />
                 </div>
+
 
                 {/* Sticky CTA bar */}
                 <div className="px-4 sm:px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-background border-t border-border/60">
