@@ -204,13 +204,21 @@
   --animate-dish-slide-down: dish-slide-down 340ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Sheets that slide up from the bottom are horizontally centered with
+ * left:50% + transform: translate3d(-50%, 0, 0). The keyframe must preserve
+ * the -50% X shift, otherwise the sheet renders flush-left of viewport-center
+ * for one frame and then snaps to center when the inline transform reapplies.
+ * All consumers (LiveTrackingSheet, dish dialog, orders panel) anchor with the
+ * same inline transform — never use Tailwind's `-translate-x-1/2` with these
+ * keyframes, because the native `translate` property would stack with the
+ * keyframe `transform` and shift the sheet -100% on X. */
 @keyframes dish-slide-up {
-  from { transform: translateY(100%); opacity: 0.6; }
-  to { transform: translateY(0); opacity: 1; }
+  from { transform: translate3d(-50%, 100%, 0); opacity: 0.6; }
+  to { transform: translate3d(-50%, 0, 0); opacity: 1; }
 }
 @keyframes dish-slide-down {
-  from { transform: translateY(0); opacity: 1; }
-  to { transform: translateY(100%); opacity: 1; }
+  from { transform: translate3d(-50%, 0, 0); opacity: 1; }
+  to { transform: translate3d(-50%, 100%, 0); opacity: 1; }
 }
 
 /* Gentle, warm wavy motion — letters undulate like a calm breeze */
