@@ -68,6 +68,9 @@ type DisputeRow = {
   description: string;
   status: string;
   admin_notes: string | null;
+  admin_reply: string | null;
+  admin_replied_at: string | null;
+  contact_phone: string | null;
   created_at: string;
 };
 
