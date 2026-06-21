@@ -222,38 +222,38 @@ export function AdminFinanceDashboard() {
 
 
         {/* Pending payments */}
-        <TabsContent value="pending" className="mt-3">
-          <Card className="overflow-x-auto">
+        <TabsContent value="pending" className="mt-5">
+          <Card className="overflow-x-auto rounded-2xl border-border shadow-none">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Submitted</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Sender #</TableHead>
-                  <TableHead>TrxID</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                <TableRow className="hover:bg-transparent border-border">
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Submitted</TableHead>
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Customer</TableHead>
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Amount</TableHead>
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Sender #</TableHead>
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">TrxID</TableHead>
+                  <TableHead className="text-right text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {loading && <TableRow><TableCell colSpan={6} className="text-center py-6 text-muted-foreground">Loading…</TableCell></TableRow>}
+                {loading && <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">Loading…</TableCell></TableRow>}
                 {!loading && pending.length === 0 && (
-                  <TableRow><TableCell colSpan={6} className="text-center py-6 text-muted-foreground">No pending payments</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No pending payments</TableCell></TableRow>
                 )}
                 {pending.map((p) => {
                   const total = p.total + p.delivery_fee + p.platform_fee;
                   return (
-                    <TableRow key={p.id}>
-                      <TableCell className="text-xs whitespace-nowrap">{new Date(p.payment_submitted_at ?? p.created_at).toLocaleString()}</TableCell>
-                      <TableCell className="font-medium">{p.customer_name}</TableCell>
-                      <TableCell className="font-bold">৳{total}</TableCell>
-                      <TableCell className="font-mono text-xs">{p.bkash_sender_number ?? "—"}</TableCell>
-                      <TableCell className="font-mono text-xs">{p.bkash_trx_id ?? "—"}</TableCell>
+                    <TableRow key={p.id} className="border-border">
+                      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">{new Date(p.payment_submitted_at ?? p.created_at).toLocaleString()}</TableCell>
+                      <TableCell className="font-medium text-cocoa">{p.customer_name}</TableCell>
+                      <TableCell className="font-display font-bold text-cocoa tabular-nums">৳{total}</TableCell>
+                      <TableCell className="font-mono text-xs text-cocoa/80">{p.bkash_sender_number ?? "—"}</TableCell>
+                      <TableCell className="font-mono text-xs text-cocoa/80">{p.bkash_trx_id ?? "—"}</TableCell>
                       <TableCell className="text-right space-x-2 whitespace-nowrap">
-                        <Button size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => verify(p.id, "paid")}>
+                        <Button size="sm" className="rounded-full bg-cocoa hover:bg-leaf text-cream h-8" onClick={() => verify(p.id, "paid")}>
                           <CheckCircle2 className="w-3.5 h-3.5 mr-1" />Mark paid
                         </Button>
-                        <Button size="sm" variant="destructive" onClick={() => verify(p.id, "rejected")}>
+                        <Button size="sm" variant="outline" className="rounded-full h-8 border-border text-muted-foreground hover:text-destructive hover:border-destructive" onClick={() => verify(p.id, "rejected")}>
                           <XCircle className="w-3.5 h-3.5 mr-1" />Reject
                         </Button>
                       </TableCell>
@@ -266,51 +266,54 @@ export function AdminFinanceDashboard() {
         </TabsContent>
 
         {/* Weekly earnings summary */}
-        <TabsContent value="earnings" className="mt-3 space-y-4">
-          <Card className="p-4">
-            <h3 className="font-display font-bold mb-3">Chef earnings (this week)</h3>
-            <p className="text-xs text-muted-foreground mb-3">Includes ৳0 records (founding-chef orders where we kept 0%).</p>
+        <TabsContent value="earnings" className="mt-5 space-y-4">
+          <Card className="p-5 rounded-2xl border-border shadow-none">
+            <div className="flex items-baseline justify-between mb-4">
+              <h3 className="font-display text-[15px] font-bold text-cocoa tracking-tight">Chef earnings · this week</h3>
+              <p className="text-[11px] text-muted-foreground">Includes ৳0 founding-chef orders</p>
+            </div>
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Chef</TableHead>
-                  <TableHead>Orders</TableHead>
-                  <TableHead>Subtotal</TableHead>
-                  <TableHead>Kept %</TableHead>
-                  <TableHead className="text-right">Earnings</TableHead>
+                <TableRow className="hover:bg-transparent border-border">
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Chef</TableHead>
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Orders</TableHead>
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Subtotal</TableHead>
+                  <TableHead className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Kept %</TableHead>
+                  <TableHead className="text-right text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Earnings</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {Array.from(chefTotals.entries()).map(([id, t]) => {
                   const keptPct = t.pct;
                   return (
-                    <TableRow key={id}>
-                      <TableCell className="font-medium">{t.name}</TableCell>
-                      <TableCell>{t.orders}</TableCell>
-                      <TableCell className="tabular-nums">৳{t.subtotal}</TableCell>
+                    <TableRow key={id} className="border-border">
+                      <TableCell className="font-medium text-cocoa">{t.name}</TableCell>
+                      <TableCell className="text-cocoa/80 tabular-nums">{t.orders}</TableCell>
+                      <TableCell className="tabular-nums text-cocoa/80">৳{t.subtotal}</TableCell>
                       <TableCell>
-                        <Badge variant={keptPct === 0 ? "secondary" : "default"} className={keptPct === 0 ? "bg-muted text-foreground" : ""}>
+                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${keptPct === 0 ? "bg-cream text-cocoa/70 border border-border" : "bg-cocoa text-cream"}`}>
                           {keptPct}% kept
-                        </Badge>
+                        </span>
                       </TableCell>
-                      <TableCell className="text-right font-bold text-green-600 tabular-nums">৳{t.total}</TableCell>
+                      <TableCell className="text-right font-display font-bold text-cocoa tabular-nums">৳{t.total}</TableCell>
                     </TableRow>
                   );
                 })}
-                {chefTotals.size === 0 && <TableRow><TableCell colSpan={5} className="text-center py-4 text-muted-foreground">No paid orders this week</TableCell></TableRow>}
+                {chefTotals.size === 0 && <TableRow><TableCell colSpan={5} className="text-center py-6 text-muted-foreground">No paid orders this week</TableCell></TableRow>}
               </TableBody>
             </Table>
           </Card>
 
-          <Card className="p-6 text-center">
-            <h3 className="font-display font-bold mb-2">Rider earnings</h3>
-            <p className="text-sm text-muted-foreground">Coming soon for users.</p>
+          <Card className="p-6 text-center rounded-2xl border-dashed border-border bg-cream/30 shadow-none">
+            <h3 className="font-display text-[14px] font-bold text-cocoa mb-1">Rider earnings</h3>
+            <p className="text-xs text-muted-foreground">Coming soon.</p>
           </Card>
         </TabsContent>
 
         {/* Per-order earning editor */}
-        <TabsContent value="orders" className="mt-3">
-          <Card className="overflow-x-auto">
+        <TabsContent value="orders" className="mt-5">
+          <Card className="overflow-x-auto rounded-2xl border-border shadow-none">
+
             <Table>
               <TableHeader>
                 <TableRow>
