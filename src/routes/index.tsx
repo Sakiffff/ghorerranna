@@ -75,7 +75,9 @@ import {
   useFavorites,
   placeOrder,
   uploadImage,
+  fetchReviewsForChef,
   type DBOrderGroup,
+  type ReviewRow,
 } from "@/lib/data";
 import { CUISINES, DIETARY_TAGS, type Cuisine, type CartItem, type DishWithChef, type ChefRow } from "@/lib/types";
 import { getAvailability, availabilityLabel } from "@/lib/availability";
