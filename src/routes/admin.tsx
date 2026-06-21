@@ -813,12 +813,13 @@ function Loading() {
 }
 
 /* ---------------- Payouts ---------------- */
-// Per-chef commission. Founding chefs always pay 0%. Everyone else uses chefs.commission_pct (default 15).
-export function chefCommissionPct(chef: { commission_pct?: number | null; founding_unlocked?: boolean | null } | null | undefined): number {
-  if (!chef) return 0;
-  if (chef.founding_unlocked) return 0;
-  const pct = chef.commission_pct;
-  return typeof pct === "number" && pct >= 0 ? pct : 15;
+// Commission: founding chefs always pay 0%. Everyone else uses admin_finance_config.commission_pct (default 15).
+export function chefCommissionPct(
+  chef: { founding_unlocked?: boolean | null } | null | undefined,
+  defaultPct: number,
+): number {
+  if (chef?.founding_unlocked) return 0;
+  return defaultPct;
 }
 
 export function splitForChef(subtotal: number, pct: number): { fee: number; net: number } {
