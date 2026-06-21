@@ -22,6 +22,8 @@ import { toast } from "sonner";
 import { ShieldCheck, Loader2, ArrowLeft, Send, Trash2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { adminDeleteUser } from "@/lib/admin.functions";
+import { adminGetUserInfo } from "@/lib/admin-user-info.functions";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { adminDeleteOrderGroupFn } from "@/lib/admin-delete-delivery.functions";
 import { sendPushToUsers } from "@/lib/push.functions";
 import { notifyChefPayoutPaid } from "@/lib/notify.functions";
