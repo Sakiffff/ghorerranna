@@ -111,10 +111,12 @@ export function AccountPanel({
 
   useEffect(() => {
     if (!user?.id) return;
-    supabase.from("profiles").select("display_name, phone").eq("id", user.id).maybeSingle().then(({ data }) => {
+    supabase.from("profiles").select("display_name, phone, avatar_url").eq("id", user.id).maybeSingle().then(({ data }) => {
       setDisplayName(data?.display_name ?? null);
       if (data?.phone) setContactPhone((p) => p || data.phone!);
+      setAvatarUrl(data?.avatar_url ?? null);
     });
+    supabase.from("orders").select("id", { count: "exact", head: true }).eq("customer_id", user.id).then(({ count }) => setOrderCount(count ?? 0));
   }, [user?.id]);
 
   const loadMyQueries = async () => {
