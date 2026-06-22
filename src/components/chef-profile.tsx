@@ -207,8 +207,11 @@ export function ChefProfileSheet({
               {reviews.slice(0, 8).map((r) => (
                 <div key={r.id} className="rounded-xl border border-border bg-background p-3">
                   <div className="flex items-center justify-between">
-                    <div className="font-semibold text-cocoa text-sm">
-                      {r.profiles?.display_name ?? "Customer"}
+                    <div className="flex items-center gap-2 min-w-0">
+                      <img src={defaultAvatar.url} alt="" className="w-7 h-7 rounded-full object-cover shrink-0" />
+                      <div className="font-semibold text-cocoa text-sm truncate">
+                        {r.profiles?.display_name ?? "Customer"}
+                      </div>
                     </div>
                     <div className="flex items-center gap-0.5">
                       {[1, 2, 3, 4, 5].map((n) => (
