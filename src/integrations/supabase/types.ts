@@ -373,6 +373,61 @@ export type Database = {
         }
         Relationships: []
       }
+      dish_messages: {
+        Row: {
+          body: string
+          chef_id: string
+          created_at: string
+          customer_id: string
+          dish_id: string
+          id: string
+          sender_id: string
+          sender_role: string
+        }
+        Insert: {
+          body: string
+          chef_id: string
+          created_at?: string
+          customer_id: string
+          dish_id: string
+          id?: string
+          sender_id: string
+          sender_role: string
+        }
+        Update: {
+          body?: string
+          chef_id?: string
+          created_at?: string
+          customer_id?: string
+          dish_id?: string
+          id?: string
+          sender_id?: string
+          sender_role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dish_messages_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dish_messages_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dish_messages_dish_id_fkey"
+            columns: ["dish_id"]
+            isOneToOne: false
+            referencedRelation: "dishes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dish_offers: {
         Row: {
           active: boolean
