@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { getMyMealPrefs, saveMyMealPrefs } from "@/lib/meal-prefs.functions";
+import defaultAvatar from "@/assets/default-avatar.png.asset.json";
 import { Switch } from "@/components/ui/switch";
 
 
