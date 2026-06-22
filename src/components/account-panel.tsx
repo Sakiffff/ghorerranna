@@ -465,6 +465,40 @@ export function AccountPanel({
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
+              <Label>Profile picture</Label>
+              <div className="flex items-center gap-3">
+                {[
+                  { url: DEFAULT_AVATAR_URL, locked: false, label: "Default" },
+                  { url: PREMIUM_AVATAR_URL, locked: orderCount === 0, label: "Foodie" },
+                ].map((opt) => {
+                  const isSelected = selectedAvatar === opt.url;
+                  return (
+                    <button
+                      key={opt.url}
+                      type="button"
+                      onClick={() => {
+                        if (opt.locked) {
+                          toast.error("You need to have 1 order to unlock");
+                          return;
+                        }
+                        setSelectedAvatar(opt.url);
+                      }}
+                      className={`relative rounded-full border-2 transition ${isSelected ? "border-primary" : "border-border"} ${opt.locked ? "opacity-70" : "hover:border-primary/60"}`}
+                      aria-label={opt.label}
+                    >
+                      <img src={opt.url} alt={opt.label} className="w-16 h-16 rounded-full object-cover" />
+                      {opt.locked && (
+                        <span className="absolute inset-0 grid place-items-center bg-black/40 rounded-full text-cream text-lg">🔒</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              {orderCount === 0 && (
+                <p className="text-[11px] text-muted-foreground">Place your first order to unlock the second avatar.</p>
+              )}
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="edit-name-acct">Display name</Label>
               <Input id="edit-name-acct" value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="e.g. Rafiq Ahmed" autoFocus />
             </div>
