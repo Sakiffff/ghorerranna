@@ -88,6 +88,9 @@ export function AccountPanel({
     lunch: { start: "13:00", end: "15:00" },
     dinner: { start: "20:00", end: "22:00" },
   });
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [orderCount, setOrderCount] = useState(0);
+  const [selectedAvatar, setSelectedAvatar] = useState<string>(DEFAULT_AVATAR_URL);
 
   useEffect(() => {
     if (!cacheKey || typeof window === "undefined") {
