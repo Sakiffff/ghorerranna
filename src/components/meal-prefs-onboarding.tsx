@@ -163,7 +163,7 @@ export function MealPrefsOnboarding() {
 
         <div className="flex items-center justify-center gap-1.5 mt-3 text-[11px] text-cocoa/60">
           <Clock className="w-3 h-3 shrink-0" />
-          <span>Reminders go out ~45–60 min before each window.</span>
+          <span>We'll ping you right at the start time you pick.</span>
         </div>
 
         <div className="flex gap-2 mt-3">
