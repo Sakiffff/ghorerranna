@@ -134,7 +134,9 @@ export function NotificationPrompt() {
       pathname === "/chef" ||
       pathname.startsWith("/chef/") ||
       pathname === "/rider" ||
-      pathname.startsWith("/rider/");
+      pathname.startsWith("/rider/") ||
+      pathname === "/admin" ||
+      pathname.startsWith("/admin/");
     const platformNow = detectPlatform();
 
     if (platformNow === "ios") {
