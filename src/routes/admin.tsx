@@ -209,6 +209,10 @@ function AdminPage() {
             <SectionHeader title="Referrals" subtitle="Invite codes and rewards" />
             <AdminReferrals />
           </TabsContent>
+          <TabsContent value="notify" className="mt-2">
+            <SectionHeader title="Notifications" subtitle="Broadcast a push to users" />
+            <AdminNotify />
+          </TabsContent>
         </Tabs>
       </main>
     </div>
