@@ -73,6 +73,60 @@ type PushSubRow = { endpoint: string; p256dh: string; auth: string };
  * Send a push notification (admin only).
  * Optionally also saves an in-app notification row per user.
  */
+
+export const listPushSubscribers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: roleRow } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!roleRow) throw new Error("Admin only");
+
+    const { data: subs, error } = await supabaseAdmin
+      .from("push_subscriptions")
+      .select("user_id, user_agent, created_at")
+      .order("created_at", { ascending: false })
+      .limit(1000);
+    if (error) throw new Error(error.message);
+
+    const ids = Array.from(new Set((subs ?? []).map((s: any) => s.user_id)));
+    let profiles: Record<string, { display_name: string | null }> = {};
+    if (ids.length) {
+      const { data: profs } = await supabaseAdmin
+        .from("profiles")
+        .select("id, display_name")
+        .in("id", ids);
+      profiles = Object.fromEntries(
+        (profs ?? []).map((p: any) => [p.id, { display_name: p.display_name }]),
+      );
+    }
+    const byUser = new Map<
+      string,
+      { user_id: string; display_name: string | null; devices: number; last_subscribed_at: string }
+    >();
+    for (const s of subs ?? []) {
+      const u = (s as any).user_id as string;
+      const prev = byUser.get(u);
+      if (prev) {
+        prev.devices += 1;
+      } else {
+        byUser.set(u, {
+          user_id: u,
+          display_name: profiles[u]?.display_name ?? null,
+          devices: 1,
+          last_subscribed_at: (s as any).created_at,
+        });
+      }
+    }
+    const users = Array.from(byUser.values()).sort((a, b) =>
+      a.last_subscribed_at < b.last_subscribed_at ? 1 : -1,
+    );
+    return { users, total_subscriptions: subs?.length ?? 0, total_users: users.length };
+  });
+
 export const sendPushToUsers = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => SendInput.parse(d))
