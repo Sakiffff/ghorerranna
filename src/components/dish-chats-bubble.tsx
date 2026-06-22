@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { MessageCircle, X } from "lucide-react";
 import { DishChatModal, type DishMsg } from "@/components/dish-chat";
@@ -200,8 +201,11 @@ export function DishChatsBubble({
   if (modeProp === "auto" && autoChefIds === null) return null;
   if (mode === "chef" && chefIds.length === 0) return null;
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <>
+
       <button
         type="button"
         aria-label="Dish messages"
@@ -290,6 +294,7 @@ export function DishChatsBubble({
           onClose={() => setActive(null)}
         />
       )}
-    </>
+    </>,
+    document.body,
   );
 }
