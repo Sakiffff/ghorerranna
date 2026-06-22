@@ -82,17 +82,33 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
       toast(IOS_UNAVAILABLE_MESSAGE);
       return;
     }
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      setStatus("unsupported");
+      toast.error("Push notifications are not supported on this browser.");
+      return;
+    }
+    // CRITICAL: requestPermission MUST run synchronously inside the click
+    // gesture — any `await` before it can cause some browsers (Safari,
+    // Firefox) to silently drop the prompt. Kick it off first, then do the
+    // SW registration / subscribe work after the user responds.
+    let permPromise: Promise<NotificationPermission> | NotificationPermission;
+    if (Notification.permission === "default") {
+      permPromise = Notification.requestPermission();
+    } else {
+      permPromise = Notification.permission;
+    }
     setStatus("loading");
     try {
-      const reg =
-        (await navigator.serviceWorker.getRegistration("/")) ||
-        (await navigator.serviceWorker.register("/sw.js", { scope: "/" }));
-      const perm = await Notification.requestPermission();
+      const perm = await permPromise;
       if (perm !== "granted") {
         setStatus(perm === "denied" ? "denied" : "off");
         toast.error("Notifications blocked. Enable them in your browser settings.");
         return;
       }
+      const reg =
+        (await navigator.serviceWorker.getRegistration("/")) ||
+        (await navigator.serviceWorker.register("/sw.js", { scope: "/" }));
+      await navigator.serviceWorker.ready.catch(() => {});
       const { publicKey } = await getVapidPublicKey();
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
