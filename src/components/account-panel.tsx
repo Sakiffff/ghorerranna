@@ -14,6 +14,10 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { getMyMealPrefs, saveMyMealPrefs } from "@/lib/meal-prefs.functions";
 import defaultAvatar from "@/assets/default-avatar.png.asset.json";
+import premiumAvatar from "@/assets/premium-avatar.png.asset.json";
+
+const DEFAULT_AVATAR_URL = defaultAvatar.url;
+const PREMIUM_AVATAR_URL = premiumAvatar.url;
 import { Switch } from "@/components/ui/switch";
 
 
@@ -84,6 +88,9 @@ export function AccountPanel({
     lunch: { start: "13:00", end: "15:00" },
     dinner: { start: "20:00", end: "22:00" },
   });
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [orderCount, setOrderCount] = useState(0);
+  const [selectedAvatar, setSelectedAvatar] = useState<string>(DEFAULT_AVATAR_URL);
 
   useEffect(() => {
     if (!cacheKey || typeof window === "undefined") {
@@ -104,10 +111,12 @@ export function AccountPanel({
 
   useEffect(() => {
     if (!user?.id) return;
-    supabase.from("profiles").select("display_name, phone").eq("id", user.id).maybeSingle().then(({ data }) => {
+    supabase.from("profiles").select("display_name, phone, avatar_url").eq("id", user.id).maybeSingle().then(({ data }) => {
       setDisplayName(data?.display_name ?? null);
       if (data?.phone) setContactPhone((p) => p || data.phone!);
+      setAvatarUrl(data?.avatar_url ?? null);
     });
+    supabase.from("orders").select("id", { count: "exact", head: true }).eq("customer_id", user.id).then(({ count }) => setOrderCount(count ?? 0));
   }, [user?.id]);
 
   const loadMyQueries = async () => {
@@ -206,8 +215,9 @@ export function AccountPanel({
   };
 
   const openEdit = async () => {
-    const { data } = await supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle();
+    const { data } = await supabase.from("profiles").select("display_name, avatar_url").eq("id", user.id).maybeSingle();
     setEditName(data?.display_name ?? "");
+    setSelectedAvatar(data?.avatar_url || DEFAULT_AVATAR_URL);
     setNewPassword("");
     setConfirmPassword("");
     setEditOpen(true);
@@ -233,12 +243,13 @@ export function AccountPanel({
       if (newPassword !== confirmPassword) return toast.error("Passwords do not match");
     }
     setSaving(true);
-    const { error } = await supabase.from("profiles").update({ display_name: trimmed }).eq("id", user.id);
+    const { error } = await supabase.from("profiles").update({ display_name: trimmed, avatar_url: selectedAvatar }).eq("id", user.id);
     if (error) {
       setSaving(false);
       return toast.error(error.message);
     }
     setDisplayName(trimmed);
+    setAvatarUrl(selectedAvatar);
     try {
       await saveMyMealPrefs({
         data: {
@@ -277,7 +288,7 @@ export function AccountPanel({
       {/* Editorial header — flat, no gradient avatar */}
       <div className="px-5">
         <div className="flex items-center gap-3">
-          <img src={defaultAvatar.url} alt="Profile" className="w-12 h-12 rounded-full object-cover" />
+          <img src={avatarUrl || DEFAULT_AVATAR_URL} alt="Profile" className="w-12 h-12 rounded-full object-cover" />
           <div className="min-w-0 flex-1">
             <div className="font-display font-bold text-cocoa text-[17px] leading-tight truncate">{shownName}</div>
             <div className="text-[12px] text-muted-foreground truncate">{user?.email}</div>
@@ -453,6 +464,40 @@ export function AccountPanel({
             <DialogDescription>Update your name, password, or meal reminder times.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Profile picture</Label>
+              <div className="flex items-center gap-3">
+                {[
+                  { url: DEFAULT_AVATAR_URL, locked: false, label: "Default" },
+                  { url: PREMIUM_AVATAR_URL, locked: orderCount === 0, label: "Foodie" },
+                ].map((opt) => {
+                  const isSelected = selectedAvatar === opt.url;
+                  return (
+                    <button
+                      key={opt.url}
+                      type="button"
+                      onClick={() => {
+                        if (opt.locked) {
+                          toast.error("You need to have 1 order to unlock");
+                          return;
+                        }
+                        setSelectedAvatar(opt.url);
+                      }}
+                      className={`relative rounded-full border-2 transition ${isSelected ? "border-primary" : "border-border"} ${opt.locked ? "opacity-70" : "hover:border-primary/60"}`}
+                      aria-label={opt.label}
+                    >
+                      <img src={opt.url} alt={opt.label} className="w-16 h-16 rounded-full object-cover" />
+                      {opt.locked && (
+                        <span className="absolute inset-0 grid place-items-center bg-black/40 rounded-full text-cream text-lg">🔒</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              {orderCount === 0 && (
+                <p className="text-[11px] text-muted-foreground">Place your first order to unlock the second avatar.</p>
+              )}
+            </div>
             <div className="space-y-2">
               <Label htmlFor="edit-name-acct">Display name</Label>
               <Input id="edit-name-acct" value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="e.g. Rafiq Ahmed" autoFocus />
