@@ -25,7 +25,7 @@ import { adminDeleteUser } from "@/lib/admin.functions";
 import { adminGetUserInfo } from "@/lib/admin-user-info.functions";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { adminDeleteOrderGroupFn } from "@/lib/admin-delete-delivery.functions";
-import { sendPushToUsers } from "@/lib/push.functions";
+import { AdminNotify } from "@/components/admin-notify";
 import { notifyChefPayoutPaid } from "@/lib/notify.functions";
 import { ChefPayoutsCard } from "@/components/chef-payouts-card";
 import { NotificationsBell } from "@/components/notifications-bell";
