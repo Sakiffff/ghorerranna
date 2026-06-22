@@ -1,0 +1,1 @@
+ALTER TABLE public.meal_preferences ALTER COLUMN breakfast_lead_minutes SET DEFAULT 0; ALTER TABLE public.meal_preferences ALTER COLUMN lunch_lead_minutes SET DEFAULT 0; ALTER TABLE public.meal_preferences ALTER COLUMN dinner_lead_minutes SET DEFAULT 0; UPDATE public.meal_preferences SET breakfast_lead_minutes = 0, lunch_lead_minutes = 0, dinner_lead_minutes = 0;

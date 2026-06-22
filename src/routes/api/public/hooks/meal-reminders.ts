@@ -116,7 +116,10 @@ export const Route = createFileRoute("/api/public/hooks/meal-reminders")({
           for (const meal of ["breakfast", "lunch", "dinner"] as Meal[]) {
             const startMin = timeToMin(row[`${meal}_start` as const]);
             if (startMin == null) continue;
-            const lead = row[`${meal}_lead_minutes` as const] ?? 60;
+            // Fire AT the configured meal time. lead_minutes is kept for
+            // backwards-compat but defaults to 0 so users get notified at
+            // exactly the time they picked.
+            const lead = row[`${meal}_lead_minutes` as const] ?? 0;
             const target = startMin - lead;
             // Send when current time is within [target, target+WINDOW)
             const diff = nowMin - target;
