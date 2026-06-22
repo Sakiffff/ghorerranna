@@ -2346,6 +2346,7 @@ export function DishDialog({
   toggleFav: (id: string) => void;
   onOpenChefProfile: (chef: ChefRow) => void;
 }) {
+  const { user: dialogUser } = useAuth();
   const [qty, setQty] = useState(1);
   const [descExpanded, setDescExpanded] = useState(false);
   const [renderDish, setRenderDish] = useState<DishWithChef | null>(dish);
@@ -2639,6 +2640,15 @@ export function DishDialog({
                         >
                           <Phone className="w-4 h-4 text-cocoa" strokeWidth={2.5} />
                         </a>
+                      )}
+                      {dialogUser?.id && dialogUser.id !== activeDish.chef.user_id && (
+                        <DishChatButton
+                          dishId={activeDish.id}
+                          dishName={activeDish.name}
+                          chefId={activeDish.chef.id}
+                          chefName={activeDish.chef.name}
+                          customerId={dialogUser.id}
+                        />
                       )}
                       <span className="w-10 h-10 rounded-full bg-cocoa text-cream grid place-items-center group-hover:bg-leaf transition">
                         <ChevronRight className="w-4 h-4" strokeWidth={2.5} />
