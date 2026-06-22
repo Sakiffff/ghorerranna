@@ -14,6 +14,10 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { getMyMealPrefs, saveMyMealPrefs } from "@/lib/meal-prefs.functions";
 import defaultAvatar from "@/assets/default-avatar.png.asset.json";
+import premiumAvatar from "@/assets/premium-avatar.png.asset.json";
+
+const DEFAULT_AVATAR_URL = defaultAvatar.url;
+const PREMIUM_AVATAR_URL = premiumAvatar.url;
 import { Switch } from "@/components/ui/switch";
 
 
