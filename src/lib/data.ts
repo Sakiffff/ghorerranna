@@ -448,6 +448,7 @@ export async function fetchReviewsForChef(chefId: string): Promise<ReviewRow[]> 
   const rows = (data ?? []) as Array<{
     id: string; chef_id: string; rating: number;
     comment: string | null; created_at: string; display_name: string | null;
+    avatar_url: string | null;
   }>;
   return rows.map((r) => ({
     id: r.id,
@@ -457,7 +458,7 @@ export async function fetchReviewsForChef(chefId: string): Promise<ReviewRow[]> 
     created_at: r.created_at,
     customer_id: "",
     group_id: "",
-    profiles: { display_name: r.display_name },
+    profiles: { display_name: r.display_name, avatar_url: r.avatar_url },
   })) as unknown as ReviewRow[];
 }
 

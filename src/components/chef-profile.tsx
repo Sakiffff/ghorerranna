@@ -208,7 +208,7 @@ export function ChefProfileSheet({
                 <div key={r.id} className="rounded-xl border border-border bg-background p-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 min-w-0">
-                      <img src={defaultAvatar.url} alt="" className="w-7 h-7 rounded-full object-cover shrink-0" />
+                      <img src={(r.profiles as { avatar_url?: string | null } | undefined)?.avatar_url || defaultAvatar.url} alt="" className="w-7 h-7 rounded-full object-cover shrink-0 bg-muted" />
                       <div className="font-semibold text-cocoa text-sm truncate">
                         {r.profiles?.display_name ?? "Customer"}
                       </div>

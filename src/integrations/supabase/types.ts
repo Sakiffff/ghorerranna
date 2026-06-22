@@ -1680,6 +1680,7 @@ export type Database = {
       get_reviews_for_chef: {
         Args: { _chef_id: string }
         Returns: {
+          avatar_url: string
           chef_id: string
           comment: string
           created_at: string
