@@ -22,13 +22,37 @@ type Thread = {
  */
 export function DishChatsBubble({
   meId,
-  mode,
-  chefIds = [],
+  mode: modeProp = "auto",
+  chefIds: chefIdsProp,
 }: {
   meId: string;
-  mode: "customer" | "chef";
+  mode?: "customer" | "chef" | "auto";
   chefIds?: string[];
 }) {
+  const [autoChefIds, setAutoChefIds] = useState<string[] | null>(
+    chefIdsProp ?? (modeProp === "customer" ? [] : null),
+  );
+
+  useEffect(() => {
+    if (modeProp !== "auto" || chefIdsProp) return;
+    let cancel = false;
+    supabase
+      .from("chefs")
+      .select("id")
+      .eq("user_id", meId)
+      .then(({ data }) => {
+        if (cancel) return;
+        setAutoChefIds((data ?? []).map((c: { id: string }) => c.id));
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [meId, modeProp, chefIdsProp]);
+
+  const resolvedChefIds = chefIdsProp ?? autoChefIds ?? [];
+  const mode: "customer" | "chef" =
+    modeProp === "auto" ? (resolvedChefIds.length > 0 ? "chef" : "customer") : modeProp;
+  const chefIds = mode === "chef" ? resolvedChefIds : [];
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<DishMsg[]>([]);
   const [dishNames, setDishNames] = useState<Record<string, string>>({});
