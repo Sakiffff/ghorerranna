@@ -45,7 +45,7 @@ export function AdminNotify() {
       });
       toast.success(
         `Sent ${res.sent} push${res.sent === 1 ? "" : "es"} • ${res.subscribers} subscribers${
-          res.also_save ? ` • ${res.saved} in-app` : ""
+          alsoSave ? ` • ${res.saved} in-app` : ""
         } • ${res.failed} failed`,
       );
       setTitle("");
