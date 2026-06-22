@@ -86,7 +86,6 @@ export function AccountSheet({
           <SheetTitle className="sr-only">Account</SheetTitle>
           <div className="flex items-center gap-3">
             <img src={defaultAvatar.url} alt="Profile" className="w-14 h-14 rounded-full object-cover shadow-md" />
-            {false && initial}
             <div className="min-w-0 flex-1 text-left">
               <div className="font-display font-bold text-cocoa text-lg truncate">{shownName}</div>
               <div className="text-xs text-muted-foreground truncate">{user?.email}</div>
