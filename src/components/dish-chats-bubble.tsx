@@ -294,6 +294,7 @@ export function DishChatsBubble({
           onClose={() => setActive(null)}
         />
       )}
-    </>
+    </>,
+    document.body,
   );
 }
