@@ -136,6 +136,7 @@ function AdminPage() {
     { value: "disputes", label: "Disputes" },
     { value: "pricing", label: "Pricing" },
     { value: "referrals", label: "Referrals" },
+    { value: "notify", label: "Notify" },
   ];
 
   return (
