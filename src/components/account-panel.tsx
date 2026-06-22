@@ -277,9 +277,7 @@ export function AccountPanel({
       {/* Editorial header — flat, no gradient avatar */}
       <div className="px-5">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-full bg-cocoa text-cream font-display font-bold text-lg grid place-items-center">
-            {initial}
-          </div>
+          <img src={defaultAvatar.url} alt="Profile" className="w-12 h-12 rounded-full object-cover" />
           <div className="min-w-0 flex-1">
             <div className="font-display font-bold text-cocoa text-[17px] leading-tight truncate">{shownName}</div>
             <div className="text-[12px] text-muted-foreground truncate">{user?.email}</div>
