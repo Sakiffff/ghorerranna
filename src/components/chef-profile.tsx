@@ -8,6 +8,7 @@ import { getAvailability, availabilityLabel, formatTime12 } from "@/lib/availabi
 import { FoundingChefBadge } from "@/components/founding-badge";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "@/lib/image";
 import { getChefDisplayPhoto } from "@/lib/chef-photo";
+import defaultAvatar from "@/assets/default-avatar.png.asset.json";
 
 export function ChefProfileSheet({
   chef,
