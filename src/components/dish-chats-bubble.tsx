@@ -201,8 +201,11 @@ export function DishChatsBubble({
   if (modeProp === "auto" && autoChefIds === null) return null;
   if (mode === "chef" && chefIds.length === 0) return null;
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <>
+
       <button
         type="button"
         aria-label="Dish messages"
