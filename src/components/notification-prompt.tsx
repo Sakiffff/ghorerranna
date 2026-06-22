@@ -127,7 +127,14 @@ export function NotificationPrompt() {
       setShowFloating(false);
       return;
     }
-    const isHome = pathname === "/";
+    // Auto-prompt on the customer home AND on chef/rider dashboards so every
+    // role gets a chance to grant permission and receive phone notifications.
+    const isHome =
+      pathname === "/" ||
+      pathname === "/chef" ||
+      pathname.startsWith("/chef/") ||
+      pathname === "/rider" ||
+      pathname.startsWith("/rider/");
     const platformNow = detectPlatform();
 
     if (platformNow === "ios") {
