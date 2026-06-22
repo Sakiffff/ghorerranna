@@ -290,15 +290,19 @@ export function NotificationPrompt() {
       {/* Persistent floating CTA — visible on every page until enabled */}
       {showFloating && !open && (
         <button
-          onClick={() => setOpen(true)}
+          onClick={allow}
+          disabled={busy}
           aria-label="Turn on notifications"
-          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 group flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-xl shadow-primary/40 hover:scale-105 active:scale-95 transition animate-in slide-in-from-bottom-4 fade-in duration-500"
+          data-testid="notification-floating-allow"
+          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 group flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-xl shadow-primary/40 hover:scale-105 active:scale-95 transition animate-in slide-in-from-bottom-4 fade-in duration-500 disabled:opacity-60"
         >
           <span className="relative grid place-items-center w-7 h-7 rounded-full bg-white/20">
             <Bell className="w-4 h-4" />
             <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-mango ring-2 ring-primary animate-pulse" />
           </span>
-          <span className="text-xs font-bold tracking-tight">Allow&nbsp; Me!</span>
+          <span className="text-xs font-bold tracking-tight">
+            {busy ? "Just a sec…" : "Allow\u00a0 Me!"}
+          </span>
         </button>
       )}
 
