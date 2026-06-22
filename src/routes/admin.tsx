@@ -25,7 +25,7 @@ import { adminDeleteUser } from "@/lib/admin.functions";
 import { adminGetUserInfo } from "@/lib/admin-user-info.functions";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { adminDeleteOrderGroupFn } from "@/lib/admin-delete-delivery.functions";
-import { sendPushToUsers } from "@/lib/push.functions";
+import { AdminNotify } from "@/components/admin-notify";
 import { notifyChefPayoutPaid } from "@/lib/notify.functions";
 import { ChefPayoutsCard } from "@/components/chef-payouts-card";
 import { NotificationsBell } from "@/components/notifications-bell";
@@ -136,6 +136,7 @@ function AdminPage() {
     { value: "disputes", label: "Disputes" },
     { value: "pricing", label: "Pricing" },
     { value: "referrals", label: "Referrals" },
+    { value: "notify", label: "Notify" },
   ];
 
   return (
@@ -166,7 +167,7 @@ function AdminPage() {
         <Tabs defaultValue="finance">
           <div className="sticky top-[57px] z-20 -mx-4 px-4 py-2 bg-muted/40 backdrop-blur border-b mb-4">
             <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
-              <TabsList className="inline-flex w-max sm:grid sm:grid-cols-8 sm:w-full sm:max-w-5xl h-10">
+              <TabsList className="inline-flex w-max sm:grid sm:grid-cols-9 sm:w-full sm:max-w-5xl h-10">
                 {tabs.map((t) => (
                   <TabsTrigger key={t.value} value={t.value} className="text-sm font-medium">
                     {t.label}
@@ -207,6 +208,10 @@ function AdminPage() {
           <TabsContent value="referrals" className="mt-2">
             <SectionHeader title="Referrals" subtitle="Invite codes and rewards" />
             <AdminReferrals />
+          </TabsContent>
+          <TabsContent value="notify" className="mt-2">
+            <SectionHeader title="Notifications" subtitle="Broadcast a push to users" />
+            <AdminNotify />
           </TabsContent>
         </Tabs>
       </main>
