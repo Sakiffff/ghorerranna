@@ -197,6 +197,7 @@ export function DishChatsBubble({
   };
 
   if (!meId) return null;
+  if (modeProp === "auto" && autoChefIds === null) return null;
   if (mode === "chef" && chefIds.length === 0) return null;
 
   return (
