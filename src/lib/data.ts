@@ -117,7 +117,7 @@ export type ReviewRow = {
   rating: number;
   comment: string | null;
   created_at: string;
-  profiles?: { display_name: string | null } | null;
+  profiles?: { display_name: string | null; avatar_url: string | null } | null;
 };
 
 // ---- Catalog (chefs + dishes) ----
