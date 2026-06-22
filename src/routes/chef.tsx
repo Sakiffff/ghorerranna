@@ -158,7 +158,7 @@ function ChefDashboard({
       )}
 
       <ChefTabBar active={tab} onChange={switchTab} ordersBadge={ordersBadge} />
-      <ChefDishChats chefIds={chefs.map((c) => c.id)} meId={chef.user_id} />
+      <DishChatsBubble meId={chef.user_id} mode="chef" chefIds={chefs.map((c) => c.id)} />
     </div>
   );
 }
