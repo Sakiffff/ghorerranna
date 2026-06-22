@@ -98,6 +98,7 @@ import cuisineAll from "@/assets/cuisine-all.jpg";
 import cuisineBiriyani from "@/assets/cuisine-biriyani.jpg";
 import cuisineMaachBhaat from "@/assets/cuisine-maach-bhaat.jpg";
 import cuisineBhorta from "@/assets/cuisine-bhorta.jpg";
+import defaultAvatar from "@/assets/default-avatar.png.asset.json";
 import cuisinePitha from "@/assets/cuisine-pitha.jpg";
 import cuisineTehari from "@/assets/cuisine-tehari.jpg";
 import cuisineKhichuri from "@/assets/cuisine-khichuri.jpg";
@@ -2858,8 +2859,17 @@ function ChefReviewsBlock({ chefId, chefName }: { chefId: string; chefName: stri
         {reviews.slice(0, 5).map((r) => (
           <div key={r.id} className="rounded-xl border border-border bg-cream/60 p-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-xs font-semibold text-cocoa truncate">
-                {r.profiles?.display_name ?? "Customer"}
+              <div className="flex items-center gap-2 min-w-0">
+                <img
+                  src={r.profiles?.avatar_url || defaultAvatar.url}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="w-7 h-7 rounded-full object-cover shrink-0 bg-muted border border-background"
+                />
+                <div className="text-xs font-semibold text-cocoa truncate">
+                  {r.profiles?.display_name ?? "Customer"}
+                </div>
               </div>
               <div className="flex items-center gap-0.5 shrink-0">
                 {[1, 2, 3, 4, 5].map((n) => (
