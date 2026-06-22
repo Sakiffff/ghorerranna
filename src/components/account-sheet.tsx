@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
+import defaultAvatar from "@/assets/default-avatar.png.asset.json";
 
 export function AccountSheet({
   open,
