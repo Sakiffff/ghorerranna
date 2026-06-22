@@ -36,6 +36,7 @@ import logo from "@/assets/logo.png";
 import { KitchenLocationPicker } from "@/components/kitchen-location-picker";
 import { FoundingShareBanner, FoundingUnlockModal } from "@/components/founding-unlock";
 import { ChefReferralCard } from "@/components/chef-referral-card";
+import { ChefDishChats } from "@/components/chef-dish-chats";
 
 
 export const Route = createFileRoute("/chef")({
@@ -157,6 +158,7 @@ function ChefDashboard({
       )}
 
       <ChefTabBar active={tab} onChange={switchTab} ordersBadge={ordersBadge} />
+      <ChefDishChats chefIds={chefs.map((c) => c.id)} meId={chef.user_id} />
     </div>
   );
 }
