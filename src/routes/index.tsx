@@ -88,6 +88,7 @@ import { NotificationsBell } from "@/components/notifications-bell";
 import { InstallAppButton } from "@/components/install-app-button";
 import { OffersSheet } from "@/components/offers-sheet";
 import { AccountSheet } from "@/components/account-sheet";
+import { DishChatsBubble } from "@/components/dish-chats-bubble";
 import { DishChatButton } from "@/components/dish-chat";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "@/lib/image";
 import { useCart } from "@/lib/cart";
