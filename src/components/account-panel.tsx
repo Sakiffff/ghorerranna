@@ -243,12 +243,13 @@ export function AccountPanel({
       if (newPassword !== confirmPassword) return toast.error("Passwords do not match");
     }
     setSaving(true);
-    const { error } = await supabase.from("profiles").update({ display_name: trimmed }).eq("id", user.id);
+    const { error } = await supabase.from("profiles").update({ display_name: trimmed, avatar_url: selectedAvatar }).eq("id", user.id);
     if (error) {
       setSaving(false);
       return toast.error(error.message);
     }
     setDisplayName(trimmed);
+    setAvatarUrl(selectedAvatar);
     try {
       await saveMyMealPrefs({
         data: {
