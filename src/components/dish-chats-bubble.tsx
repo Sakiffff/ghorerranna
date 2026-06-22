@@ -112,14 +112,14 @@ export function DishChatsBubble({
       } else {
         supabase
           .from("chefs")
-          .select("id, display_name")
+          .select("id, name")
           .in("id", partyIds)
           .then(({ data }) => {
             if (!data) return;
             setPartyNames((prev) => {
               const next = { ...prev };
-              for (const c of data as { id: string; display_name: string | null }[]) {
-                next[c.id] = c.display_name ?? "Chef";
+              for (const c of data as { id: string; name: string | null }[]) {
+                next[c.id] = c.name ?? "Chef";
               }
               return next;
             });
