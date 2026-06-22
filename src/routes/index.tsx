@@ -519,6 +519,8 @@ function Index() {
       <MoreItemsComing />
       <Footer />
 
+      {user?.id && <DishChatsBubble meId={user.id} mode="auto" />}
+
       <CartSheet
         open={cartOpen}
         onOpenChange={setCartOpen}
