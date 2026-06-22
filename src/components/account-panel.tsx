@@ -215,8 +215,9 @@ export function AccountPanel({
   };
 
   const openEdit = async () => {
-    const { data } = await supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle();
+    const { data } = await supabase.from("profiles").select("display_name, avatar_url").eq("id", user.id).maybeSingle();
     setEditName(data?.display_name ?? "");
+    setSelectedAvatar(data?.avatar_url || DEFAULT_AVATAR_URL);
     setNewPassword("");
     setConfirmPassword("");
     setEditOpen(true);
