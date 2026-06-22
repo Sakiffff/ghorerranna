@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { MessageCircle, X } from "lucide-react";
 import { DishChatModal, type DishMsg } from "@/components/dish-chat";
