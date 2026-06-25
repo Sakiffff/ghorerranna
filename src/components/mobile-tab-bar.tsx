@@ -89,7 +89,13 @@ function TabBtn({
             {badge > 9 ? "9+" : badge}
           </span>
         ) : null}
+        {beta ? (
+          <span className="absolute -top-2 -right-4 px-1 h-3.5 grid place-items-center rounded-sm bg-primary text-cream text-[8px] font-black tracking-wider">
+            BETA
+          </span>
+        ) : null}
       </span>
+
       <span className={`text-[10px] font-semibold tracking-tight leading-none ${active ? "text-primary" : "text-cocoa"}`}>
         {label}
       </span>
