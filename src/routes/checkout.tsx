@@ -474,10 +474,16 @@ function CheckoutPage() {
               <span className="font-semibold text-cocoa">৳{cartTotal}</span>
             </div>
           )}
-          {planItems.length > 0 && (
+          {planOnlyItems.length > 0 && (
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">30 day plans ({planItems.length})</span>
-              <span className="font-semibold text-cocoa">৳{planTotal.toLocaleString()}</span>
+              <span className="text-muted-foreground">30 day plans ({planOnlyItems.length})</span>
+              <span className="font-semibold text-cocoa">৳{planOnlyItems.reduce((s,p)=>s+p.priceTotal,0).toLocaleString()}</span>
+            </div>
+          )}
+          {bulkOnlyItems.length > 0 && (
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Bulk orders ({bulkOnlyItems.length})</span>
+              <span className="font-semibold text-cocoa">৳{bulkOnlyItems.reduce((s,p)=>s+p.priceTotal,0).toLocaleString()}</span>
             </div>
           )}
 
@@ -491,6 +497,12 @@ function CheckoutPage() {
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Platform fee · 30 day plan</span>
               <span className="font-semibold text-cocoa">৳{planFee}</span>
+            </div>
+          )}
+          {bulkFee > 0 && (
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Platform fee · bulk order</span>
+              <span className="font-semibold text-cocoa">৳{bulkFee}</span>
             </div>
           )}
 
