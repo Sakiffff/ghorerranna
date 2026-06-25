@@ -1,82 +1,68 @@
-# Chef Referral System
+# Catering & Daily Meal Plans
 
-A focused plan to add referrals end-to-end. I'll explore the existing chef signup, dashboard, and admin code before writing migrations so the new columns slot in cleanly.
+This is a large new pillar. Building it in one batch will be unstable, so I'll ship in 3 stages. Confirm the plan and I'll execute stage 1 immediately, then continue.
 
-## 1. Database (one migration)
+## Stage 1 — Foundations (DB + Navigation shell)
 
-**`chefs` table — new columns**
-- `referral_code text unique` — generated server-side, format `XX#` (first 2 letters of kitchen name, uppercase + auto-increment).
-- `referred_by uuid references public.chefs(id)` — referring chef.
-- `referral_code_used text` — snapshot of the code they entered (for audit / unresolved cases).
-- `valid_referral_count integer default 0` — denormalized counter, maintained by trigger.
-- `reward_status text default 'pending' check in ('pending','eligible','rewarded')`.
-- `reward_marked_at timestamptz`, `reward_marked_by uuid`.
+### Database (one migration)
+Tables (all with RLS + GRANTs):
+- `chef_catering_config` — per-dish: min/max guests, notice hrs, price/person, description, enabled flag.
+- `chef_meal_plan_config` — per-dish: meal_types[], days[], min_duration_days, max_subscribers, delivery_areas[], notes, delivery_times[], daily_capacity, price_per_meal, enabled flag.
+- `catering_requests` — event_type, guests bucket, event_date, location, cuisine, budget_per_person, notes, status (pending/reviewing/matched/completed/cancelled), assigned_chef_id, admin_notes.
+- `meal_plan_requests` — quote-style intake (for the "request a plan" flow).
+- `meal_plan_subscriptions` — first-class recurring orders: customer_id, chef_id, dish_id, meal_types[], people, delivery_time, days_of_week[], start_date, end_date, status (pending/active/paused/completed/cancelled), price_per_day, pause/resume timestamps.
+- `meal_plan_deliveries` — per-day scheduled delivery rows: subscription_id, scheduled_for, status (scheduled/delivered/skipped), order_id (nullable link).
 
-**Backfill**: every existing chef gets a unique code via a one-shot SQL block using the same `XX#` rule.
+RLS: customers see/manage own requests + subscriptions; chefs see ones assigned to them; admins all.
 
-**Function: `public.generate_chef_referral_code(_name text) returns text`**
-- Takes uppercase first 2 letters (fallback `CH` if name shorter).
-- Loops finding the next free numeric suffix; advisory lock to avoid races.
+### Navigation
+- Add "Catering" tab to `mobile-tab-bar.tsx` + `global-tab-bar.tsx` (chef-hat icon). Slot replaces nothing; tab bar becomes 6 items with the cart staying centered.
+- New route `src/routes/catering.tsx` with two top tabs: "Catering" and "Meal Plans".
 
-**Trigger on `chefs` BEFORE INSERT**: if `referral_code` is null, set it via the function. Also, BEFORE INSERT/UPDATE, if `referral_code_used` is set and `referred_by` is null, resolve it to the matching chef id.
+## Stage 2 — Customer-facing flows
 
-**Validity rule** — a referred chef is "valid" when:
-- `verified = true` (profile completed/verified by admin already implies profile done), AND
-- the referring user's `auth.users.phone_confirmed_at is not null` (phone verified), AND
-- no duplicate: only one chef row per `user_id` (already enforced) and the referrer ≠ referred.
+### Catering tab
+- Hero + chef list (chefs with any `chef_catering_config.enabled`): name, cuisines, starting price/person, max guests, notice, rating.
+- "Request Quote" button → modal form (event type, guests bucket, date, location, cuisine, budget, notes) → inserts `catering_requests`, notifies admin.
 
-**Trigger: recompute referrer's `valid_referral_count`** on chef insert/update/delete. When count crosses 5 and `reward_status='pending'`, set to `'eligible'`. Admin notification = a row in `notifications` for every admin user.
+### Meal Plans tab (first-class)
+- Browse chefs offering plans + their dish offerings, delivery times, days, price.
+- "Subscribe" flow (multi-step sheet):
+  1. Pick meals (breakfast/lunch/dinner/multiple)
+  2. People, delivery time, days of week
+  3. Start date + duration (1w/2w/1m/custom end date)
+  4. Address (reuse saved address)
+  5. Price estimate + confirm
+- On submit: insert `meal_plan_subscriptions` (status=pending) + pre-create upcoming `meal_plan_deliveries` rows for first 30 days; notify admin + chef.
+- Secondary "Request a custom plan" button → `meal_plan_requests` for users who don't find a fit.
 
-## 2. Server functions (`src/lib/referrals.functions.ts`)
+### Customer "My Meal Plans" (under Account or inside Catering)
+- Active subscriptions with: chef, meal, time, remaining days, next delivery.
+- Actions: Pause, Resume, Cancel, Extend.
 
-- `getMyReferralStats()` — auth'd chef: returns `{ code, link, validCount, totalCount, goal: 5, rewardStatus }`.
-- `listMyReferredChefs()` — auth'd chef: their referred chefs with validity flags.
-- `adminListReferrers()` — admin: aggregated table rows.
-- `adminListReferredFor(chefId)` — admin: breakdown rows.
-- `adminMarkRewarded(chefId)` — admin: set `reward_status='rewarded'`.
-- `adminOverrideReferral(chefId, referrerChefId)` — admin: set `referred_by` manually; trigger recomputes counts.
+## Stage 3 — Chef & Admin
 
-All admin fns check `has_role(userId, 'admin')` server-side.
+### Chef dashboard
+- In the dish editor (`src/routes/chef.tsx`), add two collapsible toggles:
+  - "Available for Catering" → reveals catering config fields.
+  - "Available for Daily Meal Plans" → reveals plan config fields.
+- New chef section "Meal Plan Subscribers" listing active subscriptions assigned to them with daily delivery checklist.
 
-## 3. Signup form
+### Admin
+- New admin tabs in `src/routes/admin.tsx`:
+  - **Catering Requests** — table with status filter, assign chef, status update, notes, contact buttons.
+  - **Meal Plan Requests** — same shape.
+  - **Active Meal Plans** — view/manage all subscriptions.
 
-- `src/routes/chef.tsx` onboarding form: add optional **Referral Code** input.
-- Read `?ref=` from URL on mount; prefill the field.
-- On chef-row insert, include `referral_code_used` (uppercased, trimmed).
-
-## 4. Chef dashboard — "My Referral Code" card
-
-- New component `src/components/chef-referral-card.tsx` shown in the chef profile/dashboard area.
-- Displays code with copy button (sonner toast), shareable link `https://ghorerrannaapp.com/chef-signup?ref=CODE` (uses current origin in dev), progress bar `validCount/5`, Aarong gift message.
-
-## 5. Admin panel — Referrals tab
-
-- New tab in `src/routes/admin.tsx` (or new component `src/components/admin-referrals.tsx`) rendering:
-  - Top table: referrers with totals, valid count, reward status, "Mark rewarded" button.
-  - Expandable row → breakdown table of their referred chefs with ✓/✗.
-  - "Override referral" small form to fix mis-attributions.
-
-## 6. Admin notification
-
-- Trigger inserts a `notifications` row for each admin (`user_roles.role='admin'`) when a chef hits 5 valid referrals — title: `"<Name> (CODE) reached 5 valid referrals — eligible for Aarong gift"`.
-
-## 7. Tests
-
-New `src/lib/__tests__/referrals.test.ts` (vitest, mock supabase client) covering:
-- `getMyReferralStats` returns shape with link and progress.
-- `adminMarkRewarded` blocks non-admins.
-- `adminOverrideReferral` blocks non-admins.
-
-Plus a focused integration check on the SQL: a small migration self-test isn't easy here, so I'll verify the trigger logic via a `psql` query after the migration runs (insert two test chefs in a transaction → roll back).
-
-## Files touched
-
-- **Migration** (new) — schema, function, triggers, backfill.
-- **New**: `src/lib/referrals.functions.ts`, `src/lib/referrals.server.ts`, `src/components/chef-referral-card.tsx`, `src/components/admin-referrals.tsx`, `src/lib/__tests__/referrals.test.ts`.
-- **Edit**: `src/routes/chef.tsx` (signup field + render referral card), `src/routes/admin.tsx` (new tab), `src/lib/types.ts` (extend `ChefRow`).
+## Technical notes
+- Recurring deliveries: generated as concrete rows so pause/cancel/extend are straightforward; a daily server-fn (callable on subscription change) rebuilds future rows.
+- Pricing: `price_per_meal × meals_per_day × delivery_days_in_range`.
+- Notifications reuse existing `notifications` + push system.
+- Each new public table gets explicit GRANTs and RLS policies per house rules.
 
 ## Open questions
+1. **Payments for subscriptions**: collect upfront for the whole period, or per-week billing? (Defaulting to upfront unless you say otherwise.)
+2. **Delivery for subscriptions**: reuse rider system per-day, or chefs self-deliver for plans? (Defaulting to reusing rider system.)
+3. Should "Catering" replace one of the current bottom tabs (Offers?) or sit as a 6th item next to it?
 
-1. Reward = "Aarong gift" copy confirmed; goal = **5 valid referrals**. OK?
-2. Referral link domain: I'll use `https://ghorerrannaapp.com/chef-signup?ref=...` as in your prompt — the chef-signup route doesn't exist as a separate path; chef onboarding lives at `/chef`. Should the link be `/chef?ref=...` instead, or do you want me to add a `/chef-signup` alias route?
-3. "Phone verified" — currently Supabase Auth phone confirmation isn't wired in this project (signup is email + Google). Should I treat **profile completed + verified by admin** as the validity gate for now, and add phone-verified later when phone auth ships?
+Reply with answers (or "use defaults") and I'll start Stage 1 (migration + nav shell) right away.
