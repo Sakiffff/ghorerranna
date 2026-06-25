@@ -174,8 +174,6 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
               <div className="border-t border-dashed border-border pt-3 flex justify-between items-center">
                 <span className="font-display font-black text-lg text-cocoa">Pay now</span>
 
-              <div className="border-t border-dashed border-border pt-3 flex justify-between items-center">
-                <span className="font-display font-black text-lg text-cocoa">Pay now</span>
                 <span className="font-display font-black text-2xl text-primary">৳{(cartTotal + planTotal + platformFee).toLocaleString()}</span>
               </div>
               {cart.length > 0 && (
