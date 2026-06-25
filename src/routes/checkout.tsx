@@ -43,9 +43,10 @@ async function reverseGeocode(lat: number, lng: number): Promise<string> {
 function CheckoutPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { cart, cartTotal, clear, hydrated: cartHydrated } = useCart();
+  const { cart, cartTotal, planItems, planTotal, clear, hydrated: cartHydrated } = useCart();
 
-  const platformFee = cart.length > 0 ? 9 : 0;
+  const hasAnything = cart.length > 0 || planItems.length > 0;
+  const platformFee = hasAnything ? 9 : 0;
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -63,7 +64,7 @@ function CheckoutPage() {
   const seededRef = useRef(false);
   const placedRef = useRef(false);
 
-  // Subtotal per chef
+  // Subtotal per chef (food)
   const chefSubtotals = useMemo(() => {
     const m = new Map<string, number>();
     for (const c of cart) m.set(c.chef.id, (m.get(c.chef.id) ?? 0) + c.dish.price * c.qty);
@@ -76,14 +77,15 @@ function CheckoutPage() {
     return Array.from(m.values());
   }, [cart]);
 
-  const grand = cartTotal + platformFee;
+  const grand = cartTotal + planTotal + platformFee;
 
   // Empty cart guard
   useEffect(() => {
     if (placedRef.current) return;
     if (!cartHydrated) return;
-    if (cart.length === 0) navigate({ to: "/cart" });
-  }, [cart.length, cartHydrated, navigate]);
+    if (!hasAnything) navigate({ to: "/cart" });
+  }, [hasAnything, cartHydrated, navigate]);
+
 
   // Pre-fill from auth metadata + last-used checkout info from localStorage
   useEffect(() => {
