@@ -101,11 +101,22 @@ function PlansTab() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-gradient-to-br from-leaf/15 via-turmeric/10 to-transparent border border-cocoa/10 p-5">
-        <p className="text-xs font-bold uppercase tracking-widest text-cocoa/60">30 Day Meal Plans</p>
-        <h2 className="mt-1 text-2xl font-black text-cocoa">Daily meals, delivered for 30 days</h2>
-        <p className="mt-2 text-sm text-cocoa/70">Pick a chef's 30 day plan. Starts the day you order. Renew or end after 30 days — your choice.</p>
+      <section
+        className="relative overflow-hidden rounded-2xl border border-cocoa/10"
+        aria-label="30 Day Meal Plans"
+      >
+        <img
+          src={MEAL_PLANS_HERO_URL}
+          alt="Daily home-cooked meals delivered for 30 days"
+          width={1536}
+          height={1024}
+          fetchPriority="high"
+          decoding="async"
+          data-testid="meal-plans-hero-image"
+          className="block w-full h-auto object-cover"
+        />
       </section>
+
 
       {user && (
         <div className="rounded-xl bg-cocoa/5 border border-cocoa/10 p-3 text-xs text-cocoa/70">
