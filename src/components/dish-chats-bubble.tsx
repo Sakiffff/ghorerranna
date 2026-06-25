@@ -58,7 +58,9 @@ export function DishChatsBubble({
   const [msgs, setMsgs] = useState<DishMsg[]>([]);
   const [dishNames, setDishNames] = useState<Record<string, string>>({});
   const [partyNames, setPartyNames] = useState<Record<string, string>>({});
+  const [partyAvatars, setPartyAvatars] = useState<Record<string, string | null>>({});
   const [active, setActive] = useState<Thread | null>(null);
+
 
   const storageKey = `dish-chats-seen-at:${mode}:${meId}`;
   const [seenAt, setSeenAt] = useState<number>(() => {
