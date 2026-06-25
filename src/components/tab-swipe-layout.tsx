@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { useNavLoader, stopNavLoader, startNavLoader } from "@/lib/nav-loader";
 
-const TAB_ORDER = ["/", "/offers", "/cart", "/orders", "/account"] as const;
+const TAB_ORDER = ["/", "/offers", "/catering", "/orders", "/account"] as const;
 
 export const SWIPE_CONFIG = {
   commitDistance: 60,
