@@ -220,14 +220,33 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
   const { user } = useAuth();
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
+  const [bkash, setBkash] = useState("");
   const [notes, setNotes] = useState("");
   const [autoRenew, setAutoRenew] = useState(false);
   const [preferredTime, setPreferredTime] = useState("");
   const [preferredDays, setPreferredDays] = useState<string[]>(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [gpsLoading, setGpsLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
   function toggleDay(d: string) {
     setPreferredDays(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d]);
+  }
+
+  function useGps() {
+    if (!navigator.geolocation) { toast.error("GPS not supported on this device"); return; }
+    setGpsLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        setCoords({ lat, lng });
+        setGpsLoading(false);
+        toast.success("Location pinned");
+      },
+      (err) => { setGpsLoading(false); toast.error(err.message || "Could not get location"); },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   }
 
   // Prefill from last saved checkout info
@@ -236,9 +255,10 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
     try {
       const raw = localStorage.getItem("checkout-info");
       if (raw) {
-        const d = JSON.parse(raw) as { address?: string; phone?: string };
+        const d = JSON.parse(raw) as { address?: string; phone?: string; bkash?: string };
         if (d.address) setAddress(d.address);
         if (d.phone) setPhone(d.phone);
+        if (d.bkash) setBkash(d.bkash);
       }
     } catch { /* ignore */ }
   }, [open]);
@@ -247,6 +267,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
     if (!user) { toast.error("Please sign in"); return; }
     if (!address.trim()) { toast.error("Delivery address required"); return; }
     if (!phone.trim()) { toast.error("Phone required"); return; }
+    if (!/^01[0-9]{9}$/.test(bkash.trim())) { toast.error("Valid bKash number required (01XXXXXXXXX)"); return; }
     if (!preferredTime.trim()) { toast.error("Pick a preferred delivery time"); return; }
     if (preferredDays.length === 0) { toast.error("Pick at least one day of the week"); return; }
     setSaving(true);
@@ -264,6 +285,9 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
       end_date: end.toISOString().slice(0, 10),
       delivery_address: address.trim(),
       contact_phone: phone.trim(),
+      contact_bkash: bkash.trim(),
+      address_lat: coords?.lat ?? null,
+      address_lng: coords?.lng ?? null,
       auto_renew: autoRenew,
       preferred_time: preferredTime.trim(),
       preferred_days: preferredDays,
@@ -271,7 +295,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
     });
     setSaving(false);
     if (error) { toast.error(error.message); return; }
-    try { localStorage.setItem("checkout-info", JSON.stringify({ address: address.trim(), phone: phone.trim() })); } catch { /* ignore */ }
+    try { localStorage.setItem("checkout-info", JSON.stringify({ address: address.trim(), phone: phone.trim(), bkash: bkash.trim() })); } catch { /* ignore */ }
     toast.success("Plan ordered. The chef will reach out to confirm.");
     onPlaced();
   }
@@ -289,13 +313,25 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
             <p className="mt-2 text-xs text-cocoa/70 whitespace-pre-wrap">{plan.description}</p>
           </div>
           <div>
-            <Label className="text-xs flex items-center gap-1"><MapPin className="w-3 h-3" />Delivery address</Label>
+            <div className="flex items-center justify-between">
+              <Label className="text-xs flex items-center gap-1"><MapPin className="w-3 h-3" />Delivery address</Label>
+              <button type="button" onClick={useGps} disabled={gpsLoading} className="text-[11px] font-bold text-leaf flex items-center gap-1 disabled:opacity-50">
+                {gpsLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <MapPin className="w-3 h-3" />}
+                {coords ? "Pinned ✓ — re-pin" : "Use my GPS"}
+              </button>
+            </div>
             <Textarea rows={2} value={address} onChange={e => setAddress(e.target.value)} placeholder="House, road, area" />
+            {coords && <p className="text-[10px] text-cocoa/50 mt-1">GPS pin: {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}</p>}
           </div>
           <div>
             <Label className="text-xs flex items-center gap-1"><Phone className="w-3 h-3" />Phone</Label>
             <Input value={phone} onChange={e => setPhone(e.target.value)} placeholder="01XXXXXXXXX" />
           </div>
+          <div>
+            <Label className="text-xs">bKash number (for payment)</Label>
+            <Input value={bkash} onChange={e => setBkash(e.target.value)} placeholder="01XXXXXXXXX" inputMode="numeric" />
+          </div>
+
           <div>
             <Label className="text-xs">Time of day you want the food delivered</Label>
             <Input type="time" value={preferredTime} onChange={e => setPreferredTime(e.target.value)} />
