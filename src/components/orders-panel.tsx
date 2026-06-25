@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusTimeline, STATUS_META } from "@/components/order-tracking";
 import { LiveTrackingSheet } from "@/components/live-tracking-sheet";
+import { MyPlanOrders } from "@/components/my-plan-orders";
 import { supabase } from "@/integrations/supabase/client";
 import { deleteMyOrderFn } from "@/lib/orders-delete.functions";
 import { customerMarkReceivedFn } from "@/lib/orders-receive.functions";
