@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusTimeline, STATUS_META } from "@/components/order-tracking";
 import { LiveTrackingSheet } from "@/components/live-tracking-sheet";
+import { MyPlanOrders } from "@/components/my-plan-orders";
 import { supabase } from "@/integrations/supabase/client";
 import { deleteMyOrderFn } from "@/lib/orders-delete.functions";
 import { customerMarkReceivedFn } from "@/lib/orders-receive.functions";
@@ -188,6 +189,8 @@ export function OrdersPanel() {
       <h1 className="font-display text-3xl font-black text-cocoa flex items-center gap-2 mb-5">
         <ClipboardList className="w-6 h-6" /> My orders
       </h1>
+
+      <MyPlanOrders />
 
       {showSkeleton ? (
         <OrdersSkeleton />

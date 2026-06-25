@@ -72,7 +72,7 @@ function PlansTab() {
   const [plans, setPlans] = useState<MealPlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [active, setActive] = useState<MealPlan | null>(null);
-  const [reloadOrders, setReloadOrders] = useState(0);
+  
 
   useEffect(() => {
     let alive = true;
@@ -95,7 +95,11 @@ function PlansTab() {
         <p className="mt-2 text-sm text-cocoa/70">Pick a chef's 30 day plan. Starts the day you order. Renew or end after 30 days — your choice.</p>
       </section>
 
-      {user && <MyOrders key={reloadOrders} />}
+      {user && (
+        <div className="rounded-xl bg-cocoa/5 border border-cocoa/10 p-3 text-xs text-cocoa/70">
+          Your active 30 day plans now live on the <a href="/orders" className="font-bold text-cocoa underline">My Orders</a> page.
+        </div>
+      )}
 
       <section>
         <h3 className="text-sm font-bold uppercase tracking-widest text-cocoa/70 mb-3">Available plans</h3>
@@ -136,84 +140,15 @@ function PlansTab() {
           plan={active}
           open={!!active}
           onOpenChange={v => { if (!v) setActive(null); }}
-          onPlaced={() => { setActive(null); setReloadOrders(k => k + 1); }}
+          onPlaced={() => setActive(null)}
         />
       )}
     </div>
   );
 }
 
-function MyOrders() {
-  const { user } = useAuth();
-  const [orders, setOrders] = useState<Array<{
-    id: string; plan_id: string | null; plan_title: string; price_total: number; start_date: string; end_date: string;
-    status: string; auto_renew: boolean; renew_notified_at: string | null; chef_id: string;
-    payment_status: string; bkash_trx_id: string | null; chefs: { name: string } | null;
-  }>>([]);
 
-  useEffect(() => {
-    if (!user) return;
-    let alive = true;
-    (async () => {
-      const { data } = await supabase
-        .from("daily_meal_orders")
-        .select("id,plan_id,chef_id,plan_title,price_total,start_date,end_date,status,auto_renew,renew_notified_at,payment_status,bkash_trx_id, chefs(name)")
-        .eq("customer_id", user.id)
-        .order("created_at", { ascending: false });
-      if (alive) setOrders((data ?? []) as typeof orders);
-    })();
-    return () => { alive = false; };
-  }, [user]);
 
-  async function toggleRenew(id: string, v: boolean) {
-    const { error } = await supabase.from("daily_meal_orders").update({ auto_renew: v }).eq("id", id);
-    if (error) { toast.error(error.message); return; }
-    setOrders(o => o.map(x => x.id === id ? { ...x, auto_renew: v } : x));
-    toast.success(v ? "Auto renew ON" : "Auto renew OFF");
-  }
-
-  if (orders.length === 0) return null;
-  return (
-    <section>
-      <h3 className="text-sm font-bold uppercase tracking-widest text-cocoa/70 mb-3">My 30 day plans</h3>
-      <div className="grid gap-3">
-        {orders.map(o => {
-          const today = new Date(); today.setHours(0,0,0,0);
-          const end = new Date(o.end_date); end.setHours(0,0,0,0);
-          const remaining = Math.max(0, Math.ceil((end.getTime() - today.getTime()) / 86400000));
-          const needsRenew = !!o.renew_notified_at || (o.status === "active" && o.payment_status === "paid" && end.getTime() <= today.getTime());
-          const payLabel =
-            o.payment_status === "paid" ? { text: "Paid ✓", cls: "bg-leaf/15 text-leaf" } :
-            o.payment_status === "submitted" ? { text: "Payment under review", cls: "bg-mango/20 text-cocoa" } :
-            o.payment_status === "rejected" ? { text: "Payment rejected", cls: "bg-red-100 text-red-700" } :
-            { text: "Awaiting payment", cls: "bg-cocoa/10 text-cocoa/60" };
-          return (
-            <article key={o.id} className="bg-card border border-cocoa/10 rounded-xl p-4">
-              <div className="flex justify-between gap-2">
-                <div className="min-w-0">
-                  <h4 className="font-bold text-cocoa truncate">{o.plan_title}</h4>
-                  <p className="text-xs text-cocoa/60">{o.chefs?.name ?? "Chef"} · ৳{o.price_total.toLocaleString()}</p>
-                </div>
-                <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-full self-start ${payLabel.cls}`}>{payLabel.text}</span>
-              </div>
-              <div className="mt-2 text-[11px] text-cocoa/70">{o.start_date} → {o.end_date} · {remaining}d left</div>
-              {needsRenew && (
-                <div className="mt-3 rounded-lg bg-turmeric/15 border border-turmeric/30 p-3">
-                  <p className="text-sm font-bold text-cocoa">Month finished 🎉</p>
-                  <p className="text-xs text-cocoa/70 mt-0.5">Pay ৳{o.price_total.toLocaleString()} to renew this plan for another 30 days.</p>
-                </div>
-              )}
-              <div className="mt-3 flex items-center justify-between rounded-md border border-cocoa/10 px-3 py-2">
-                <span className="flex items-center gap-2 text-xs font-semibold text-cocoa"><RefreshCw className="w-3 h-3" /> Auto renew after 30 days</span>
-                <Switch checked={o.auto_renew} onCheckedChange={v => toggleRenew(o.id, v)} />
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
 
 
 
