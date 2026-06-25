@@ -252,6 +252,8 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
       delivery_address: address.trim(),
       contact_phone: phone.trim(),
       auto_renew: autoRenew,
+      preferred_time: preferredTime.trim(),
+      preferred_days: preferredDays,
       notes: notes.trim() || null,
     });
     setSaving(false);
