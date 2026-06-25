@@ -209,7 +209,13 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [autoRenew, setAutoRenew] = useState(false);
+  const [preferredTime, setPreferredTime] = useState("");
+  const [preferredDays, setPreferredDays] = useState<string[]>(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]);
   const [saving, setSaving] = useState(false);
+
+  function toggleDay(d: string) {
+    setPreferredDays(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d]);
+  }
 
   // Prefill from last saved checkout info
   useEffect(() => {
