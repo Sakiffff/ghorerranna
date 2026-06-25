@@ -197,6 +197,15 @@ export function DishChatsBubble({
     if (typeof window !== "undefined") window.localStorage.setItem(storageKey, String(now));
   };
 
+  // While the panel is open (or a thread is open), keep marking new messages as seen.
+  useEffect(() => {
+    if (!open && !active) return;
+    markSeen();
+    const id = window.setInterval(markSeen, 1500);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, active, msgs.length]);
+
   if (!meId) return null;
   if (modeProp === "auto" && autoChefIds === null) return null;
   if (mode === "chef" && chefIds.length === 0) return null;
@@ -213,19 +222,19 @@ export function DishChatsBubble({
           setOpen(true);
           markSeen();
         }}
-        className="fixed bottom-24 right-4 z-40 w-14 h-14 rounded-full grid place-items-center shadow-xl hover:scale-105 transition-transform text-cocoa"
-        style={{
-          background: "linear-gradient(135deg, var(--turmeric), var(--mango))",
-          boxShadow: "0 8px 24px -6px color-mix(in oklab, var(--turmeric) 60%, transparent)",
-        }}
+        className="fixed bottom-24 right-4 z-40 w-12 h-12 rounded-full grid place-items-center bg-cream text-cocoa ring-1 ring-black/5 shadow-[0_8px_24px_-10px_rgba(0,0,0,0.25)] hover:scale-105 active:scale-95 transition"
       >
-        <MessageCircle className="w-6 h-6" strokeWidth={2.5} />
+        <MessageCircle className="w-[22px] h-[22px]" strokeWidth={2} style={{ color: "var(--turmeric)" }} />
         {totalUnread > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 grid place-items-center rounded-full bg-cocoa text-cream text-[11px] font-black">
+          <span
+            className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full text-[10px] font-bold text-cream ring-2 ring-cream"
+            style={{ background: "var(--turmeric)" }}
+          >
             {totalUnread}
           </span>
         )}
       </button>
+
 
       {open && !active && (
         <div
