@@ -28,7 +28,7 @@ function loadPlanCart(): PlanCartItem[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((p) => p && p.kind === "plan" && p.planId && typeof p.priceTotal === "number");
+    return parsed.filter((p) => p && (p.kind === "plan" || p.kind === "bulk") && p.planId && typeof p.priceTotal === "number");
   } catch {
     return [];
   }
