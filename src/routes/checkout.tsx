@@ -462,10 +462,19 @@ function CheckoutPage() {
 
         {/* Totals */}
         <section className="bg-card rounded-2xl border border-border/60 shadow-sm p-4 space-y-1.5">
-          <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">Food subtotal</span>
-            <span className="font-semibold text-cocoa">৳{cartTotal}</span>
-          </div>
+          {cart.length > 0 && (
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Food subtotal</span>
+              <span className="font-semibold text-cocoa">৳{cartTotal}</span>
+            </div>
+          )}
+          {planItems.length > 0 && (
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">30 day plans ({planItems.length})</span>
+              <span className="font-semibold text-cocoa">৳{planTotal.toLocaleString()}</span>
+            </div>
+          )}
+
           <div className="flex justify-between text-sm">
             <span className="text-muted-foreground">Platform fee</span>
             <span className="font-semibold text-cocoa">৳{platformFee}</span>
