@@ -307,14 +307,24 @@ export function DishChatModal({
             </div>
           </div>
           {dishPhoto && (
-            <img
-              src={dishPhoto}
-              alt={dishName}
-              title={dishName}
-              className="w-10 h-10 rounded-lg object-cover shrink-0 ring-2 ring-cream/20"
-            />
+            <button
+              type="button"
+              onClick={() => {
+                window.dispatchEvent(new CustomEvent("lovable:open-dish", { detail: dishId }));
+                onClose();
+              }}
+              aria-label={`Open ${dishName}`}
+              title={`Open ${dishName}`}
+              className="shrink-0 rounded-lg ring-2 ring-cream/20 hover:ring-cream/50 transition"
+            >
+              <img
+                src={dishPhoto}
+                alt={dishName}
+                className="w-10 h-10 rounded-lg object-cover"
+              />
+            </button>
           )}
-          {!dishPhoto && peerInitial === "" && null}
+
 
         </div>
 
