@@ -377,7 +377,7 @@ function MySubscriptions({ onChange }: { onChange: () => void }) {
   }, [user]);
 
   async function setStatus(id: string, status: "paused" | "active" | "cancelled") {
-    const patch: { status: string; paused_at?: string | null; resumed_at?: string | null; cancelled_at?: string | null } = { status };
+    const patch: { status: "paused" | "active" | "cancelled"; paused_at?: string | null; resumed_at?: string | null; cancelled_at?: string | null } = { status };
     if (status === "paused") patch.paused_at = new Date().toISOString();
     if (status === "active") patch.resumed_at = new Date().toISOString();
     if (status === "cancelled") patch.cancelled_at = new Date().toISOString();
