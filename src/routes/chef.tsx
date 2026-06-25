@@ -434,7 +434,7 @@ function ChefDailyMealOrders({ chefId }: { chefId: string }) {
   async function load() {
     const { data } = await supabase
       .from("daily_meal_orders")
-      .select("id,customer_id,plan_title,plan_description,price_total,start_date,end_date,duration_days,delivery_address,contact_phone,contact_bkash,preferred_time,preferred_days,notes,auto_renew,status,renew_notified_at,created_at")
+      .select("id,customer_id,plan_title,plan_description,price_total,start_date,end_date,duration_days,delivery_address,contact_phone,contact_bkash,preferred_time,preferred_days,notes,auto_renew,status,renew_notified_at,payment_status,created_at")
       .eq("chef_id", chefId)
       .order("created_at", { ascending: false });
     setRows((data ?? []) as DailyMealOrderRow[]);
