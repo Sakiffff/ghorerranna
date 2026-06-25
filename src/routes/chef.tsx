@@ -676,6 +676,9 @@ function MenuTab({ chefId }: { chefId: string }) {
       <h1 className="font-display font-black text-2xl text-cocoa">My menu</h1>
       <p className="text-xs text-muted-foreground mt-1">Add new dishes, edit prices, hide items, or remove them.</p>
       <MyDishesManager chefId={chefId} />
+      <h2 className="font-display font-black text-xl text-cocoa mt-8">Catering & Daily Meal Plans</h2>
+      <p className="text-xs text-muted-foreground mt-1 mb-3">Opt dishes into catering for events or recurring daily meal plans.</p>
+      <ChefCateringPlans chefId={chefId} />
     </main>
   );
 }
