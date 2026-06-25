@@ -91,6 +91,25 @@ function AdminPage() {
   const { user, loading: authLoading } = useAuth();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
 
+  const [cateringPending, setCateringPending] = useState(0);
+  useEffect(() => {
+    if (!isAdmin) return;
+    let alive = true;
+    async function load() {
+      const { count } = await supabase
+        .from("daily_meal_orders")
+        .select("id", { count: "exact", head: true })
+        .eq("payment_status", "submitted");
+      if (alive) setCateringPending(count ?? 0);
+    }
+    load();
+    const ch = supabase
+      .channel("admin-catering-pending")
+      .on("postgres_changes", { event: "*", schema: "public", table: "daily_meal_orders" }, load)
+      .subscribe();
+    return () => { alive = false; supabase.removeChannel(ch); };
+  }, [isAdmin]);
+
   if (authLoading || adminLoading) {
     return <BrandedLoader label="Checking your access…" />;
   }
@@ -128,23 +147,8 @@ function AdminPage() {
     );
   }
 
-  const [cateringPending, setCateringPending] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    async function load() {
-      const { count } = await supabase
-        .from("daily_meal_orders")
-        .select("id", { count: "exact", head: true })
-        .eq("payment_status", "submitted");
-      if (alive) setCateringPending(count ?? 0);
-    }
-    load();
-    const ch = supabase
-      .channel("admin-catering-pending")
-      .on("postgres_changes", { event: "*", schema: "public", table: "daily_meal_orders" }, load)
-      .subscribe();
-    return () => { alive = false; supabase.removeChannel(ch); };
-  }, []);
+
+
 
   const tabs: { value: string; label: string; badge?: number }[] = [
     { value: "finance", label: "Finance" },
