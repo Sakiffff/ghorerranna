@@ -595,7 +595,7 @@ function DishPickerDialog({ open, onOpenChange, chefId, alreadyAdded, onPick }: 
     if (!open) return;
     setLoading(true);
     (async () => {
-      const { data } = await supabase.from("dishes").select("id,name,description,photo_url,cuisine").eq("chef_id", chefId).order("name");
+      const { data } = await supabase.from("dishes").select("id,name,description,photo_url,cuisine,price").eq("chef_id", chefId).order("name");
       setDishes((data ?? []) as ChefDish[]);
       setLoading(false);
     })();
