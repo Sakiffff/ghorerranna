@@ -110,6 +110,27 @@ export function ChefWallet({ chefId, defaultBkash }: { chefId: string; defaultBk
         </div>
       </div>
 
+      {(planEarnings.released > 0 || planEarnings.held > 0) && (
+        <div className="mt-3 rounded-xl border border-turmeric/30 bg-turmeric/10 p-3 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="font-bold text-cocoa">30 Day Plan earnings</span>
+            <span className="text-[10px] text-cocoa/60 font-bold uppercase tracking-widest">{planEarnings.commissionPct}% kept</span>
+          </div>
+          <div className="mt-1 grid grid-cols-2 gap-2">
+            <div className="rounded-md bg-card px-2 py-1.5">
+              <div className="text-[10px] text-muted-foreground font-bold uppercase">Released</div>
+              <div className="font-display font-black text-leaf">৳{planEarnings.released.toLocaleString()}</div>
+            </div>
+            <div className="rounded-md bg-card px-2 py-1.5">
+              <div className="text-[10px] text-muted-foreground font-bold uppercase">Held (30d)</div>
+              <div className="font-display font-black text-cocoa">৳{planEarnings.held.toLocaleString()}</div>
+            </div>
+          </div>
+          <p className="text-[10px] text-cocoa/60 mt-1">Held funds release into Available when each plan&apos;s 30 days complete.</p>
+        </div>
+      )}
+
+
       {open && (
         <form onSubmit={submit} className="mt-3 space-y-2 border-t border-border pt-3">
           <div>
