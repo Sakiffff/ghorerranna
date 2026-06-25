@@ -36,13 +36,28 @@ export function MobileTabBar({
         }}
         aria-label="Primary"
       >
-        <div className="relative max-w-md mx-auto h-16 px-1 grid grid-cols-7 items-center">
+        <div className="relative max-w-md mx-auto h-16 px-1 grid grid-cols-6 items-center">
           <TabBtn label="Home" icon={<Home className="w-5 h-5" />} active={active === "home"} onClick={onHome} />
           <TabBtn label="Offers" icon={<Tag className="w-5 h-5" />} active={active === "offers"} onClick={onOffers} />
           <TabBtn label="Catering" icon={<ChefHat className="w-5 h-5" />} active={active === "catering"} onClick={onCatering} />
+          <TabBtn
+            label="Orders"
+            icon={<ClipboardList className="w-5 h-5" />}
+            active={active === "orders"}
+            onClick={onOrders}
+            badge={ordersBadge}
+          />
+          <TabBtn
+            label="Account"
+            icon={<UserIcon className="w-5 h-5" />}
+            active={active === "account"}
+            onClick={onAccount}
+            badge={unreadCount}
+          />
+          <span aria-hidden />
 
-          {/* Center cart FAB */}
-          <div className="flex items-start justify-center">
+          {/* Center cart FAB - absolute */}
+          <div className="absolute left-1/2 -translate-x-1/2 top-0 flex items-start justify-center">
             <button
               onClick={onCart}
               aria-label="Cart"
@@ -67,22 +82,6 @@ export function MobileTabBar({
               )}
             </button>
           </div>
-
-          <TabBtn
-            label="Orders"
-            icon={<ClipboardList className="w-5 h-5" />}
-            active={active === "orders"}
-            onClick={onOrders}
-            badge={ordersBadge}
-          />
-          <TabBtn
-            label="Account"
-            icon={<UserIcon className="w-5 h-5" />}
-            active={active === "account"}
-            onClick={onAccount}
-            badge={unreadCount}
-          />
-          <span aria-hidden />
         </div>
       </nav>
     </>
