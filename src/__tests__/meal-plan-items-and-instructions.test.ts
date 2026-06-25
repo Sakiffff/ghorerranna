@@ -75,7 +75,7 @@ describe("Meal plans: cover image does not overlap items", () => {
 
   it("uses normal document flow inside the scrolling body so the items section keeps its full height", () => {
     const src = readFileSync(resolve(__dirname, "../routes/catering.tsx"), "utf-8");
-    const bodyClass = src.match(/data-testid="plan-dialog-body"[^>]*className="([^"]+)"/)?.[1] ?? "";
+    const bodyClass = src.match(/className="([^"]+)"\s+data-testid="plan-dialog-body"/)?.[1] ?? "";
     expect(bodyClass).toContain("space-y-4");
     expect(bodyClass).not.toMatch(/\bgrid\b|\bgap-4\b/);
   });
