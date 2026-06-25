@@ -97,7 +97,17 @@ export function MyPlanOrders() {
                   <span className={`mt-1 inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${badge.cls}`}>
                     {badge.text}
                   </span>
+                  {o.status !== "cancelled" && o.status !== "completed" && (
+                    <button
+                      onClick={() => setConfirmId(o.id)}
+                      aria-label="Cancel plan order"
+                      className="mt-2 ml-auto flex items-center justify-center w-7 h-7 rounded-full bg-white/70 hover:bg-red-50 text-cocoa/60 hover:text-red-600 transition-colors border border-cocoa/10"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
+
               </div>
 
               {approved && !finished && (
