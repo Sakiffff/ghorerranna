@@ -10,6 +10,7 @@ import { useCart } from "@/lib/cart";
 import { placeOrder } from "@/lib/data";
 import { getAdminBkash } from "@/lib/config.functions";
 import { CheckoutMap } from "@/components/checkout-map";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
