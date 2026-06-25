@@ -83,7 +83,7 @@ import { CUISINES, DIETARY_TAGS, type Cuisine, type CartItem, type DishWithChef,
 import { getAvailability, availabilityLabel } from "@/lib/availability";
 import { FoundingChefBadge } from "@/components/founding-badge";
 import { FoundingUnlockModal, useFoundingStatus } from "@/components/founding-unlock";
-import { LanguageToggle } from "@/components/language-toggle";
+
 import { NotificationsBell } from "@/components/notifications-bell";
 import { InstallAppButton } from "@/components/install-app-button";
 import { OffersSheet } from "@/components/offers-sheet";
