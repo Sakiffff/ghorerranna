@@ -32,6 +32,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ChefTabBar, type ChefTab } from "@/components/chef-tab-bar";
 import { ChefWallet } from "@/components/chef-wallet";
 import { MyDishesManager, STATUS_META, StatusTimeline } from "@/components/order-tracking";
+import { ChefCateringPlans } from "@/components/chef-catering-plans";
 import logo from "@/assets/logo.png";
 import { KitchenLocationPicker } from "@/components/kitchen-location-picker";
 import { FoundingShareBanner, FoundingUnlockModal } from "@/components/founding-unlock";
@@ -676,6 +677,9 @@ function MenuTab({ chefId }: { chefId: string }) {
       <h1 className="font-display font-black text-2xl text-cocoa">My menu</h1>
       <p className="text-xs text-muted-foreground mt-1">Add new dishes, edit prices, hide items, or remove them.</p>
       <MyDishesManager chefId={chefId} />
+      <h2 className="font-display font-black text-xl text-cocoa mt-8">Catering & Daily Meal Plans</h2>
+      <p className="text-xs text-muted-foreground mt-1 mb-3">Opt dishes into catering for events or recurring daily meal plans.</p>
+      <ChefCateringPlans chefId={chefId} />
     </main>
   );
 }

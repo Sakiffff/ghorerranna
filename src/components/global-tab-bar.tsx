@@ -54,8 +54,9 @@ export function GlobalTabBar() {
 
   const path = loc.pathname;
   const isCart = path.startsWith("/cart");
-  const active: "home" | "offers" | "orders" | "account" | "cart" | null =
+  const active: "home" | "offers" | "catering" | "orders" | "account" | "cart" | null =
     path.startsWith("/offers") ? "offers"
+    : path.startsWith("/catering") ? "catering"
     : path.startsWith("/orders") ? "orders"
     : path.startsWith("/account") ? "account"
     : isCart ? "cart"
@@ -108,6 +109,7 @@ export function GlobalTabBar() {
         });
       }}
       onOffers={() => go("/offers")}
+      onCatering={() => go("/catering")}
       onCart={() => go("/cart")}
       onOrders={() => requireAuth("/orders") && go("/orders")}
       onAccount={() => requireAuth("/account") && go("/account")}

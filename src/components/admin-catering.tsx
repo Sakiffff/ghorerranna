@@ -1,0 +1,219 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+
+type CateringRow = {
+  id: string; customer_id: string; event_type: string; guests_bucket: string; event_date: string;
+  location: string; cuisine: string | null; budget_per_person: number | null; notes: string | null;
+  status: string; assigned_chef_id: string | null; admin_notes: string | null; contact_phone: string | null;
+  created_at: string;
+};
+type PlanReqRow = {
+  id: string; customer_id: string; people: number; meal_type: string; days_per_week: number;
+  start_date: string; delivery_address: string; cuisine: string | null; monthly_budget: number | null;
+  notes: string | null; status: string; assigned_chef_id: string | null; admin_notes: string | null;
+  contact_phone: string | null; created_at: string;
+};
+type SubRow = {
+  id: string; customer_id: string; chef_id: string; status: string; meal_types: string[];
+  delivery_time: string; days_of_week: number[]; start_date: string; end_date: string;
+  delivery_address: string; price_per_day: number;
+  chefs: { name: string } | null;
+};
+
+const CAT_STATUSES = ["pending","reviewing","matched","completed","cancelled"];
+const PLAN_STATUSES = ["pending","reviewing","matched","active","completed","cancelled"];
+const SUB_STATUSES = ["pending","active","paused","completed","cancelled"];
+
+export function AdminCatering() {
+  const [tab, setTab] = useState<"catering" | "plans" | "subs">("catering");
+  return (
+    <div>
+      <div className="flex gap-2 mb-4">
+        {(["catering","plans","subs"] as const).map(t => (
+          <button key={t} onClick={() => setTab(t)} className={`text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full ${tab === t ? "bg-cocoa text-cream" : "bg-cocoa/5 text-cocoa/70"}`}>
+            {t === "catering" ? "Catering Requests" : t === "plans" ? "Plan Requests" : "Active Subscriptions"}
+          </button>
+        ))}
+      </div>
+      {tab === "catering" && <CateringList />}
+      {tab === "plans" && <PlanReqList />}
+      {tab === "subs" && <SubsList />}
+    </div>
+  );
+}
+
+function CateringList() {
+  const [rows, setRows] = useState<CateringRow[]>([]);
+  const [filter, setFilter] = useState<string>("all");
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    (async () => {
+      const q = supabase.from("catering_requests").select("*").order("created_at", { ascending: false });
+      const { data } = await q;
+      setRows(data ?? []);
+    })();
+  }, [reload]);
+  const filtered = filter === "all" ? rows : rows.filter(r => r.status === filter);
+  return (
+    <div>
+      <FilterBar value={filter} options={["all", ...CAT_STATUSES]} onChange={setFilter} />
+      {filtered.length === 0 ? <p className="text-sm text-cocoa/60">No requests.</p> : (
+        <div className="grid gap-3">
+          {filtered.map(r => (
+            <article key={r.id} className="rounded-xl border border-cocoa/10 bg-card p-4">
+              <div className="flex justify-between gap-2">
+                <div>
+                  <h4 className="font-bold">{r.event_type} · {r.guests_bucket} guests</h4>
+                  <p className="text-xs text-cocoa/60">{r.event_date} · {r.location}</p>
+                </div>
+                <StatusBadge status={r.status} />
+              </div>
+              <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-cocoa/70">
+                {r.cuisine && <div><span className="font-semibold">Cuisine:</span> {r.cuisine}</div>}
+                {r.budget_per_person != null && <div><span className="font-semibold">Budget:</span> ৳{r.budget_per_person}/person</div>}
+                {r.contact_phone && <div><span className="font-semibold">Phone:</span> {r.contact_phone}</div>}
+              </dl>
+              {r.notes && <p className="mt-2 text-xs text-cocoa/70 italic">&quot;{r.notes}&quot;</p>}
+              <AdminActions
+                statuses={CAT_STATUSES}
+                row={r}
+                table="catering_requests"
+                onSaved={() => setReload(x => x + 1)}
+              />
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PlanReqList() {
+  const [rows, setRows] = useState<PlanReqRow[]>([]);
+  const [filter, setFilter] = useState<string>("all");
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase.from("meal_plan_requests").select("*").order("created_at", { ascending: false });
+      setRows(data ?? []);
+    })();
+  }, [reload]);
+  const filtered = filter === "all" ? rows : rows.filter(r => r.status === filter);
+  return (
+    <div>
+      <FilterBar value={filter} options={["all", ...PLAN_STATUSES]} onChange={setFilter} />
+      {filtered.length === 0 ? <p className="text-sm text-cocoa/60">No requests.</p> : (
+        <div className="grid gap-3">
+          {filtered.map(r => (
+            <article key={r.id} className="rounded-xl border border-cocoa/10 bg-card p-4">
+              <div className="flex justify-between gap-2">
+                <div>
+                  <h4 className="font-bold">{r.meal_type} · {r.people} people · {r.days_per_week}d/wk</h4>
+                  <p className="text-xs text-cocoa/60">From {r.start_date}</p>
+                </div>
+                <StatusBadge status={r.status} />
+              </div>
+              <p className="mt-1 text-xs text-cocoa/70">{r.delivery_address}</p>
+              <dl className="mt-1 grid grid-cols-2 gap-x-2 text-xs text-cocoa/70">
+                {r.cuisine && <div><span className="font-semibold">Cuisine:</span> {r.cuisine}</div>}
+                {r.monthly_budget != null && <div><span className="font-semibold">Budget:</span> ৳{r.monthly_budget}/mo</div>}
+                {r.contact_phone && <div><span className="font-semibold">Phone:</span> {r.contact_phone}</div>}
+              </dl>
+              {r.notes && <p className="mt-2 text-xs italic">&quot;{r.notes}&quot;</p>}
+              <AdminActions statuses={PLAN_STATUSES} row={r} table="meal_plan_requests" onSaved={() => setReload(x => x + 1)} />
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SubsList() {
+  const [rows, setRows] = useState<SubRow[]>([]);
+  const [filter, setFilter] = useState<string>("all");
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("meal_plan_subscriptions")
+        .select("id,customer_id,chef_id,status,meal_types,delivery_time,days_of_week,start_date,end_date,delivery_address,price_per_day, chefs(name)")
+        .order("created_at", { ascending: false });
+      setRows((data ?? []) as unknown as SubRow[]);
+    })();
+  }, [reload]);
+  const filtered = filter === "all" ? rows : rows.filter(r => r.status === filter);
+  async function setStatus(id: string, status: string) {
+    const { error } = await supabase.from("meal_plan_subscriptions").update({ status: status as "active" | "paused" | "cancelled" | "completed" | "pending" }).eq("id", id);
+    if (error) toast.error(error.message); else { toast.success("Updated"); setReload(x => x + 1); }
+  }
+  return (
+    <div>
+      <FilterBar value={filter} options={["all", ...SUB_STATUSES]} onChange={setFilter} />
+      {filtered.length === 0 ? <p className="text-sm text-cocoa/60">No subscriptions.</p> : (
+        <div className="grid gap-3">
+          {filtered.map(r => (
+            <article key={r.id} className="rounded-xl border border-cocoa/10 bg-card p-4">
+              <div className="flex justify-between gap-2">
+                <div>
+                  <h4 className="font-bold">{r.chefs?.name ?? "Chef"} · {r.meal_types.join(", ")}</h4>
+                  <p className="text-xs text-cocoa/60">{r.start_date} → {r.end_date} · {r.delivery_time}</p>
+                </div>
+                <StatusBadge status={r.status} />
+              </div>
+              <p className="mt-1 text-xs text-cocoa/70">{r.delivery_address}</p>
+              <p className="text-xs text-cocoa/70">৳{r.price_per_day}/day</p>
+              <div className="mt-3 flex flex-wrap gap-1">
+                {SUB_STATUSES.map(s => (
+                  <button key={s} onClick={() => setStatus(r.id, s)} className={`text-[10px] uppercase font-bold px-2 py-1 rounded-full border ${r.status === s ? "bg-cocoa text-cream border-cocoa" : "border-cocoa/20 text-cocoa/70"}`}>{s}</button>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FilterBar({ value, options, onChange }: { value: string; options: string[]; onChange: (v: string) => void }) {
+  return (
+    <div className="flex gap-1 mb-3 flex-wrap">
+      {options.map(o => (
+        <button key={o} onClick={() => onChange(o)} className={`text-[10px] uppercase tracking-widest font-bold px-2.5 py-1 rounded-full ${value === o ? "bg-cocoa text-cream" : "bg-cocoa/5 text-cocoa/60"}`}>{o}</button>
+      ))}
+    </div>
+  );
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const color =
+    status === "active" || status === "matched" || status === "completed" ? "bg-leaf/15 text-leaf" :
+    status === "paused" || status === "reviewing" ? "bg-mango/20 text-cocoa" :
+    status === "cancelled" ? "bg-cocoa/10 text-cocoa/60" : "bg-turmeric/20 text-cocoa";
+  return <span className={`text-[10px] uppercase font-bold px-2 py-1 rounded-full ${color}`}>{status}</span>;
+}
+
+function AdminActions<T extends { id: string; status: string; admin_notes: string | null }>({
+  row, statuses, table, onSaved,
+}: { row: T; statuses: string[]; table: "catering_requests" | "meal_plan_requests"; onSaved: () => void }) {
+  const [notes, setNotes] = useState(row.admin_notes ?? "");
+  async function update(patch: Record<string, unknown>) {
+    const { error } = await (supabase.from(table) as unknown as { update: (p: unknown) => { eq: (k: string, v: string) => Promise<{ error: { message: string } | null }> } }).update(patch).eq("id", row.id);
+    if (error) toast.error(error.message); else { toast.success("Saved"); onSaved(); }
+  }
+  return (
+    <div className="mt-3 space-y-2">
+      <div className="flex flex-wrap gap-1">
+        {statuses.map(s => (
+          <button key={s} onClick={() => update({ status: s })} className={`text-[10px] uppercase font-bold px-2 py-1 rounded-full border ${row.status === s ? "bg-cocoa text-cream border-cocoa" : "border-cocoa/20 text-cocoa/70"}`}>{s}</button>
+        ))}
+      </div>
+      <Textarea rows={2} placeholder="Admin notes…" value={notes} onChange={e => setNotes(e.target.value)} />
+      <Button size="sm" variant="outline" onClick={() => update({ admin_notes: notes })}>Save notes</Button>
+    </div>
+  );
+}

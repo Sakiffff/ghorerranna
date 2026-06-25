@@ -38,6 +38,215 @@ export type Database = {
         }
         Relationships: []
       }
+      catering_requests: {
+        Row: {
+          admin_notes: string | null
+          assigned_chef_id: string | null
+          budget_per_person: number | null
+          contact_phone: string | null
+          created_at: string
+          cuisine: string | null
+          customer_id: string
+          event_date: string
+          event_type: string
+          guests_bucket: string
+          id: string
+          location: string
+          notes: string | null
+          status: Database["public"]["Enums"]["catering_request_status"]
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          assigned_chef_id?: string | null
+          budget_per_person?: number | null
+          contact_phone?: string | null
+          created_at?: string
+          cuisine?: string | null
+          customer_id: string
+          event_date: string
+          event_type: string
+          guests_bucket: string
+          id?: string
+          location: string
+          notes?: string | null
+          status?: Database["public"]["Enums"]["catering_request_status"]
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          assigned_chef_id?: string | null
+          budget_per_person?: number | null
+          contact_phone?: string | null
+          created_at?: string
+          cuisine?: string | null
+          customer_id?: string
+          event_date?: string
+          event_type?: string
+          guests_bucket?: string
+          id?: string
+          location?: string
+          notes?: string | null
+          status?: Database["public"]["Enums"]["catering_request_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catering_requests_assigned_chef_id_fkey"
+            columns: ["assigned_chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "catering_requests_assigned_chef_id_fkey"
+            columns: ["assigned_chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chef_catering_config: {
+        Row: {
+          chef_id: string
+          created_at: string
+          description: string | null
+          dish_id: string
+          enabled: boolean
+          id: string
+          max_guests: number | null
+          min_guests: number | null
+          notice_hours: number | null
+          price_per_person: number | null
+          updated_at: string
+        }
+        Insert: {
+          chef_id: string
+          created_at?: string
+          description?: string | null
+          dish_id: string
+          enabled?: boolean
+          id?: string
+          max_guests?: number | null
+          min_guests?: number | null
+          notice_hours?: number | null
+          price_per_person?: number | null
+          updated_at?: string
+        }
+        Update: {
+          chef_id?: string
+          created_at?: string
+          description?: string | null
+          dish_id?: string
+          enabled?: boolean
+          id?: string
+          max_guests?: number | null
+          min_guests?: number | null
+          notice_hours?: number | null
+          price_per_person?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chef_catering_config_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chef_catering_config_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chef_catering_config_dish_id_fkey"
+            columns: ["dish_id"]
+            isOneToOne: true
+            referencedRelation: "dishes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chef_meal_plan_config: {
+        Row: {
+          chef_id: string
+          created_at: string
+          daily_capacity: number | null
+          days_of_week: number[]
+          delivery_areas: string[]
+          delivery_times: string[]
+          dish_id: string
+          enabled: boolean
+          id: string
+          max_subscribers: number | null
+          meal_types: string[]
+          min_duration_days: number | null
+          notes: string | null
+          price_per_meal: number | null
+          updated_at: string
+        }
+        Insert: {
+          chef_id: string
+          created_at?: string
+          daily_capacity?: number | null
+          days_of_week?: number[]
+          delivery_areas?: string[]
+          delivery_times?: string[]
+          dish_id: string
+          enabled?: boolean
+          id?: string
+          max_subscribers?: number | null
+          meal_types?: string[]
+          min_duration_days?: number | null
+          notes?: string | null
+          price_per_meal?: number | null
+          updated_at?: string
+        }
+        Update: {
+          chef_id?: string
+          created_at?: string
+          daily_capacity?: number | null
+          days_of_week?: number[]
+          delivery_areas?: string[]
+          delivery_times?: string[]
+          dish_id?: string
+          enabled?: boolean
+          id?: string
+          max_subscribers?: number | null
+          meal_types?: string[]
+          min_duration_days?: number | null
+          notes?: string | null
+          price_per_meal?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chef_meal_plan_config_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chef_meal_plan_config_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chef_meal_plan_config_dish_id_fkey"
+            columns: ["dish_id"]
+            isOneToOne: true
+            referencedRelation: "dishes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chef_payout_requests: {
         Row: {
           admin_notes: string | null
@@ -732,6 +941,223 @@ export type Database = {
             columns: ["chef_id"]
             isOneToOne: false
             referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meal_plan_deliveries: {
+        Row: {
+          created_at: string
+          delivery_time: string
+          id: string
+          notes: string | null
+          order_id: string | null
+          scheduled_for: string
+          status: Database["public"]["Enums"]["meal_plan_delivery_status"]
+          subscription_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          delivery_time: string
+          id?: string
+          notes?: string | null
+          order_id?: string | null
+          scheduled_for: string
+          status?: Database["public"]["Enums"]["meal_plan_delivery_status"]
+          subscription_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          delivery_time?: string
+          id?: string
+          notes?: string | null
+          order_id?: string | null
+          scheduled_for?: string
+          status?: Database["public"]["Enums"]["meal_plan_delivery_status"]
+          subscription_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_plan_deliveries_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meal_plan_deliveries_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "meal_plan_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meal_plan_requests: {
+        Row: {
+          admin_notes: string | null
+          assigned_chef_id: string | null
+          contact_phone: string | null
+          created_at: string
+          cuisine: string | null
+          customer_id: string
+          days_per_week: number
+          delivery_address: string
+          id: string
+          meal_type: string
+          monthly_budget: number | null
+          notes: string | null
+          people: number
+          start_date: string
+          status: Database["public"]["Enums"]["meal_plan_request_status"]
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          assigned_chef_id?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          cuisine?: string | null
+          customer_id: string
+          days_per_week: number
+          delivery_address: string
+          id?: string
+          meal_type: string
+          monthly_budget?: number | null
+          notes?: string | null
+          people: number
+          start_date: string
+          status?: Database["public"]["Enums"]["meal_plan_request_status"]
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          assigned_chef_id?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          cuisine?: string | null
+          customer_id?: string
+          days_per_week?: number
+          delivery_address?: string
+          id?: string
+          meal_type?: string
+          monthly_budget?: number | null
+          notes?: string | null
+          people?: number
+          start_date?: string
+          status?: Database["public"]["Enums"]["meal_plan_request_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_plan_requests_assigned_chef_id_fkey"
+            columns: ["assigned_chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meal_plan_requests_assigned_chef_id_fkey"
+            columns: ["assigned_chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meal_plan_subscriptions: {
+        Row: {
+          cancelled_at: string | null
+          chef_id: string
+          created_at: string
+          customer_id: string
+          days_of_week: number[]
+          delivery_address: string
+          delivery_lat: number | null
+          delivery_lng: number | null
+          delivery_time: string
+          dish_id: string | null
+          end_date: string
+          id: string
+          meal_types: string[]
+          notes: string | null
+          paused_at: string | null
+          people: number
+          price_per_day: number
+          resumed_at: string | null
+          start_date: string
+          status: Database["public"]["Enums"]["meal_plan_subscription_status"]
+          updated_at: string
+        }
+        Insert: {
+          cancelled_at?: string | null
+          chef_id: string
+          created_at?: string
+          customer_id: string
+          days_of_week?: number[]
+          delivery_address: string
+          delivery_lat?: number | null
+          delivery_lng?: number | null
+          delivery_time: string
+          dish_id?: string | null
+          end_date: string
+          id?: string
+          meal_types?: string[]
+          notes?: string | null
+          paused_at?: string | null
+          people?: number
+          price_per_day?: number
+          resumed_at?: string | null
+          start_date: string
+          status?: Database["public"]["Enums"]["meal_plan_subscription_status"]
+          updated_at?: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          chef_id?: string
+          created_at?: string
+          customer_id?: string
+          days_of_week?: number[]
+          delivery_address?: string
+          delivery_lat?: number | null
+          delivery_lng?: number | null
+          delivery_time?: string
+          dish_id?: string | null
+          end_date?: string
+          id?: string
+          meal_types?: string[]
+          notes?: string | null
+          paused_at?: string | null
+          people?: number
+          price_per_day?: number
+          resumed_at?: string | null
+          start_date?: string
+          status?: Database["public"]["Enums"]["meal_plan_subscription_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_plan_subscriptions_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meal_plan_subscriptions_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meal_plan_subscriptions_dish_id_fkey"
+            columns: ["dish_id"]
+            isOneToOne: false
+            referencedRelation: "dishes"
             referencedColumns: ["id"]
           },
         ]
@@ -1757,7 +2183,31 @@ export type Database = {
     }
     Enums: {
       app_role: "customer" | "chef" | "admin" | "rider"
+      catering_request_status:
+        | "pending"
+        | "reviewing"
+        | "matched"
+        | "completed"
+        | "cancelled"
       ledger_entry_type: "credit" | "debit"
+      meal_plan_delivery_status:
+        | "scheduled"
+        | "delivered"
+        | "skipped"
+        | "cancelled"
+      meal_plan_request_status:
+        | "pending"
+        | "reviewing"
+        | "matched"
+        | "active"
+        | "completed"
+        | "cancelled"
+      meal_plan_subscription_status:
+        | "pending"
+        | "active"
+        | "paused"
+        | "completed"
+        | "cancelled"
       order_status:
         | "Placed"
         | "Cooking"
@@ -1892,7 +2342,35 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["customer", "chef", "admin", "rider"],
+      catering_request_status: [
+        "pending",
+        "reviewing",
+        "matched",
+        "completed",
+        "cancelled",
+      ],
       ledger_entry_type: ["credit", "debit"],
+      meal_plan_delivery_status: [
+        "scheduled",
+        "delivered",
+        "skipped",
+        "cancelled",
+      ],
+      meal_plan_request_status: [
+        "pending",
+        "reviewing",
+        "matched",
+        "active",
+        "completed",
+        "cancelled",
+      ],
+      meal_plan_subscription_status: [
+        "pending",
+        "active",
+        "paused",
+        "completed",
+        "cancelled",
+      ],
       order_status: [
         "Placed",
         "Cooking",
