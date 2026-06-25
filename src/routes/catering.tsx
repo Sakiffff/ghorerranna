@@ -14,7 +14,7 @@ import { toast } from "sonner";
 
 
 
-import mealPlansHeroAsset from "@/assets/meal-plans-hero.png.asset.json";
+import mealPlansHeroAsset from "@/assets/meal-plans-hero.jpg.asset.json";
 const MEAL_PLANS_HERO_URL = mealPlansHeroAsset.url;
 
 export const Route = createFileRoute("/catering")({
