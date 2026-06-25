@@ -92,7 +92,11 @@ export function DishChatModal({
   const [messages, setMessages] = useState<DishMsg[]>([]);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  const [peerTyping, setPeerTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  const typingChRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const typingTimer = useRef<number | null>(null);
 
   useEffect(() => {
     let cancel = false;
@@ -125,20 +129,43 @@ export function DishChatModal({
         },
       )
       .subscribe();
+
+    const typing = supabase
+      .channel(`dish-typing-${dishId}-${customerId}-${chefId}`, {
+        config: { broadcast: { self: false } },
+      })
+      .on("broadcast", { event: "typing" }, (payload) => {
+        const from = (payload.payload as { from?: string })?.from;
+        if (from && from !== meId) {
+          setPeerTyping(true);
+          if (typingTimer.current) window.clearTimeout(typingTimer.current);
+          typingTimer.current = window.setTimeout(() => setPeerTyping(false), 2500);
+        }
+      })
+      .subscribe();
+    typingChRef.current = typing;
+
     return () => {
       cancel = true;
       supabase.removeChannel(ch);
+      supabase.removeChannel(typing);
+      if (typingTimer.current) window.clearTimeout(typingTimer.current);
     };
-  }, [dishId, chefId, customerId]);
+  }, [dishId, chefId, customerId, meId]);
 
   useEffect(() => {
     requestAnimationFrame(() => {
       scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
     });
-  }, [messages.length]);
+  }, [messages.length, peerTyping]);
 
-  const send = async (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    const t = setTimeout(() => taRef.current?.focus(), 50);
+    return () => clearTimeout(t);
+  }, []);
+
+  const send = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     const body = text.trim();
     if (!body) return;
     if (body.length > 1000) return toast.error("Message too long");
@@ -154,85 +181,191 @@ export function DishChatModal({
     setSending(false);
     if (error) return toast.error(error.message);
     setText("");
+    if (taRef.current) taRef.current.style.height = "auto";
   };
+
+  const handleKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      void send();
+    }
+  };
+
+  const onTextChange = (v: string) => {
+    setText(v);
+    if (taRef.current) {
+      taRef.current.style.height = "auto";
+      taRef.current.style.height = Math.min(taRef.current.scrollHeight, 120) + "px";
+    }
+    typingChRef.current?.send({
+      type: "broadcast",
+      event: "typing",
+      payload: { from: meId },
+    });
+  };
+
+  // Group consecutive messages by same sender within 5 minutes
+  type Group = { mine: boolean; items: DishMsg[]; dayKey: string };
+  const groups: Group[] = [];
+  for (const m of messages) {
+    const mine = m.sender_id === meId;
+    const day = new Date(m.created_at).toDateString();
+    const last = groups[groups.length - 1];
+    const lastTs = last ? new Date(last.items[last.items.length - 1].created_at).getTime() : 0;
+    const ts = new Date(m.created_at).getTime();
+    if (last && last.mine === mine && last.dayKey === day && ts - lastTs < 5 * 60 * 1000) {
+      last.items.push(m);
+    } else {
+      groups.push({ mine, items: [m], dayKey: day });
+    }
+  }
+
+  const dayLabel = (d: string) => {
+    const today = new Date().toDateString();
+    const y = new Date(Date.now() - 86400000).toDateString();
+    if (d === today) return "Today";
+    if (d === y) return "Yesterday";
+    return new Date(d).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+  };
+
+  const initial = (title?.[0] ?? "?").toUpperCase();
+  let lastDay = "";
 
   return (
     <div
-      className="fixed inset-0 z-[60] grid place-items-end sm:place-items-center bg-black/50 p-0 sm:p-4"
+      className="fixed inset-0 z-[60] grid place-items-end sm:place-items-center bg-black/60 p-0 sm:p-4"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-background w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl border border-border flex flex-col h-[80vh] sm:h-[600px] overflow-hidden"
+        className="w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl border border-border flex flex-col h-[88vh] sm:h-[640px] overflow-hidden shadow-2xl"
+        style={{ background: "#efe7d8" }}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b bg-cocoa text-cream">
-          <div className="min-w-0">
-            <div className="text-[10px] uppercase tracking-widest opacity-70 font-bold">
-              Chat about a dish
-            </div>
-            <div className="font-bold truncate">{title}</div>
-          </div>
-          <button onClick={onClose} aria-label="Close" className="opacity-80 hover:opacity-100">
-            <X className="w-5 h-5" />
+        {/* Header */}
+        <div
+          className="flex items-center gap-3 px-3 py-2.5 text-cream"
+          style={{ background: "var(--cocoa)" }}
+        >
+          <button onClick={onClose} aria-label="Back" className="p-1 -ml-1 opacity-90 hover:opacity-100">
+            <ArrowLeft className="w-5 h-5" />
           </button>
+          <div
+            className="w-9 h-9 rounded-full grid place-items-center font-bold text-sm shrink-0"
+            style={{ background: "var(--turmeric)", color: "var(--cocoa)" }}
+          >
+            {initial}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="font-semibold truncate leading-tight">{title}</div>
+            <div className="text-[11px] opacity-75 truncate leading-tight">
+              {peerTyping ? "typing…" : `Re: ${dishName}`}
+            </div>
+          </div>
         </div>
 
-        <div className="px-3 py-2 bg-cream/60 border-b text-[11px] text-cocoa/80">
-          <span className="font-bold">Replied to this item:</span> {dishName}
-        </div>
-
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-2 bg-cream/40">
+        {/* Messages */}
+        <div
+          ref={scrollRef}
+          className="flex-1 overflow-y-auto px-3 py-3 space-y-1.5"
+          style={{
+            backgroundColor: "#efe7d8",
+            backgroundImage:
+              "radial-gradient(rgba(60,40,20,0.06) 1px, transparent 1px)",
+            backgroundSize: "18px 18px",
+          }}
+        >
           {messages.length === 0 && (
-            <div className="text-center text-xs text-muted-foreground py-10">
+            <div className="text-center text-xs text-cocoa/60 py-10">
               No messages yet. Say hello 👋
             </div>
           )}
-          {messages.map((m) => {
-            const mine = m.sender_id === meId;
+          {groups.map((g, gi) => {
+            const showDay = g.dayKey !== lastDay;
+            lastDay = g.dayKey;
             return (
-              <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-                <div
-                  className={`max-w-[80%] px-3 py-1.5 rounded-2xl text-sm ${
-                    mine
-                      ? "bg-cocoa text-cream rounded-br-sm"
-                      : "bg-background border border-border text-cocoa rounded-bl-sm"
-                  }`}
-                >
-                  {!mine && (
-                    <div className="text-[9px] uppercase tracking-widest font-bold opacity-60 mb-0.5">
-                      {m.sender_role}
-                    </div>
-                  )}
-                  <div className="whitespace-pre-wrap break-words">{m.body}</div>
-                  <div className={`text-[9px] mt-0.5 ${mine ? "opacity-60" : "text-muted-foreground"}`}>
-                    {new Date(m.created_at).toLocaleTimeString([], {
+              <div key={gi}>
+                {showDay && (
+                  <div className="flex justify-center my-3">
+                    <span className="text-[10px] uppercase tracking-wider font-semibold px-2.5 py-1 rounded-md bg-cream/90 text-cocoa/70 shadow-sm">
+                      {dayLabel(g.dayKey)}
+                    </span>
+                  </div>
+                )}
+                <div className={`flex flex-col ${g.mine ? "items-end" : "items-start"} gap-0.5`}>
+                  {g.items.map((m, i) => {
+                    const isLast = i === g.items.length - 1;
+                    const time = new Date(m.created_at).toLocaleTimeString([], {
                       hour: "2-digit",
                       minute: "2-digit",
-                    })}
-                  </div>
+                    });
+                    return (
+                      <div
+                        key={m.id}
+                        className={`max-w-[80%] px-2.5 py-1.5 text-sm shadow-sm relative ${
+                          g.mine
+                            ? "text-cocoa rounded-2xl " + (isLast ? "rounded-br-sm" : "")
+                            : "bg-white text-cocoa rounded-2xl " + (isLast ? "rounded-bl-sm" : "")
+                        }`}
+                        style={
+                          g.mine
+                            ? { background: "#fce8a8" }
+                            : undefined
+                        }
+                      >
+                        <div className="whitespace-pre-wrap break-words pr-12">{m.body}</div>
+                        <div className="absolute bottom-1 right-2 flex items-center gap-0.5 text-[10px] text-cocoa/50">
+                          <span>{time}</span>
+                          {g.mine && <CheckCheck className="w-3 h-3" />}
+                          {!g.mine && false && <Check className="w-3 h-3" />}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             );
           })}
+          {peerTyping && (
+            <div className="flex justify-start">
+              <div className="bg-white rounded-2xl rounded-bl-sm px-3 py-2 shadow-sm flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-cocoa/40 animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-cocoa/40 animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-cocoa/40 animate-bounce" style={{ animationDelay: "300ms" }} />
+              </div>
+            </div>
+          )}
         </div>
 
-        <form onSubmit={send} className="border-t bg-background p-2 flex gap-2">
-          <Input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Type a message…"
-            maxLength={1000}
-            className="rounded-full"
-          />
-          <Button
+        {/* Composer */}
+        <form
+          onSubmit={send}
+          className="p-2 flex items-end gap-2"
+          style={{ background: "#e3dac8" }}
+        >
+          <div className="flex-1 bg-white rounded-3xl px-4 py-2 shadow-sm">
+            <textarea
+              ref={taRef}
+              value={text}
+              onChange={(e) => onTextChange(e.target.value)}
+              onKeyDown={handleKey}
+              placeholder="Message"
+              rows={1}
+              maxLength={1000}
+              className="w-full resize-none bg-transparent outline-none text-sm text-cocoa placeholder:text-cocoa/40 max-h-[120px]"
+            />
+          </div>
+          <button
             type="submit"
             disabled={sending || !text.trim()}
-            className="rounded-full bg-cocoa hover:bg-leaf"
+            aria-label="Send"
+            className="w-11 h-11 rounded-full grid place-items-center shrink-0 shadow-md disabled:opacity-50 transition active:scale-95"
+            style={{ background: "var(--turmeric)", color: "var(--cocoa)" }}
           >
-            <Send className="w-4 h-4" />
-          </Button>
+            <Send className="w-5 h-5" />
+          </button>
         </form>
       </div>
     </div>
   );
 }
+
