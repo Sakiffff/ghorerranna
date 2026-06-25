@@ -198,27 +198,67 @@ function CheckoutPage() {
     try {
       const locStr = `${house}, Road ${road}, ${area}${landmark ? " (" + landmark + ")" : ""} [${pin[0].toFixed(5)},${pin[1].toFixed(5)}]`;
 
-      await placeOrder({
-        customerId: user.id,
-        customerName: name.trim(),
-        location: locStr,
-        trxId: trxId.trim(),
-        bkashSenderNumber: senderNumber.trim(),
-        deliveryFee: 0,
-        deliveryMethod: "bkash",
-        phone: phone.trim(),
-        addressArea: area.trim(),
-        addressRoad: road.trim(),
-        addressHouse: house.trim(),
-        addressLandmark: landmark.trim(),
-        addressLat: pin[0],
-        addressLng: pin[1],
-        items: cart.map((c) => ({ dish: c.dish, chef: c.chef, qty: c.qty })),
-      });
+      if (cart.length > 0) {
+        await placeOrder({
+          customerId: user.id,
+          customerName: name.trim(),
+          location: locStr,
+          trxId: trxId.trim(),
+          bkashSenderNumber: senderNumber.trim(),
+          deliveryFee: 0,
+          deliveryMethod: "bkash",
+          phone: phone.trim(),
+          addressArea: area.trim(),
+          addressRoad: road.trim(),
+          addressHouse: house.trim(),
+          addressLandmark: landmark.trim(),
+          addressLat: pin[0],
+          addressLng: pin[1],
+          items: cart.map((c) => ({ dish: c.dish, chef: c.chef, qty: c.qty })),
+        });
+      }
+
+      if (planItems.length > 0) {
+        const start = new Date(); start.setHours(0, 0, 0, 0);
+        const startStr = start.toISOString().slice(0, 10);
+        const nowIso = new Date().toISOString();
+        const rows = planItems.map((p) => {
+          const end = new Date(start.getTime() + (p.durationDays - 1) * 86400000);
+          return {
+            customer_id: user.id,
+            chef_id: p.chefId,
+            plan_id: p.planId,
+            plan_title: p.title,
+            plan_description: p.description,
+            price_total: p.priceTotal,
+            duration_days: p.durationDays,
+            start_date: startStr,
+            end_date: end.toISOString().slice(0, 10),
+            delivery_address: locStr,
+            contact_phone: phone.trim(),
+            contact_bkash: senderNumber.trim(),
+            address_lat: pin[0],
+            address_lng: pin[1],
+            auto_renew: p.autoRenew,
+            preferred_time: p.preferredTime,
+            preferred_days: p.preferredDays,
+            notes: p.notes,
+            bkash_sender_number: senderNumber.trim(),
+            bkash_trx_id: trxId.trim(),
+            payment_status: "submitted",
+            payment_submitted_at: nowIso,
+            status: "pending",
+          };
+        });
+        const { error: planErr } = await supabase.from("daily_meal_orders").insert(rows);
+        if (planErr) throw planErr;
+      }
+
       placedRef.current = true;
       clear();
       toast.success("Order submitted! Awaiting payment verification by admin.");
       navigate({ to: "/orders" });
+
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
