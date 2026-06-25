@@ -3,6 +3,10 @@ import { createPortal } from "react-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { MessageCircle, X } from "lucide-react";
 import { DishChatModal, type DishMsg } from "@/components/dish-chat";
+import defaultAvatar from "@/assets/default-avatar.png.asset.json";
+
+const DEFAULT_AVATAR_URL = defaultAvatar.url;
+
 
 type Thread = {
   key: string;
@@ -11,10 +15,12 @@ type Thread = {
   chef_id: string;
   dish_name: string;
   title: string; // other party's name
+  avatar: string | null;
   last_body: string;
   last_at: string;
   unread: number;
 };
+
 
 /**
  * Floating dish-chat bubble shown on the homepage for both customers and chefs.
@@ -58,7 +64,9 @@ export function DishChatsBubble({
   const [msgs, setMsgs] = useState<DishMsg[]>([]);
   const [dishNames, setDishNames] = useState<Record<string, string>>({});
   const [partyNames, setPartyNames] = useState<Record<string, string>>({});
+  const [partyAvatars, setPartyAvatars] = useState<Record<string, string | null>>({});
   const [active, setActive] = useState<Thread | null>(null);
+
 
   const storageKey = `dish-chats-seen-at:${mode}:${meId}`;
   const [seenAt, setSeenAt] = useState<number>(() => {
@@ -133,11 +141,18 @@ export function DishChatsBubble({
             }
             return next;
           });
+          setPartyAvatars((prev) => {
+            const next = { ...prev };
+            for (const p of data as { id: string; avatar_url?: string | null }[]) {
+              next[p.id] = p.avatar_url ?? null;
+            }
+            return next;
+          });
         });
       } else {
         supabase
           .from("chefs")
-          .select("id, name")
+          .select("id, name, photo_url")
           .in("id", partyIds)
           .then(({ data }) => {
             if (!data) return;
@@ -148,9 +163,17 @@ export function DishChatsBubble({
               }
               return next;
             });
+            setPartyAvatars((prev) => {
+              const next = { ...prev };
+              for (const c of data as { id: string; photo_url: string | null }[]) {
+                next[c.id] = c.photo_url ?? null;
+              }
+              return next;
+            });
           });
       }
     }
+
   }, [msgs, mode]);
 
   const threads = useMemo<Thread[]>(() => {
@@ -162,6 +185,7 @@ export function DishChatsBubble({
       const unreadInc = incoming && ts > seenAt ? 1 : 0;
       const partyId = mode === "chef" ? m.customer_id : m.chef_id;
       const title = partyNames[partyId] ?? (mode === "chef" ? "Customer" : "Chef");
+      const avatar = partyAvatars[partyId] ?? null;
       const dish_name = dishNames[m.dish_id] ?? "Dish";
       const existing = map.get(key);
       if (!existing) {
@@ -172,6 +196,7 @@ export function DishChatsBubble({
           chef_id: m.chef_id,
           dish_name,
           title,
+          avatar,
           last_body: m.body,
           last_at: m.created_at,
           unread: unreadInc,
@@ -182,12 +207,14 @@ export function DishChatsBubble({
         existing.unread += unreadInc;
         existing.dish_name = dish_name;
         existing.title = title;
+        existing.avatar = avatar;
       }
     }
     return Array.from(map.values()).sort(
       (a, b) => new Date(b.last_at).getTime() - new Date(a.last_at).getTime(),
     );
-  }, [msgs, dishNames, partyNames, seenAt, mode, meId]);
+  }, [msgs, dishNames, partyNames, partyAvatars, seenAt, mode, meId]);
+
 
   const totalUnread = threads.reduce((s, t) => s + t.unread, 0);
 
@@ -268,23 +295,31 @@ export function DishChatsBubble({
                 <button
                   key={t.key}
                   onClick={() => setActive(t)}
-                  className="w-full text-left p-3 hover:bg-turmeric/10 transition flex flex-col gap-0.5"
+                  className="w-full text-left p-3 hover:bg-turmeric/10 transition flex items-center gap-3"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="font-bold text-sm text-cocoa truncate">{t.title}</div>
-                    <div className="text-[10px] text-muted-foreground shrink-0">
-                      {new Date(t.last_at).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                  <img
+                    src={t.avatar ?? DEFAULT_AVATAR_URL}
+                    alt={t.title}
+                    className="w-10 h-10 rounded-full object-cover shrink-0 ring-1 ring-black/5"
+                  />
+                  <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-bold text-sm text-cocoa truncate">{t.title}</div>
+                      <div className="text-[10px] text-muted-foreground shrink-0">
+                        {new Date(t.last_at).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </div>
                     </div>
+                    <div className="text-[11px] font-bold truncate" style={{ color: "var(--turmeric)" }}>
+                      Re: {t.dish_name}
+                    </div>
+                    <div className="text-xs text-muted-foreground truncate">{t.last_body}</div>
                   </div>
-                  <div className="text-[11px] font-bold truncate" style={{ color: "var(--turmeric)" }}>
-                    Re: {t.dish_name}
-                  </div>
-                  <div className="text-xs text-muted-foreground truncate">{t.last_body}</div>
                 </button>
               ))}
+
             </div>
           </div>
         </div>
