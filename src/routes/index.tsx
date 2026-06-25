@@ -882,8 +882,8 @@ function Nav({
                   )}
                 </button>
               ) : null}
-              <button
-                onClick={onOpenCart}
+              <Link
+                to="/cart"
                 className="relative bg-cocoa text-cream rounded-full px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2"
                 aria-label="Cart"
               >
@@ -894,7 +894,7 @@ function Nav({
                     {cartCount}
                   </span>
                 )}
-              </button>
+              </Link>
               {user && (
                 <ProfileMenu
                   user={user}
