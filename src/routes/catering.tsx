@@ -36,7 +36,14 @@ export const Route = createFileRoute("/catering")({
 type Tab = "plans" | "catering";
 
 type Chef = { id: string; name: string; area: string | null; rating: number | null; photo_url: string | null };
-type CateringItem = { id: string; chef_id: string; title: string; description: string | null; chefs: Chef | null };
+type SideItem = { id: string; name: string; price: number };
+type CateringItem = {
+  id: string; chef_id: string; title: string; description: string | null;
+  dish_id: string | null; price_per_person: number | null; min_people: number; min_days_notice: number;
+  side_items: SideItem[];
+  dish: { id: string; name: string; photo_url: string | null; price: number } | null;
+  chefs: Chef | null;
+};
 type MealPlan = { id: string; chef_id: string; title: string; description: string; price_total: number; duration_days: number; photo_url: string | null; cuisine: string | null; items: PlanItem[]; chefs: Chef | null };
 
 
