@@ -77,12 +77,18 @@ function PlansTab() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const { data } = await supabase
+      const { data: rows } = await supabase
         .from("chef_meal_plans")
-        .select("id,chef_id,title,description,price_total,duration_days, chefs!inner(id,name,area,rating,photo_url)")
+        .select("id,chef_id,title,description,price_total,duration_days")
         .eq("active", true)
         .order("created_at", { ascending: false });
-      if (alive) { setPlans((data ?? []) as unknown as MealPlan[]); setLoading(false); }
+      const ids = Array.from(new Set((rows ?? []).map(r => r.chef_id)));
+      const { data: chefs } = ids.length
+        ? await supabase.from("chefs_public").select("id,name,area,rating,photo_url").in("id", ids)
+        : { data: [] as Chef[] };
+      const map = new Map((chefs ?? []).map(c => [c.id, c as Chef]));
+      const merged = (rows ?? []).map(r => ({ ...r, chefs: map.get(r.chef_id) ?? null })) as unknown as MealPlan[];
+      if (alive) { setPlans(merged); setLoading(false); }
     })();
     return () => { alive = false; };
   }, []);
@@ -274,12 +280,18 @@ function CateringTab() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const { data } = await supabase
+      const { data: rows } = await supabase
         .from("chef_catering_items")
-        .select("id,chef_id,title,description, chefs!inner(id,name,area,rating,photo_url)")
+        .select("id,chef_id,title,description")
         .eq("active", true)
         .order("created_at", { ascending: false });
-      if (alive) { setItems((data ?? []) as unknown as CateringItem[]); setLoading(false); }
+      const ids = Array.from(new Set((rows ?? []).map(r => r.chef_id)));
+      const { data: chefs } = ids.length
+        ? await supabase.from("chefs_public").select("id,name,area,rating,photo_url").in("id", ids)
+        : { data: [] as Chef[] };
+      const map = new Map((chefs ?? []).map(c => [c.id, c as Chef]));
+      const merged = (rows ?? []).map(r => ({ ...r, chefs: map.get(r.chef_id) ?? null })) as unknown as CateringItem[];
+      if (alive) { setItems(merged); setLoading(false); }
     })();
     return () => { alive = false; };
   }, []);
