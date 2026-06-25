@@ -99,7 +99,7 @@ function PlansTab() {
         .order("created_at", { ascending: false });
       const ids = Array.from(new Set((rows ?? []).map(r => r.chef_id)));
       const { data: chefs } = ids.length
-        ? await supabase.from("chefs_public").select("id,name,area,rating,photo_url").in("id", ids)
+        ? await supabase.from("chefs_public").select("id,name,area,rating,photo_url,bkash_number").in("id", ids)
         : { data: [] as Chef[] };
       const map = new Map((chefs ?? []).map(c => [c.id, c as Chef]));
       const merged = (rows ?? []).map(r => {
