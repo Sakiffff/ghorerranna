@@ -43,7 +43,7 @@ function normalizePlanItems(raw: unknown): PlanItem[] {
   const value = typeof raw === "string" ? safeJsonParse(raw) : raw;
   if (!Array.isArray(value)) return [];
   return value
-    .map((item, index) => {
+    .map((item, index): PlanItem | null => {
       if (!item || typeof item !== "object") return null;
       const data = item as Partial<PlanItem>;
       const name = typeof data.name === "string" ? data.name.trim() : "";
@@ -72,7 +72,7 @@ function derivePlanItemsFromDescription(description: string | null | undefined):
   if (!text || !/[,\n•]|\s[-–—]\s/.test(text)) return [];
   return text
     .split(/[,\n•]+/)
-    .map((part, index) => {
+    .map((part, index): PlanItem | null => {
       const clean = part.trim();
       if (!clean) return null;
       const [namePart, ...descriptionParts] = clean.split(/\s[-–—]\s/);
