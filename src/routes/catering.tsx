@@ -277,6 +277,14 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
               {plan.cuisine ? <> · <span className="text-cocoa/80">{plan.cuisine}</span></> : null}
               {" "}· <span className="font-bold text-cocoa">৳{plan.price_total.toLocaleString()}</span> for 30 days
             </p>
+            {plan.chefs?.bkash_number && (
+              <a
+                href={`tel:${plan.chefs.bkash_number}`}
+                className="mt-2 inline-flex items-center gap-1.5 self-start rounded-full bg-leaf/10 text-leaf px-3 py-1.5 text-xs font-bold hover:bg-leaf/15"
+              >
+                <Phone className="w-3.5 h-3.5" /> Call chef about delivery
+              </a>
+            )}
           </DialogHeader>
 
           {/* What it includes */}
