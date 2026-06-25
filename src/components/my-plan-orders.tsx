@@ -191,8 +191,10 @@ export function MyPlanOrders() {
                 </button>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         );
+
       })()}
     </section>
   );
