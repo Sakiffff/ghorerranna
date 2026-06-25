@@ -87,22 +87,32 @@ function PlanPaymentsList() {
 
   return (
     <div>
+      {pendingCount > 0 && (
+        <div className="mb-3 rounded-xl border-2 border-mango bg-mango/10 p-3 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-bold text-cocoa">⚠️ {pendingCount} payment{pendingCount > 1 ? "s" : ""} awaiting review</p>
+            <p className="text-[11px] text-cocoa/70">Verify bKash TrxID, then approve to activate the plan.</p>
+          </div>
+          <button onClick={() => setFilter("submitted")} className="text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-cocoa text-cream whitespace-nowrap">Review now</button>
+        </div>
+      )}
       <FilterBar value={filter} options={["submitted","paid","rejected","pending","all"]} onChange={setFilter} />
       {filtered.length === 0 ? <p className="text-sm text-cocoa/60">No payments here.</p> : (
         <div className="grid gap-3">
           {filtered.map(r => (
-            <article key={r.id} className="rounded-xl border border-cocoa/10 bg-card p-4">
+            <article key={r.id} className={`rounded-xl p-4 ${r.payment_status === "submitted" ? "border-2 border-mango bg-mango/5" : "border border-cocoa/10 bg-card"}`}>
               <div className="flex justify-between gap-2">
                 <div className="min-w-0">
                   <h4 className="font-bold text-cocoa truncate">{r.plan_title}</h4>
                   <p className="text-xs text-cocoa/60">{r.chefs?.name ?? "Chef"} · {r.start_date} → {r.end_date}</p>
                 </div>
-                <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-full self-start ${
+                <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-full self-start whitespace-nowrap ${
                   r.payment_status === "paid" ? "bg-leaf/15 text-leaf" :
                   r.payment_status === "rejected" ? "bg-red-100 text-red-700" :
-                  r.payment_status === "submitted" ? "bg-mango/20 text-cocoa" : "bg-cocoa/10 text-cocoa/60"
-                }`}>{r.payment_status}</span>
+                  r.payment_status === "submitted" ? "bg-mango text-cocoa" : "bg-cocoa/10 text-cocoa/60"
+                }`}>{r.payment_status === "submitted" ? "Payment in review" : r.payment_status}</span>
               </div>
+
               <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-cocoa/80">
                 <div><span className="font-semibold">Amount:</span> ৳{r.price_total.toLocaleString()}</div>
                 <div><span className="font-semibold">Phone:</span> {r.contact_phone ?? "—"}</div>
