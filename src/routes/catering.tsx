@@ -246,12 +246,12 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
             Address, phone & bKash payment are collected at checkout — same as a normal order.
           </p>
 
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => addToCartAndClose(false)} disabled={alreadyInCart} className="flex-1 font-bold">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => addToCartAndClose(false)} disabled={alreadyInCart} className="flex-1 min-w-0 font-bold">
               <ShoppingCart className="w-4 h-4 mr-1" /> Add to Cart
             </Button>
-            <Button onClick={() => addToCartAndClose(true)} disabled={alreadyInCart} className="flex-[1.3] bg-cocoa text-cream hover:bg-cocoa/90 font-bold">
-              Add & Checkout — ৳{plan.price_total.toLocaleString()}
+            <Button onClick={() => addToCartAndClose(true)} disabled={alreadyInCart} className="flex-1 min-w-0 bg-cocoa text-cream hover:bg-cocoa/90 font-bold">
+              Checkout ৳{plan.price_total.toLocaleString()}
             </Button>
           </div>
           {alreadyInCart && <p className="text-[11px] text-center text-turmeric font-bold">Already in your cart — head to checkout to pay.</p>}
