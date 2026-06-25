@@ -602,10 +602,16 @@ function ChefOrderCard({
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
           <span className="text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-leaf/15 text-leaf">Instant</span>
+          {order.delivery_method === "bkash" && (order.payment_status ?? "pending") === "pending" && (
+            <span className="text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 border border-yellow-300">
+              Payment in review
+            </span>
+          )}
           <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${STATUS_META[group.status].tone}`}>
             {group.status}
           </span>
         </div>
+
       </div>
 
 
@@ -706,12 +712,37 @@ function ChefOrderCard({
       )}
 
       {/* Chef-controlled advance button — only Placed → Cooking is chef-driven.
-          After Cooking, the rider takes over (Find riders → claim → mark picked up). */}
-      {nextStatus && group.status === "Placed" && (
-        <Button onClick={onAdvance} className="w-full mt-3 bg-leaf hover:bg-cocoa text-cream rounded-full">
-          Mark as {nextStatus} →
-        </Button>
-      )}
+          After Cooking, the rider takes over (Find riders → claim → mark picked up).
+          For bKash orders, we hold the chef back until admin verifies the payment. */}
+      {nextStatus && group.status === "Placed" && (() => {
+        const awaitingPayment =
+          order.delivery_method === "bkash" &&
+          (order.payment_status ?? "pending") !== "paid" &&
+          (order.payment_status ?? "pending") !== "rejected";
+        if (awaitingPayment) {
+          return (
+            <div className="mt-3 rounded-xl border border-yellow-400/60 bg-yellow-50 p-3 text-xs">
+              <div className="font-display font-bold text-yellow-800">Payment under admin review</div>
+              <div className="text-yellow-900/80 mt-0.5">
+                You can start cooking once admin verifies the customer's bKash payment.
+              </div>
+            </div>
+          );
+        }
+        if (order.payment_status === "rejected") {
+          return (
+            <div className="mt-3 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs font-semibold text-destructive">
+              Payment rejected by admin — do not proceed.
+            </div>
+          );
+        }
+        return (
+          <Button onClick={onAdvance} className="w-full mt-3 bg-leaf hover:bg-cocoa text-cream rounded-full">
+            Mark as {nextStatus} →
+          </Button>
+        );
+      })()}
+
 
       {/* Chef cancel button — available until the order is delivered or already cancelled */}
       {group.status !== "Delivered" && group.status !== "Cancelled" && (

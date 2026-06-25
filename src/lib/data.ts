@@ -86,8 +86,10 @@ export type DBOrder = {
   address_lng?: number | null;
   created_at: string;
   customer_id: string;
+  payment_status?: string | null;
   order_groups: DBOrderGroup[];
 };
+
 
 export type CustomerAddress = {
   id: string;
@@ -312,7 +314,7 @@ export function useChefOrders() {
     const { data: groupData } = await supabase
       .from("order_groups")
       .select(
-        "*, chef:chefs(name, bkash_number, area, user_id, lat, lng), rider:riders(*), order_items(*), order:orders(id, customer_name, location, trx_id, total, delivery_fee, discount, delivery_method, promo_code, phone, address_area, address_road, address_house, address_landmark, address_lat, address_lng, created_at, customer_id)",
+        "*, chef:chefs(name, bkash_number, area, user_id, lat, lng), rider:riders(*), order_items(*), order:orders(id, customer_name, location, trx_id, total, delivery_fee, discount, delivery_method, promo_code, phone, address_area, address_road, address_house, address_landmark, address_lat, address_lng, created_at, customer_id, payment_status)",
       )
       .in("chef_id", chefIds)
       .order("updated_at", { ascending: false });
