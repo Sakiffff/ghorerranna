@@ -270,6 +270,7 @@ function Index() {
   useEffect(() => {
     detectLocation();
   }, [detectLocation]);
+
   const [search, setSearch] = useState("");
   const [cuisine, setCuisine] = useState<Cuisine | "All">("All");
   const [filter, setFilter] = useState<Filter>("All");
