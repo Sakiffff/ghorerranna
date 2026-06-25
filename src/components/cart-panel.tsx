@@ -21,7 +21,10 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
   const navigate = useNavigate();
   const [promo, setPromo] = useState("");
   const hasAnything = cart.length > 0 || planItems.length > 0;
-  const platformFee = hasAnything ? 9 : 0;
+  const instantFee = cart.length > 0 ? 9 : 0;
+  const planFee = planItems.length > 0 ? 29 : 0;
+  const platformFee = instantFee + planFee;
+
 
 
   return (
