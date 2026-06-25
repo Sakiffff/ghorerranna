@@ -264,7 +264,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
         if (d.bkash) { setBkash(d.bkash); setSenderNum(d.bkash); }
       }
     } catch { /* ignore */ }
-    getAdminBkash().then((n) => setAdminBkash(n || "")).catch(() => {});
+    getAdminBkash().then((r) => setAdminBkash(r?.number || "")).catch(() => {});
   }, [open]);
 
   function goToPay() {
