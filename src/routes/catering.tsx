@@ -95,7 +95,7 @@ function PlansTab() {
         <p className="mt-2 text-sm text-cocoa/70">Pick a chef's 30 day plan. Starts the day you order. Renew or end after 30 days — your choice.</p>
       </section>
 
-      {user && <MyOrders key={reloadOrders} />}
+      {user && <PlanOrdersHint />}
 
       <section>
         <h3 className="text-sm font-bold uppercase tracking-widest text-cocoa/70 mb-3">Available plans</h3>
