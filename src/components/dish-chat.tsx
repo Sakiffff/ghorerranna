@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Check, CheckCheck, MessageCircle, Send } from "lucide-react";
+import { ArrowLeft, CheckCheck, MessageCircle, Send } from "lucide-react";
 import { toast } from "sonner";
+import defaultAvatar from "@/assets/default-avatar.png.asset.json";
+
+const DEFAULT_AVATAR_URL = defaultAvatar.url;
+
 
 export type DishMsg = {
   id: string;
