@@ -37,7 +37,7 @@ export function MobileTabBar({
         <div className="relative max-w-md mx-auto h-16 px-1 grid grid-cols-5 items-center">
           <TabBtn label="Home" icon={<Home className="w-5 h-5" />} active={active === "home"} onClick={onHome} />
           <TabBtn label="Offers" icon={<Tag className="w-5 h-5" />} active={active === "offers"} onClick={onOffers} />
-          <TabBtn label="Catering" icon={<ChefHat className="w-5 h-5" />} active={active === "catering"} onClick={onCatering} />
+          <TabBtn label="Catering" icon={<ChefHat className="w-5 h-5" />} active={active === "catering"} onClick={onCatering} beta />
           <TabBtn
             label="Orders"
             icon={<ClipboardList className="w-5 h-5" />}
