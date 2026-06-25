@@ -36,7 +36,9 @@ type Tab = "plans" | "catering";
 
 type Chef = { id: string; name: string; area: string | null; rating: number | null; photo_url: string | null };
 type CateringItem = { id: string; chef_id: string; title: string; description: string | null; chefs: Chef | null };
-type MealPlan = { id: string; chef_id: string; title: string; description: string; price_total: number; duration_days: number; chefs: Chef | null };
+type PlanItem = { id: string; name: string; description?: string | null; photo_url?: string | null; source_dish_id?: string | null };
+type MealPlan = { id: string; chef_id: string; title: string; description: string; price_total: number; duration_days: number; photo_url: string | null; cuisine: string | null; items: PlanItem[]; chefs: Chef | null };
+
 
 function CateringPage() {
   const [tab, setTab] = useState<Tab>("plans");
@@ -85,7 +87,7 @@ function PlansTab() {
     (async () => {
       const { data: rows } = await supabase
         .from("chef_meal_plans")
-        .select("id,chef_id,title,description,price_total,duration_days")
+        .select("id,chef_id,title,description,price_total,duration_days,photo_url,cuisine,items")
         .eq("active", true)
         .order("created_at", { ascending: false });
       const ids = Array.from(new Set((rows ?? []).map(r => r.chef_id)));
@@ -93,11 +95,20 @@ function PlansTab() {
         ? await supabase.from("chefs_public").select("id,name,area,rating,photo_url").in("id", ids)
         : { data: [] as Chef[] };
       const map = new Map((chefs ?? []).map(c => [c.id, c as Chef]));
-      const merged = (rows ?? []).map(r => ({ ...r, chefs: map.get(r.chef_id) ?? null })) as unknown as MealPlan[];
+      const merged = (rows ?? []).map(r => {
+        const itemsRaw = (r as { items?: unknown }).items;
+        return {
+          ...r,
+          items: Array.isArray(itemsRaw) ? (itemsRaw as unknown as PlanItem[]) : [],
+          chefs: map.get(r.chef_id) ?? null,
+        };
+      }) as unknown as MealPlan[];
+
       if (alive) { setPlans(merged); setLoading(false); }
     })();
     return () => { alive = false; };
   }, []);
+
 
   return (
     <div className="space-y-6">
@@ -133,30 +144,42 @@ function PlansTab() {
         ) : (
           <div className="grid gap-3">
             {plans.map(p => (
-              <article key={p.id} className="bg-card border border-cocoa/10 rounded-2xl p-4">
-                <div className="flex items-start gap-3">
-                  <div className="w-12 h-12 rounded-full bg-cocoa/10 overflow-hidden flex-shrink-0">
-                    {p.chefs?.photo_url && <img src={p.chefs.photo_url} alt="" className="w-full h-full object-cover" />}
+              <article key={p.id} className="bg-card border border-cocoa/10 rounded-2xl overflow-hidden">
+                {p.photo_url && (
+                  <button onClick={() => setActive(p)} className="block w-full aspect-[16/9] overflow-hidden bg-cocoa/5">
+                    <img src={p.photo_url} alt={p.title} loading="lazy" className="w-full h-full object-cover" />
+                  </button>
+                )}
+                <div className="p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-full bg-cocoa/10 overflow-hidden flex-shrink-0">
+                      {p.chefs?.photo_url && <img src={p.chefs.photo_url} alt="" className="w-full h-full object-cover" />}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-black text-cocoa leading-tight">{p.title}</h4>
+                      <p className="text-xs text-cocoa/60">
+                        {p.chefs?.name ?? "Chef"}
+                        {p.cuisine ? <> · <span className="text-cocoa/80">{p.cuisine}</span></> : null}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="text-lg font-black text-cocoa">৳{p.price_total.toLocaleString()}</div>
+                      <div className="text-[10px] uppercase font-bold tracking-wider text-cocoa/50">30 days</div>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-black text-cocoa">{p.title}</h4>
-                    <p className="text-xs text-cocoa/60">{p.chefs?.name ?? "Chef"}{p.chefs?.area ? ` · ${p.chefs.area}` : ""}</p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <div className="text-lg font-black text-cocoa">৳{p.price_total.toLocaleString()}</div>
-                    <div className="text-[10px] uppercase font-bold tracking-wider text-cocoa/50">30 days</div>
-                  </div>
+                  {p.items?.length > 0 && (
+                    <p className="mt-2 text-[11px] text-cocoa/60">{p.items.length} item{p.items.length === 1 ? "" : "s"} included</p>
+                  )}
+                  <Button onClick={() => setActive(p)} className="mt-3 w-full bg-turmeric text-cocoa hover:bg-turmeric/90 font-bold">
+                    View plan
+                  </Button>
                 </div>
-                <p className="mt-3 text-sm text-cocoa/80 whitespace-pre-wrap">{p.description}</p>
-                <Button onClick={() => setActive(p)} className="mt-3 w-full bg-turmeric text-cocoa hover:bg-turmeric/90 font-bold">
-                  Add to Cart this 30 Day Plan
-                </Button>
-
               </article>
             ))}
           </div>
         )}
       </section>
+
 
       {active && (
         <OrderPlanDialog
@@ -223,40 +246,87 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>{plan.title}</DialogTitle></DialogHeader>
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto p-0">
+        {plan.photo_url && (
+          <div className="w-full aspect-[16/9] bg-cocoa/5 overflow-hidden">
+            <img src={plan.photo_url} alt={plan.title} className="w-full h-full object-cover" />
+          </div>
+        )}
+        <div className="p-5 grid gap-4">
+          <DialogHeader className="p-0">
+            <DialogTitle className="text-xl font-black text-cocoa">{plan.title}</DialogTitle>
+            <p className="text-xs text-cocoa/60 mt-0.5">
+              by {plan.chefs?.name ?? "Chef"}
+              {plan.cuisine ? <> · <span className="text-cocoa/80">{plan.cuisine}</span></> : null}
+              {" "}· <span className="font-bold text-cocoa">৳{plan.price_total.toLocaleString()}</span> for 30 days
+            </p>
+          </DialogHeader>
 
-        <div className="grid gap-3">
-          <div className="rounded-lg bg-cocoa/5 p-3">
-            <div className="flex justify-between font-bold text-cocoa">
-              <span>30 Day Plan</span>
-              <span>৳{plan.price_total.toLocaleString()}</span>
+          {plan.description && (
+            <p className="text-sm text-cocoa/80 whitespace-pre-wrap">{plan.description}</p>
+          )}
+
+          {/* What it includes */}
+          {plan.items?.length > 0 && (
+            <section className="rounded-xl border border-cocoa/10 overflow-hidden">
+              <div className="bg-turmeric/15 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-cocoa">
+                What it includes
+              </div>
+              <ul className="divide-y divide-cocoa/5">
+                {plan.items.map(it => (
+                  <li key={it.id} className="p-3 flex gap-3">
+                    {it.photo_url ? (
+                      <img src={it.photo_url} alt="" className="w-12 h-12 rounded-md object-cover shrink-0" />
+                    ) : (
+                      <div className="w-12 h-12 rounded-md bg-cocoa/5 shrink-0" />
+                    )}
+                    <div className="min-w-0">
+                      <div className="font-semibold text-sm text-cocoa">{it.name}</div>
+                      {it.description && <div className="text-[11px] text-cocoa/65 mt-0.5">{it.description}</div>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="px-3 py-2 text-[11px] text-cocoa/55 bg-cocoa/5">Chef serves these on the days you pick below.</p>
+            </section>
+          )}
+
+          {/* Schedule */}
+          <div className="grid gap-3">
+            <div>
+              <Label className="text-xs">Preferred delivery time</Label>
+              <Input type="time" value={preferredTime} onChange={e => setPreferredTime(e.target.value)} />
+              <p className="text-[11px] text-cocoa/60 mt-1">Chef will try to deliver around this time every day.</p>
             </div>
-            <p className="mt-2 text-xs text-cocoa/70 whitespace-pre-wrap">{plan.description}</p>
-          </div>
-          <div>
-            <Label className="text-xs">Time of day you want the food delivered</Label>
-            <Input type="time" value={preferredTime} onChange={e => setPreferredTime(e.target.value)} />
-            <p className="text-[11px] text-cocoa/60 mt-1">Chef will try to deliver around this time every day.</p>
-          </div>
-          <div>
-            <Label className="text-xs">Days of the week you want the food</Label>
-            <div className="mt-1 grid grid-cols-7 gap-1">
-              {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => {
-                const on = preferredDays.includes(d);
-                return (
-                  <button key={d} type="button" onClick={() => toggleDay(d)}
-                    className={`py-2 rounded-md text-[11px] font-bold border transition ${on ? "bg-turmeric text-cocoa border-turmeric" : "bg-card text-cocoa/60 border-cocoa/15"}`}>
-                    {d}
-                  </button>
-                );
-              })}
+            <div>
+              <Label className="text-xs">Days of the week</Label>
+              <div className="mt-1 grid grid-cols-7 gap-1">
+                {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => {
+                  const on = preferredDays.includes(d);
+                  return (
+                    <button key={d} type="button" onClick={() => toggleDay(d)}
+                      className={`py-2 rounded-md text-[11px] font-bold border transition ${on ? "bg-turmeric text-cocoa border-turmeric" : "bg-card text-cocoa/60 border-cocoa/15"}`}>
+                      {d}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
+
+          {/* Instructions for chef */}
           <div>
-            <Label className="text-xs">Notes (optional)</Label>
-            <Textarea rows={2} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Any allergies or preferences" />
+            <Label className="text-xs font-bold text-cocoa">Instructions for the chef (optional)</Label>
+            <Textarea
+              rows={3}
+              value={notes}
+              onChange={e => setNotes(e.target.value)}
+              placeholder="e.g. Please alternate meats and veggies so it's balanced for me. No spicy food."
+              data-testid="plan-chef-instructions"
+            />
+            <p className="text-[11px] text-cocoa/55 mt-1">Allergies, portion preferences, balance — anything the chef should know.</p>
           </div>
+
           <div className="flex items-center justify-between rounded-md border border-cocoa/10 p-3">
             <div>
               <span className="text-sm font-semibold flex items-center gap-2"><RefreshCw className="w-3 h-3" /> Auto renew after 30 days</span>
@@ -283,6 +353,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
     </Dialog>
   );
 }
+
 
 
 
