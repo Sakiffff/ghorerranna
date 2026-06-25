@@ -12,7 +12,7 @@ type Payout = { id: string; amount: number; status: string; requested_at: string
 export function ChefWallet({ chefId, defaultBkash }: { chefId: string; defaultBkash: string }) {
   const [payouts, setPayouts] = useState<Payout[]>([]);
   const [paidPayouts, setPaidPayouts] = useState<number>(0);
-  const [planEarnings, setPlanEarnings] = useState<{ released: number; held: number; commissionPct: number }>({ released: 0, held: 0, commissionPct: 15 });
+  const [planEarnings, setPlanEarnings] = useState<{ released: number; held: number; commissionPct: number }>({ released: 0, held: 0, commissionPct: 18 });
   const [amount, setAmount] = useState("");
   const [bkash, setBkash] = useState(defaultBkash);
   const [busy, setBusy] = useState(false);
