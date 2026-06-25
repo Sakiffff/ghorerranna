@@ -119,8 +119,8 @@ function PlansTab() {
 
 
       {user && (
-        <div className="rounded-xl bg-cocoa/5 border border-cocoa/10 p-3 text-xs text-cocoa/70">
-          Your active 30 day plans now live on the <a href="/orders" className="font-bold text-cocoa underline">My Orders</a> page.
+        <div className="mt-6 rounded-xl bg-turmeric/15 border border-turmeric/40 px-4 py-3 text-xs text-cocoa/80">
+          Your active 30 day plans now live on the <a href="/orders" className="font-bold text-cocoa underline decoration-turmeric decoration-2 underline-offset-2">My Orders</a> page.
         </div>
       )}
 
