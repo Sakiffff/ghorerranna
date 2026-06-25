@@ -9,7 +9,7 @@ const routeFile = readFileSync(
 );
 const assetPointer = JSON.parse(
   readFileSync(
-    join(process.cwd(), "src/assets/meal-plans-hero.jpg.asset.json"),
+    join(process.cwd(), "src/assets/meal-plans-hero.png.asset.json"),
     "utf8",
   ),
 ) as { url: string };
