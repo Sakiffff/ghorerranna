@@ -233,6 +233,16 @@ export function DishChatsBubble({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, active, msgs.length]);
 
+  // Close the panel/active chat when a dish is opened from inside a chat header.
+  useEffect(() => {
+    const onOpenDish = () => {
+      setActive(null);
+      setOpen(false);
+    };
+    window.addEventListener("lovable:open-dish", onOpenDish as EventListener);
+    return () => window.removeEventListener("lovable:open-dish", onOpenDish as EventListener);
+  }, []);
+
   if (!meId) return null;
   if (modeProp === "auto" && autoChefIds === null) return null;
   if (mode === "chef" && chefIds.length === 0) return null;
