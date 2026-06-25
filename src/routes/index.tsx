@@ -843,14 +843,14 @@ function Nav({
             />
           </div>
 
-          {/* Right-side actions — hidden on mobile when scrolled */}
+          {/* Right-side actions — cart always visible, others hide on mobile when scrolled */}
           <div
             data-testid="header-actions"
-            className={`items-center gap-1 sm:gap-2 shrink-0 min-w-0 ${
-              scrolled ? "hidden md:flex" : "flex"
-            }`}
+            className="flex items-center gap-1 sm:gap-2 shrink-0 min-w-0"
           >
-            <InstallAppButton alwaysShow />
+            <div className={scrolled ? "hidden md:flex items-center gap-1 sm:gap-2" : "flex items-center gap-1 sm:gap-2"}>
+              <InstallAppButton alwaysShow />
+            </div>
             <button
               onClick={onOpenCart}
               className="relative w-10 h-10 grid place-items-center rounded-full bg-gradient-to-br from-primary via-mango to-turmeric text-cocoa shadow-sm hover:shadow-md transition active:scale-95"
