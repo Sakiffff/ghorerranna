@@ -448,6 +448,15 @@ function CateringTab() {
                     {chef.rating != null && chef.rating > 0 && <span className="flex items-center gap-0.5"><Star className="w-3 h-3 fill-turmeric text-turmeric" />{chef.rating.toFixed(1)}</span>}
                   </p>
                 </div>
+                {chef.bkash_number && (
+                  <a
+                    href={`tel:${chef.bkash_number}`}
+                    className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-leaf/10 text-leaf px-3 py-1.5 text-xs font-bold hover:bg-leaf/15"
+                    aria-label={`Call ${chef.name} to ask about delivery charges`}
+                  >
+                    <Phone className="w-3.5 h-3.5" /> Call
+                  </a>
+                )}
               </div>
               <div className="mt-3 grid gap-2">
                 {list.map(i => (
