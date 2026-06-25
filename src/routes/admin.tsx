@@ -137,6 +137,7 @@ function AdminPage() {
     { value: "pricing", label: "Pricing" },
     { value: "referrals", label: "Referrals" },
     { value: "notify", label: "Notify" },
+    { value: "catering", label: "Catering" },
   ];
 
   return (
