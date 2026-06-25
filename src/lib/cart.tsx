@@ -101,17 +101,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addPlan = useCallback((p: Omit<PlanCartItem, "id" | "kind">) => {
+    let added = false;
     setPlanItems((prev) => {
-      // prevent duplicate of same planId
       if (prev.some((x) => x.planId === p.planId)) {
         toast.error("This plan is already in your cart");
         return prev;
       }
       const id = (globalThis.crypto?.randomUUID?.() ?? `plan_${Date.now()}_${Math.random().toString(36).slice(2,8)}`);
+      added = true;
       return [...prev, { ...p, id, kind: "plan" }];
     });
-    toast.success(`${p.title} added to cart`, { description: `30 day plan by ${p.chefName}` });
-    return true;
+    if (added) {
+      toast.success(`${p.title} added to cart`, { description: `30 day plan by ${p.chefName}` });
+    }
+    return added;
   }, []);
 
   const removePlan = useCallback((id: string) => {
