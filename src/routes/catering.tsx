@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ChefHat, Loader2, MapPin, Phone, RefreshCw, Star } from "lucide-react";
+import { ChefHat, Check, Copy, Loader2, MapPin, Phone, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { getAdminBkash } from "@/lib/config.functions";
 import { toast } from "sonner";
+
 
 export const Route = createFileRoute("/catering")({
   head: () => ({
