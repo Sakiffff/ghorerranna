@@ -40,10 +40,10 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
           Cart
         </h1>
         <button
-          onClick={() => cart.length > 0 && clear()}
-          className={`w-10 h-10 grid place-items-center rounded-full bg-cream/40 backdrop-blur-sm hover:bg-cream/60 transition ${cart.length === 0 ? "opacity-40" : ""}`}
+          onClick={() => hasAnything && clear()}
+          className={`w-10 h-10 grid place-items-center rounded-full bg-cream/40 backdrop-blur-sm hover:bg-cream/60 transition ${!hasAnything ? "opacity-40" : ""}`}
           aria-label="Clear cart"
-          disabled={cart.length === 0}
+          disabled={!hasAnything}
         >
           <Trash2 className="w-5 h-5" />
         </button>
@@ -51,7 +51,7 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
 
       {/* Sheet */}
       <div className="bg-background rounded-t-[32px] -mt-4 px-5 pt-6 pb-40 flex-1 shadow-[0_-12px_40px_-12px_rgba(0,0,0,0.15)]">
-        {cart.length === 0 ? (
+        {!hasAnything ? (
           <div className="text-center py-10 px-5 rounded-3xl bg-gradient-to-br from-mango/25 via-turmeric/15 to-primary/10 border-2 border-dashed border-mango/50 relative overflow-hidden mt-4">
             <Sparkles className="absolute top-4 right-5 w-4 h-4 text-primary/70 animate-pulse" />
             <Sparkles className="absolute bottom-6 left-6 w-3 h-3 text-turmeric animate-pulse" />
@@ -66,6 +66,7 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
             </Button>
           </div>
         ) : (
+
           <div className="space-y-3">
             {cart.map((c) => (
               <div
