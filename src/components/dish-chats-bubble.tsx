@@ -75,6 +75,14 @@ export function DishChatsBubble({
     return raw ? Number(raw) : 0;
   });
 
+  // Re-sync seenAt whenever the storage key changes (e.g. mode flips from
+  // "customer" to "chef" after the async chef lookup resolves).
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const raw = window.localStorage.getItem(storageKey);
+    setSeenAt(raw ? Number(raw) : 0);
+  }, [storageKey]);
+
   const chefKey = chefIds.join("|");
 
   // Load messages
