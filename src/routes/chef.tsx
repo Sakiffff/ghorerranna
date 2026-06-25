@@ -354,7 +354,13 @@ function OrdersTab({
   return (
     <main className="px-4 pt-6 pb-4">
       <h1 className="font-display font-black text-2xl text-cocoa">Orders</h1>
-      <div className="mt-3 grid grid-cols-2 bg-card rounded-full p-1 border border-border">
+
+      <ChefDailyMealOrders chefId={chef.id} />
+
+      <div className="mt-5 flex items-center justify-between">
+        <h2 className="text-xs uppercase tracking-widest font-bold text-cocoa/70">Instant delivery orders</h2>
+      </div>
+      <div className="mt-2 grid grid-cols-2 bg-card rounded-full p-1 border border-border">
         <button
           onClick={() => setView("active")}
           className={`text-xs font-bold py-2 rounded-full transition ${view === "active" ? "bg-leaf text-cream shadow-sm" : "text-muted-foreground"}`}
@@ -372,7 +378,7 @@ function OrdersTab({
       <div className="mt-4 space-y-3">
         {list.length === 0 ? (
           <div className="text-sm text-muted-foreground rounded-xl border border-dashed border-border p-8 text-center">
-            {view === "active" ? "No active orders right now." : "No delivered orders yet."}
+            {view === "active" ? "No active instant orders right now." : "No delivered orders yet."}
           </div>
         ) : (
           list.map(({ order, group }) => {
@@ -393,6 +399,116 @@ function OrdersTab({
         )}
       </div>
     </main>
+  );
+}
+
+/* -------------- Chef Daily Meal (30 Day Plan) Orders --------------- */
+
+type DailyMealOrderRow = {
+  id: string;
+  plan_title: string;
+  plan_description: string;
+  price_total: number;
+  start_date: string;
+  end_date: string;
+  duration_days: number;
+  delivery_address: string;
+  contact_phone: string;
+  preferred_time: string | null;
+  preferred_days: string[] | null;
+  notes: string | null;
+  auto_renew: boolean;
+  status: string;
+  created_at: string;
+};
+
+function ChefDailyMealOrders({ chefId }: { chefId: string }) {
+  const [rows, setRows] = useState<DailyMealOrderRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  async function load() {
+    const { data } = await supabase
+      .from("daily_meal_orders")
+      .select("id,plan_title,plan_description,price_total,start_date,end_date,duration_days,delivery_address,contact_phone,preferred_time,preferred_days,notes,auto_renew,status,created_at")
+      .eq("chef_id", chefId)
+      .order("created_at", { ascending: false });
+    setRows((data ?? []) as DailyMealOrderRow[]);
+    setLoading(false);
+  }
+
+  useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [chefId]);
+
+  async function setStatus(id: string, status: "active" | "cancelled" | "completed") {
+    setBusy(id);
+    const { error } = await supabase.from("daily_meal_orders").update({ status }).eq("id", id);
+    setBusy(null);
+    if (error) { toast.error(error.message); return; }
+    toast.success(status === "active" ? "Approved — customer can see it live" : status === "cancelled" ? "Declined" : "Marked completed");
+    load();
+  }
+
+  if (loading) return null;
+  if (rows.length === 0) return null;
+
+  const pending = rows.filter(r => r.status === "pending");
+  const ongoing = rows.filter(r => r.status === "active");
+  const past = rows.filter(r => r.status === "completed" || r.status === "cancelled");
+
+  return (
+    <section className="mt-5 space-y-2">
+      <h2 className="text-xs uppercase tracking-widest font-bold text-cocoa/70">30 Day Plan orders</h2>
+      <div className="grid gap-2">
+        {[...pending, ...ongoing, ...past].map(r => (
+          <article key={r.id} className="rounded-2xl border border-border bg-card p-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-turmeric/25 text-cocoa">30 Day Plan</span>
+                  <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full ${
+                    r.status === "pending" ? "bg-turmeric/30 text-cocoa" :
+                    r.status === "active" ? "bg-leaf/15 text-leaf" :
+                    "bg-cocoa/10 text-cocoa/60"
+                  }`}>{r.status}</span>
+                  {r.auto_renew && <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-cocoa/10 text-cocoa/70">Auto-renew</span>}
+                </div>
+                <h4 className="font-bold text-cocoa mt-1 truncate">{r.plan_title}</h4>
+              </div>
+              <div className="text-right shrink-0">
+                <div className="font-display font-black text-cocoa">৳{r.price_total.toLocaleString()}</div>
+                <div className="text-[10px] text-muted-foreground">{r.duration_days} days</div>
+              </div>
+            </div>
+            <p className="mt-2 text-xs text-cocoa/70 whitespace-pre-wrap line-clamp-3">{r.plan_description}</p>
+            <div className="mt-2 grid gap-1 text-[11px] text-cocoa/80">
+              <div className="flex gap-1.5"><MapPin className="w-3 h-3 mt-0.5 text-leaf shrink-0" /><span>{r.delivery_address}</span></div>
+              <a href={`tel:${r.contact_phone}`} className="flex items-center gap-1.5 text-leaf font-semibold"><Phone className="w-3 h-3" /> {r.contact_phone}</a>
+              {r.preferred_time && <div>⏰ Preferred time: <span className="font-semibold">{r.preferred_time}</span></div>}
+              {r.preferred_days && r.preferred_days.length > 0 && <div>📅 Days: <span className="font-semibold">{r.preferred_days.join(", ")}</span></div>}
+              <div className="text-cocoa/60">{r.start_date} → {r.end_date}</div>
+              {r.notes && <div className="text-cocoa/60">Note: {r.notes}</div>}
+            </div>
+            {r.status === "pending" && (
+              <div className="mt-3 flex gap-2">
+                <Button size="sm" disabled={busy === r.id} onClick={() => setStatus(r.id, "active")} className="flex-1 bg-leaf text-cream hover:bg-leaf/90 font-bold">
+                  Approve & start
+                </Button>
+                <Button size="sm" variant="outline" disabled={busy === r.id} onClick={() => setStatus(r.id, "cancelled")} className="font-bold">
+                  Decline
+                </Button>
+              </div>
+            )}
+            {r.status === "active" && (
+              <div className="mt-3">
+                <Button size="sm" variant="outline" disabled={busy === r.id} onClick={() => setStatus(r.id, "completed")} className="w-full font-bold">
+                  Mark plan completed
+                </Button>
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 
