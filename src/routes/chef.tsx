@@ -602,10 +602,16 @@ function ChefOrderCard({
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
           <span className="text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-leaf/15 text-leaf">Instant</span>
+          {order.delivery_method === "bkash" && (order.payment_status ?? "pending") === "pending" && (
+            <span className="text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 border border-yellow-300">
+              Payment in review
+            </span>
+          )}
           <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${STATUS_META[group.status].tone}`}>
             {group.status}
           </span>
         </div>
+
       </div>
 
 
