@@ -55,3 +55,12 @@ describe("Meal plans: customer-facing dialog", () => {
     expect(cateringRoute).toMatch(/notes:\s*notes\.trim\(\)\s*\|\|\s*null/);
   });
 });
+
+describe("Meal plans: cover image does not overlap items", () => {
+  it("cover image uses non-absolute layout so following content cannot slip behind", () => {
+    const src = readFileSync(resolve(__dirname, "../routes/catering.tsx"), "utf-8");
+    // Find the OrderPlanDialog cover img and ensure it's a normal block image, not absolutely positioned.
+    expect(src).toMatch(/data-testid="plan-cover-image"[^]*?className="block w-full h-full object-cover"/);
+    expect(src).not.toMatch(/data-testid="plan-cover-image"[^]*?absolute inset-0/);
+  });
+});
