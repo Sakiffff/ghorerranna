@@ -47,7 +47,7 @@ describe("first-load startup recovery", () => {
 
   it("service worker serves cached home for navigations when the network is unreachable", () => {
     const sw = read("public/sw.js");
-    expect(sw).toMatch(/const CACHE_VERSION = "v4"/);
+    expect(sw).toMatch(/const CACHE_VERSION = "v\d+"/);
     expect(sw).toMatch(/const SHELL_CACHE = `gr-shell-\$\{CACHE_VERSION\}`/);
     const navHandler = sw.split('if (req.mode === "navigate")')[1]?.split('if (url.pathname.startsWith("/api/"))')[0] ?? "";
     expect(navHandler).toMatch(/cache\.put\(HOME_URL, res\.clone\(\)\)/);

@@ -9,10 +9,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { toast } from "sonner";
 import { Loader2, Plus, Pencil, Trash2, ImagePlus, X } from "lucide-react";
 import { uploadImage } from "@/lib/data";
+import { normalizePlanItems, type PlanItem } from "@/lib/meal-plan-items";
 
 
 type CateringItem = { id: string; chef_id: string; title: string; description: string | null; active: boolean };
-export type PlanItem = { id: string; name: string; description?: string | null; photo_url?: string | null; source_dish_id?: string | null };
 type MealPlan = { id: string; chef_id: string; title: string; description: string; price_total: number; duration_days: number; active: boolean; photo_url: string | null; cuisine: string | null; items: PlanItem[] };
 type ChefDish = { id: string; name: string; description: string | null; photo_url: string | null; cuisine: string | null };
 
@@ -171,7 +171,7 @@ function MealPlans({ chefId }: { chefId: string }) {
     let active = true;
     (async () => {
       const { data } = await supabase.from("chef_meal_plans").select("*").eq("chef_id", chefId).order("created_at", { ascending: false });
-      if (active) { setPlans(((data ?? []) as unknown[]).map((r) => ({ ...(r as MealPlan), items: Array.isArray((r as MealPlan).items) ? (r as MealPlan).items : [] }))); setLoading(false); }
+      if (active) { setPlans(((data ?? []) as unknown[]).map((r) => ({ ...(r as MealPlan), items: normalizePlanItems((r as MealPlan).items) }))); setLoading(false); }
     })();
     return () => { active = false; };
   }, [chefId, reload]);
@@ -251,7 +251,7 @@ function MealPlanDialog({ open, onOpenChange, chefId, initial, onSaved }: {
     setDesc(initial?.description ?? "");
     setCuisine(initial?.cuisine ?? "");
     setPhotoUrl(initial?.photo_url ?? null);
-    setItems(Array.isArray(initial?.items) ? initial!.items : []);
+    setItems(normalizePlanItems(initial?.items));
     setActive(initial?.active ?? true);
   }, [open, initial]);
 

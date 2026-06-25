@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { getVisiblePlanItems, normalizePlanItems, type PlanItem } from "@/lib/meal-plan-items";
 
 
 
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/catering")({
       { property: "og:description", content: "Home chefs for your event or your everyday meals." },
     ],
     links: [
-      { rel: "preload", as: "image", href: MEAL_PLANS_HERO_URL, fetchpriority: "high" },
+      { rel: "preload", as: "image", href: MEAL_PLANS_HERO_URL, fetchPriority: "high" },
     ],
   }),
   component: CateringPage,
@@ -36,61 +37,7 @@ type Tab = "plans" | "catering";
 
 type Chef = { id: string; name: string; area: string | null; rating: number | null; photo_url: string | null };
 type CateringItem = { id: string; chef_id: string; title: string; description: string | null; chefs: Chef | null };
-type PlanItem = { id: string; name: string; description?: string | null; photo_url?: string | null; source_dish_id?: string | null };
 type MealPlan = { id: string; chef_id: string; title: string; description: string; price_total: number; duration_days: number; photo_url: string | null; cuisine: string | null; items: PlanItem[]; chefs: Chef | null };
-
-function normalizePlanItems(raw: unknown): PlanItem[] {
-  const value = typeof raw === "string" ? safeJsonParse(raw) : raw;
-  if (!Array.isArray(value)) return [];
-  return value
-    .map((item, index): PlanItem | null => {
-      if (!item || typeof item !== "object") return null;
-      const data = item as Partial<PlanItem>;
-      const name = typeof data.name === "string" ? data.name.trim() : "";
-      if (!name) return null;
-      return {
-        id: typeof data.id === "string" && data.id ? data.id : `plan-item-${index}`,
-        name,
-        description: typeof data.description === "string" && data.description.trim() ? data.description.trim() : null,
-        photo_url: typeof data.photo_url === "string" && data.photo_url ? data.photo_url : null,
-        source_dish_id: typeof data.source_dish_id === "string" && data.source_dish_id ? data.source_dish_id : null,
-      };
-    })
-    .filter((item): item is PlanItem => Boolean(item));
-}
-
-function safeJsonParse(value: string): unknown {
-  try {
-    return JSON.parse(value);
-  } catch {
-    return value;
-  }
-}
-
-function derivePlanItemsFromDescription(description: string | null | undefined): PlanItem[] {
-  const text = description?.trim();
-  if (!text || !/[,\n•]|\s[-–—]\s/.test(text)) return [];
-  return text
-    .split(/[,\n•]+/)
-    .map((part, index): PlanItem | null => {
-      const clean = part.trim();
-      if (!clean) return null;
-      const [namePart, ...descriptionParts] = clean.split(/\s[-–—]\s/);
-      const name = namePart.trim();
-      if (!name) return null;
-      return {
-        id: `description-item-${index}`,
-        name,
-        description: descriptionParts.join(" - ").trim() || null,
-      } satisfies PlanItem;
-    })
-    .filter((item): item is PlanItem => Boolean(item));
-}
-
-function getVisiblePlanItems(plan: Pick<MealPlan, "items" | "description">): PlanItem[] {
-  const savedItems = normalizePlanItems(plan.items);
-  return savedItems.length > 0 ? savedItems : derivePlanItemsFromDescription(plan.description);
-}
 
 
 function CateringPage() {

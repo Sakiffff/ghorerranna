@@ -1,6 +1,6 @@
 // Service worker for Ghorer Ranna: push notifications + asset cache.
 // Bump CACHE_VERSION to invalidate old caches on deploy.
-const CACHE_VERSION = "v6";
+const CACHE_VERSION = "v7";
 self.addEventListener("message", (e) => { if (e && e.data && e.data.type === "SKIP_WAITING") self.skipWaiting(); });
 const ASSET_CACHE = `gr-assets-${CACHE_VERSION}`;
 const SHELL_CACHE = `gr-shell-${CACHE_VERSION}`;
