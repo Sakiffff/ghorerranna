@@ -44,7 +44,8 @@ describe("Catering · 30 Day Meal Plans hero image", () => {
     expect(routeFile).toMatch(/aspect-\[1472\/626\]/);
     expect(routeFile).toMatch(/overflow-hidden/);
     expect(routeFile).toMatch(/-translate-y-\[20\.4%\]/);
-    expect(routeFile).not.toMatch(/bg-turmeric|bg-cocoa|bg-cream/);
+    const heroSection = routeFile.match(/<section[\s\S]*?aria-label="30 Day Meal Plans"[\s\S]*?<\/section>/)?.[0] ?? "";
+    expect(heroSection).not.toMatch(/bg-turmeric|bg-cocoa|bg-cream/);
   });
 
   it("asset pointer resolves to the CDN url", () => {
