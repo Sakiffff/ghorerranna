@@ -851,8 +851,8 @@ function Nav({
             <div className={scrolled ? "hidden md:flex items-center gap-1 sm:gap-2" : "flex items-center gap-1 sm:gap-2"}>
               <InstallAppButton alwaysShow />
             </div>
-            <button
-              onClick={onOpenCart}
+            <Link
+              to="/cart"
               className="relative w-10 h-10 grid place-items-center rounded-full bg-gradient-to-br from-primary via-mango to-turmeric text-cocoa shadow-sm hover:shadow-md transition active:scale-95"
               aria-label="Cart"
               title="Cart"
@@ -863,7 +863,7 @@ function Nav({
                   {cartCount}
                 </span>
               )}
-            </button>
+            </Link>
             {/* Desktop-only icons; on mobile these live in the bottom tab bar */}
             <div className="hidden md:flex items-center gap-2">
               {user && <NotificationsBell />}
@@ -882,8 +882,8 @@ function Nav({
                   )}
                 </button>
               ) : null}
-              <button
-                onClick={onOpenCart}
+              <Link
+                to="/cart"
                 className="relative bg-cocoa text-cream rounded-full px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2"
                 aria-label="Cart"
               >
@@ -894,7 +894,7 @@ function Nav({
                     {cartCount}
                   </span>
                 )}
-              </button>
+              </Link>
               {user && (
                 <ProfileMenu
                   user={user}
