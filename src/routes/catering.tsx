@@ -584,6 +584,15 @@ function CateringQuoteDialog({ open, onOpenChange, item }: {
               </div>
             </div>
 
+            {item.chefs?.bkash_number && (
+              <a
+                href={`tel:${item.chefs.bkash_number}`}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-leaf/10 text-leaf px-3 py-2 text-xs font-bold hover:bg-leaf/15"
+              >
+                <Phone className="w-3.5 h-3.5" /> Call chef about delivery charges
+              </a>
+            )}
+
             <div>
               <Label className="text-xs">What's it for?</Label>
               <select
