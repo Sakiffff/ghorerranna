@@ -2,6 +2,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { derivePlanItemsFromDescription, getVisiblePlanItems, normalizePlanItems } from "@/lib/meal-plan-items";
 
 const cateringRoute = readFileSync(resolve(__dirname, "../routes/catering.tsx"), "utf-8");
 const chefEditor = readFileSync(resolve(__dirname, "../components/chef-catering-plans.tsx"), "utf-8");
@@ -90,8 +91,37 @@ describe("Meal plans: cover image does not overlap items", () => {
 
   it("falls back to itemizing comma-separated plan descriptions if old plans have no saved items", () => {
     const src = readFileSync(resolve(__dirname, "../routes/catering.tsx"), "utf-8");
-    expect(src).toMatch(/function derivePlanItemsFromDescription/);
-    expect(src).toMatch(/split\(\/\[,\\n•\]\+\//);
+    expect(src).toMatch(/getVisiblePlanItems/);
     expect(src).toMatch(/savedItems\.length > 0 \? savedItems : derivePlanItemsFromDescription/);
+  });
+});
+
+describe("Meal plans: item normalization", () => {
+  it("shows chef-added items saved in the current JSONB array shape", () => {
+    const items = getVisiblePlanItems({
+      items: [
+        { id: "1", name: "Roti", description: "2 pcs per person" },
+        { id: "2", name: "Dim Bhaaji" },
+        { id: "3", name: "Alu Bhaaji" },
+        { id: "4", name: "Shobji Bhaaji" },
+      ],
+      description: "fallback only",
+    });
+
+    expect(items.map((item) => item.name)).toEqual(["Roti", "Dim Bhaaji", "Alu Bhaaji", "Shobji Bhaaji"]);
+    expect(items[0].description).toBe("2 pcs per person");
+  });
+
+  it("also shows older or alternate saved item shapes instead of hiding them", () => {
+    expect(normalizePlanItems(JSON.stringify([{ title: "Khichuri", desc: "Lunch" }, "Salad"])).map((item) => item.name)).toEqual(["Khichuri", "Salad"]);
+    expect(normalizePlanItems({ included_items: [{ dish_name: "Chicken Curry", image_url: "photo.jpg" }] })).toEqual([
+      expect.objectContaining({ name: "Chicken Curry", photo_url: "photo.jpg" }),
+    ]);
+  });
+
+  it("falls back to itemizing descriptions when structured items are missing", () => {
+    const items = derivePlanItemsFromDescription("Roti - 2 pcs per person, Dim Bhaaji; Alu Bhaaji | Shobji Bhaaji");
+    expect(items.map((item) => item.name)).toEqual(["Roti", "Dim Bhaaji", "Alu Bhaaji", "Shobji Bhaaji"]);
+    expect(items[0].description).toBe("2 pcs per person");
   });
 });
