@@ -102,7 +102,7 @@ function PlansTab() {
   return (
     <div className="space-y-6">
       <section
-        className="relative -mx-2 sm:mx-0 flex items-center justify-center overflow-hidden"
+        className="relative -mt-6 -mb-4 flex items-center justify-center overflow-hidden"
         aria-label="30 Day Meal Plans"
       >
         <img
