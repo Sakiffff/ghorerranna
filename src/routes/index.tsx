@@ -851,7 +851,19 @@ function Nav({
             }`}
           >
             <InstallAppButton alwaysShow />
-            <LanguageToggle />
+            <button
+              onClick={onOpenCart}
+              className="relative w-10 h-10 grid place-items-center rounded-full bg-gradient-to-br from-primary via-mango to-turmeric text-cocoa shadow-sm hover:shadow-md transition active:scale-95"
+              aria-label="Cart"
+              title="Cart"
+            >
+              <ShoppingBag className="w-4 h-4" strokeWidth={2.5} />
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-cocoa text-cream text-[10px] font-black ring-2 ring-cream">
+                  {cartCount}
+                </span>
+              )}
+            </button>
             {/* Desktop-only icons; on mobile these live in the bottom tab bar */}
             <div className="hidden md:flex items-center gap-2">
               {user && <NotificationsBell />}
