@@ -100,19 +100,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCart((prev) => prev.filter((p) => p.dish.id !== id));
   }, []);
 
-  const addPlan = useCallback((p: Omit<PlanCartItem, "id" | "kind">) => {
+  const addPlan = useCallback((p: Omit<PlanCartItem, "id" | "kind"> & { kind?: "plan" | "bulk" }) => {
     let added = false;
+    const kind = p.kind ?? "plan";
     setPlanItems((prev) => {
       if (prev.some((x) => x.planId === p.planId)) {
-        toast.error("This plan is already in your cart");
+        toast.error(kind === "bulk" ? "This bulk order is already in your cart" : "This plan is already in your cart");
         return prev;
       }
       const id = (globalThis.crypto?.randomUUID?.() ?? `plan_${Date.now()}_${Math.random().toString(36).slice(2,8)}`);
       added = true;
-      return [...prev, { ...p, id, kind: "plan" }];
+      return [...prev, { ...p, id, kind }];
     });
     if (added) {
-      toast.success(`${p.title} added to cart`, { description: `30 day plan by ${p.chefName}` });
+      toast.success(`${p.title} added to cart`, {
+        description: kind === "bulk" ? `Bulk order by ${p.chefName}` : `30 day plan by ${p.chefName}`,
+      });
     }
     return added;
   }, []);
