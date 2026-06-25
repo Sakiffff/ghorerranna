@@ -14,7 +14,7 @@ import { toast } from "sonner";
 
 
 
-import mealPlansHeroAsset from "@/assets/meal-plans-hero.jpg.asset.json";
+import mealPlansHeroAsset from "@/assets/meal-plans-hero.png.asset.json";
 const MEAL_PLANS_HERO_URL = mealPlansHeroAsset.url;
 
 export const Route = createFileRoute("/catering")({
@@ -102,7 +102,7 @@ function PlansTab() {
   return (
     <div className="space-y-6">
       <section
-        className="relative overflow-hidden rounded-2xl border border-cocoa/10 aspect-[12/5] bg-cocoa/5"
+        className="relative overflow-hidden aspect-[12/5]"
         aria-label="30 Day Meal Plans"
       >
         <img
@@ -113,7 +113,7 @@ function PlansTab() {
           fetchPriority="high"
           decoding="async"
           data-testid="meal-plans-hero-image"
-          className="block w-full h-full object-cover absolute inset-0"
+          className="block w-full h-full object-contain absolute inset-0"
         />
       </section>
 

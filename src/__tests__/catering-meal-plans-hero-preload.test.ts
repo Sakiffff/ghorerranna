@@ -9,14 +9,14 @@ const routeFile = readFileSync(
 );
 const assetPointer = JSON.parse(
   readFileSync(
-    join(process.cwd(), "src/assets/meal-plans-hero.jpg.asset.json"),
+    join(process.cwd(), "src/assets/meal-plans-hero.png.asset.json"),
     "utf8",
   ),
 ) as { url: string };
 
 describe("Catering · 30 Day Meal Plans hero image", () => {
   it("imports the meal-plans-hero asset pointer", () => {
-    expect(routeFile).toMatch(/meal-plans-hero\.jpg\.asset\.json/);
+    expect(routeFile).toMatch(/meal-plans-hero\.png\.asset\.json/);
   });
 
   it("renders an <img> for the hero (not the old gradient placeholder)", () => {
@@ -42,7 +42,7 @@ describe("Catering · 30 Day Meal Plans hero image", () => {
 
   it("asset pointer resolves to the CDN url", () => {
     expect(assetPointer.url).toMatch(
-      /^\/__l5e\/assets-v1\/[a-f0-9-]+\/meal-plans-hero\.jpg$/,
+      /^\/__l5e\/assets-v1\/[a-f0-9-]+\/meal-plans-hero\.png$/,
     );
   });
 });
