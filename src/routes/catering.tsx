@@ -36,7 +36,9 @@ type Tab = "plans" | "catering";
 
 type Chef = { id: string; name: string; area: string | null; rating: number | null; photo_url: string | null };
 type CateringItem = { id: string; chef_id: string; title: string; description: string | null; chefs: Chef | null };
-type MealPlan = { id: string; chef_id: string; title: string; description: string; price_total: number; duration_days: number; chefs: Chef | null };
+type PlanItem = { id: string; name: string; description?: string | null; photo_url?: string | null; source_dish_id?: string | null };
+type MealPlan = { id: string; chef_id: string; title: string; description: string; price_total: number; duration_days: number; photo_url: string | null; cuisine: string | null; items: PlanItem[]; chefs: Chef | null };
+
 
 function CateringPage() {
   const [tab, setTab] = useState<Tab>("plans");
