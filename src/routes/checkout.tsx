@@ -47,9 +47,12 @@ function CheckoutPage() {
   const { cart, cartTotal, planItems, planTotal, clear, hydrated: cartHydrated } = useCart();
 
   const hasAnything = cart.length > 0 || planItems.length > 0;
+  const planOnlyItems = planItems.filter(p => p.kind !== "bulk");
+  const bulkOnlyItems = planItems.filter(p => p.kind === "bulk");
   const instantFee = cart.length > 0 ? 9 : 0;
-  const planFee = planItems.length > 0 ? 29 : 0;
-  const platformFee = instantFee + planFee;
+  const planFee = planOnlyItems.length > 0 ? 29 : 0;
+  const bulkFee = bulkOnlyItems.length > 0 ? 49 : 0;
+  const platformFee = instantFee + planFee + bulkFee;
 
 
   const [name, setName] = useState("");
