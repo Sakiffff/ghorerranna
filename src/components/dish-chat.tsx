@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Check, CheckCheck, MessageCircle, Send } from "lucide-react";
+import { ArrowLeft, CheckCheck, MessageCircle, Send } from "lucide-react";
 import { toast } from "sonner";
+import defaultAvatar from "@/assets/default-avatar.png.asset.json";
+
+const DEFAULT_AVATAR_URL = defaultAvatar.url;
+
 
 export type DishMsg = {
   id: string;
@@ -93,10 +97,44 @@ export function DishChatModal({
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [peerTyping, setPeerTyping] = useState(false);
+  const [dishPhoto, setDishPhoto] = useState<string | null>(null);
+  const [peerAvatar, setPeerAvatar] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const typingChRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const typingTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    let cancel = false;
+    (async () => {
+      const { data: d } = await supabase
+        .from("dishes")
+        .select("photo_url")
+        .eq("id", dishId)
+        .maybeSingle();
+      if (!cancel) setDishPhoto((d?.photo_url as string | null) ?? null);
+
+      if (meRole === "customer") {
+        const { data: c } = await supabase
+          .from("chefs")
+          .select("photo_url")
+          .eq("id", chefId)
+          .maybeSingle();
+        if (!cancel) setPeerAvatar((c?.photo_url as string | null) ?? null);
+      } else {
+        const { data: p } = await supabase
+          .from("profiles")
+          .select("avatar_url")
+          .eq("id", customerId)
+          .maybeSingle();
+        if (!cancel) setPeerAvatar((p?.avatar_url as string | null) ?? null);
+      }
+    })();
+    return () => {
+      cancel = true;
+    };
+  }, [dishId, chefId, customerId, meRole]);
+
 
   useEffect(() => {
     let cancel = false;
@@ -228,7 +266,7 @@ export function DishChatModal({
     return new Date(d).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
   };
 
-  const initial = (title?.[0] ?? "?").toUpperCase();
+  const peerInitial = (title?.[0] ?? "?").toUpperCase();
   let lastDay = "";
 
   return (
@@ -249,18 +287,35 @@ export function DishChatModal({
           <button onClick={onClose} aria-label="Back" className="p-1 -ml-1 opacity-90 hover:opacity-100">
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <div
-            className="w-9 h-9 rounded-full grid place-items-center font-bold text-sm shrink-0"
-            style={{ background: "var(--turmeric)", color: "var(--cocoa)" }}
-          >
-            {initial}
-          </div>
+          {peerAvatar ? (
+            <img
+              src={peerAvatar}
+              alt={title}
+              className="w-9 h-9 rounded-full object-cover shrink-0 ring-2 ring-cream/20"
+            />
+          ) : (
+            <img
+              src={DEFAULT_AVATAR_URL}
+              alt={title}
+              className="w-9 h-9 rounded-full object-cover shrink-0 ring-2 ring-cream/20"
+            />
+          )}
           <div className="min-w-0 flex-1">
             <div className="font-semibold truncate leading-tight">{title}</div>
             <div className="text-[11px] opacity-75 truncate leading-tight">
               {peerTyping ? "typing…" : `Re: ${dishName}`}
             </div>
           </div>
+          {dishPhoto && (
+            <img
+              src={dishPhoto}
+              alt={dishName}
+              title={dishName}
+              className="w-10 h-10 rounded-lg object-cover shrink-0 ring-2 ring-cream/20"
+            />
+          )}
+          {!dishPhoto && peerInitial === "" && null}
+
         </div>
 
         {/* Messages */}
@@ -301,24 +356,22 @@ export function DishChatModal({
                     return (
                       <div
                         key={m.id}
-                        className={`max-w-[80%] px-2.5 py-1.5 text-sm shadow-sm relative ${
+                        className={`max-w-[80%] px-3 pt-1.5 pb-1 text-sm shadow-sm ${
                           g.mine
                             ? "text-cocoa rounded-2xl " + (isLast ? "rounded-br-sm" : "")
                             : "bg-white text-cocoa rounded-2xl " + (isLast ? "rounded-bl-sm" : "")
                         }`}
-                        style={
-                          g.mine
-                            ? { background: "#fce8a8" }
-                            : undefined
-                        }
+                        style={g.mine ? { background: "#fce8a8" } : undefined}
                       >
-                        <div className="whitespace-pre-wrap break-words pr-12">{m.body}</div>
-                        <div className="absolute bottom-1 right-2 flex items-center gap-0.5 text-[10px] text-cocoa/50">
+                        <div className="whitespace-pre-wrap break-words leading-snug">
+                          {m.body}
+                        </div>
+                        <div className="mt-0.5 flex items-center justify-end gap-0.5 text-[10px] text-cocoa/50">
                           <span>{time}</span>
                           {g.mine && <CheckCheck className="w-3 h-3" />}
-                          {!g.mine && false && <Check className="w-3 h-3" />}
                         </div>
                       </div>
+
                     );
                   })}
                 </div>
