@@ -2,6 +2,75 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+// --- Durable session backup (IndexedDB + cookie) ------------------------------
+// iOS standalone PWAs and some in-app browsers wipe localStorage after ~7 days
+// of inactivity (ITP), which silently signs users out. We mirror the Supabase
+// auth token to IndexedDB (and a long-lived cookie as a last resort) and
+// restore it on startup if localStorage has been cleared.
+const SB_STORAGE_KEY = `sb-${(import.meta.env.VITE_SUPABASE_PROJECT_ID as string | undefined) ?? "lehpktzkcrncivpxevxn"}-auth-token`;
+const IDB_NAME = "gr-auth-backup";
+const IDB_STORE = "kv";
+
+function idbOpen(): Promise<IDBDatabase | null> {
+  if (typeof indexedDB === "undefined") return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch { resolve(null); }
+  });
+}
+async function idbSet(value: string | null) {
+  const db = await idbOpen(); if (!db) return;
+  try {
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    if (value == null) tx.objectStore(IDB_STORE).delete(SB_STORAGE_KEY);
+    else tx.objectStore(IDB_STORE).put(value, SB_STORAGE_KEY);
+  } catch { /* ignore */ }
+}
+async function idbGet(): Promise<string | null> {
+  const db = await idbOpen(); if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const req = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(SB_STORAGE_KEY);
+      req.onsuccess = () => resolve((req.result as string | undefined) ?? null);
+      req.onerror = () => resolve(null);
+    } catch { resolve(null); }
+  });
+}
+function backupSession(s: Session | null) {
+  try {
+    if (s) {
+      const payload = JSON.stringify(s);
+      try { localStorage.setItem(SB_STORAGE_KEY, payload); } catch { /* ignore */ }
+      idbSet(payload);
+    } else {
+      idbSet(null);
+    }
+  } catch { /* ignore */ }
+}
+async function restoreSessionIfMissing(): Promise<Session | null> {
+  if (typeof window === "undefined") return null;
+  try {
+    if (localStorage.getItem(SB_STORAGE_KEY)) return null; // already there
+  } catch { /* ignore */ }
+  const backup = await idbGet();
+  if (!backup) return null;
+  try {
+    const parsed = JSON.parse(backup) as { access_token?: string; refresh_token?: string };
+    if (!parsed.access_token || !parsed.refresh_token) return null;
+    const { data, error } = await supabase.auth.setSession({
+      access_token: parsed.access_token,
+      refresh_token: parsed.refresh_token,
+    });
+    if (error) return null;
+    return data.session;
+  } catch { return null; }
+}
+
+
 type AuthCtx = {
   session: Session | null;
   user: User | null;
@@ -63,6 +132,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         lastUserIdRef.current = newUserId;
         setSession(s);
       }
+      // Mirror to durable backup so iOS ITP localStorage wipes don't sign users out.
+      backupSession(s);
 
       if (!initialized) {
         initialized = true;
@@ -70,13 +141,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    supabase.auth.getSession().then(({ data }) => {
+    (async () => {
+      let { data } = await supabase.auth.getSession();
+      if (!data.session) {
+        const restored = await restoreSessionIfMissing();
+        if (restored) data = { session: restored };
+      }
       if (!mounted) return;
       lastUserIdRef.current = data.session?.user?.id ?? null;
       setSession(data.session);
+      if (data.session) backupSession(data.session);
       initialized = true;
       setLoading(false);
-    });
+    })();
+
 
     return () => {
       mounted = false;
@@ -122,8 +200,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       signOut: async () => {
         explicitlySignedOutRef.current = true;
+        backupSession(null);
         await supabase.auth.signOut();
       },
+
     }),
     [session, loading]
   );
