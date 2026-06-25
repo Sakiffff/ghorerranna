@@ -268,7 +268,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
 
           {/* What it includes */}
           {plan.items?.length > 0 && (
-            <section className="rounded-xl border border-cocoa/10 overflow-hidden">
+            <section className="mt-2 rounded-xl border border-cocoa/10 overflow-hidden">
               <div className="bg-turmeric/15 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-cocoa">
                 What it includes
               </div>
