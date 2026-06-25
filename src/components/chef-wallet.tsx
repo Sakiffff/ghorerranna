@@ -19,17 +19,17 @@ export function ChefWallet({ chefId, defaultBkash }: { chefId: string; defaultBk
   const [open, setOpen] = useState(false);
 
   const loadPayouts = async () => {
-    const [{ data: reqs }, { data: paid }, { data: cfg }, { data: plans }, { data: chef }] = await Promise.all([
+    const [{ data: reqs }, { data: paid }, { data: plans }] = await Promise.all([
       supabase.from("chef_payout_requests").select("id,amount,status,requested_at").eq("chef_id", chefId).order("requested_at", { ascending: false }),
       supabase.from("chef_payouts").select("net_amount").eq("chef_id", chefId),
-      supabase.from("admin_finance_config").select("commission_pct").order("updated_at", { ascending: false }).limit(1).maybeSingle(),
       supabase.from("daily_meal_orders").select("price_total,end_date,released_at,payment_status").eq("chef_id", chefId).eq("payment_status", "paid"),
-      supabase.from("chefs").select("founding_unlocked").eq("id", chefId).maybeSingle(),
     ]);
     setPayouts((reqs ?? []) as Payout[]);
     setPaidPayouts((paid ?? []).reduce((s, p: { net_amount: number }) => s + (p.net_amount ?? 0), 0));
 
-    const commissionPct = chef?.founding_unlocked ? 0 : Number(cfg?.commission_pct ?? 15);
+    // 30 day plans use a flat 18% commission (founding-chef exemption does NOT apply to plans).
+    const commissionPct = 18;
+
     const today = new Date().toISOString().slice(0, 10);
     let released = 0, held = 0;
     for (const p of (plans ?? []) as Array<{ price_total: number; end_date: string; released_at: string | null }>) {
