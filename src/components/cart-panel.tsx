@@ -17,10 +17,12 @@ function EmptyCartIllustration() {
 }
 
 export function CartPanel({ location: _location, onCheckout }: { location: string; onCheckout: () => void }) {
-  const { cart, cartTotal, updateQty, removeItem, clear } = useCart();
+  const { cart, planItems, cartTotal, planTotal, updateQty, removeItem, removePlan, clear } = useCart();
   const navigate = useNavigate();
   const [promo, setPromo] = useState("");
-  const platformFee = cart.length > 0 ? 9 : 0;
+  const hasAnything = cart.length > 0 || planItems.length > 0;
+  const platformFee = hasAnything ? 9 : 0;
+
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-primary via-mango to-turmeric flex flex-col">
