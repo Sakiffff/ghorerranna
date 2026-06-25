@@ -87,7 +87,7 @@ function PlansTab() {
     (async () => {
       const { data: rows } = await supabase
         .from("chef_meal_plans")
-        .select("id,chef_id,title,description,price_total,duration_days")
+        .select("id,chef_id,title,description,price_total,duration_days,photo_url,cuisine,items")
         .eq("active", true)
         .order("created_at", { ascending: false });
       const ids = Array.from(new Set((rows ?? []).map(r => r.chef_id)));
@@ -95,11 +95,16 @@ function PlansTab() {
         ? await supabase.from("chefs_public").select("id,name,area,rating,photo_url").in("id", ids)
         : { data: [] as Chef[] };
       const map = new Map((chefs ?? []).map(c => [c.id, c as Chef]));
-      const merged = (rows ?? []).map(r => ({ ...r, chefs: map.get(r.chef_id) ?? null })) as unknown as MealPlan[];
+      const merged = (rows ?? []).map(r => ({
+        ...r,
+        items: Array.isArray((r as { items?: unknown }).items) ? ((r as { items: PlanItem[] }).items) : [],
+        chefs: map.get(r.chef_id) ?? null,
+      })) as unknown as MealPlan[];
       if (alive) { setPlans(merged); setLoading(false); }
     })();
     return () => { alive = false; };
   }, []);
+
 
   return (
     <div className="space-y-6">
