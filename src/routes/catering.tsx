@@ -30,7 +30,6 @@ type CateringChef = {
   area: string | null;
   rating: number | null;
   photo_url: string | null;
-  cuisines: string[];
   starting_price: number | null;
   max_guests: number | null;
   notice_hours: number | null;
@@ -46,7 +45,6 @@ type PlanChef = {
   days_of_week: number[];
   delivery_areas: string[];
   starting_price: number | null;
-  cuisines: string[];
 };
 
 const EVENT_TYPES = ["Birthday", "Office Lunch", "Corporate Event", "University Event", "Family Gathering", "Wedding", "Other"];
@@ -127,7 +125,6 @@ function CateringTab() {
           area: c.area,
           rating: c.rating,
           photo_url: c.photo_url,
-          cuisines: c.cuisines ?? [],
           starting_price: existing ? minNullable(existing.starting_price, price) : price,
           max_guests: existing ? maxNullable(existing.max_guests, max) : max,
           notice_hours: existing ? minNullable(existing.notice_hours, notice) : notice,
@@ -168,7 +165,7 @@ function CateringTab() {
                     <h4 className="font-bold text-cocoa truncate">{c.name}</h4>
                     {c.rating != null && c.rating > 0 && <span className="text-xs text-cocoa/60">★ {c.rating.toFixed(1)}</span>}
                   </div>
-                  <p className="text-xs text-cocoa/60">{c.cuisines.join(", ") || "Mixed"} · {c.area ?? "—"}</p>
+                  <p className="text-xs text-cocoa/60">{c.area ?? "—"}</p>
                   <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-cocoa/70">
                     {c.starting_price != null && <span>From ৳{c.starting_price}/person</span>}
                     {c.max_guests != null && <span>Up to {c.max_guests} guests</span>}
@@ -285,7 +282,6 @@ function PlansTab() {
           area: c.area,
           rating: c.rating,
           photo_url: c.photo_url,
-          cuisines: c.cuisines ?? [],
           meal_types: uniqMerge(existing?.meal_types, row.meal_types),
           days_of_week: uniqMerge(existing?.days_of_week, row.days_of_week),
           delivery_areas: uniqMerge(existing?.delivery_areas, row.delivery_areas),
@@ -328,7 +324,7 @@ function PlansTab() {
                       <h4 className="font-bold text-cocoa truncate">{c.name}</h4>
                       {c.rating != null && c.rating > 0 && <span className="text-xs text-cocoa/60">★ {c.rating.toFixed(1)}</span>}
                     </div>
-                    <p className="text-xs text-cocoa/60">{c.cuisines.join(", ") || "Mixed"} · {c.area ?? "—"}</p>
+                    <p className="text-xs text-cocoa/60">{c.area ?? "—"}</p>
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-cocoa/70">
                       <span>{c.meal_types.join(", ") || "—"}</span>
                       <span>{c.days_of_week.map(d => DAY_LABELS[d]).join(", ") || "—"}</span>
