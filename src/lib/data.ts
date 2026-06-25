@@ -86,8 +86,10 @@ export type DBOrder = {
   address_lng?: number | null;
   created_at: string;
   customer_id: string;
+  payment_status?: string | null;
   order_groups: DBOrderGroup[];
 };
+
 
 export type CustomerAddress = {
   id: string;
