@@ -21,9 +21,12 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
   const navigate = useNavigate();
   const [promo, setPromo] = useState("");
   const hasAnything = cart.length > 0 || planItems.length > 0;
+  const planOnly = planItems.filter(p => p.kind !== "bulk");
+  const bulkOnly = planItems.filter(p => p.kind === "bulk");
   const instantFee = cart.length > 0 ? 9 : 0;
-  const planFee = planItems.length > 0 ? 29 : 0;
-  const platformFee = instantFee + planFee;
+  const planFee = planOnly.length > 0 ? 29 : 0;
+  const bulkFee = bulkOnly.length > 0 ? 49 : 0;
+  const platformFee = instantFee + planFee + bulkFee;
 
 
 
