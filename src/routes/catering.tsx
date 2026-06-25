@@ -234,6 +234,8 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
     if (!user) { toast.error("Please sign in"); return; }
     if (!address.trim()) { toast.error("Delivery address required"); return; }
     if (!phone.trim()) { toast.error("Phone required"); return; }
+    if (!preferredTime.trim()) { toast.error("Pick a preferred delivery time"); return; }
+    if (preferredDays.length === 0) { toast.error("Pick at least one day of the week"); return; }
     setSaving(true);
     const start = new Date(); start.setHours(0,0,0,0);
     const end = new Date(start.getTime() + (plan.duration_days - 1) * 86400000);
