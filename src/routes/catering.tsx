@@ -113,7 +113,7 @@ function PlansTab() {
           fetchPriority="high"
           decoding="async"
           data-testid="meal-plans-hero-image"
-          className="block w-full h-auto object-cover"
+          className="block w-full h-full object-cover absolute inset-0"
         />
       </section>
 
