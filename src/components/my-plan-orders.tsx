@@ -146,11 +146,11 @@ export function MyPlanOrders() {
         })}
       </div>
 
-      {confirmId && (() => {
+      {confirmId && typeof document !== "undefined" && (() => {
         const order = orders.find((o) => o.id === confirmId);
         if (!order) return null;
         const wasPaid = order.payment_status === "paid" || order.payment_status === "submitted";
-        return (
+        return createPortal(
           <div
             className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-cocoa/40 backdrop-blur-sm"
             onClick={() => !deleting && setConfirmId(null)}
