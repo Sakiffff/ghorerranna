@@ -29,12 +29,25 @@ const SUB_STATUSES = ["pending","active","paused","completed","cancelled"];
 
 export function AdminCatering() {
   const [tab, setTab] = useState<"payments" | "catering" | "plans" | "subs">("payments");
+  const [pendingPay, setPendingPay] = useState(0);
+  useEffect(() => {
+    (async () => {
+      const { count } = await supabase
+        .from("daily_meal_orders")
+        .select("id", { count: "exact", head: true })
+        .eq("payment_status", "submitted");
+      setPendingPay(count ?? 0);
+    })();
+  }, [tab]);
   return (
     <div>
       <div className="flex gap-2 mb-4 flex-wrap">
         {(["payments","catering","plans","subs"] as const).map(t => (
-          <button key={t} onClick={() => setTab(t)} className={`text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full ${tab === t ? "bg-cocoa text-cream" : "bg-cocoa/5 text-cocoa/70"}`}>
+          <button key={t} onClick={() => setTab(t)} className={`relative text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full ${tab === t ? "bg-cocoa text-cream" : "bg-cocoa/5 text-cocoa/70"}`}>
             {t === "payments" ? "Plan Payments" : t === "catering" ? "Catering Requests" : t === "plans" ? "Plan Requests" : "Active Subscriptions"}
+            {t === "payments" && pendingPay > 0 && (
+              <span className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-mango text-cocoa text-[10px] font-black">{pendingPay}</span>
+            )}
           </button>
         ))}
       </div>
@@ -45,6 +58,7 @@ export function AdminCatering() {
     </div>
   );
 }
+
 
 type PlanPayRow = {
   id: string; customer_id: string; chef_id: string; plan_title: string; price_total: number;
