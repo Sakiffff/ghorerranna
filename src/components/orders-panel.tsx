@@ -190,6 +190,8 @@ export function OrdersPanel() {
         <ClipboardList className="w-6 h-6" /> My orders
       </h1>
 
+      <MyPlanOrders />
+
       {showSkeleton ? (
         <OrdersSkeleton />
       ) : orders.length === 0 ? (
