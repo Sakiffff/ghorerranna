@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ChefHat, Check, Copy, Loader2, MapPin, Phone, RefreshCw } from "lucide-react";
+import { ChefHat, Check, Copy, Loader2, MapPin, Phone, RefreshCw, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
