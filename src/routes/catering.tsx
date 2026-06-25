@@ -300,7 +300,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md max-h-[92svh] overflow-hidden p-0 gap-0 flex flex-col">
+      <DialogContent className="max-w-md max-h-[92svh] overflow-hidden p-0 gap-0 flex flex-col" style={{ display: "flex", flexDirection: "column" }}>
         {plan.photo_url && (
           <div
             className="relative z-0 w-full h-24 overflow-hidden bg-cocoa/5 shrink-0 sm:h-32"
