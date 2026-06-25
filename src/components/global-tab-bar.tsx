@@ -109,6 +109,7 @@ export function GlobalTabBar() {
         });
       }}
       onOffers={() => go("/offers")}
+      onCatering={() => go("/catering")}
       onCart={() => go("/cart")}
       onOrders={() => requireAuth("/orders") && go("/orders")}
       onAccount={() => requireAuth("/account") && go("/account")}
