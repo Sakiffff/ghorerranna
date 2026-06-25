@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ChefHat, Loader2, RefreshCw, ShoppingCart, Star, Utensils } from "lucide-react";
+import { ChefHat, Loader2, Phone, RefreshCw, ShoppingCart, Star, Utensils } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/catering")({
 
 type Tab = "plans" | "catering";
 
-type Chef = { id: string; name: string; area: string | null; rating: number | null; photo_url: string | null };
+type Chef = { id: string; name: string; area: string | null; rating: number | null; photo_url: string | null; bkash_number: string | null };
 type SideItem = { id: string; name: string; price: number };
 type CateringItem = {
   id: string; chef_id: string; title: string; description: string | null;
@@ -99,7 +99,7 @@ function PlansTab() {
         .order("created_at", { ascending: false });
       const ids = Array.from(new Set((rows ?? []).map(r => r.chef_id)));
       const { data: chefs } = ids.length
-        ? await supabase.from("chefs_public").select("id,name,area,rating,photo_url").in("id", ids)
+        ? await supabase.from("chefs_public").select("id,name,area,rating,photo_url,bkash_number").in("id", ids)
         : { data: [] as Chef[] };
       const map = new Map((chefs ?? []).map(c => [c.id, c as Chef]));
       const merged = (rows ?? []).map(r => {
@@ -277,6 +277,14 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
               {plan.cuisine ? <> · <span className="text-cocoa/80">{plan.cuisine}</span></> : null}
               {" "}· <span className="font-bold text-cocoa">৳{plan.price_total.toLocaleString()}</span> for 30 days
             </p>
+            {plan.chefs?.bkash_number && (
+              <a
+                href={`tel:${plan.chefs.bkash_number}`}
+                className="mt-2 inline-flex items-center gap-1.5 self-start rounded-full bg-leaf/10 text-leaf px-3 py-1.5 text-xs font-bold hover:bg-leaf/15"
+              >
+                <Phone className="w-3.5 h-3.5" /> Call chef about delivery
+              </a>
+            )}
           </DialogHeader>
 
           {/* What it includes */}
@@ -402,7 +410,7 @@ function CateringTab() {
       });
       const ids = Array.from(new Set(list.map(r => r.chef_id)));
       const { data: chefs } = ids.length
-        ? await supabase.from("chefs_public").select("id,name,area,rating,photo_url").in("id", ids)
+        ? await supabase.from("chefs_public").select("id,name,area,rating,photo_url,bkash_number").in("id", ids)
         : { data: [] as Chef[] };
       const map = new Map((chefs ?? []).map(c => [c.id, c as Chef]));
       const merged = list.map(r => ({ ...r, chefs: map.get(r.chef_id) ?? null })) as CateringItem[];
@@ -448,6 +456,15 @@ function CateringTab() {
                     {chef.rating != null && chef.rating > 0 && <span className="flex items-center gap-0.5"><Star className="w-3 h-3 fill-turmeric text-turmeric" />{chef.rating.toFixed(1)}</span>}
                   </p>
                 </div>
+                {chef.bkash_number && (
+                  <a
+                    href={`tel:${chef.bkash_number}`}
+                    className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-leaf/10 text-leaf px-3 py-1.5 text-xs font-bold hover:bg-leaf/15"
+                    aria-label={`Call ${chef.name} to ask about delivery charges`}
+                  >
+                    <Phone className="w-3.5 h-3.5" /> Call
+                  </a>
+                )}
               </div>
               <div className="mt-3 grid gap-2">
                 {list.map(i => (
@@ -566,6 +583,15 @@ function CateringQuoteDialog({ open, onOpenChange, item }: {
                 <p>Min {item.min_people} people · {item.min_days_notice}d notice</p>
               </div>
             </div>
+
+            {item.chefs?.bkash_number && (
+              <a
+                href={`tel:${item.chefs.bkash_number}`}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-leaf/10 text-leaf px-3 py-2 text-xs font-bold hover:bg-leaf/15"
+              >
+                <Phone className="w-3.5 h-3.5" /> Call chef about delivery charges
+              </a>
+            )}
 
             <div>
               <Label className="text-xs">What's it for?</Label>
