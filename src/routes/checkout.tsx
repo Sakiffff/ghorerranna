@@ -47,7 +47,10 @@ function CheckoutPage() {
   const { cart, cartTotal, planItems, planTotal, clear, hydrated: cartHydrated } = useCart();
 
   const hasAnything = cart.length > 0 || planItems.length > 0;
-  const platformFee = hasAnything ? 9 : 0;
+  const instantFee = cart.length > 0 ? 9 : 0;
+  const planFee = planItems.length > 0 ? 29 : 0;
+  const platformFee = instantFee + planFee;
+
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
