@@ -171,7 +171,7 @@ function MealPlans({ chefId }: { chefId: string }) {
     let active = true;
     (async () => {
       const { data } = await supabase.from("chef_meal_plans").select("*").eq("chef_id", chefId).order("created_at", { ascending: false });
-      if (active) { setPlans((data ?? []) as MealPlan[]); setLoading(false); }
+      if (active) { setPlans(((data ?? []) as unknown[]).map((r) => ({ ...(r as MealPlan), items: Array.isArray((r as MealPlan).items) ? (r as MealPlan).items : [] }))); setLoading(false); }
     })();
     return () => { active = false; };
   }, [chefId, reload]);
