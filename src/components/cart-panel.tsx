@@ -21,9 +21,12 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
   const navigate = useNavigate();
   const [promo, setPromo] = useState("");
   const hasAnything = cart.length > 0 || planItems.length > 0;
+  const planOnly = planItems.filter(p => p.kind !== "bulk");
+  const bulkOnly = planItems.filter(p => p.kind === "bulk");
   const instantFee = cart.length > 0 ? 9 : 0;
-  const planFee = planItems.length > 0 ? 29 : 0;
-  const platformFee = instantFee + planFee;
+  const planFee = planOnly.length > 0 ? 29 : 0;
+  const bulkFee = bulkOnly.length > 0 ? 49 : 0;
+  const platformFee = instantFee + planFee + bulkFee;
 
 
 
@@ -106,10 +109,10 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
               </div>
             ))}
 
-            {planItems.length > 0 && (
+            {planOnly.length > 0 && (
               <div className="space-y-2 pt-2">
                 <div className="text-[10px] uppercase font-bold tracking-widest text-cocoa/60 px-1">30 Day Meal Plans</div>
-                {planItems.map((p) => (
+                {planOnly.map((p) => (
                   <div key={p.id} className="flex items-start gap-3 bg-card rounded-2xl p-3 shadow-[0_4px_16px_-8px_rgba(0,0,0,0.12)] border border-turmeric/40">
                     <div className="w-12 h-12 rounded-xl bg-turmeric/20 grid place-items-center shrink-0">
                       <span className="text-[10px] font-black text-cocoa leading-none text-center">30<br/>DAY</span>
@@ -124,6 +127,31 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
                       onClick={() => removePlan(p.id)}
                       className="w-7 h-7 grid place-items-center rounded-full bg-cocoa/5 hover:bg-cocoa/10 text-cocoa shrink-0"
                       aria-label="Remove plan"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {bulkOnly.length > 0 && (
+              <div className="space-y-2 pt-2">
+                <div className="text-[10px] uppercase font-bold tracking-widest text-cocoa/60 px-1">Bulk & Catering Orders</div>
+                {bulkOnly.map((p) => (
+                  <div key={p.id} className="flex items-start gap-3 bg-card rounded-2xl p-3 shadow-[0_4px_16px_-8px_rgba(0,0,0,0.12)] border border-primary/40">
+                    <div className="w-12 h-12 rounded-xl bg-primary/20 grid place-items-center shrink-0">
+                      <span className="text-[10px] font-black text-cocoa leading-none text-center">BULK</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-display font-bold text-cocoa truncate">{p.title}</div>
+                      <div className="text-xs text-muted-foreground truncate">{p.chefName}</div>
+                      <div className="font-display font-black text-cocoa mt-1">৳{p.priceTotal.toLocaleString()}</div>
+                    </div>
+                    <button
+                      onClick={() => removePlan(p.id)}
+                      className="w-7 h-7 grid place-items-center rounded-full bg-cocoa/5 hover:bg-cocoa/10 text-cocoa shrink-0"
+                      aria-label="Remove bulk order"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -153,10 +181,16 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
                   <span className="text-cocoa font-semibold">৳{cartTotal}</span>
                 </div>
               )}
-              {planItems.length > 0 && (
+              {planOnly.length > 0 && (
                 <div className="flex justify-between text-sm text-muted-foreground">
                   <span>30 day plans</span>
-                  <span className="text-cocoa font-semibold">৳{planTotal.toLocaleString()}</span>
+                  <span className="text-cocoa font-semibold">৳{planOnly.reduce((s,p)=>s+p.priceTotal,0).toLocaleString()}</span>
+                </div>
+              )}
+              {bulkOnly.length > 0 && (
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>Bulk orders</span>
+                  <span className="text-cocoa font-semibold">৳{bulkOnly.reduce((s,p)=>s+p.priceTotal,0).toLocaleString()}</span>
                 </div>
               )}
               {instantFee > 0 && (
@@ -169,6 +203,12 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
                 <div className="flex justify-between text-sm text-muted-foreground">
                   <span>Platform fee · 30 day plan</span>
                   <span className="text-cocoa font-semibold">৳{planFee}</span>
+                </div>
+              )}
+              {bulkFee > 0 && (
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>Platform fee · bulk order</span>
+                  <span className="text-cocoa font-semibold">৳{bulkFee}</span>
                 </div>
               )}
               <div className="border-t border-dashed border-border pt-3 flex justify-between items-center">

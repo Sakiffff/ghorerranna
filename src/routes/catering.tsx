@@ -532,6 +532,7 @@ function CateringQuoteDialog({ open, onOpenChange, item }: {
     ].filter(Boolean).join("\n");
     setSaving(true);
     const ok = addPlan({
+      kind: "bulk",
       planId: `bulk:${item.id}`,
       chefId: item.chef_id,
       chefName: item.chefs?.name ?? "Chef",
