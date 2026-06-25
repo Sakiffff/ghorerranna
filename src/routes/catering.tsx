@@ -14,6 +14,9 @@ import { toast } from "sonner";
 
 
 
+import mealPlansHeroAsset from "@/assets/meal-plans-hero.jpg.asset.json";
+const MEAL_PLANS_HERO_URL = mealPlansHeroAsset.url;
+
 export const Route = createFileRoute("/catering")({
   head: () => ({
     meta: [
@@ -21,6 +24,9 @@ export const Route = createFileRoute("/catering")({
       { name: "description", content: "Browse bulk catering items and 30 day daily meal plans from home chefs." },
       { property: "og:title", content: "Catering & 30 Day Meal Plans — GhorerRanna" },
       { property: "og:description", content: "Home chefs for your event or your everyday meals." },
+    ],
+    links: [
+      { rel: "preload", as: "image", href: MEAL_PLANS_HERO_URL, fetchpriority: "high" },
     ],
   }),
   component: CateringPage,
