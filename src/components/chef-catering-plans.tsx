@@ -200,23 +200,31 @@ function MealPlans({ chefId }: { chefId: string }) {
       ) : (
         <div className="grid gap-2">
           {plans.map(p => (
-            <article key={p.id} className="rounded-xl border border-cocoa/10 bg-card p-3">
-              <div className="flex justify-between gap-2">
-                <div className="min-w-0">
-                  <h4 className="font-bold text-cocoa truncate">{p.title}</h4>
-                  <p className="text-xs text-cocoa/60">৳{p.price_total.toLocaleString()} · {p.duration_days} days</p>
+            <article key={p.id} className="rounded-xl border border-cocoa/10 bg-card p-3 flex gap-3">
+              {p.photo_url && (
+                <img src={p.photo_url} alt="" className="w-16 h-16 rounded-lg object-cover shrink-0" />
+              )}
+              <div className="flex-1 min-w-0">
+                <div className="flex justify-between gap-2">
+                  <div className="min-w-0">
+                    <h4 className="font-bold text-cocoa truncate">{p.title}</h4>
+                    <p className="text-xs text-cocoa/60">৳{p.price_total.toLocaleString()} · {p.duration_days} days{p.cuisine ? ` · ${p.cuisine}` : ""}</p>
+                  </div>
+                  <div className="flex gap-1 shrink-0">
+                    <button onClick={() => openEdit(p)} className="p-1.5 text-cocoa/60 hover:text-cocoa"><Pencil className="w-4 h-4" /></button>
+                    <button onClick={() => remove(p.id)} className="p-1.5 text-cocoa/60 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
+                  </div>
                 </div>
-                <div className="flex gap-1 shrink-0">
-                  <button onClick={() => openEdit(p)} className="p-1.5 text-cocoa/60 hover:text-cocoa"><Pencil className="w-4 h-4" /></button>
-                  <button onClick={() => remove(p.id)} className="p-1.5 text-cocoa/60 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
-                </div>
+                {p.items?.length > 0 && (
+                  <p className="text-[11px] text-cocoa/60 mt-1">{p.items.length} item{p.items.length === 1 ? "" : "s"} included</p>
+                )}
+                {!p.active && <span className="text-[10px] uppercase font-bold text-cocoa/50 mt-1 inline-block">Hidden</span>}
               </div>
-              <p className="text-xs text-cocoa/70 mt-1 whitespace-pre-wrap line-clamp-3">{p.description}</p>
-              {!p.active && <span className="text-[10px] uppercase font-bold text-cocoa/50 mt-1 inline-block">Hidden</span>}
             </article>
           ))}
         </div>
       )}
+
       <MealPlanDialog open={open} onOpenChange={setOpen} chefId={chefId} initial={editing} onSaved={() => { setOpen(false); setReload(x => x + 1); }} />
     </div>
   );
