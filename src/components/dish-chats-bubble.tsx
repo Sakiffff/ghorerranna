@@ -3,6 +3,10 @@ import { createPortal } from "react-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { MessageCircle, X } from "lucide-react";
 import { DishChatModal, type DishMsg } from "@/components/dish-chat";
+import defaultAvatar from "@/assets/default-avatar.png.asset.json";
+
+const DEFAULT_AVATAR_URL = defaultAvatar.url;
+
 
 type Thread = {
   key: string;
