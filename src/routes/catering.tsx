@@ -140,7 +140,7 @@ function PlansTab() {
           plan={active}
           open={!!active}
           onOpenChange={v => { if (!v) setActive(null); }}
-          onPlaced={() => { setActive(null); setReloadOrders(k => k + 1); }}
+          onPlaced={() => setActive(null)}
         />
       )}
     </div>
