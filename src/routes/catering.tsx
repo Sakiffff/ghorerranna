@@ -385,22 +385,27 @@ function CateringTab() {
   const [items, setItems] = useState<CateringItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [quoteOpen, setQuoteOpen] = useState(false);
-  const [presetChefId, setPresetChefId] = useState<string | null>(null);
+  const [activeItem, setActiveItem] = useState<CateringItem | null>(null);
 
   useEffect(() => {
     let alive = true;
     (async () => {
       const { data: rows } = await supabase
         .from("chef_catering_items")
-        .select("id,chef_id,title,description")
+        .select("*, dish:dishes(id,name,photo_url,price)")
         .eq("active", true)
         .order("created_at", { ascending: false });
-      const ids = Array.from(new Set((rows ?? []).map(r => r.chef_id)));
+      const list = (rows ?? []).map((r) => {
+        const rec = r as unknown as Record<string, unknown>;
+        const sides = Array.isArray(rec.side_items) ? (rec.side_items as SideItem[]) : [];
+        return { ...(rec as unknown as CateringItem), side_items: sides };
+      });
+      const ids = Array.from(new Set(list.map(r => r.chef_id)));
       const { data: chefs } = ids.length
         ? await supabase.from("chefs_public").select("id,name,area,rating,photo_url").in("id", ids)
         : { data: [] as Chef[] };
       const map = new Map((chefs ?? []).map(c => [c.id, c as Chef]));
-      const merged = (rows ?? []).map(r => ({ ...r, chefs: map.get(r.chef_id) ?? null })) as unknown as CateringItem[];
+      const merged = list.map(r => ({ ...r, chefs: map.get(r.chef_id) ?? null })) as CateringItem[];
       if (alive) { setItems(merged); setLoading(false); }
     })();
     return () => { alive = false; };
@@ -421,7 +426,7 @@ function CateringTab() {
       <section className="rounded-2xl bg-gradient-to-br from-turmeric/20 via-mango/15 to-transparent border border-cocoa/10 p-5">
         <p className="text-xs font-bold uppercase tracking-widest text-cocoa/60">Catering & Bulk Orders</p>
         <h2 className="mt-1 text-2xl font-black text-cocoa">For events, offices, parties & meetings</h2>
-        <p className="mt-2 text-sm text-cocoa/70">Browse what each chef can prepare in bulk. Request a quote with your details.</p>
+        <p className="mt-2 text-sm text-cocoa/70">Tap a bulk item to see options and request a quote.</p>
       </section>
 
       {loading ? (
@@ -444,36 +449,46 @@ function CateringTab() {
                   </p>
                 </div>
               </div>
-              <ul className="mt-3 divide-y divide-cocoa/5">
+              <div className="mt-3 grid gap-2">
                 {list.map(i => (
-                  <li key={i.id} className="py-2">
-                    <div className="font-semibold text-cocoa text-sm">{i.title}</div>
-                    {i.description && <p className="text-xs text-cocoa/70 mt-0.5 whitespace-pre-wrap">{i.description}</p>}
-                  </li>
+                  <button key={i.id} onClick={() => { setActiveItem(i); setQuoteOpen(true); }} className="flex items-center gap-3 rounded-xl border border-cocoa/10 p-2 text-left hover:border-turmeric hover:bg-turmeric/5 transition">
+                    {i.dish?.photo_url
+                      ? <img src={i.dish.photo_url} alt="" className="w-14 h-14 rounded-lg object-cover shrink-0" />
+                      : <div className="w-14 h-14 rounded-lg bg-turmeric/20 grid place-items-center shrink-0"><Utensils className="w-5 h-5 text-cream" /></div>}
+                    <div className="flex-1 min-w-0">
+                      <div className="font-bold text-cocoa text-sm truncate">{i.title}</div>
+                      <p className="text-[11px] text-cocoa/60 mt-0.5">
+                        ৳{(i.price_per_person ?? 0).toLocaleString()}/person · min {i.min_people} ppl · {i.min_days_notice}d notice
+                      </p>
+                      {i.side_items.length > 0 && (
+                        <p className="text-[11px] text-cocoa/50 mt-0.5 truncate">+ sides: {i.side_items.map(s => s.name).join(", ")}</p>
+                      )}
+                    </div>
+                  </button>
                 ))}
-              </ul>
-              <Button size="sm" onClick={() => { setPresetChefId(chef.id); setQuoteOpen(true); }} className="mt-3 w-full bg-turmeric text-cocoa hover:bg-turmeric/90 font-bold">
-                Request Quote
-              </Button>
+              </div>
             </article>
           ))}
         </div>
       )}
 
-      <CateringQuoteDialog open={quoteOpen} onOpenChange={setQuoteOpen} presetChefId={presetChefId} />
+      <CateringQuoteDialog open={quoteOpen} onOpenChange={setQuoteOpen} item={activeItem} />
     </div>
   );
 }
 
-function CateringQuoteDialog({ open, onOpenChange, presetChefId }: {
-  open: boolean; onOpenChange: (v: boolean) => void; presetChefId: string | null;
+function CateringQuoteDialog({ open, onOpenChange, item }: {
+  open: boolean; onOpenChange: (v: boolean) => void; item: CateringItem | null;
 }) {
   const { user } = useAuth();
-  const [form, setForm] = useState({ event_date: "", location: "", contact_phone: "", notes: "" });
+  const [form, setForm] = useState({ event_date: "", location: "", contact_phone: "", notes: "", people: "" });
+  const [selectedSides, setSelectedSides] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open) return;
+    setSelectedSides({});
+    setForm(f => ({ ...f, people: item ? String(item.min_people) : "" }));
     try {
       const raw = localStorage.getItem("checkout-info");
       if (raw) {
@@ -481,21 +496,42 @@ function CateringQuoteDialog({ open, onOpenChange, presetChefId }: {
         setForm(f => ({ ...f, location: d.address ?? f.location, contact_phone: d.phone ?? f.contact_phone }));
       }
     } catch { /* ignore */ }
-  }, [open]);
+  }, [open, item]);
+
+  const peopleN = Math.max(0, Number(form.people) || 0);
+  const pricePer = item?.price_per_person ?? 0;
+  const sidesTotal = (item?.side_items ?? []).filter(s => selectedSides[s.id]).reduce((a, s) => a + (Number(s.price) || 0), 0);
+  const estimate = peopleN * pricePer + sidesTotal * peopleN;
+  const minDate = (() => {
+    if (!item) return "";
+    const d = new Date(); d.setDate(d.getDate() + (item.min_days_notice || 0));
+    return d.toISOString().slice(0, 10);
+  })();
 
   async function submit() {
     if (!user) { toast.error("Please sign in"); return; }
+    if (!item) return;
     if (!form.event_date || !form.location || !form.contact_phone) { toast.error("Date, location and phone are required"); return; }
+    if (peopleN < item.min_people) { toast.error(`Minimum ${item.min_people} people for this item`); return; }
+    if (form.event_date < minDate) { toast.error(`Chef needs at least ${item.min_days_notice} days notice`); return; }
+    const sides = (item.side_items ?? []).filter(s => selectedSides[s.id]);
+    const detail = [
+      `Item: ${item.title} (৳${pricePer}/person)`,
+      `People: ${peopleN}`,
+      sides.length ? `Sides: ${sides.map(s => `${s.name} ৳${s.price}`).join(", ")}` : null,
+      `Est. total: ৳${estimate.toLocaleString()}`,
+      form.notes ? `Notes: ${form.notes}` : null,
+    ].filter(Boolean).join("\n");
     setSaving(true);
     const { error } = await supabase.from("catering_requests").insert({
       customer_id: user.id,
       event_type: "Bulk Order",
-      guests_bucket: "Not specified",
+      guests_bucket: peopleN >= 100 ? "100+" : peopleN >= 50 ? "50-100" : peopleN >= 20 ? "20-50" : "<20",
       event_date: form.event_date,
       location: form.location,
-      notes: form.notes || null,
+      notes: detail,
       contact_phone: form.contact_phone,
-      assigned_chef_id: presetChefId,
+      assigned_chef_id: item.chef_id,
     });
     setSaving(false);
     if (error) { toast.error(error.message); return; }
@@ -505,29 +541,72 @@ function CateringQuoteDialog({ open, onOpenChange, presetChefId }: {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader><DialogTitle>Request Quote</DialogTitle></DialogHeader>
-        <div className="grid gap-3">
-          <div>
-            <Label className="text-xs">Event date</Label>
-            <Input type="date" value={form.event_date} onChange={e => setForm({ ...form, event_date: e.target.value })} />
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogHeader><DialogTitle>{item?.title ?? "Request Quote"}</DialogTitle></DialogHeader>
+        {item && (
+          <div className="grid gap-3">
+            <div className="flex items-center gap-3 rounded-xl bg-turmeric/10 p-3">
+              {item.dish?.photo_url
+                ? <img src={item.dish.photo_url} alt="" className="w-14 h-14 rounded-lg object-cover" />
+                : <div className="w-14 h-14 rounded-lg bg-turmeric/30 grid place-items-center"><Utensils className="w-5 h-5 text-cream" /></div>}
+              <div className="text-xs text-cocoa/80">
+                <p className="font-bold text-cocoa">৳{pricePer.toLocaleString()}/person</p>
+                <p>Min {item.min_people} people · {item.min_days_notice}d notice</p>
+              </div>
+            </div>
+            {item.description && <p className="text-xs text-cocoa/70 whitespace-pre-wrap">{item.description}</p>}
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label className="text-xs">People</Label>
+                <Input type="number" inputMode="numeric" min={item.min_people} value={form.people} onChange={e => setForm({ ...form, people: e.target.value })} />
+              </div>
+              <div>
+                <Label className="text-xs">Event date</Label>
+                <Input type="date" min={minDate} value={form.event_date} onChange={e => setForm({ ...form, event_date: e.target.value })} />
+              </div>
+            </div>
+
+            {item.side_items.length > 0 && (
+              <div>
+                <Label className="text-xs">Add sides (per person)</Label>
+                <div className="mt-1 grid gap-1">
+                  {item.side_items.map(s => (
+                    <label key={s.id} className="flex items-center justify-between gap-2 rounded-lg border border-cocoa/10 p-2 text-sm cursor-pointer hover:border-turmeric">
+                      <span className="flex items-center gap-2">
+                        <input type="checkbox" checked={!!selectedSides[s.id]} onChange={e => setSelectedSides(prev => ({ ...prev, [s.id]: e.target.checked }))} />
+                        <span className="font-medium text-cocoa">{s.name}</span>
+                      </span>
+                      <span className="text-xs text-cocoa/70">৳{s.price}/person</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div>
+              <Label className="text-xs">Delivery location</Label>
+              <Textarea rows={2} value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder="Address" />
+            </div>
+            <div>
+              <Label className="text-xs">Phone</Label>
+              <Input value={form.contact_phone} onChange={e => setForm({ ...form, contact_phone: e.target.value })} placeholder="01XXXXXXXXX" />
+            </div>
+            <div>
+              <Label className="text-xs">Notes (optional)</Label>
+              <Textarea rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Anything special the chef should know" />
+            </div>
+
+            <div className="rounded-xl bg-cocoa text-cream p-3 flex items-center justify-between">
+              <span className="text-xs uppercase tracking-wider font-bold">Est. total</span>
+              <span className="font-black text-lg">৳{estimate.toLocaleString()}</span>
+            </div>
+
+            <Button disabled={saving} onClick={submit} className="bg-turmeric text-cocoa hover:bg-turmeric/90 font-bold">
+              {saving && <Loader2 className="w-4 h-4 animate-spin mr-2" />}Send Request
+            </Button>
           </div>
-          <div>
-            <Label className="text-xs">Delivery location</Label>
-            <Textarea rows={2} value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder="Address" />
-          </div>
-          <div>
-            <Label className="text-xs">Phone</Label>
-            <Input value={form.contact_phone} onChange={e => setForm({ ...form, contact_phone: e.target.value })} placeholder="01XXXXXXXXX" />
-          </div>
-          <div>
-            <Label className="text-xs">What do you need? (items, quantity, guest count)</Label>
-            <Textarea rows={3} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} />
-          </div>
-          <Button disabled={saving} onClick={submit} className="bg-cocoa text-cream hover:bg-cocoa/90">
-            {saving && <Loader2 className="w-4 h-4 animate-spin mr-2" />}Send Request
-          </Button>
-        </div>
+        )}
       </DialogContent>
     </Dialog>
   );
