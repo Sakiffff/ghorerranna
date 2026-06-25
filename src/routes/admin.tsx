@@ -214,6 +214,10 @@ function AdminPage() {
             <SectionHeader title="Notifications" subtitle="Broadcast a push to users" />
             <AdminNotify />
           </TabsContent>
+          <TabsContent value="catering" className="mt-2">
+            <SectionHeader title="Catering & Meal Plans" subtitle="Review requests and active subscriptions" />
+            <AdminCatering />
+          </TabsContent>
         </Tabs>
       </main>
     </div>
