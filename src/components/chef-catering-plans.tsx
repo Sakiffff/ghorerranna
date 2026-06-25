@@ -271,6 +271,19 @@ function MealPlanDialog({ open, onOpenChange, chefId, initial, onSaved }: {
     }
   }
 
+  async function onPickItemFile(itemId: string, file: File | null) {
+    if (!file) return;
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      const uid = auth.user?.id;
+      if (!uid) throw new Error("Please sign in again to upload");
+      const url = await uploadImage("dish-photos", uid, file);
+      updateItem(itemId, { photo_url: url });
+    } catch (e) {
+      toast.error((e as Error).message || "Upload failed");
+    }
+  }
+
   function newId() {
     return globalThis.crypto?.randomUUID?.() ?? `it_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
   }
