@@ -1082,7 +1082,7 @@ export type Database = {
           created_at?: string
           email: string
           id?: string
-          token: string
+          token?: string
           used_at?: string | null
         }
         Update: {
