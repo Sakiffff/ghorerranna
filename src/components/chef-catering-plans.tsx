@@ -259,7 +259,10 @@ function MealPlanDialog({ open, onOpenChange, chefId, initial, onSaved }: {
     if (!file) return;
     setUploading(true);
     try {
-      const url = await uploadImage("dish-photos", chefId, file);
+      const { data: auth } = await supabase.auth.getUser();
+      const uid = auth.user?.id;
+      if (!uid) throw new Error("Please sign in again to upload");
+      const url = await uploadImage("dish-photos", uid, file);
       setPhotoUrl(url);
     } catch (e) {
       toast.error((e as Error).message || "Upload failed");
