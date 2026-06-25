@@ -28,22 +28,100 @@ const PLAN_STATUSES = ["pending","reviewing","matched","active","completed","can
 const SUB_STATUSES = ["pending","active","paused","completed","cancelled"];
 
 export function AdminCatering() {
-  const [tab, setTab] = useState<"catering" | "plans" | "subs">("catering");
+  const [tab, setTab] = useState<"payments" | "catering" | "plans" | "subs">("payments");
   return (
     <div>
-      <div className="flex gap-2 mb-4">
-        {(["catering","plans","subs"] as const).map(t => (
+      <div className="flex gap-2 mb-4 flex-wrap">
+        {(["payments","catering","plans","subs"] as const).map(t => (
           <button key={t} onClick={() => setTab(t)} className={`text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full ${tab === t ? "bg-cocoa text-cream" : "bg-cocoa/5 text-cocoa/70"}`}>
-            {t === "catering" ? "Catering Requests" : t === "plans" ? "Plan Requests" : "Active Subscriptions"}
+            {t === "payments" ? "Plan Payments" : t === "catering" ? "Catering Requests" : t === "plans" ? "Plan Requests" : "Active Subscriptions"}
           </button>
         ))}
       </div>
+      {tab === "payments" && <PlanPaymentsList />}
       {tab === "catering" && <CateringList />}
       {tab === "plans" && <PlanReqList />}
       {tab === "subs" && <SubsList />}
     </div>
   );
 }
+
+type PlanPayRow = {
+  id: string; customer_id: string; chef_id: string; plan_title: string; price_total: number;
+  start_date: string; end_date: string; payment_status: string;
+  bkash_sender_number: string | null; bkash_trx_id: string | null; payment_submitted_at: string | null;
+  contact_phone: string | null; delivery_address: string;
+  chefs: { name: string } | null;
+};
+
+function PlanPaymentsList() {
+  const [rows, setRows] = useState<PlanPayRow[]>([]);
+  const [filter, setFilter] = useState<string>("submitted");
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("daily_meal_orders")
+        .select("id,customer_id,chef_id,plan_title,price_total,start_date,end_date,payment_status,bkash_sender_number,bkash_trx_id,payment_submitted_at,contact_phone,delivery_address, chefs(name)")
+        .order("payment_submitted_at", { ascending: false, nullsFirst: false });
+      setRows((data ?? []) as unknown as PlanPayRow[]);
+    })();
+  }, [reload]);
+  const filtered = filter === "all" ? rows : rows.filter(r => r.payment_status === filter);
+
+  async function verify(id: string, endDate: string) {
+    const { error } = await supabase.from("daily_meal_orders").update({
+      payment_status: "paid",
+      payment_verified_at: new Date().toISOString(),
+      released_at: endDate,
+      status: "active",
+    }).eq("id", id);
+    if (error) toast.error(error.message); else { toast.success("Payment verified — plan active"); setReload(x => x + 1); }
+  }
+  async function reject(id: string) {
+    const { error } = await supabase.from("daily_meal_orders").update({ payment_status: "rejected" }).eq("id", id);
+    if (error) toast.error(error.message); else { toast.success("Marked rejected"); setReload(x => x + 1); }
+  }
+
+  return (
+    <div>
+      <FilterBar value={filter} options={["submitted","paid","rejected","pending","all"]} onChange={setFilter} />
+      {filtered.length === 0 ? <p className="text-sm text-cocoa/60">No payments here.</p> : (
+        <div className="grid gap-3">
+          {filtered.map(r => (
+            <article key={r.id} className="rounded-xl border border-cocoa/10 bg-card p-4">
+              <div className="flex justify-between gap-2">
+                <div className="min-w-0">
+                  <h4 className="font-bold text-cocoa truncate">{r.plan_title}</h4>
+                  <p className="text-xs text-cocoa/60">{r.chefs?.name ?? "Chef"} · {r.start_date} → {r.end_date}</p>
+                </div>
+                <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded-full self-start ${
+                  r.payment_status === "paid" ? "bg-leaf/15 text-leaf" :
+                  r.payment_status === "rejected" ? "bg-red-100 text-red-700" :
+                  r.payment_status === "submitted" ? "bg-mango/20 text-cocoa" : "bg-cocoa/10 text-cocoa/60"
+                }`}>{r.payment_status}</span>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-cocoa/80">
+                <div><span className="font-semibold">Amount:</span> ৳{r.price_total.toLocaleString()}</div>
+                <div><span className="font-semibold">Phone:</span> {r.contact_phone ?? "—"}</div>
+                <div><span className="font-semibold">Paid from:</span> {r.bkash_sender_number ?? "—"}</div>
+                <div><span className="font-semibold">TrxID:</span> <span className="font-mono">{r.bkash_trx_id ?? "—"}</span></div>
+              </div>
+              <p className="mt-1 text-[11px] text-cocoa/60">{r.delivery_address}</p>
+              {r.payment_status === "submitted" && (
+                <div className="mt-3 flex gap-2">
+                  <Button size="sm" onClick={() => verify(r.id, r.end_date)} className="bg-leaf text-cream hover:bg-leaf/90 flex-1">Verify ৳{r.price_total.toLocaleString()}</Button>
+                  <Button size="sm" variant="outline" onClick={() => reject(r.id)}>Reject</Button>
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 
 function CateringList() {
   const [rows, setRows] = useState<CateringRow[]>([]);
