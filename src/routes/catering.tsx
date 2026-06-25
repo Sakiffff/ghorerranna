@@ -248,8 +248,13 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto p-0">
         {plan.photo_url && (
-          <div className="relative w-full aspect-[16/9] bg-cocoa/5 overflow-hidden">
-            <img src={plan.photo_url} alt={plan.title} className="absolute inset-0 w-full h-full object-cover" />
+          <div className="relative w-full bg-cocoa/5 overflow-hidden shrink-0" style={{ aspectRatio: "16 / 9" }}>
+            <img
+              src={plan.photo_url}
+              alt={plan.title}
+              data-testid="plan-cover-image"
+              className="block w-full h-full object-cover"
+            />
           </div>
         )}
         <div className="p-5 grid gap-4">
