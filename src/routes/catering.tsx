@@ -477,72 +477,83 @@ function CateringTab() {
   );
 }
 
+const EVENT_TYPES = [
+  "Birthday party",
+  "Office lunch",
+  "Wedding / Reception",
+  "Family gathering",
+  "Corporate event",
+  "Religious occasion",
+  "Other",
+] as const;
+
 function CateringQuoteDialog({ open, onOpenChange, item }: {
   open: boolean; onOpenChange: (v: boolean) => void; item: CateringItem | null;
 }) {
   const { user } = useAuth();
-  const [form, setForm] = useState({ event_date: "", location: "", contact_phone: "", notes: "", people: "" });
+  const { addPlan, planItems } = useCart();
+  const navigate = useNavigate();
+  const [eventType, setEventType] = useState<string>(EVENT_TYPES[0]);
+  const [otherEvent, setOtherEvent] = useState("");
+  const [people, setPeople] = useState("");
+  const [notes, setNotes] = useState("");
   const [selectedSides, setSelectedSides] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setSelectedSides({});
-    setForm(f => ({ ...f, people: item ? String(item.min_people) : "" }));
-    try {
-      const raw = localStorage.getItem("checkout-info");
-      if (raw) {
-        const d = JSON.parse(raw) as { address?: string; phone?: string };
-        setForm(f => ({ ...f, location: d.address ?? f.location, contact_phone: d.phone ?? f.contact_phone }));
-      }
-    } catch { /* ignore */ }
+    setEventType(EVENT_TYPES[0]);
+    setOtherEvent("");
+    setNotes("");
+    setPeople(item ? String(item.min_people) : "");
   }, [open, item]);
 
-  const peopleN = Math.max(0, Number(form.people) || 0);
+  const peopleN = Math.max(0, Number(people) || 0);
   const pricePer = item?.price_per_person ?? 0;
   const sidesTotal = (item?.side_items ?? []).filter(s => selectedSides[s.id]).reduce((a, s) => a + (Number(s.price) || 0), 0);
   const estimate = peopleN * pricePer + sidesTotal * peopleN;
-  const minDate = (() => {
-    if (!item) return "";
-    const d = new Date(); d.setDate(d.getDate() + (item.min_days_notice || 0));
-    return d.toISOString().slice(0, 10);
-  })();
 
-  async function submit() {
-    if (!user) { toast.error("Please sign in"); return; }
+  const resolvedEventType = eventType === "Other" ? (otherEvent.trim() || "Other") : eventType;
+  const alreadyInCart = item ? planItems.some(p => p.planId === `bulk:${item.id}`) : false;
+
+  function addToCartAndMaybeGo(goToCart: boolean) {
     if (!item) return;
-    if (!form.event_date || !form.location || !form.contact_phone) { toast.error("Date, location and phone are required"); return; }
     if (peopleN < item.min_people) { toast.error(`Minimum ${item.min_people} people for this item`); return; }
-    if (form.event_date < minDate) { toast.error(`Chef needs at least ${item.min_days_notice} days notice`); return; }
+    if (eventType === "Other" && !otherEvent.trim()) { toast.error("Please tell us the event type"); return; }
+    if (alreadyInCart) { toast.error("This bulk order is already in your cart"); return; }
     const sides = (item.side_items ?? []).filter(s => selectedSides[s.id]);
     const detail = [
-      `Item: ${item.title} (৳${pricePer}/person)`,
-      `People: ${peopleN}`,
-      sides.length ? `Sides: ${sides.map(s => `${s.name} ৳${s.price}`).join(", ")}` : null,
-      `Est. total: ৳${estimate.toLocaleString()}`,
-      form.notes ? `Notes: ${form.notes}` : null,
+      `Bulk order · ${resolvedEventType}`,
+      `${peopleN} people · ৳${pricePer}/person`,
+      sides.length ? `Sides: ${sides.map(s => `${s.name} ৳${s.price}/pp`).join(", ")}` : null,
+      notes.trim() ? `Notes: ${notes.trim()}` : null,
+      `Chef will confirm date & delivery at checkout (min ${item.min_days_notice}d notice).`,
     ].filter(Boolean).join("\n");
     setSaving(true);
-    const { error } = await supabase.from("catering_requests").insert({
-      customer_id: user.id,
-      event_type: "Bulk Order",
-      guests_bucket: peopleN >= 100 ? "100+" : peopleN >= 50 ? "50-100" : peopleN >= 20 ? "20-50" : "<20",
-      event_date: form.event_date,
-      location: form.location,
-      notes: detail,
-      contact_phone: form.contact_phone,
-      assigned_chef_id: item.chef_id,
+    const ok = addPlan({
+      planId: `bulk:${item.id}`,
+      chefId: item.chef_id,
+      chefName: item.chefs?.name ?? "Chef",
+      title: `Bulk: ${item.title} (${resolvedEventType})`,
+      description: detail,
+      priceTotal: estimate,
+      durationDays: 1,
+      preferredTime: "Event time TBD",
+      preferredDays: [],
+      autoRenew: false,
+      notes: notes.trim() || null,
     });
     setSaving(false);
-    if (error) { toast.error(error.message); return; }
-    toast.success("Quote requested. The chef will be in touch.");
+    if (!ok) return;
     onOpenChange(false);
+    if (goToCart) navigate({ to: user ? "/cart" : "/auth" });
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>{item?.title ?? "Request Quote"}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{item?.title ?? "Bulk Order"}</DialogTitle></DialogHeader>
         {item && (
           <div className="grid gap-3">
             <div className="flex items-center gap-3 rounded-xl bg-turmeric/10 p-3">
@@ -554,17 +565,30 @@ function CateringQuoteDialog({ open, onOpenChange, item }: {
                 <p>Min {item.min_people} people · {item.min_days_notice}d notice</p>
               </div>
             </div>
-            {item.description && <p className="text-xs text-cocoa/70 whitespace-pre-wrap">{item.description}</p>}
 
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <Label className="text-xs">People</Label>
-                <Input type="number" inputMode="numeric" min={item.min_people} value={form.people} onChange={e => setForm({ ...form, people: e.target.value })} />
-              </div>
-              <div>
-                <Label className="text-xs">Event date</Label>
-                <Input type="date" min={minDate} value={form.event_date} onChange={e => setForm({ ...form, event_date: e.target.value })} />
-              </div>
+            <div>
+              <Label className="text-xs">What's it for?</Label>
+              <select
+                value={eventType}
+                onChange={e => setEventType(e.target.value)}
+                className="mt-1 w-full h-10 rounded-md border border-cocoa/20 bg-background px-3 text-sm"
+              >
+                {EVENT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+              </select>
+              {eventType === "Other" && (
+                <Input
+                  className="mt-2"
+                  value={otherEvent}
+                  onChange={e => setOtherEvent(e.target.value)}
+                  placeholder="Tell the chef what it's for"
+                  maxLength={80}
+                />
+              )}
+            </div>
+
+            <div>
+              <Label className="text-xs">How many people?</Label>
+              <Input type="number" inputMode="numeric" min={item.min_people} value={people} onChange={e => setPeople(e.target.value)} />
             </div>
 
             {item.side_items.length > 0 && (
@@ -585,26 +609,24 @@ function CateringQuoteDialog({ open, onOpenChange, item }: {
             )}
 
             <div>
-              <Label className="text-xs">Delivery location</Label>
-              <Textarea rows={2} value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder="Address" />
-            </div>
-            <div>
-              <Label className="text-xs">Phone</Label>
-              <Input value={form.contact_phone} onChange={e => setForm({ ...form, contact_phone: e.target.value })} placeholder="01XXXXXXXXX" />
-            </div>
-            <div>
-              <Label className="text-xs">Notes (optional)</Label>
-              <Textarea rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Anything special the chef should know" />
+              <Label className="text-xs">Note for the chef (optional)</Label>
+              <Textarea rows={2} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Anything special — preferred date, dietary needs, etc." maxLength={500} />
             </div>
 
             <div className="rounded-xl bg-cocoa text-cream p-3 flex items-center justify-between">
-              <span className="text-xs uppercase tracking-wider font-bold">Est. total</span>
+              <span className="text-xs uppercase tracking-wider font-bold">Estimated total</span>
               <span className="font-black text-lg">৳{estimate.toLocaleString()}</span>
             </div>
+            <p className="text-[11px] text-cocoa/60 -mt-1">Address, phone & bKash payment are collected at checkout — same as a normal order.</p>
 
-            <Button disabled={saving} onClick={submit} className="bg-turmeric text-cocoa hover:bg-turmeric/90 font-bold">
-              {saving && <Loader2 className="w-4 h-4 animate-spin mr-2" />}Send Request
-            </Button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button disabled={saving} onClick={() => addToCartAndMaybeGo(false)} variant="outline" className="border-turmeric text-cocoa hover:bg-turmeric/10 font-bold">
+                <ShoppingCart className="w-4 h-4 mr-1" /> Add to Cart
+              </Button>
+              <Button disabled={saving} onClick={() => addToCartAndMaybeGo(true)} className="bg-turmeric text-cocoa hover:bg-turmeric/90 font-bold">
+                {saving && <Loader2 className="w-4 h-4 animate-spin mr-2" />}Checkout
+              </Button>
+            </div>
           </div>
         )}
       </DialogContent>
