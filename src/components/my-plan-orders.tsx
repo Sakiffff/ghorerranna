@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Calendar, CheckCircle2, Clock, RefreshCw, Trash2, AlertTriangle, Phone } from "lucide-react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { deleteMyPlanOrderFn } from "@/lib/plan-orders-delete.functions";
 
 type PlanOrder = {
   id: string;
@@ -27,14 +29,20 @@ export function MyPlanOrders() {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  const deletePlanOrder = useServerFn(deleteMyPlanOrderFn);
+
   async function handleDelete(id: string) {
     setDeleting(true);
-    const { error } = await supabase.from("daily_meal_orders").delete().eq("id", id);
-    setDeleting(false);
-    if (error) { toast.error("Couldn't cancel. Try again."); return; }
-    setOrders((prev) => prev.filter((o) => o.id !== id));
-    setConfirmId(null);
-    toast.success("Plan order cancelled");
+    try {
+      await deletePlanOrder({ data: { orderId: id } });
+      setOrders((prev) => prev.filter((o) => o.id !== id));
+      setConfirmId(null);
+      toast.success("Plan order cancelled");
+    } catch {
+      toast.error("Couldn't cancel. Try again.");
+    } finally {
+      setDeleting(false);
+    }
   }
 
 
