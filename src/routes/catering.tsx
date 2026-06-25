@@ -144,30 +144,42 @@ function PlansTab() {
         ) : (
           <div className="grid gap-3">
             {plans.map(p => (
-              <article key={p.id} className="bg-card border border-cocoa/10 rounded-2xl p-4">
-                <div className="flex items-start gap-3">
-                  <div className="w-12 h-12 rounded-full bg-cocoa/10 overflow-hidden flex-shrink-0">
-                    {p.chefs?.photo_url && <img src={p.chefs.photo_url} alt="" className="w-full h-full object-cover" />}
+              <article key={p.id} className="bg-card border border-cocoa/10 rounded-2xl overflow-hidden">
+                {p.photo_url && (
+                  <button onClick={() => setActive(p)} className="block w-full aspect-[16/9] overflow-hidden bg-cocoa/5">
+                    <img src={p.photo_url} alt={p.title} loading="lazy" className="w-full h-full object-cover" />
+                  </button>
+                )}
+                <div className="p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-full bg-cocoa/10 overflow-hidden flex-shrink-0">
+                      {p.chefs?.photo_url && <img src={p.chefs.photo_url} alt="" className="w-full h-full object-cover" />}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-black text-cocoa leading-tight">{p.title}</h4>
+                      <p className="text-xs text-cocoa/60">
+                        {p.chefs?.name ?? "Chef"}
+                        {p.cuisine ? <> · <span className="text-cocoa/80">{p.cuisine}</span></> : null}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="text-lg font-black text-cocoa">৳{p.price_total.toLocaleString()}</div>
+                      <div className="text-[10px] uppercase font-bold tracking-wider text-cocoa/50">30 days</div>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-black text-cocoa">{p.title}</h4>
-                    <p className="text-xs text-cocoa/60">{p.chefs?.name ?? "Chef"}{p.chefs?.area ? ` · ${p.chefs.area}` : ""}</p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <div className="text-lg font-black text-cocoa">৳{p.price_total.toLocaleString()}</div>
-                    <div className="text-[10px] uppercase font-bold tracking-wider text-cocoa/50">30 days</div>
-                  </div>
+                  {p.items?.length > 0 && (
+                    <p className="mt-2 text-[11px] text-cocoa/60">{p.items.length} item{p.items.length === 1 ? "" : "s"} included</p>
+                  )}
+                  <Button onClick={() => setActive(p)} className="mt-3 w-full bg-turmeric text-cocoa hover:bg-turmeric/90 font-bold">
+                    View plan
+                  </Button>
                 </div>
-                <p className="mt-3 text-sm text-cocoa/80 whitespace-pre-wrap">{p.description}</p>
-                <Button onClick={() => setActive(p)} className="mt-3 w-full bg-turmeric text-cocoa hover:bg-turmeric/90 font-bold">
-                  Add to Cart this 30 Day Plan
-                </Button>
-
               </article>
             ))}
           </div>
         )}
       </section>
+
 
       {active && (
         <OrderPlanDialog
