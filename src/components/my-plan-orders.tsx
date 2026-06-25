@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { Calendar, CheckCircle2, Clock, RefreshCw } from "lucide-react";
+import { Calendar, CheckCircle2, Clock, RefreshCw, Trash2, AlertTriangle } from "lucide-react";
+import { toast } from "sonner";
+
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
