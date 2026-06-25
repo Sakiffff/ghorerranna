@@ -1,0 +1,57 @@
+// @vitest-environment happy-dom
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const cateringRoute = readFileSync(resolve(__dirname, "../routes/catering.tsx"), "utf-8");
+const chefEditor = readFileSync(resolve(__dirname, "../components/chef-catering-plans.tsx"), "utf-8");
+
+describe("Meal plans: chef editor enhancements", () => {
+  it("chef editor selects new schema fields when loading plans", () => {
+    expect(chefEditor).toMatch(/from\("chef_meal_plans"\)\s*\.select\("\*"\)/);
+  });
+
+  it("chef editor exposes cover photo upload", () => {
+    expect(chefEditor).toMatch(/ImagePlus/);
+    expect(chefEditor).toMatch(/uploadImage\("dish-photos"/);
+    expect(chefEditor).toMatch(/Cover photo/i);
+  });
+
+  it("chef editor exposes cuisine and items list", () => {
+    expect(chefEditor).toMatch(/Cuisine/);
+    expect(chefEditor).toMatch(/What it includes/);
+    expect(chefEditor).toMatch(/Add from existing items/);
+    expect(chefEditor).toMatch(/Add item/);
+  });
+
+  it("chef editor includes a dish picker pulling from instant delivery dishes", () => {
+    expect(chefEditor).toMatch(/DishPickerDialog/);
+    expect(chefEditor).toMatch(/from\("dishes"\)/);
+  });
+
+  it("chef editor save payload writes photo_url, cuisine, and items", () => {
+    expect(chefEditor).toMatch(/photo_url:\s*photoUrl/);
+    expect(chefEditor).toMatch(/cuisine:\s*cuisine\.trim\(\)/);
+    expect(chefEditor).toMatch(/items:\s*cleanItems/);
+  });
+});
+
+describe("Meal plans: customer-facing dialog", () => {
+  it("loads new schema fields for the customer plan list", () => {
+    expect(cateringRoute).toMatch(/photo_url,cuisine,items/);
+  });
+
+  it('renders a "What it includes" section', () => {
+    expect(cateringRoute).toMatch(/What it includes/);
+  });
+
+  it("shows a clearly labeled instructions-for-the-chef field", () => {
+    expect(cateringRoute).toMatch(/Instructions for the chef/i);
+    expect(cateringRoute).toMatch(/data-testid="plan-chef-instructions"/);
+    expect(cateringRoute).toMatch(/alternate meats and veggies/i);
+  });
+
+  it("passes the typed note into addPlan as notes", () => {
+    expect(cateringRoute).toMatch(/notes:\s*notes\.trim\(\)\s*\|\|\s*null/);
+  });
+});
