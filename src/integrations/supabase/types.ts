@@ -639,6 +639,8 @@ export type Database = {
           plan_description: string
           plan_id: string | null
           plan_title: string
+          preferred_days: string[]
+          preferred_time: string | null
           price_total: number
           start_date: string
           status: string
@@ -658,6 +660,8 @@ export type Database = {
           plan_description: string
           plan_id?: string | null
           plan_title: string
+          preferred_days?: string[]
+          preferred_time?: string | null
           price_total: number
           start_date?: string
           status?: string
@@ -677,6 +681,8 @@ export type Database = {
           plan_description?: string
           plan_id?: string | null
           plan_title?: string
+          preferred_days?: string[]
+          preferred_time?: string | null
           price_total?: number
           start_date?: string
           status?: string

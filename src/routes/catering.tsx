@@ -209,7 +209,13 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [autoRenew, setAutoRenew] = useState(false);
+  const [preferredTime, setPreferredTime] = useState("");
+  const [preferredDays, setPreferredDays] = useState<string[]>(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]);
   const [saving, setSaving] = useState(false);
+
+  function toggleDay(d: string) {
+    setPreferredDays(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d]);
+  }
 
   // Prefill from last saved checkout info
   useEffect(() => {
@@ -228,6 +234,8 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
     if (!user) { toast.error("Please sign in"); return; }
     if (!address.trim()) { toast.error("Delivery address required"); return; }
     if (!phone.trim()) { toast.error("Phone required"); return; }
+    if (!preferredTime.trim()) { toast.error("Pick a preferred delivery time"); return; }
+    if (preferredDays.length === 0) { toast.error("Pick at least one day of the week"); return; }
     setSaving(true);
     const start = new Date(); start.setHours(0,0,0,0);
     const end = new Date(start.getTime() + (plan.duration_days - 1) * 86400000);
@@ -244,6 +252,8 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
       delivery_address: address.trim(),
       contact_phone: phone.trim(),
       auto_renew: autoRenew,
+      preferred_time: preferredTime.trim(),
+      preferred_days: preferredDays,
       notes: notes.trim() || null,
     });
     setSaving(false);
@@ -272,6 +282,29 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
           <div>
             <Label className="text-xs flex items-center gap-1"><Phone className="w-3 h-3" />Phone</Label>
             <Input value={phone} onChange={e => setPhone(e.target.value)} placeholder="01XXXXXXXXX" />
+          </div>
+          <div>
+            <Label className="text-xs">Time of day you want the food delivered</Label>
+            <Input type="time" value={preferredTime} onChange={e => setPreferredTime(e.target.value)} />
+            <p className="text-[11px] text-cocoa/60 mt-1">Chef will try to deliver around this time every day.</p>
+          </div>
+          <div>
+            <Label className="text-xs">Days of the week you want the food</Label>
+            <div className="mt-1 grid grid-cols-7 gap-1">
+              {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => {
+                const on = preferredDays.includes(d);
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => toggleDay(d)}
+                    className={`py-2 rounded-md text-[11px] font-bold border transition ${on ? "bg-turmeric text-cocoa border-turmeric" : "bg-card text-cocoa/60 border-cocoa/15"}`}
+                  >
+                    {d}
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <div>
             <Label className="text-xs">Notes (optional)</Label>
