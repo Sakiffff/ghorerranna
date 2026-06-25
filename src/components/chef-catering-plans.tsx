@@ -12,9 +12,15 @@ import { uploadImage } from "@/lib/data";
 import { normalizePlanItems, type PlanItem } from "@/lib/meal-plan-items";
 
 
-type CateringItem = { id: string; chef_id: string; title: string; description: string | null; active: boolean };
+export type SideItem = { id: string; name: string; price: number };
+type CateringItem = {
+  id: string; chef_id: string; title: string; description: string | null; active: boolean;
+  dish_id: string | null; price_per_person: number | null; min_people: number; min_days_notice: number;
+  side_items: SideItem[];
+  dish?: { id: string; name: string; photo_url: string | null; price: number } | null;
+};
 type MealPlan = { id: string; chef_id: string; title: string; description: string; price_total: number; duration_days: number; active: boolean; photo_url: string | null; cuisine: string | null; items: PlanItem[] };
-type ChefDish = { id: string; name: string; description: string | null; photo_url: string | null; cuisine: string | null };
+type ChefDish = { id: string; name: string; description: string | null; photo_url: string | null; cuisine: string | null; price: number };
 
 
 export function ChefCateringPlans({ chefId }: { chefId: string }) {
@@ -52,8 +58,21 @@ function CateringItems({ chefId }: { chefId: string }) {
   useEffect(() => {
     let active = true;
     (async () => {
-      const { data } = await supabase.from("chef_catering_items").select("*").eq("chef_id", chefId).order("created_at", { ascending: false });
-      if (active) { setItems((data ?? []) as CateringItem[]); setLoading(false); }
+      const { data } = await supabase
+        .from("chef_catering_items")
+        .select("*, dish:dishes(id,name,photo_url,price)")
+        .eq("chef_id", chefId)
+        .order("created_at", { ascending: false });
+      if (active) {
+        const rows = (data ?? []).map((r) => {
+          const rec = r as unknown as Record<string, unknown>;
+          const raw = rec.side_items;
+          const sides = Array.isArray(raw) ? (raw as SideItem[]) : [];
+          return { ...(rec as unknown as CateringItem), side_items: sides };
+        }) as CateringItem[];
+        setItems(rows);
+        setLoading(false);
+      }
     })();
     return () => { active = false; };
   }, [chefId, reload]);
@@ -71,21 +90,27 @@ function CateringItems({ chefId }: { chefId: string }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-muted-foreground">Items you can prepare in bulk for events, offices, parties.</p>
-        <Button size="sm" onClick={openNew} className="bg-cocoa text-cream hover:bg-cocoa/90">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground">Pick from your instant-delivery dishes and set bulk rules.</p>
+        <Button size="sm" onClick={openNew} className="bg-cocoa text-cream hover:bg-cocoa/90 shrink-0">
           <Plus className="w-3 h-3 mr-1" /> Add Item
         </Button>
       </div>
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground p-4 text-center bg-cocoa/5 rounded-lg">No catering items yet. Add one to start.</p>
+        <p className="text-sm text-muted-foreground p-4 text-center bg-cocoa/5 rounded-lg">No catering items yet. Add one from your existing dishes.</p>
       ) : (
         <div className="grid gap-2">
           {items.map(i => (
             <article key={i.id} className="rounded-xl border border-cocoa/10 bg-card p-3 flex gap-3">
+              {i.dish?.photo_url
+                ? <img src={i.dish.photo_url} alt="" className="w-14 h-14 rounded-lg object-cover shrink-0" />
+                : <div className="w-14 h-14 rounded-lg bg-turmeric/20 shrink-0" />}
               <div className="flex-1 min-w-0">
                 <h4 className="font-bold text-cocoa truncate">{i.title}</h4>
-                {i.description && <p className="text-xs text-cocoa/70 mt-0.5 line-clamp-2">{i.description}</p>}
+                <p className="text-[11px] text-cocoa/60 mt-0.5">
+                  ৳{(i.price_per_person ?? 0).toLocaleString()}/person · min {i.min_people} ppl · {i.min_days_notice}d notice
+                  {i.side_items.length > 0 ? ` · ${i.side_items.length} side${i.side_items.length === 1 ? "" : "s"}` : ""}
+                </p>
                 {!i.active && <span className="text-[10px] uppercase font-bold text-cocoa/50 mt-1 inline-block">Hidden</span>}
               </div>
               <div className="flex flex-col gap-1">
@@ -104,27 +129,62 @@ function CateringItems({ chefId }: { chefId: string }) {
 function CateringItemDialog({ open, onOpenChange, chefId, initial, onSaved }: {
   open: boolean; onOpenChange: (v: boolean) => void; chefId: string; initial: CateringItem | null; onSaved: () => void;
 }) {
-  const [title, setTitle] = useState("");
+  const [dishId, setDishId] = useState<string | null>(null);
+  const [dishName, setDishName] = useState<string>("");
+  const [dishPhoto, setDishPhoto] = useState<string | null>(null);
   const [desc, setDesc] = useState("");
+  const [pricePer, setPricePer] = useState<string>("");
+  const [minPeople, setMinPeople] = useState<string>("5");
+  const [minDays, setMinDays] = useState<string>("1");
+  const [sides, setSides] = useState<SideItem[]>([]);
   const [active, setActive] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   useEffect(() => {
     if (!open) return;
-    setTitle(initial?.title ?? "");
+    setDishId(initial?.dish_id ?? null);
+    setDishName(initial?.title ?? initial?.dish?.name ?? "");
+    setDishPhoto(initial?.dish?.photo_url ?? null);
     setDesc(initial?.description ?? "");
+    setPricePer(initial?.price_per_person != null ? String(initial.price_per_person) : "");
+    setMinPeople(String(initial?.min_people ?? 5));
+    setMinDays(String(initial?.min_days_notice ?? 1));
+    setSides(Array.isArray(initial?.side_items) ? initial!.side_items : []);
     setActive(initial?.active ?? true);
   }, [open, initial]);
 
+  function newId() { return globalThis.crypto?.randomUUID?.() ?? `s_${Date.now()}_${Math.random().toString(36).slice(2,6)}`; }
+  function addSide() { setSides(p => [...p, { id: newId(), name: "", price: 0 }]); }
+  function updateSide(id: string, patch: Partial<SideItem>) { setSides(p => p.map(s => s.id === id ? { ...s, ...patch } : s)); }
+  function removeSide(id: string) { setSides(p => p.filter(s => s.id !== id)); }
+
   async function save() {
-    if (!title.trim()) { toast.error("Title required"); return; }
+    if (!dishId) { toast.error("Pick an existing dish first"); return; }
+    const pp = Number(pricePer); const mp = Number(minPeople); const md = Number(minDays);
+    if (!Number.isFinite(pp) || pp <= 0) { toast.error("Set a valid per-person price"); return; }
+    if (!Number.isFinite(mp) || mp < 1) { toast.error("Set minimum people"); return; }
+    if (!Number.isFinite(md) || md < 0) { toast.error("Set days notice"); return; }
+    const cleanSides = sides
+      .map(s => ({ ...s, name: s.name.trim(), price: Number(s.price) || 0 }))
+      .filter(s => s.name.length > 0);
     setSaving(true);
+    const payload = {
+      title: dishName.trim() || "Bulk item",
+      description: desc.trim() || null,
+      active,
+      dish_id: dishId,
+      price_per_person: Math.round(pp),
+      min_people: Math.round(mp),
+      min_days_notice: Math.round(md),
+      side_items: cleanSides,
+    };
     if (initial) {
-      const { error } = await supabase.from("chef_catering_items").update({ title: title.trim(), description: desc.trim() || null, active }).eq("id", initial.id);
+      const { error } = await supabase.from("chef_catering_items").update(payload).eq("id", initial.id);
       setSaving(false);
       if (error) { toast.error(error.message); return; }
     } else {
-      const { error } = await supabase.from("chef_catering_items").insert({ chef_id: chefId, title: title.trim(), description: desc.trim() || null, active });
+      const { error } = await supabase.from("chef_catering_items").insert({ chef_id: chefId, ...payload });
       setSaving(false);
       if (error) { toast.error(error.message); return; }
     }
@@ -132,27 +192,97 @@ function CateringItemDialog({ open, onOpenChange, chefId, initial, onSaved }: {
     onSaved();
   }
 
+  function pickDish(d: ChefDish) {
+    setDishId(d.id);
+    setDishName(d.name);
+    setDishPhoto(d.photo_url);
+    if (!pricePer) setPricePer(String(d.price));
+    setPickerOpen(false);
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader><DialogTitle>{initial ? "Edit Item" : "Add Catering Item"}</DialogTitle></DialogHeader>
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogHeader><DialogTitle>{initial ? "Edit Bulk Item" : "Add Bulk Item"}</DialogTitle></DialogHeader>
         <div className="grid gap-3">
           <div>
-            <Label className="text-xs">Item title</Label>
-            <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Chicken Biryani" />
+            <Label className="text-xs">Main dish (from your instant delivery items)</Label>
+            {dishId ? (
+              <div className="mt-1 flex items-center gap-3 rounded-lg border border-cocoa/10 p-2">
+                {dishPhoto
+                  ? <img src={dishPhoto} alt="" className="w-12 h-12 rounded object-cover" />
+                  : <div className="w-12 h-12 rounded bg-turmeric/20" />}
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-sm text-cocoa truncate">{dishName}</p>
+                  <button type="button" onClick={() => setPickerOpen(true)} className="text-[11px] text-cocoa/60 underline">Change dish</button>
+                </div>
+              </div>
+            ) : (
+              <Button type="button" variant="outline" onClick={() => setPickerOpen(true)} className="mt-1 w-full">
+                <Plus className="w-3 h-3 mr-1" /> Pick from your dishes
+              </Button>
+            )}
           </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <Label className="text-xs">৳/person</Label>
+              <Input type="number" inputMode="numeric" value={pricePer} onChange={e => setPricePer(e.target.value)} placeholder="350" />
+            </div>
+            <div>
+              <Label className="text-xs">Min people</Label>
+              <Input type="number" inputMode="numeric" value={minPeople} onChange={e => setMinPeople(e.target.value)} placeholder="10" />
+            </div>
+            <div>
+              <Label className="text-xs">Days notice</Label>
+              <Input type="number" inputMode="numeric" value={minDays} onChange={e => setMinDays(e.target.value)} placeholder="2" />
+            </div>
+          </div>
+
           <div>
-            <Label className="text-xs">Description (optional)</Label>
-            <Textarea rows={3} value={desc} onChange={e => setDesc(e.target.value)} placeholder="What's included, portion details, etc." />
+            <Label className="text-xs">Bulk notes (optional)</Label>
+            <Textarea rows={2} value={desc} onChange={e => setDesc(e.target.value)} placeholder="Serving style, packaging, anything special for bulk." />
           </div>
+
+          <div>
+            <div className="flex items-center justify-between">
+              <Label className="text-xs">Side items (optional)</Label>
+              <Button type="button" size="sm" onClick={addSide} className="h-7 text-[11px] bg-cocoa text-cream hover:bg-cocoa/90">
+                <Plus className="w-3 h-3 mr-1" /> Add side
+              </Button>
+            </div>
+            {sides.length === 0 ? (
+              <p className="text-[11px] text-cocoa/50 mt-2">e.g. Coke, salad, dessert. These don&apos;t need to be listed dishes.</p>
+            ) : (
+              <div className="mt-2 grid gap-2">
+                {sides.map(s => (
+                  <div key={s.id} className="rounded-lg border border-cocoa/10 p-2 flex gap-2 items-center">
+                    <Input value={s.name} onChange={e => updateSide(s.id, { name: e.target.value })} placeholder="Side name (Coke)" className="h-8 text-sm flex-1" />
+                    <Input type="number" inputMode="numeric" value={s.price || ""} onChange={e => updateSide(s.id, { price: Number(e.target.value) || 0 })} placeholder="৳" className="h-8 text-sm w-20" />
+                    <button type="button" onClick={() => removeSide(s.id)} className="p-1 text-cocoa/50 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           <div className="flex items-center justify-between rounded-md border border-cocoa/10 p-3">
             <span className="text-sm font-semibold">Visible to customers</span>
             <Switch checked={active} onCheckedChange={setActive} />
           </div>
+
           <Button disabled={saving} onClick={save} className="bg-cocoa text-cream hover:bg-cocoa/90">
             {saving && <Loader2 className="w-4 h-4 animate-spin mr-2" />}{initial ? "Save" : "Add Item"}
           </Button>
         </div>
+
+        <DishPickerDialog
+          open={pickerOpen}
+          onOpenChange={setPickerOpen}
+          chefId={chefId}
+          alreadyAdded={[]}
+          onPick={pickDish}
+        />
       </DialogContent>
     </Dialog>
   );
@@ -465,7 +595,7 @@ function DishPickerDialog({ open, onOpenChange, chefId, alreadyAdded, onPick }: 
     if (!open) return;
     setLoading(true);
     (async () => {
-      const { data } = await supabase.from("dishes").select("id,name,description,photo_url,cuisine").eq("chef_id", chefId).order("name");
+      const { data } = await supabase.from("dishes").select("id,name,description,photo_url,cuisine,price").eq("chef_id", chefId).order("name");
       setDishes((data ?? []) as ChefDish[]);
       setLoading(false);
     })();

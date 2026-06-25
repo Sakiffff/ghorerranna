@@ -177,8 +177,13 @@ export type Database = {
           chef_id: string
           created_at: string
           description: string | null
+          dish_id: string | null
           id: string
+          min_days_notice: number
+          min_people: number
           photo_url: string | null
+          price_per_person: number | null
+          side_items: Json
           title: string
           updated_at: string
         }
@@ -187,8 +192,13 @@ export type Database = {
           chef_id: string
           created_at?: string
           description?: string | null
+          dish_id?: string | null
           id?: string
+          min_days_notice?: number
+          min_people?: number
           photo_url?: string | null
+          price_per_person?: number | null
+          side_items?: Json
           title: string
           updated_at?: string
         }
@@ -197,8 +207,13 @@ export type Database = {
           chef_id?: string
           created_at?: string
           description?: string | null
+          dish_id?: string | null
           id?: string
+          min_days_notice?: number
+          min_people?: number
           photo_url?: string | null
+          price_per_person?: number | null
+          side_items?: Json
           title?: string
           updated_at?: string
         }
@@ -215,6 +230,13 @@ export type Database = {
             columns: ["chef_id"]
             isOneToOne: false
             referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chef_catering_items_dish_id_fkey"
+            columns: ["dish_id"]
+            isOneToOne: false
+            referencedRelation: "dishes"
             referencedColumns: ["id"]
           },
         ]
