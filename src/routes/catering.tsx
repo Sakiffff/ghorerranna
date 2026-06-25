@@ -246,18 +246,22 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto p-0">
+      <DialogContent className="max-w-md max-h-[90svh] overflow-hidden p-0 gap-0">
         {plan.photo_url && (
-          <div className="relative w-full bg-cocoa/5 overflow-hidden shrink-0" style={{ aspectRatio: "16 / 9" }}>
+          <div
+            className="relative z-0 w-full max-h-44 overflow-hidden bg-cocoa/5 shrink-0 sm:max-h-56"
+            style={{ aspectRatio: "16 / 9" }}
+            data-testid="plan-cover-frame"
+          >
             <img
               src={plan.photo_url}
               alt={plan.title}
               data-testid="plan-cover-image"
-              className="block w-full h-full object-cover"
+              className="block h-full w-full object-cover"
             />
           </div>
         )}
-        <div className="p-5 grid gap-4">
+        <div className="relative z-10 min-h-0 overflow-y-auto bg-background p-5 grid gap-4" data-testid="plan-dialog-body">
           <DialogHeader className="p-0">
             <DialogTitle className="text-xl font-black text-cocoa">{plan.title}</DialogTitle>
             <p className="text-xs text-cocoa/60 mt-0.5">
@@ -273,13 +277,13 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
 
           {/* What it includes */}
           {plan.items?.length > 0 && (
-            <section className="mt-2 rounded-xl border border-cocoa/10 overflow-hidden">
+            <section className="relative z-10 rounded-xl border border-cocoa/10 bg-card overflow-hidden" data-testid="plan-items-section">
               <div className="bg-turmeric/15 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-cocoa">
                 What it includes
               </div>
               <ul className="divide-y divide-cocoa/5">
                 {plan.items.map(it => (
-                  <li key={it.id} className="p-3 flex gap-3">
+                  <li key={it.id} className="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-3 p-3" data-testid="plan-included-item">
                     {it.photo_url ? (
                       <img src={it.photo_url} alt="" className="w-12 h-12 rounded-md object-cover shrink-0" />
                     ) : (
@@ -287,7 +291,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
                         <Utensils className="w-5 h-5 text-white" />
                       </div>
                     )}
-                    <div className="min-w-0">
+                    <div className="min-w-0 pt-0.5">
                       <div className="font-semibold text-sm text-cocoa">{it.name}</div>
                       {it.description && <div className="text-[11px] text-cocoa/65 mt-0.5">{it.description}</div>}
                     </div>
