@@ -287,18 +287,35 @@ export function DishChatModal({
           <button onClick={onClose} aria-label="Back" className="p-1 -ml-1 opacity-90 hover:opacity-100">
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <div
-            className="w-9 h-9 rounded-full grid place-items-center font-bold text-sm shrink-0"
-            style={{ background: "var(--turmeric)", color: "var(--cocoa)" }}
-          >
-            {initial}
-          </div>
+          {peerAvatar ? (
+            <img
+              src={peerAvatar}
+              alt={title}
+              className="w-9 h-9 rounded-full object-cover shrink-0 ring-2 ring-cream/20"
+            />
+          ) : (
+            <img
+              src={DEFAULT_AVATAR_URL}
+              alt={title}
+              className="w-9 h-9 rounded-full object-cover shrink-0 ring-2 ring-cream/20"
+            />
+          )}
           <div className="min-w-0 flex-1">
             <div className="font-semibold truncate leading-tight">{title}</div>
             <div className="text-[11px] opacity-75 truncate leading-tight">
               {peerTyping ? "typing…" : `Re: ${dishName}`}
             </div>
           </div>
+          {dishPhoto && (
+            <img
+              src={dishPhoto}
+              alt={dishName}
+              title={dishName}
+              className="w-10 h-10 rounded-lg object-cover shrink-0 ring-2 ring-cream/20"
+            />
+          )}
+          {!dishPhoto && peerInitial === "" && null}
+
         </div>
 
         {/* Messages */}
