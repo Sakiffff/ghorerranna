@@ -136,6 +136,15 @@ export function MyPlanOrders() {
                 </p>
               )}
 
+              {approved && o.chefs?.phone && !finished && (
+                <a
+                  href={`tel:${o.chefs.phone}`}
+                  className="mt-3 inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-cocoa text-cream text-xs font-bold hover:bg-cocoa/90"
+                >
+                  <Phone className="w-3.5 h-3.5" /> Call chef
+                </a>
+              )}
+
               {o.auto_renew && approved && !finished && (
                 <div className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-cocoa/60">
                   <RefreshCw className="w-3 h-3" /> Auto renew ON
