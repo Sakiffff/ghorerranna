@@ -97,10 +97,44 @@ export function DishChatModal({
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [peerTyping, setPeerTyping] = useState(false);
+  const [dishPhoto, setDishPhoto] = useState<string | null>(null);
+  const [peerAvatar, setPeerAvatar] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const typingChRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const typingTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    let cancel = false;
+    (async () => {
+      const { data: d } = await supabase
+        .from("dishes")
+        .select("photo_url")
+        .eq("id", dishId)
+        .maybeSingle();
+      if (!cancel) setDishPhoto((d?.photo_url as string | null) ?? null);
+
+      if (meRole === "customer") {
+        const { data: c } = await supabase
+          .from("chefs")
+          .select("photo_url")
+          .eq("id", chefId)
+          .maybeSingle();
+        if (!cancel) setPeerAvatar((c?.photo_url as string | null) ?? null);
+      } else {
+        const { data: p } = await supabase
+          .from("profiles")
+          .select("avatar_url")
+          .eq("id", customerId)
+          .maybeSingle();
+        if (!cancel) setPeerAvatar((p?.avatar_url as string | null) ?? null);
+      }
+    })();
+    return () => {
+      cancel = true;
+    };
+  }, [dishId, chefId, customerId, meRole]);
+
 
   useEffect(() => {
     let cancel = false;
