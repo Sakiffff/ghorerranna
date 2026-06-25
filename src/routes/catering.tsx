@@ -39,6 +39,59 @@ type CateringItem = { id: string; chef_id: string; title: string; description: s
 type PlanItem = { id: string; name: string; description?: string | null; photo_url?: string | null; source_dish_id?: string | null };
 type MealPlan = { id: string; chef_id: string; title: string; description: string; price_total: number; duration_days: number; photo_url: string | null; cuisine: string | null; items: PlanItem[]; chefs: Chef | null };
 
+function normalizePlanItems(raw: unknown): PlanItem[] {
+  const value = typeof raw === "string" ? safeJsonParse(raw) : raw;
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item, index): PlanItem | null => {
+      if (!item || typeof item !== "object") return null;
+      const data = item as Partial<PlanItem>;
+      const name = typeof data.name === "string" ? data.name.trim() : "";
+      if (!name) return null;
+      return {
+        id: typeof data.id === "string" && data.id ? data.id : `plan-item-${index}`,
+        name,
+        description: typeof data.description === "string" && data.description.trim() ? data.description.trim() : null,
+        photo_url: typeof data.photo_url === "string" && data.photo_url ? data.photo_url : null,
+        source_dish_id: typeof data.source_dish_id === "string" && data.source_dish_id ? data.source_dish_id : null,
+      };
+    })
+    .filter((item): item is PlanItem => Boolean(item));
+}
+
+function safeJsonParse(value: string): unknown {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+}
+
+function derivePlanItemsFromDescription(description: string | null | undefined): PlanItem[] {
+  const text = description?.trim();
+  if (!text || !/[,\n•]|\s[-–—]\s/.test(text)) return [];
+  return text
+    .split(/[,\n•]+/)
+    .map((part, index): PlanItem | null => {
+      const clean = part.trim();
+      if (!clean) return null;
+      const [namePart, ...descriptionParts] = clean.split(/\s[-–—]\s/);
+      const name = namePart.trim();
+      if (!name) return null;
+      return {
+        id: `description-item-${index}`,
+        name,
+        description: descriptionParts.join(" - ").trim() || null,
+      } satisfies PlanItem;
+    })
+    .filter((item): item is PlanItem => Boolean(item));
+}
+
+function getVisiblePlanItems(plan: Pick<MealPlan, "items" | "description">): PlanItem[] {
+  const savedItems = normalizePlanItems(plan.items);
+  return savedItems.length > 0 ? savedItems : derivePlanItemsFromDescription(plan.description);
+}
+
 
 function CateringPage() {
   const [tab, setTab] = useState<Tab>("plans");
@@ -99,7 +152,7 @@ function PlansTab() {
         const itemsRaw = (r as { items?: unknown }).items;
         return {
           ...r,
-          items: Array.isArray(itemsRaw) ? (itemsRaw as unknown as PlanItem[]) : [],
+          items: normalizePlanItems(itemsRaw),
           chefs: map.get(r.chef_id) ?? null,
         };
       }) as unknown as MealPlan[];
@@ -167,8 +220,8 @@ function PlansTab() {
                       <div className="text-[10px] uppercase font-bold tracking-wider text-cocoa/50">30 days</div>
                     </div>
                   </div>
-                  {p.items?.length > 0 && (
-                    <p className="mt-2 text-[11px] text-cocoa/60">{p.items.length} item{p.items.length === 1 ? "" : "s"} included</p>
+                  {getVisiblePlanItems(p).length > 0 && (
+                    <p className="mt-2 text-[11px] text-cocoa/60">{getVisiblePlanItems(p).length} item{getVisiblePlanItems(p).length === 1 ? "" : "s"} included</p>
                   )}
                   <Button onClick={() => setActive(p)} className="mt-3 w-full bg-turmeric text-cocoa hover:bg-turmeric/90 font-bold">
                     View plan
@@ -208,6 +261,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
   const [autoRenew, setAutoRenew] = useState(false);
   const [preferredTime, setPreferredTime] = useState("");
   const [preferredDays, setPreferredDays] = useState<string[]>(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]);
+  const visibleItems = getVisiblePlanItems(plan);
 
   const alreadyInCart = planItems.some(p => p.planId === plan.id);
 
@@ -246,10 +300,10 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md max-h-[90svh] overflow-hidden p-0 gap-0">
+      <DialogContent className="max-w-md max-h-[92svh] overflow-hidden p-0 gap-0 flex flex-col" style={{ display: "flex", flexDirection: "column" }}>
         {plan.photo_url && (
           <div
-            className="relative z-0 w-full max-h-44 overflow-hidden bg-cocoa/5 shrink-0 sm:max-h-56"
+            className="relative z-0 w-full h-24 overflow-hidden bg-cocoa/5 shrink-0 sm:h-32"
             style={{ aspectRatio: "16 / 9" }}
             data-testid="plan-cover-frame"
           >
@@ -261,7 +315,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
             />
           </div>
         )}
-        <div className="relative z-10 min-h-0 overflow-y-auto bg-background p-5 grid gap-4" data-testid="plan-dialog-body">
+        <div className="relative z-10 min-h-0 flex-1 overflow-y-auto bg-background p-5 grid gap-4" data-testid="plan-dialog-body">
           <DialogHeader className="p-0">
             <DialogTitle className="text-xl font-black text-cocoa">{plan.title}</DialogTitle>
             <p className="text-xs text-cocoa/60 mt-0.5">
@@ -271,24 +325,20 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
             </p>
           </DialogHeader>
 
-          {plan.description && (
-            <p className="text-sm text-cocoa/80 whitespace-pre-wrap">{plan.description}</p>
-          )}
-
           {/* What it includes */}
-          {plan.items?.length > 0 && (
+          {visibleItems.length > 0 && (
             <section className="relative z-10 rounded-xl border border-cocoa/10 bg-card overflow-hidden" data-testid="plan-items-section">
               <div className="bg-turmeric/15 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-cocoa">
                 What it includes
               </div>
               <ul className="divide-y divide-cocoa/5">
-                {plan.items.map(it => (
+                {visibleItems.map(it => (
                   <li key={it.id} className="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-3 p-3" data-testid="plan-included-item">
                     {it.photo_url ? (
                       <img src={it.photo_url} alt="" className="w-12 h-12 rounded-md object-cover shrink-0" />
                     ) : (
                       <div className="w-12 h-12 rounded-md bg-turmeric grid place-items-center shrink-0">
-                        <Utensils className="w-5 h-5 text-white" />
+                        <Utensils className="w-5 h-5 text-cream" />
                       </div>
                     )}
                     <div className="min-w-0 pt-0.5">
@@ -300,6 +350,13 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
               </ul>
               <p className="px-3 py-2 text-[11px] text-cocoa/55 bg-cocoa/5">Chef serves these on the days you pick below.</p>
             </section>
+          )}
+
+          {plan.description && (
+            <div className="rounded-lg bg-cocoa/5 p-3">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-cocoa/55">About this plan</div>
+              <p className="mt-1 text-sm text-cocoa/80 whitespace-pre-wrap">{plan.description}</p>
+            </div>
           )}
 
           {/* Schedule */}

@@ -67,9 +67,9 @@ describe("Meal plans: cover image does not overlap items", () => {
   it("keeps the cover as a capped banner above a separately scrolling body", () => {
     const src = readFileSync(resolve(__dirname, "../routes/catering.tsx"), "utf-8");
     expect(src).toMatch(/data-testid="plan-cover-frame"/);
-    expect(src).toMatch(/max-h-44[^"`]*sm:max-h-56/);
+    expect(src).toMatch(/h-24[^"`]*sm:h-32/);
     expect(src).toMatch(/data-testid="plan-dialog-body"/);
-    expect(src).toMatch(/min-h-0 overflow-y-auto/);
+    expect(src).toMatch(/min-h-0 flex-1 overflow-y-auto/);
   });
 
   it("renders included items in their own visible layer below the thumbnail", () => {
@@ -77,5 +77,21 @@ describe("Meal plans: cover image does not overlap items", () => {
     expect(src).toMatch(/data-testid="plan-items-section"/);
     expect(src).toMatch(/relative z-10 rounded-xl border/);
     expect(src).toMatch(/data-testid="plan-included-item"/);
+  });
+
+  it("shows included items before the plan description so they cannot disappear into description text", () => {
+    const src = readFileSync(resolve(__dirname, "../routes/catering.tsx"), "utf-8");
+    const itemsIndex = src.indexOf('data-testid="plan-items-section"');
+    const aboutIndex = src.indexOf("About this plan");
+    expect(itemsIndex).toBeGreaterThan(-1);
+    expect(aboutIndex).toBeGreaterThan(-1);
+    expect(itemsIndex).toBeLessThan(aboutIndex);
+  });
+
+  it("falls back to itemizing comma-separated plan descriptions if old plans have no saved items", () => {
+    const src = readFileSync(resolve(__dirname, "../routes/catering.tsx"), "utf-8");
+    expect(src).toMatch(/function derivePlanItemsFromDescription/);
+    expect(src).toMatch(/split\(\/\[,\\n•\]\+\//);
+    expect(src).toMatch(/savedItems\.length > 0 \? savedItems : derivePlanItemsFromDescription/);
   });
 });
