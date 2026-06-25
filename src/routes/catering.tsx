@@ -209,6 +209,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
   const [preferredTime, setPreferredTime] = useState("");
   const [preferredDays, setPreferredDays] = useState<string[]>(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]);
   const visibleItems = getVisiblePlanItems(plan);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   const alreadyInCart = planItems.some(p => p.planId === plan.id);
 
@@ -216,6 +217,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
     if (!open) return;
     setNotes(""); setAutoRenew(false); setPreferredTime("");
     setPreferredDays(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]);
+    requestAnimationFrame(() => { bodyRef.current?.scrollTo({ top: 0 }); });
   }, [open]);
 
   function toggleDay(d: string) {
