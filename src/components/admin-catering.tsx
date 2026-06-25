@@ -67,7 +67,9 @@ function PlanPaymentsList() {
       setRows((data ?? []) as unknown as PlanPayRow[]);
     })();
   }, [reload]);
+  const pendingCount = rows.filter(r => r.payment_status === "submitted").length;
   const filtered = filter === "all" ? rows : rows.filter(r => r.payment_status === filter);
+
 
   async function verify(id: string, endDate: string) {
     const { error } = await supabase.from("daily_meal_orders").update({
