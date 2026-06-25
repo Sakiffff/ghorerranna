@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { Calendar, CheckCircle2, Clock, RefreshCw } from "lucide-react";
+import { Calendar, CheckCircle2, Clock, RefreshCw, Trash2, AlertTriangle } from "lucide-react";
+import { toast } from "sonner";
+
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
@@ -21,6 +23,19 @@ export function MyPlanOrders() {
   const { user } = useAuth();
   const [orders, setOrders] = useState<PlanOrder[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleDelete(id: string) {
+    setDeleting(true);
+    const { error } = await supabase.from("daily_meal_orders").delete().eq("id", id);
+    setDeleting(false);
+    if (error) { toast.error("Couldn't cancel. Try again."); return; }
+    setOrders((prev) => prev.filter((o) => o.id !== id));
+    setConfirmId(null);
+    toast.success("Plan order cancelled");
+  }
+
 
   useEffect(() => {
     if (!user) { setOrders([]); setLoaded(true); return; }
@@ -82,7 +97,17 @@ export function MyPlanOrders() {
                   <span className={`mt-1 inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${badge.cls}`}>
                     {badge.text}
                   </span>
+                  {o.status !== "cancelled" && o.status !== "completed" && (
+                    <button
+                      onClick={() => setConfirmId(o.id)}
+                      aria-label="Cancel plan order"
+                      className="mt-2 ml-auto flex items-center justify-center w-7 h-7 rounded-full bg-white/70 hover:bg-red-50 text-cocoa/60 hover:text-red-600 transition-colors border border-cocoa/10"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
+
               </div>
 
               {approved && !finished && (
@@ -119,6 +144,56 @@ export function MyPlanOrders() {
           );
         })}
       </div>
+
+      {confirmId && (() => {
+        const order = orders.find((o) => o.id === confirmId);
+        if (!order) return null;
+        const wasPaid = order.payment_status === "paid" || order.payment_status === "submitted";
+        return (
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-cocoa/40 backdrop-blur-sm"
+            onClick={() => !deleting && setConfirmId(null)}
+          >
+            <div
+              className="w-full max-w-sm rounded-3xl bg-cream p-5 shadow-2xl border border-cocoa/10"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-9 h-9 rounded-full bg-mango/20 flex items-center justify-center">
+                  <AlertTriangle className="w-4 h-4 text-cocoa" />
+                </div>
+                <h3 className="font-display font-black text-cocoa text-lg">Cancel this plan order?</h3>
+              </div>
+              <p className="text-sm text-cocoa/70 leading-relaxed">
+                Cancelling will remove your 30-day plan request and notify the chef.
+              </p>
+              {wasPaid && (
+                <div className="mt-3 rounded-xl bg-red-50 border border-red-200 p-3 text-[12px] text-red-700 leading-relaxed">
+                  <strong className="block mb-0.5">Heads up — payment already sent.</strong>
+                  If you've already paid for this plan, cancelling here will not refund you automatically. Please confirm with the chef or contact support before proceeding, or your payment may be lost.
+                </div>
+              )}
+              <div className="mt-4 flex gap-2">
+                <button
+                  onClick={() => setConfirmId(null)}
+                  disabled={deleting}
+                  className="flex-1 h-11 rounded-full border border-cocoa/15 bg-white font-bold text-cocoa text-sm"
+                >
+                  Keep order
+                </button>
+                <button
+                  onClick={() => handleDelete(confirmId)}
+                  disabled={deleting}
+                  className="flex-1 h-11 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-sm disabled:opacity-60"
+                >
+                  {deleting ? "Cancelling…" : "Cancel order"}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </section>
   );
+
 }
