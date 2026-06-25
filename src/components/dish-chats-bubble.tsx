@@ -11,10 +11,12 @@ type Thread = {
   chef_id: string;
   dish_name: string;
   title: string; // other party's name
+  avatar: string | null;
   last_body: string;
   last_at: string;
   unread: number;
 };
+
 
 /**
  * Floating dish-chat bubble shown on the homepage for both customers and chefs.
