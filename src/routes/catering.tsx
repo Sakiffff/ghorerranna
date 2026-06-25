@@ -27,7 +27,7 @@ export const Route = createFileRoute("/catering")({
       { property: "og:description", content: "Home chefs for your event or your everyday meals." },
     ],
     links: [
-      { rel: "preload", as: "image", href: MEAL_PLANS_HERO_URL, fetchpriority: "high" },
+      { rel: "preload", as: "image", href: MEAL_PLANS_HERO_URL, fetchPriority: "high" },
     ],
   }),
   component: CateringPage,

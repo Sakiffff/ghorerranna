@@ -33,7 +33,7 @@ describe("Catering · 30 Day Meal Plans hero image", () => {
     expect(routeFile).toMatch(/rel:\s*"preload"/);
     expect(routeFile).toMatch(/as:\s*"image"/);
     expect(routeFile).toMatch(/href:\s*MEAL_PLANS_HERO_URL/);
-    expect(routeFile).toMatch(/fetchpriority:\s*"high"/);
+    expect(routeFile).toMatch(/fetchPriority:\s*"high"/);
   });
 
   it("also marks the rendered <img> as high fetch priority for instant paint", () => {

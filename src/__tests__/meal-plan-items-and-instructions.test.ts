@@ -90,9 +90,9 @@ describe("Meal plans: cover image does not overlap items", () => {
   });
 
   it("falls back to itemizing comma-separated plan descriptions if old plans have no saved items", () => {
-    const src = readFileSync(resolve(__dirname, "../routes/catering.tsx"), "utf-8");
-    expect(src).toMatch(/getVisiblePlanItems/);
-    expect(src).toMatch(/savedItems\.length > 0 \? savedItems : derivePlanItemsFromDescription/);
+    const helper = readFileSync(resolve(__dirname, "../lib/meal-plan-items.ts"), "utf-8");
+    expect(cateringRoute).toMatch(/getVisiblePlanItems/);
+    expect(helper).toMatch(/savedItems\.length > 0 \? savedItems : derivePlanItemsFromDescription/);
   });
 });
 
