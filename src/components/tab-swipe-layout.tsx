@@ -37,7 +37,7 @@ function isInsideHorizontalScroller(el: EventTarget | null, dx: number): boolean
 }
 
 // All tabs switch instantly — no first-visit loader delay.
-const visitedTabs = new Set<string>(["/", "/offers", "/cart", "/orders", "/account"]);
+const visitedTabs = new Set<string>(["/", "/offers", "/catering", "/orders", "/account"]);
 
 export function TabSwipeLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
