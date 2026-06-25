@@ -1,9 +1,10 @@
 import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from "react";
 import { toast } from "sonner";
-import type { CartItem, DishWithChef } from "@/lib/types";
+import type { CartItem, DishWithChef, PlanCartItem } from "@/lib/types";
 import { getAvailability, availabilityLabel } from "@/lib/availability";
 
 const CART_STORAGE_KEY = "gr_cart_v1";
+const PLAN_CART_STORAGE_KEY = "gr_plan_cart_v1";
 
 function loadCart(): CartItem[] {
   if (typeof window === "undefined") return [];
@@ -20,14 +21,32 @@ function loadCart(): CartItem[] {
   }
 }
 
+function loadPlanCart(): PlanCartItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(PLAN_CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((p) => p && p.kind === "plan" && p.planId && typeof p.priceTotal === "number");
+  } catch {
+    return [];
+  }
+}
+
 type CartCtx = {
   cart: CartItem[];
+  planItems: PlanCartItem[];
   cartCount: number;
-  cartTotal: number;
+  cartTotal: number;          // food only
+  planTotal: number;
+  grandTotal: number;         // food + plan
   hydrated: boolean;
   addToCart: (d: DishWithChef, qty?: number) => boolean;
   updateQty: (id: string, delta: number) => void;
   removeItem: (id: string) => void;
+  addPlan: (p: Omit<PlanCartItem, "id" | "kind">) => boolean;
+  removePlan: (id: string) => void;
   clear: () => void;
 };
 
@@ -35,23 +54,24 @@ const Ctx = createContext<CartCtx | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [planItems, setPlanItems] = useState<PlanCartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
-  // Hydrate from localStorage after mount (avoid SSR mismatch)
   useEffect(() => {
     setCart(loadCart());
+    setPlanItems(loadPlanCart());
     setHydrated(true);
   }, []);
 
-  // Persist on every change (after hydration)
   useEffect(() => {
     if (!hydrated || typeof window === "undefined") return;
-    try {
-      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-    } catch {
-      /* quota or privacy mode — ignore */
-    }
+    try { window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); } catch { /* ignore */ }
   }, [cart, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated || typeof window === "undefined") return;
+    try { window.localStorage.setItem(PLAN_CART_STORAGE_KEY, JSON.stringify(planItems)); } catch { /* ignore */ }
+  }, [planItems, hydrated]);
 
   const addToCart = useCallback((d: DishWithChef, qty = 1) => {
     const av = getAvailability(d.chef);
@@ -80,24 +100,45 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCart((prev) => prev.filter((p) => p.dish.id !== id));
   }, []);
 
+  const addPlan = useCallback((p: Omit<PlanCartItem, "id" | "kind">) => {
+    setPlanItems((prev) => {
+      // prevent duplicate of same planId
+      if (prev.some((x) => x.planId === p.planId)) {
+        toast.error("This plan is already in your cart");
+        return prev;
+      }
+      const id = (globalThis.crypto?.randomUUID?.() ?? `plan_${Date.now()}_${Math.random().toString(36).slice(2,8)}`);
+      return [...prev, { ...p, id, kind: "plan" }];
+    });
+    toast.success(`${p.title} added to cart`, { description: `30 day plan by ${p.chefName}` });
+    return true;
+  }, []);
+
+  const removePlan = useCallback((id: string) => {
+    setPlanItems((prev) => prev.filter((p) => p.id !== id));
+  }, []);
+
   const clear = useCallback(() => {
     setCart([]);
-    // Persist immediately — don't wait for the effect, in case the caller
-    // navigates / reloads synchronously after clear().
+    setPlanItems([]);
     if (typeof window !== "undefined") {
       try {
         window.localStorage.removeItem(CART_STORAGE_KEY);
-      } catch {
-        /* ignore */
-      }
+        window.localStorage.removeItem(PLAN_CART_STORAGE_KEY);
+      } catch { /* ignore */ }
     }
   }, []);
 
-  const cartCount = cart.reduce((s, c) => s + c.qty, 0);
+  const cartCount = cart.reduce((s, c) => s + c.qty, 0) + planItems.length;
   const cartTotal = cart.reduce((s, c) => s + c.qty * c.dish.price, 0);
+  const planTotal = planItems.reduce((s, p) => s + p.priceTotal, 0);
+  const grandTotal = cartTotal + planTotal;
 
   return (
-    <Ctx.Provider value={{ cart, cartCount, cartTotal, hydrated, addToCart, updateQty, removeItem, clear }}>
+    <Ctx.Provider value={{
+      cart, planItems, cartCount, cartTotal, planTotal, grandTotal, hydrated,
+      addToCart, updateQty, removeItem, addPlan, removePlan, clear,
+    }}>
       {children}
     </Ctx.Provider>
   );

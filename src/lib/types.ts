@@ -160,3 +160,21 @@ export type CartItem = {
   chef: ChefRow;
   qty: number;
 };
+
+export type PlanCartItem = {
+  kind: "plan";
+  id: string;            // local id
+  planId: string;
+  chefId: string;
+  chefName: string;
+  chefPhone?: string | null;
+  title: string;
+  description: string;
+  priceTotal: number;
+  durationDays: number;
+  preferredTime: string;
+  preferredDays: string[];
+  autoRenew: boolean;
+  notes?: string | null;
+};
+

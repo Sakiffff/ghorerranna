@@ -1,16 +1,17 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ChefHat, Check, Copy, Loader2, MapPin, Phone, RefreshCw, Star } from "lucide-react";
+import { ChefHat, Loader2, RefreshCw, ShoppingCart, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { getAdminBkash } from "@/lib/config.functions";
 import { toast } from "sonner";
+
 
 
 export const Route = createFileRoute("/catering")({
@@ -121,8 +122,9 @@ function PlansTab() {
                 </div>
                 <p className="mt-3 text-sm text-cocoa/80 whitespace-pre-wrap">{p.description}</p>
                 <Button onClick={() => setActive(p)} className="mt-3 w-full bg-turmeric text-cocoa hover:bg-turmeric/90 font-bold">
-                  Order this 30 Day Plan
+                  Add to Cart this 30 Day Plan
                 </Button>
+
               </article>
             ))}
           </div>
@@ -219,215 +221,111 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
   plan: MealPlan; open: boolean; onOpenChange: (v: boolean) => void; onPlaced: () => void;
 }) {
   const { user } = useAuth();
-  const [step, setStep] = useState<"details" | "pay">("details");
-  const [address, setAddress] = useState("");
-  const [phone, setPhone] = useState("");
-  const [bkash, setBkash] = useState("");
+  const { addPlan, planItems } = useCart();
+  const navigate = useNavigate();
   const [notes, setNotes] = useState("");
   const [autoRenew, setAutoRenew] = useState(false);
   const [preferredTime, setPreferredTime] = useState("");
   const [preferredDays, setPreferredDays] = useState<string[]>(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]);
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [gpsLoading, setGpsLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
 
-  // Payment step state
-  const [adminBkash, setAdminBkash] = useState("");
-  const [trxId, setTrxId] = useState("");
-  const [senderNum, setSenderNum] = useState("");
-  const [copied, setCopied] = useState(false);
+  const alreadyInCart = planItems.some(p => p.planId === plan.id);
+
+  useEffect(() => {
+    if (!open) return;
+    setNotes(""); setAutoRenew(false); setPreferredTime("");
+    setPreferredDays(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]);
+  }, [open]);
 
   function toggleDay(d: string) {
     setPreferredDays(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d]);
   }
 
-  function useGps() {
-    if (!navigator.geolocation) { toast.error("GPS not supported on this device"); return; }
-    setGpsLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => { setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }); setGpsLoading(false); toast.success("Location pinned"); },
-      (err) => { setGpsLoading(false); toast.error(err.message || "Could not get location"); },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
-  }
-
-  useEffect(() => {
-    if (!open) return;
-    setStep("details");
-    setTrxId(""); setSenderNum("");
-    try {
-      const raw = localStorage.getItem("checkout-info");
-      if (raw) {
-        const d = JSON.parse(raw) as { address?: string; phone?: string; bkash?: string };
-        if (d.address) setAddress(d.address);
-        if (d.phone) setPhone(d.phone);
-        if (d.bkash) { setBkash(d.bkash); setSenderNum(d.bkash); }
-      }
-    } catch { /* ignore */ }
-    getAdminBkash().then((r) => setAdminBkash(r?.number || "")).catch(() => {});
-  }, [open]);
-
-  function goToPay() {
+  function addToCartAndClose(goToCart: boolean) {
     if (!user) { toast.error("Please sign in"); return; }
-    if (!address.trim()) { toast.error("Delivery address required"); return; }
-    if (!phone.trim()) { toast.error("Phone required"); return; }
-    if (!/^01[0-9]{9}$/.test(bkash.trim())) { toast.error("Valid bKash number required (01XXXXXXXXX)"); return; }
+    if (alreadyInCart) { toast.error("This plan is already in your cart"); return; }
     if (!preferredTime.trim()) { toast.error("Pick a preferred delivery time"); return; }
     if (preferredDays.length === 0) { toast.error("Pick at least one day of the week"); return; }
-    setSenderNum((s) => s || bkash.trim());
-    setStep("pay");
-  }
-
-  async function copyBkash() {
-    try { await navigator.clipboard.writeText(adminBkash); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* ignore */ }
-  }
-
-  async function submitPayment() {
-    if (!user) return;
-    if (!/^01[0-9]{9}$/.test(senderNum.trim())) { toast.error("Enter the bKash number you paid from"); return; }
-    if (trxId.trim().length < 6) { toast.error("Enter the bKash transaction ID"); return; }
-    setSaving(true);
-    const start = new Date(); start.setHours(0,0,0,0);
-    const end = new Date(start.getTime() + (plan.duration_days - 1) * 86400000);
-    const { error } = await supabase.from("daily_meal_orders").insert({
-      customer_id: user.id,
-      chef_id: plan.chef_id,
-      plan_id: plan.id,
-      plan_title: plan.title,
-      plan_description: plan.description,
-      price_total: plan.price_total,
-      duration_days: plan.duration_days,
-      start_date: start.toISOString().slice(0, 10),
-      end_date: end.toISOString().slice(0, 10),
-      delivery_address: address.trim(),
-      contact_phone: phone.trim(),
-      contact_bkash: bkash.trim(),
-      address_lat: coords?.lat ?? null,
-      address_lng: coords?.lng ?? null,
-      auto_renew: autoRenew,
-      preferred_time: preferredTime.trim(),
-      preferred_days: preferredDays,
+    const ok = addPlan({
+      planId: plan.id,
+      chefId: plan.chef_id,
+      chefName: plan.chefs?.name ?? "Chef",
+      title: plan.title,
+      description: plan.description,
+      priceTotal: plan.price_total,
+      durationDays: plan.duration_days,
+      preferredTime: preferredTime.trim(),
+      preferredDays,
+      autoRenew,
       notes: notes.trim() || null,
-      bkash_sender_number: senderNum.trim(),
-      bkash_trx_id: trxId.trim(),
-      payment_status: "submitted",
-      payment_submitted_at: new Date().toISOString(),
-      status: "pending",
     });
-    setSaving(false);
-    if (error) { toast.error(error.message); return; }
-    try { localStorage.setItem("checkout-info", JSON.stringify({ address: address.trim(), phone: phone.trim(), bkash: bkash.trim() })); } catch { /* ignore */ }
-    toast.success("Payment submitted! We'll verify and start your plan.");
+    if (!ok) return;
     onPlaced();
+    if (goToCart) navigate({ to: "/cart" });
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>{step === "details" ? plan.title : "Pay for your plan"}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{plan.title}</DialogTitle></DialogHeader>
 
-        {step === "details" ? (
-          <div className="grid gap-3">
-            <div className="rounded-lg bg-cocoa/5 p-3">
-              <div className="flex justify-between font-bold text-cocoa">
-                <span>30 Day Plan</span>
-                <span>৳{plan.price_total.toLocaleString()}</span>
-              </div>
-              <p className="mt-2 text-xs text-cocoa/70 whitespace-pre-wrap">{plan.description}</p>
+        <div className="grid gap-3">
+          <div className="rounded-lg bg-cocoa/5 p-3">
+            <div className="flex justify-between font-bold text-cocoa">
+              <span>30 Day Plan</span>
+              <span>৳{plan.price_total.toLocaleString()}</span>
             </div>
+            <p className="mt-2 text-xs text-cocoa/70 whitespace-pre-wrap">{plan.description}</p>
+          </div>
+          <div>
+            <Label className="text-xs">Time of day you want the food delivered</Label>
+            <Input type="time" value={preferredTime} onChange={e => setPreferredTime(e.target.value)} />
+            <p className="text-[11px] text-cocoa/60 mt-1">Chef will try to deliver around this time every day.</p>
+          </div>
+          <div>
+            <Label className="text-xs">Days of the week you want the food</Label>
+            <div className="mt-1 grid grid-cols-7 gap-1">
+              {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => {
+                const on = preferredDays.includes(d);
+                return (
+                  <button key={d} type="button" onClick={() => toggleDay(d)}
+                    className={`py-2 rounded-md text-[11px] font-bold border transition ${on ? "bg-turmeric text-cocoa border-turmeric" : "bg-card text-cocoa/60 border-cocoa/15"}`}>
+                    {d}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div>
+            <Label className="text-xs">Notes (optional)</Label>
+            <Textarea rows={2} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Any allergies or preferences" />
+          </div>
+          <div className="flex items-center justify-between rounded-md border border-cocoa/10 p-3">
             <div>
-              <div className="flex items-center justify-between">
-                <Label className="text-xs flex items-center gap-1"><MapPin className="w-3 h-3" />Delivery address</Label>
-                <button type="button" onClick={useGps} disabled={gpsLoading} className="text-[11px] font-bold text-leaf flex items-center gap-1 disabled:opacity-50">
-                  {gpsLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <MapPin className="w-3 h-3" />}
-                  {coords ? "Pinned ✓ — re-pin" : "Use my GPS"}
-                </button>
-              </div>
-              <Textarea rows={2} value={address} onChange={e => setAddress(e.target.value)} placeholder="House, road, area" />
-              {coords && <p className="text-[10px] text-cocoa/50 mt-1">GPS pin: {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}</p>}
+              <span className="text-sm font-semibold flex items-center gap-2"><RefreshCw className="w-3 h-3" /> Auto renew after 30 days</span>
+              <p className="text-[11px] text-cocoa/60 mt-0.5">Same plan reorders automatically. Turn off anytime.</p>
             </div>
-            <div>
-              <Label className="text-xs flex items-center gap-1"><Phone className="w-3 h-3" />Phone</Label>
-              <Input value={phone} onChange={e => setPhone(e.target.value)} placeholder="01XXXXXXXXX" />
-            </div>
-            <div>
-              <Label className="text-xs">Your bKash number</Label>
-              <Input value={bkash} onChange={e => setBkash(e.target.value)} placeholder="01XXXXXXXXX" inputMode="numeric" />
-            </div>
-            <div>
-              <Label className="text-xs">Time of day you want the food delivered</Label>
-              <Input type="time" value={preferredTime} onChange={e => setPreferredTime(e.target.value)} />
-              <p className="text-[11px] text-cocoa/60 mt-1">Chef will try to deliver around this time every day.</p>
-            </div>
-            <div>
-              <Label className="text-xs">Days of the week you want the food</Label>
-              <div className="mt-1 grid grid-cols-7 gap-1">
-                {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => {
-                  const on = preferredDays.includes(d);
-                  return (
-                    <button key={d} type="button" onClick={() => toggleDay(d)}
-                      className={`py-2 rounded-md text-[11px] font-bold border transition ${on ? "bg-turmeric text-cocoa border-turmeric" : "bg-card text-cocoa/60 border-cocoa/15"}`}>
-                      {d}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            <div>
-              <Label className="text-xs">Notes (optional)</Label>
-              <Textarea rows={2} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Any allergies or preferences" />
-            </div>
-            <div className="flex items-center justify-between rounded-md border border-cocoa/10 p-3">
-              <div>
-                <span className="text-sm font-semibold flex items-center gap-2"><RefreshCw className="w-3 h-3" /> Auto renew after 30 days</span>
-                <p className="text-[11px] text-cocoa/60 mt-0.5">Same plan reorders automatically. Turn off anytime.</p>
-              </div>
-              <Switch checked={autoRenew} onCheckedChange={setAutoRenew} />
-            </div>
-            <Button onClick={goToPay} className="bg-cocoa text-cream hover:bg-cocoa/90 font-bold">
-              Continue to payment — ৳{plan.price_total.toLocaleString()}
+            <Switch checked={autoRenew} onCheckedChange={setAutoRenew} />
+          </div>
+
+          <p className="text-[11px] text-cocoa/60 text-center">
+            Address, phone & bKash payment are collected at checkout — same as a normal order.
+          </p>
+
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => addToCartAndClose(false)} disabled={alreadyInCart} className="flex-1 font-bold">
+              <ShoppingCart className="w-4 h-4 mr-1" /> Add to Cart
+            </Button>
+            <Button onClick={() => addToCartAndClose(true)} disabled={alreadyInCart} className="flex-[1.3] bg-cocoa text-cream hover:bg-cocoa/90 font-bold">
+              Add & Checkout — ৳{plan.price_total.toLocaleString()}
             </Button>
           </div>
-        ) : (
-          <div className="grid gap-3">
-            <div className="rounded-xl bg-gradient-to-br from-turmeric/20 to-mango/15 border border-turmeric/30 p-4">
-              <p className="text-[10px] uppercase font-bold tracking-widest text-cocoa/60">Total to pay now</p>
-              <div className="text-3xl font-black text-cocoa mt-1">৳{plan.price_total.toLocaleString()}</div>
-              <p className="text-[11px] text-cocoa/70 mt-1">We hold this amount until your 30-day plan completes, then release it to the chef.</p>
-            </div>
-
-            <div className="rounded-lg border border-cocoa/10 p-3 bg-card">
-              <p className="text-xs font-bold text-cocoa">1. Send bKash to:</p>
-              <div className="mt-1 flex items-center justify-between gap-2 rounded-md bg-cocoa/5 px-3 py-2">
-                <span className="font-mono text-base font-black text-cocoa">{adminBkash || "—"}</span>
-                <button type="button" onClick={copyBkash} className="text-xs font-bold text-leaf flex items-center gap-1">
-                  {copied ? <><Check className="w-3 h-3" /> Copied</> : <><Copy className="w-3 h-3" /> Copy</>}
-                </button>
-              </div>
-              <p className="text-[11px] text-cocoa/60 mt-1">Use bKash &ldquo;Send Money&rdquo; for exactly ৳{plan.price_total.toLocaleString()}.</p>
-            </div>
-
-            <div>
-              <Label className="text-xs">2. bKash number you paid from</Label>
-              <Input value={senderNum} onChange={(e) => setSenderNum(e.target.value)} placeholder="01XXXXXXXXX" inputMode="numeric" />
-            </div>
-            <div>
-              <Label className="text-xs">3. bKash transaction ID (TrxID)</Label>
-              <Input value={trxId} onChange={(e) => setTrxId(e.target.value.toUpperCase())} placeholder="e.g. 9F1A2B3C4D" />
-            </div>
-
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setStep("details")} className="flex-1">Back</Button>
-              <Button onClick={submitPayment} disabled={saving} className="flex-[2] bg-cocoa text-cream hover:bg-cocoa/90 font-bold">
-                {saving && <Loader2 className="w-4 h-4 animate-spin mr-2" />}I&apos;ve paid — submit
-              </Button>
-            </div>
-          </div>
-        )}
+          {alreadyInCart && <p className="text-[11px] text-center text-turmeric font-bold">Already in your cart — head to checkout to pay.</p>}
+        </div>
       </DialogContent>
     </Dialog>
   );
 }
+
 
 
 /* ====================== Catering & Bulk Orders ====================== */

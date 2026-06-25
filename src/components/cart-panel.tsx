@@ -17,10 +17,12 @@ function EmptyCartIllustration() {
 }
 
 export function CartPanel({ location: _location, onCheckout }: { location: string; onCheckout: () => void }) {
-  const { cart, cartTotal, updateQty, removeItem, clear } = useCart();
+  const { cart, planItems, cartTotal, planTotal, updateQty, removeItem, removePlan, clear } = useCart();
   const navigate = useNavigate();
   const [promo, setPromo] = useState("");
-  const platformFee = cart.length > 0 ? 9 : 0;
+  const hasAnything = cart.length > 0 || planItems.length > 0;
+  const platformFee = hasAnything ? 9 : 0;
+
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-primary via-mango to-turmeric flex flex-col">
@@ -38,10 +40,10 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
           Cart
         </h1>
         <button
-          onClick={() => cart.length > 0 && clear()}
-          className={`w-10 h-10 grid place-items-center rounded-full bg-cream/40 backdrop-blur-sm hover:bg-cream/60 transition ${cart.length === 0 ? "opacity-40" : ""}`}
+          onClick={() => hasAnything && clear()}
+          className={`w-10 h-10 grid place-items-center rounded-full bg-cream/40 backdrop-blur-sm hover:bg-cream/60 transition ${!hasAnything ? "opacity-40" : ""}`}
           aria-label="Clear cart"
-          disabled={cart.length === 0}
+          disabled={!hasAnything}
         >
           <Trash2 className="w-5 h-5" />
         </button>
@@ -49,7 +51,7 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
 
       {/* Sheet */}
       <div className="bg-background rounded-t-[32px] -mt-4 px-5 pt-6 pb-40 flex-1 shadow-[0_-12px_40px_-12px_rgba(0,0,0,0.15)]">
-        {cart.length === 0 ? (
+        {!hasAnything ? (
           <div className="text-center py-10 px-5 rounded-3xl bg-gradient-to-br from-mango/25 via-turmeric/15 to-primary/10 border-2 border-dashed border-mango/50 relative overflow-hidden mt-4">
             <Sparkles className="absolute top-4 right-5 w-4 h-4 text-primary/70 animate-pulse" />
             <Sparkles className="absolute bottom-6 left-6 w-3 h-3 text-turmeric animate-pulse" />
@@ -64,6 +66,7 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
             </Button>
           </div>
         ) : (
+
           <div className="space-y-3">
             {cart.map((c) => (
               <div
@@ -100,6 +103,32 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
               </div>
             ))}
 
+            {planItems.length > 0 && (
+              <div className="space-y-2 pt-2">
+                <div className="text-[10px] uppercase font-bold tracking-widest text-cocoa/60 px-1">30 Day Meal Plans</div>
+                {planItems.map((p) => (
+                  <div key={p.id} className="flex items-start gap-3 bg-card rounded-2xl p-3 shadow-[0_4px_16px_-8px_rgba(0,0,0,0.12)] border border-turmeric/40">
+                    <div className="w-12 h-12 rounded-xl bg-turmeric/20 grid place-items-center shrink-0">
+                      <span className="text-[10px] font-black text-cocoa leading-none text-center">30<br/>DAY</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-display font-bold text-cocoa truncate">{p.title}</div>
+                      <div className="text-xs text-muted-foreground truncate">{p.chefName} · {p.preferredTime || "—"}</div>
+                      <div className="text-[10px] text-cocoa/60 truncate">{p.preferredDays.join(", ")}</div>
+                      <div className="font-display font-black text-cocoa mt-1">৳{p.priceTotal.toLocaleString()}</div>
+                    </div>
+                    <button
+                      onClick={() => removePlan(p.id)}
+                      className="w-7 h-7 grid place-items-center rounded-full bg-cocoa/5 hover:bg-cocoa/10 text-cocoa shrink-0"
+                      aria-label="Remove plan"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
             {/* Promo code */}
             <div className="flex items-center gap-2 bg-card rounded-2xl p-2 pl-4 border border-border/60 shadow-sm mt-4">
               <input
@@ -115,22 +144,33 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
 
             {/* Totals */}
             <div className="mt-5 space-y-2.5 px-1">
-              <div className="flex justify-between text-sm text-muted-foreground">
-                <span>Food subtotal</span>
-                <span className="text-cocoa font-semibold">৳{cartTotal}</span>
-              </div>
+              {cart.length > 0 && (
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>Food subtotal</span>
+                  <span className="text-cocoa font-semibold">৳{cartTotal}</span>
+                </div>
+              )}
+              {planItems.length > 0 && (
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>30 day plans</span>
+                  <span className="text-cocoa font-semibold">৳{planTotal.toLocaleString()}</span>
+                </div>
+              )}
               <div className="flex justify-between text-sm text-muted-foreground">
                 <span>Platform fee</span>
                 <span className="text-cocoa font-semibold">৳{platformFee}</span>
               </div>
               <div className="border-t border-dashed border-border pt-3 flex justify-between items-center">
                 <span className="font-display font-black text-lg text-cocoa">Pay now</span>
-                <span className="font-display font-black text-2xl text-primary">৳{cartTotal + platformFee}</span>
+                <span className="font-display font-black text-2xl text-primary">৳{(cartTotal + planTotal + platformFee).toLocaleString()}</span>
               </div>
-              <div className="text-[11px] text-cocoa/70 bg-amber-50 border border-amber-200 rounded-lg p-2 leading-relaxed">
-                <b>Note:</b> Delivery charge is <b>not included</b>. It's set or negotiated by the chef and paid directly to them. You can call the chef at checkout to confirm.
-              </div>
+              {cart.length > 0 && (
+                <div className="text-[11px] text-cocoa/70 bg-amber-50 border border-amber-200 rounded-lg p-2 leading-relaxed">
+                  <b>Note:</b> Delivery charge is <b>not included</b> for food orders. It's paid directly to the chef. 30 day plans include daily delivery by the chef.
+                </div>
+              )}
             </div>
+
 
             <Button
               onClick={onCheckout}
