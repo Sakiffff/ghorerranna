@@ -60,7 +60,22 @@ describe("Meal plans: cover image does not overlap items", () => {
   it("cover image uses non-absolute layout so following content cannot slip behind", () => {
     const src = readFileSync(resolve(__dirname, "../routes/catering.tsx"), "utf-8");
     // Find the OrderPlanDialog cover img and ensure it's a normal block image, not absolutely positioned.
-    expect(src).toMatch(/data-testid="plan-cover-image"[^]*?className="block w-full h-full object-cover"/);
+    expect(src).toMatch(/data-testid="plan-cover-image"[^]*?className="block h-full w-full object-cover"/);
     expect(src).not.toMatch(/data-testid="plan-cover-image"[^]*?absolute inset-0/);
+  });
+
+  it("keeps the cover as a capped banner above a separately scrolling body", () => {
+    const src = readFileSync(resolve(__dirname, "../routes/catering.tsx"), "utf-8");
+    expect(src).toMatch(/data-testid="plan-cover-frame"/);
+    expect(src).toMatch(/max-h-44[^"`]*sm:max-h-56/);
+    expect(src).toMatch(/data-testid="plan-dialog-body"/);
+    expect(src).toMatch(/min-h-0 overflow-y-auto/);
+  });
+
+  it("renders included items in their own visible layer below the thumbnail", () => {
+    const src = readFileSync(resolve(__dirname, "../routes/catering.tsx"), "utf-8");
+    expect(src).toMatch(/data-testid="plan-items-section"/);
+    expect(src).toMatch(/relative z-10 rounded-xl border/);
+    expect(src).toMatch(/data-testid="plan-included-item"/);
   });
 });
