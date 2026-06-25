@@ -44,7 +44,7 @@ export function MyPlanOrders() {
     (async () => {
       const { data } = await supabase
         .from("daily_meal_orders")
-        .select("id,plan_title,price_total,start_date,end_date,status,payment_status,auto_renew,preferred_time,preferred_days, chefs(name)")
+        .select("id,plan_title,price_total,start_date,end_date,status,payment_status,auto_renew,preferred_time,preferred_days, chefs(name,phone)")
         .eq("customer_id", user.id)
         .order("created_at", { ascending: false });
       if (alive) { setOrders((data ?? []) as unknown as PlanOrder[]); setLoaded(true); }
