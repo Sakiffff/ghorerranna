@@ -249,19 +249,18 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
       <DialogContent className="max-w-md max-h-[92svh] overflow-hidden p-0 gap-0 flex flex-col" style={{ display: "flex", flexDirection: "column" }}>
         {plan.photo_url && (
           <div
-            className="relative z-0 w-full h-24 overflow-hidden bg-cocoa/5 shrink-0 sm:h-32"
-            style={{ aspectRatio: "16 / 9" }}
+            className="relative z-0 w-full h-44 sm:h-52 overflow-hidden bg-cocoa/5 shrink-0"
             data-testid="plan-cover-frame"
           >
             <img
               src={plan.photo_url}
               alt={plan.title}
               data-testid="plan-cover-image"
-              className="block h-full w-full object-cover"
+              className="block h-full w-full object-cover object-center"
             />
           </div>
         )}
-        <div className="relative z-10 min-h-0 flex-1 overflow-y-auto bg-background p-5 space-y-4" data-testid="plan-dialog-body">
+        <div ref={bodyRef} className="relative z-10 min-h-0 flex-1 overflow-y-auto bg-background p-5 space-y-4" data-testid="plan-dialog-body">
           <DialogHeader className="p-0">
             <DialogTitle className="text-xl font-black text-cocoa">{plan.title}</DialogTitle>
             <p className="text-xs text-cocoa/60 mt-0.5">
