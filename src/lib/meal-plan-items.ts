@@ -72,6 +72,19 @@ function extractPlanItemsContainer(raw: unknown): unknown[] {
 }
 
 export function normalizePlanItems(raw: unknown): PlanItem[] {
+  if (
+    Array.isArray(raw) &&
+    raw.every(
+      (item) =>
+        item &&
+        typeof item === "object" &&
+        typeof (item as Record<string, unknown>).id === "string" &&
+        typeof (item as Record<string, unknown>).name === "string",
+    )
+  ) {
+    return raw.map((item, index) => normalizeOnePlanItem(item, index)).filter((item): item is PlanItem => Boolean(item));
+  }
+
   return extractPlanItemsContainer(raw)
     .map((item, index) => normalizeOnePlanItem(item, index))
     .filter((item): item is PlanItem => Boolean(item));

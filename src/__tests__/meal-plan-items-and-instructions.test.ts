@@ -73,6 +73,13 @@ describe("Meal plans: cover image does not overlap items", () => {
     expect(src).toMatch(/min-h-0 flex-1 overflow-y-auto/);
   });
 
+  it("uses normal document flow inside the scrolling body so the items section keeps its full height", () => {
+    const src = readFileSync(resolve(__dirname, "../routes/catering.tsx"), "utf-8");
+    const bodyClass = src.match(/data-testid="plan-dialog-body"[^>]*className="([^"]+)"/)?.[1] ?? "";
+    expect(bodyClass).toContain("space-y-4");
+    expect(bodyClass).not.toMatch(/\bgrid\b|\bgap-4\b/);
+  });
+
   it("renders included items in their own visible layer below the thumbnail", () => {
     const src = readFileSync(resolve(__dirname, "../routes/catering.tsx"), "utf-8");
     expect(src).toMatch(/data-testid="plan-items-section"/);
@@ -110,6 +117,22 @@ describe("Meal plans: item normalization", () => {
 
     expect(items.map((item) => item.name)).toEqual(["Roti", "Dim Bhaaji", "Alu Bhaaji", "Shobji Bhaaji"]);
     expect(items[0].description).toBe("2 pcs per person");
+  });
+
+  it("is idempotent when the route normalizes items before the dialog reads them", () => {
+    const saved = [
+      { id: "af207482-5398-4017-a760-4d9ecd5aa1e1", name: "Roti", description: "2 pcs per person" },
+      { id: "73574260-1cb4-4387-a618-345e2d8abf43", name: "Dim Bhaaji", description: null },
+      { id: "41768f9c-7dcd-4916-b3a5-e05b933942bd", name: "Alu Bhaaji", description: null },
+      { id: "8d8c713d-038f-4723-ba2c-fb12c20dd906", name: "Shobji Bhaaji", description: null },
+    ];
+
+    expect(normalizePlanItems(normalizePlanItems(saved)).map((item) => item.name)).toEqual([
+      "Roti",
+      "Dim Bhaaji",
+      "Alu Bhaaji",
+      "Shobji Bhaaji",
+    ]);
   });
 
   it("also shows older or alternate saved item shapes instead of hiding them", () => {
