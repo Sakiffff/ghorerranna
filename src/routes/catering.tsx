@@ -103,7 +103,7 @@ function CateringTab() {
     (async () => {
       const { data } = await supabase
         .from("chef_catering_config")
-        .select("min_guests,max_guests,notice_hours,price_per_person,chef_id,enabled, chefs!inner(id,name,area,rating,photo_url,cuisines)")
+        .select("min_guests,max_guests,notice_hours,price_per_person,chef_id,enabled, chefs!inner(id,name,area,rating,photo_url)")
         .eq("enabled", true);
       if (!active) return;
       // Aggregate per chef
@@ -113,7 +113,7 @@ function CateringTab() {
         max_guests: number | null;
         notice_hours: number | null;
         price_per_person: number | null;
-        chefs: { id: string; name: string; area: string | null; rating: number | null; photo_url: string | null; cuisines: string[] | null };
+        chefs: { id: string; name: string; area: string | null; rating: number | null; photo_url: string | null;  };
       }>) {
         const c = row.chefs;
         if (!c) continue;
@@ -264,7 +264,7 @@ function PlansTab() {
     (async () => {
       const { data } = await supabase
         .from("chef_meal_plan_config")
-        .select("chef_id,enabled,meal_types,days_of_week,delivery_areas,price_per_meal, chefs!inner(id,name,area,rating,photo_url,cuisines)")
+        .select("chef_id,enabled,meal_types,days_of_week,delivery_areas,price_per_meal, chefs!inner(id,name,area,rating,photo_url)")
         .eq("enabled", true);
       if (!active) return;
       const byChef = new Map<string, PlanChef>();
@@ -274,7 +274,7 @@ function PlansTab() {
         days_of_week: number[];
         delivery_areas: string[];
         price_per_meal: number | null;
-        chefs: { id: string; name: string; area: string | null; rating: number | null; photo_url: string | null; cuisines: string[] | null };
+        chefs: { id: string; name: string; area: string | null; rating: number | null; photo_url: string | null;  };
       }>) {
         const c = row.chefs;
         if (!c) continue;
