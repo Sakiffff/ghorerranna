@@ -564,6 +564,9 @@ function ChefOrderCard({
             {group.status}
           </span>
         </div>
+      </div>
+
+
 
       <ul className="text-xs text-cocoa mt-3 space-y-0.5">
         {group.order_items.map((i) => (
