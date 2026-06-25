@@ -1,0 +1,1 @@
+CREATE POLICY "dmo_customer_delete" ON public.daily_meal_orders FOR DELETE USING (auth.uid() = customer_id);
