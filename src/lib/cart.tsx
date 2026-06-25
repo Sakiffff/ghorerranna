@@ -45,7 +45,7 @@ type CartCtx = {
   addToCart: (d: DishWithChef, qty?: number) => boolean;
   updateQty: (id: string, delta: number) => void;
   removeItem: (id: string) => void;
-  addPlan: (p: Omit<PlanCartItem, "id" | "kind">) => boolean;
+  addPlan: (p: Omit<PlanCartItem, "id" | "kind"> & { kind?: "plan" | "bulk" }) => boolean;
   removePlan: (id: string) => void;
   clear: () => void;
 };
