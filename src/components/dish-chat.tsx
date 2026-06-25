@@ -356,24 +356,22 @@ export function DishChatModal({
                     return (
                       <div
                         key={m.id}
-                        className={`max-w-[80%] px-2.5 py-1.5 text-sm shadow-sm relative ${
+                        className={`max-w-[80%] px-3 pt-1.5 pb-1 text-sm shadow-sm ${
                           g.mine
                             ? "text-cocoa rounded-2xl " + (isLast ? "rounded-br-sm" : "")
                             : "bg-white text-cocoa rounded-2xl " + (isLast ? "rounded-bl-sm" : "")
                         }`}
-                        style={
-                          g.mine
-                            ? { background: "#fce8a8" }
-                            : undefined
-                        }
+                        style={g.mine ? { background: "#fce8a8" } : undefined}
                       >
-                        <div className="whitespace-pre-wrap break-words pr-12">{m.body}</div>
-                        <div className="absolute bottom-1 right-2 flex items-center gap-0.5 text-[10px] text-cocoa/50">
+                        <div className="whitespace-pre-wrap break-words leading-snug">
+                          {m.body}
+                        </div>
+                        <div className="mt-0.5 flex items-center justify-end gap-0.5 text-[10px] text-cocoa/50">
                           <span>{time}</span>
                           {g.mine && <CheckCheck className="w-3 h-3" />}
-                          {!g.mine && false && <Check className="w-3 h-3" />}
                         </div>
                       </div>
+
                     );
                   })}
                 </div>
