@@ -54,8 +54,9 @@ export function GlobalTabBar() {
 
   const path = loc.pathname;
   const isCart = path.startsWith("/cart");
-  const active: "home" | "offers" | "orders" | "account" | "cart" | null =
+  const active: "home" | "offers" | "catering" | "orders" | "account" | "cart" | null =
     path.startsWith("/offers") ? "offers"
+    : path.startsWith("/catering") ? "catering"
     : path.startsWith("/orders") ? "orders"
     : path.startsWith("/account") ? "account"
     : isCart ? "cart"
