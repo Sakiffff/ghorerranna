@@ -200,8 +200,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       signOut: async () => {
         explicitlySignedOutRef.current = true;
+        backupSession(null);
         await supabase.auth.signOut();
       },
+
     }),
     [session, loading]
   );
