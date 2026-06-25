@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ChefHat, Loader2, RefreshCw, ShoppingCart, Star } from "lucide-react";
+import { ChefHat, Loader2, RefreshCw, ShoppingCart, Star, Utensils } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
@@ -248,8 +248,8 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto p-0">
         {plan.photo_url && (
-          <div className="w-full aspect-[16/9] bg-cocoa/5 overflow-hidden">
-            <img src={plan.photo_url} alt={plan.title} className="w-full h-full object-cover" />
+          <div className="relative w-full aspect-[16/9] bg-cocoa/5 overflow-hidden">
+            <img src={plan.photo_url} alt={plan.title} className="absolute inset-0 w-full h-full object-cover" />
           </div>
         )}
         <div className="p-5 grid gap-4">
@@ -278,7 +278,9 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
                     {it.photo_url ? (
                       <img src={it.photo_url} alt="" className="w-12 h-12 rounded-md object-cover shrink-0" />
                     ) : (
-                      <div className="w-12 h-12 rounded-md bg-cocoa/5 shrink-0" />
+                      <div className="w-12 h-12 rounded-md bg-turmeric grid place-items-center shrink-0">
+                        <Utensils className="w-5 h-5 text-white" />
+                      </div>
                     )}
                     <div className="min-w-0">
                       <div className="font-semibold text-sm text-cocoa">{it.name}</div>

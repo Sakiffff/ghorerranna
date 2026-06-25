@@ -271,6 +271,19 @@ function MealPlanDialog({ open, onOpenChange, chefId, initial, onSaved }: {
     }
   }
 
+  async function onPickItemFile(itemId: string, file: File | null) {
+    if (!file) return;
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      const uid = auth.user?.id;
+      if (!uid) throw new Error("Please sign in again to upload");
+      const url = await uploadImage("dish-photos", uid, file);
+      updateItem(itemId, { photo_url: url });
+    } catch (e) {
+      toast.error((e as Error).message || "Upload failed");
+    }
+  }
+
   function newId() {
     return globalThis.crypto?.randomUUID?.() ?? `it_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
   }
@@ -395,7 +408,19 @@ function MealPlanDialog({ open, onOpenChange, chefId, initial, onSaved }: {
               <div className="mt-2 grid gap-2">
                 {items.map(it => (
                   <div key={it.id} className="rounded-lg border border-cocoa/10 p-2 flex gap-2">
-                    {it.photo_url && <img src={it.photo_url} alt="" className="w-12 h-12 rounded object-cover shrink-0" />}
+                    {it.photo_url ? (
+                      <div className="relative w-12 h-12 shrink-0">
+                        <img src={it.photo_url} alt="" className="w-12 h-12 rounded object-cover" />
+                        <button type="button" onClick={() => updateItem(it.id, { photo_url: null })} className="absolute -top-1 -right-1 bg-black/70 text-white rounded-full p-0.5">
+                          <X className="w-2.5 h-2.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <label className="w-12 h-12 rounded border-2 border-dashed border-cocoa/20 grid place-items-center cursor-pointer text-cocoa/40 hover:border-turmeric shrink-0" title="Add photo">
+                        <ImagePlus className="w-4 h-4" />
+                        <input type="file" accept="image/*" className="hidden" onChange={e => onPickItemFile(it.id, e.target.files?.[0] ?? null)} />
+                      </label>
+                    )}
                     <div className="flex-1 min-w-0 grid gap-1">
                       <Input value={it.name} onChange={e => updateItem(it.id, { name: e.target.value })} placeholder="Item name" className="h-8 text-sm" />
                       <Input value={it.description ?? ""} onChange={e => updateItem(it.id, { description: e.target.value })} placeholder="Short description (optional)" className="h-8 text-xs" />
