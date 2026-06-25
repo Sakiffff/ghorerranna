@@ -135,11 +135,18 @@ export function DishChatsBubble({
             }
             return next;
           });
+          setPartyAvatars((prev) => {
+            const next = { ...prev };
+            for (const p of data as { id: string; avatar_url?: string | null }[]) {
+              next[p.id] = p.avatar_url ?? null;
+            }
+            return next;
+          });
         });
       } else {
         supabase
           .from("chefs")
-          .select("id, name")
+          .select("id, name, photo_url")
           .in("id", partyIds)
           .then(({ data }) => {
             if (!data) return;
@@ -150,9 +157,17 @@ export function DishChatsBubble({
               }
               return next;
             });
+            setPartyAvatars((prev) => {
+              const next = { ...prev };
+              for (const c of data as { id: string; photo_url: string | null }[]) {
+                next[c.id] = c.photo_url ?? null;
+              }
+              return next;
+            });
           });
       }
     }
+
   }, [msgs, mode]);
 
   const threads = useMemo<Thread[]>(() => {
