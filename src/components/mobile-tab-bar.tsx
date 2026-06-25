@@ -64,13 +64,16 @@ function TabBtn({
   active,
   onClick,
   badge,
+  beta,
 }: {
   label: string;
   icon: React.ReactNode;
   active?: boolean;
   onClick: () => void;
   badge?: number;
+  beta?: boolean;
 }) {
+
   return (
     <button
       onClick={onClick}
