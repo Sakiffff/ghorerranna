@@ -142,8 +142,8 @@ function PlansTab() {
 function MyOrders() {
   const { user } = useAuth();
   const [orders, setOrders] = useState<Array<{
-    id: string; plan_title: string; price_total: number; start_date: string; end_date: string;
-    status: string; auto_renew: boolean; chefs: { name: string } | null;
+    id: string; plan_id: string | null; plan_title: string; price_total: number; start_date: string; end_date: string;
+    status: string; auto_renew: boolean; renew_notified_at: string | null; chef_id: string; chefs: { name: string } | null;
   }>>([]);
 
   useEffect(() => {
@@ -152,7 +152,7 @@ function MyOrders() {
     (async () => {
       const { data } = await supabase
         .from("daily_meal_orders")
-        .select("id,plan_title,price_total,start_date,end_date,status,auto_renew, chefs(name)")
+        .select("id,plan_id,chef_id,plan_title,price_total,start_date,end_date,status,auto_renew,renew_notified_at, chefs(name)")
         .eq("customer_id", user.id)
         .order("created_at", { ascending: false });
       if (alive) setOrders((data ?? []) as typeof orders);
@@ -173,7 +173,10 @@ function MyOrders() {
       <h3 className="text-sm font-bold uppercase tracking-widest text-cocoa/70 mb-3">My 30 day plans</h3>
       <div className="grid gap-3">
         {orders.map(o => {
-          const remaining = Math.max(0, Math.ceil((new Date(o.end_date).getTime() - Date.now()) / 86400000));
+          const today = new Date(); today.setHours(0,0,0,0);
+          const end = new Date(o.end_date); end.setHours(0,0,0,0);
+          const remaining = Math.max(0, Math.ceil((end.getTime() - today.getTime()) / 86400000));
+          const needsRenew = !!o.renew_notified_at || (o.status === "active" && end.getTime() <= today.getTime());
           return (
             <article key={o.id} className="bg-card border border-cocoa/10 rounded-xl p-4">
               <div className="flex justify-between gap-2">
@@ -189,6 +192,15 @@ function MyOrders() {
                 }`}>{o.status}</span>
               </div>
               <div className="mt-2 text-[11px] text-cocoa/70">{o.start_date} → {o.end_date} · {remaining}d left</div>
+              {needsRenew && (
+                <div className="mt-3 rounded-lg bg-turmeric/15 border border-turmeric/30 p-3">
+                  <p className="text-sm font-bold text-cocoa">Month finished 🎉</p>
+                  <p className="text-xs text-cocoa/70 mt-0.5">Pay ৳{o.price_total.toLocaleString()} to renew this plan for another 30 days.</p>
+                  <Button size="sm" className="mt-2 w-full bg-cocoa text-cream hover:bg-cocoa/90 font-bold">
+                    Pay ৳{o.price_total.toLocaleString()} & renew
+                  </Button>
+                </div>
+              )}
               <div className="mt-3 flex items-center justify-between rounded-md border border-cocoa/10 px-3 py-2">
                 <span className="flex items-center gap-2 text-xs font-semibold text-cocoa"><RefreshCw className="w-3 h-3" /> Auto renew after 30 days</span>
                 <Switch checked={o.auto_renew} onCheckedChange={v => toggleRenew(o.id, v)} />
@@ -200,6 +212,7 @@ function MyOrders() {
     </section>
   );
 }
+
 
 function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
   plan: MealPlan; open: boolean; onOpenChange: (v: boolean) => void; onPlaced: () => void;
