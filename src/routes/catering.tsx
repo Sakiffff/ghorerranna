@@ -284,6 +284,29 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
             <Input value={phone} onChange={e => setPhone(e.target.value)} placeholder="01XXXXXXXXX" />
           </div>
           <div>
+            <Label className="text-xs">Time of day you want the food delivered</Label>
+            <Input type="time" value={preferredTime} onChange={e => setPreferredTime(e.target.value)} />
+            <p className="text-[11px] text-cocoa/60 mt-1">Chef will try to deliver around this time every day.</p>
+          </div>
+          <div>
+            <Label className="text-xs">Days of the week you want the food</Label>
+            <div className="mt-1 grid grid-cols-7 gap-1">
+              {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => {
+                const on = preferredDays.includes(d);
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => toggleDay(d)}
+                    className={`py-2 rounded-md text-[11px] font-bold border transition ${on ? "bg-turmeric text-cocoa border-turmeric" : "bg-card text-cocoa/60 border-cocoa/15"}`}
+                  >
+                    {d}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div>
             <Label className="text-xs">Notes (optional)</Label>
             <Textarea rows={2} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Any allergies or preferences" />
           </div>
