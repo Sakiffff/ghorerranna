@@ -189,8 +189,11 @@ function AdminPage() {
             <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
               <TabsList className="inline-flex w-max sm:grid sm:grid-cols-10 sm:w-full sm:max-w-5xl h-10">
                 {tabs.map((t) => (
-                  <TabsTrigger key={t.value} value={t.value} className="text-sm font-medium">
+                  <TabsTrigger key={t.value} value={t.value} className="text-sm font-medium relative">
                     {t.label}
+                    {t.badge && t.badge > 0 ? (
+                      <span className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-mango text-cocoa text-[10px] font-black">{t.badge}</span>
+                    ) : null}
                   </TabsTrigger>
                 ))}
               </TabsList>
