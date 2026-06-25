@@ -1,27 +1,25 @@
-import { Home, Tag, ChefHat, ShoppingBag, ClipboardList, User as UserIcon } from "lucide-react";
+import { Home, Tag, ChefHat, ClipboardList, User as UserIcon } from "lucide-react";
 
 type Tab = "home" | "offers" | "catering" | "orders" | "account" | "cart" | null;
 
 export function MobileTabBar({
   active = "home",
-  cartCount,
   ordersBadge,
   unreadCount,
   onHome,
   onOffers,
   onCatering,
-  onCart,
   onOrders,
   onAccount,
 }: {
   active?: Tab;
-  cartCount: number;
+  cartCount?: number;
   ordersBadge?: number;
   unreadCount?: number;
   onHome: () => void;
   onOffers: () => void;
   onCatering: () => void;
-  onCart: () => void;
+  onCart?: () => void;
   onOrders: () => void;
   onAccount: () => void;
 }) {
@@ -36,7 +34,7 @@ export function MobileTabBar({
         }}
         aria-label="Primary"
       >
-        <div className="relative max-w-md mx-auto h-16 px-1 grid grid-cols-6 items-center">
+        <div className="relative max-w-md mx-auto h-16 px-1 grid grid-cols-5 items-center">
           <TabBtn label="Home" icon={<Home className="w-5 h-5" />} active={active === "home"} onClick={onHome} />
           <TabBtn label="Offers" icon={<Tag className="w-5 h-5" />} active={active === "offers"} onClick={onOffers} />
           <TabBtn label="Catering" icon={<ChefHat className="w-5 h-5" />} active={active === "catering"} onClick={onCatering} />
@@ -54,34 +52,6 @@ export function MobileTabBar({
             onClick={onAccount}
             badge={unreadCount}
           />
-          <span aria-hidden />
-
-          {/* Center cart FAB - absolute */}
-          <div className="absolute left-1/2 -translate-x-1/2 top-0 flex items-start justify-center">
-            <button
-              onClick={onCart}
-              aria-label="Cart"
-              aria-current={active === "cart" ? "page" : undefined}
-              className={`relative -mt-7 w-16 h-16 rounded-full bg-card border shadow-lg grid place-items-center active:scale-95 transition-all duration-200 ${
-                active === "cart" ? "border-transparent scale-105 shadow-2xl ring-2 ring-turmeric/40" : "border-border"
-              }`}
-            >
-              <span
-                className={`absolute inset-1 rounded-full grid place-items-center transition-all duration-200 ${
-                  active === "cart"
-                    ? "bg-turmeric text-cocoa"
-                    : "bg-gradient-to-br from-primary via-mango to-turmeric text-cocoa"
-                }`}
-              >
-                <ShoppingBag className="w-6 h-6" strokeWidth={2.5} />
-              </span>
-              {cartCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[20px] h-5 px-1 grid place-items-center rounded-full bg-cocoa text-cream text-[10px] font-black ring-2 ring-card">
-                  {cartCount}
-                </span>
-              )}
-            </button>
-          </div>
         </div>
       </nav>
     </>
@@ -117,7 +87,7 @@ function TabBtn({
           </span>
         ) : null}
       </span>
-      <span className={`text-[9px] font-semibold tracking-tight leading-none ${active ? "text-primary" : "text-cocoa"}`}>
+      <span className={`text-[10px] font-semibold tracking-tight leading-none ${active ? "text-primary" : "text-cocoa"}`}>
         {label}
       </span>
     </button>
