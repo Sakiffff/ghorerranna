@@ -121,8 +121,9 @@ function PlansTab() {
                 </div>
                 <p className="mt-3 text-sm text-cocoa/80 whitespace-pre-wrap">{p.description}</p>
                 <Button onClick={() => setActive(p)} className="mt-3 w-full bg-turmeric text-cocoa hover:bg-turmeric/90 font-bold">
-                  Order this 30 Day Plan
+                  Add to Cart this 30 Day Plan
                 </Button>
+
               </article>
             ))}
           </div>
