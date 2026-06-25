@@ -181,10 +181,16 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
                   <span className="text-cocoa font-semibold">৳{cartTotal}</span>
                 </div>
               )}
-              {planItems.length > 0 && (
+              {planOnly.length > 0 && (
                 <div className="flex justify-between text-sm text-muted-foreground">
                   <span>30 day plans</span>
-                  <span className="text-cocoa font-semibold">৳{planTotal.toLocaleString()}</span>
+                  <span className="text-cocoa font-semibold">৳{planOnly.reduce((s,p)=>s+p.priceTotal,0).toLocaleString()}</span>
+                </div>
+              )}
+              {bulkOnly.length > 0 && (
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>Bulk orders</span>
+                  <span className="text-cocoa font-semibold">৳{bulkOnly.reduce((s,p)=>s+p.priceTotal,0).toLocaleString()}</span>
                 </div>
               )}
               {instantFee > 0 && (
@@ -197,6 +203,12 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
                 <div className="flex justify-between text-sm text-muted-foreground">
                   <span>Platform fee · 30 day plan</span>
                   <span className="text-cocoa font-semibold">৳{planFee}</span>
+                </div>
+              )}
+              {bulkFee > 0 && (
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>Platform fee · bulk order</span>
+                  <span className="text-cocoa font-semibold">৳{bulkFee}</span>
                 </div>
               )}
               <div className="border-t border-dashed border-border pt-3 flex justify-between items-center">
