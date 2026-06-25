@@ -181,6 +181,7 @@ export function DishChatsBubble({
       const unreadInc = incoming && ts > seenAt ? 1 : 0;
       const partyId = mode === "chef" ? m.customer_id : m.chef_id;
       const title = partyNames[partyId] ?? (mode === "chef" ? "Customer" : "Chef");
+      const avatar = partyAvatars[partyId] ?? null;
       const dish_name = dishNames[m.dish_id] ?? "Dish";
       const existing = map.get(key);
       if (!existing) {
@@ -191,6 +192,7 @@ export function DishChatsBubble({
           chef_id: m.chef_id,
           dish_name,
           title,
+          avatar,
           last_body: m.body,
           last_at: m.created_at,
           unread: unreadInc,
@@ -201,12 +203,14 @@ export function DishChatsBubble({
         existing.unread += unreadInc;
         existing.dish_name = dish_name;
         existing.title = title;
+        existing.avatar = avatar;
       }
     }
     return Array.from(map.values()).sort(
       (a, b) => new Date(b.last_at).getTime() - new Date(a.last_at).getTime(),
     );
-  }, [msgs, dishNames, partyNames, seenAt, mode, meId]);
+  }, [msgs, dishNames, partyNames, partyAvatars, seenAt, mode, meId]);
+
 
   const totalUnread = threads.reduce((s, t) => s + t.unread, 0);
 
