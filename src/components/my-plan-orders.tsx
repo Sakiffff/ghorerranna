@@ -23,6 +23,19 @@ export function MyPlanOrders() {
   const { user } = useAuth();
   const [orders, setOrders] = useState<PlanOrder[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleDelete(id: string) {
+    setDeleting(true);
+    const { error } = await supabase.from("daily_meal_orders").delete().eq("id", id);
+    setDeleting(false);
+    if (error) { toast.error("Couldn't cancel. Try again."); return; }
+    setOrders((prev) => prev.filter((o) => o.id !== id));
+    setConfirmId(null);
+    toast.success("Plan order cancelled");
+  }
+
 
   useEffect(() => {
     if (!user) { setOrders([]); setLoaded(true); return; }
