@@ -423,6 +423,7 @@ type DailyMealOrderRow = {
   customer_id: string;
   contact_bkash: string | null;
   renew_notified_at: string | null;
+  payment_status: string | null;
 };
 
 function ChefDailyMealOrders({ chefId }: { chefId: string }) {
@@ -433,7 +434,7 @@ function ChefDailyMealOrders({ chefId }: { chefId: string }) {
   async function load() {
     const { data } = await supabase
       .from("daily_meal_orders")
-      .select("id,customer_id,plan_title,plan_description,price_total,start_date,end_date,duration_days,delivery_address,contact_phone,contact_bkash,preferred_time,preferred_days,notes,auto_renew,status,renew_notified_at,created_at")
+      .select("id,customer_id,plan_title,plan_description,price_total,start_date,end_date,duration_days,delivery_address,contact_phone,contact_bkash,preferred_time,preferred_days,notes,auto_renew,status,renew_notified_at,payment_status,created_at")
       .eq("chef_id", chefId)
       .order("created_at", { ascending: false });
     setRows((data ?? []) as DailyMealOrderRow[]);
@@ -516,10 +517,15 @@ function ChefDailyMealOrders({ chefId }: { chefId: string }) {
               <div className="text-cocoa/60">{r.start_date} → {r.end_date}</div>
               {r.notes && <div className="text-cocoa/60">Note: {r.notes}</div>}
             </div>
-            {r.status === "pending" && (
+            {r.status === "pending" && r.payment_status !== "paid" && (
+              <div className="mt-3 rounded-lg bg-turmeric/15 border border-turmeric/30 px-3 py-2 text-[11px] text-cocoa/80">
+                ⏳ Waiting for admin to verify customer's payment. You'll be able to accept this order once payment is confirmed.
+              </div>
+            )}
+            {r.status === "pending" && r.payment_status === "paid" && (
               <div className="mt-3 flex gap-2">
                 <Button size="sm" disabled={busy === r.id} onClick={() => setStatus(r.id, "active")} className="flex-1 bg-leaf text-cream hover:bg-leaf/90 font-bold">
-                  Approve & start
+                  Accept order
                 </Button>
                 <Button size="sm" variant="outline" disabled={busy === r.id} onClick={() => setStatus(r.id, "cancelled")} className="font-bold">
                   Decline

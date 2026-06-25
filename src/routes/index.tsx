@@ -228,7 +228,7 @@ function Index() {
   const { orders: myOrders } = useMyOrders();
   const { myChefs, orders: chefOrders } = useChefOrders();
   const { favorites, toggle: toggleFavDB } = useFavorites();
-  const { cart, addToCart: ctxAddToCart, updateQty, removeItem, clear: clearCart } = useCart();
+  const { cart, planItems, addToCart: ctxAddToCart, updateQty, removeItem, clear: clearCart } = useCart();
 
   const [location, setLocation] = useState("Detecting…");
   const [locating, setLocating] = useState(false);
@@ -434,7 +434,7 @@ function Index() {
     }
   };
 
-  const cartCount = cart.reduce((s, c) => s + c.qty, 0);
+  const cartCount = cart.reduce((s, c) => s + c.qty, 0) + planItems.length;
   const cartTotal = cart.reduce((s, c) => s + c.qty * c.dish.price, 0);
 
   // Show marketing landing page to unauthenticated visitors,

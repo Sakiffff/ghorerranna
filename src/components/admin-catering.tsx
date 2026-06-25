@@ -90,9 +90,8 @@ function PlanPaymentsList() {
       payment_status: "paid",
       payment_verified_at: new Date().toISOString(),
       released_at: endDate,
-      status: "active",
     }).eq("id", id);
-    if (error) toast.error(error.message); else { toast.success("Payment verified — plan active"); setReload(x => x + 1); }
+    if (error) toast.error(error.message); else { toast.success("Payment verified — chef can now accept"); setReload(x => x + 1); }
   }
   async function reject(id: string) {
     const { error } = await supabase.from("daily_meal_orders").update({ payment_status: "rejected" }).eq("id", id);
