@@ -300,9 +300,12 @@ export type Database = {
           active: boolean
           chef_id: string
           created_at: string
+          cuisine: string | null
           description: string
           duration_days: number
           id: string
+          items: Json
+          photo_url: string | null
           price_total: number
           title: string
           updated_at: string
@@ -311,9 +314,12 @@ export type Database = {
           active?: boolean
           chef_id: string
           created_at?: string
+          cuisine?: string | null
           description: string
           duration_days?: number
           id?: string
+          items?: Json
+          photo_url?: string | null
           price_total: number
           title: string
           updated_at?: string
@@ -322,9 +328,12 @@ export type Database = {
           active?: boolean
           chef_id?: string
           created_at?: string
+          cuisine?: string | null
           description?: string
           duration_days?: number
           id?: string
+          items?: Json
+          photo_url?: string | null
           price_total?: number
           title?: string
           updated_at?: string
