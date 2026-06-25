@@ -21,7 +21,10 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
   const navigate = useNavigate();
   const [promo, setPromo] = useState("");
   const hasAnything = cart.length > 0 || planItems.length > 0;
-  const platformFee = hasAnything ? 9 : 0;
+  const instantFee = cart.length > 0 ? 9 : 0;
+  const planFee = planItems.length > 0 ? 29 : 0;
+  const platformFee = instantFee + planFee;
+
 
 
   return (
@@ -156,12 +159,21 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
                   <span className="text-cocoa font-semibold">৳{planTotal.toLocaleString()}</span>
                 </div>
               )}
-              <div className="flex justify-between text-sm text-muted-foreground">
-                <span>Platform fee</span>
-                <span className="text-cocoa font-semibold">৳{platformFee}</span>
-              </div>
+              {instantFee > 0 && (
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>Platform fee · instant</span>
+                  <span className="text-cocoa font-semibold">৳{instantFee}</span>
+                </div>
+              )}
+              {planFee > 0 && (
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>Platform fee · 30 day plan</span>
+                  <span className="text-cocoa font-semibold">৳{planFee}</span>
+                </div>
+              )}
               <div className="border-t border-dashed border-border pt-3 flex justify-between items-center">
                 <span className="font-display font-black text-lg text-cocoa">Pay now</span>
+
                 <span className="font-display font-black text-2xl text-primary">৳{(cartTotal + planTotal + platformFee).toLocaleString()}</span>
               </div>
               {cart.length > 0 && (

@@ -47,7 +47,10 @@ function CheckoutPage() {
   const { cart, cartTotal, planItems, planTotal, clear, hydrated: cartHydrated } = useCart();
 
   const hasAnything = cart.length > 0 || planItems.length > 0;
-  const platformFee = hasAnything ? 9 : 0;
+  const instantFee = cart.length > 0 ? 9 : 0;
+  const planFee = planItems.length > 0 ? 29 : 0;
+  const platformFee = instantFee + planFee;
+
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -475,10 +478,19 @@ function CheckoutPage() {
             </div>
           )}
 
-          <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">Platform fee</span>
-            <span className="font-semibold text-cocoa">৳{platformFee}</span>
-          </div>
+          {instantFee > 0 && (
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Platform fee · instant</span>
+              <span className="font-semibold text-cocoa">৳{instantFee}</span>
+            </div>
+          )}
+          {planFee > 0 && (
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Platform fee · 30 day plan</span>
+              <span className="font-semibold text-cocoa">৳{planFee}</span>
+            </div>
+          )}
+
           <div className="border-t border-dashed border-border pt-2 mt-1 flex justify-between items-center">
             <span className="font-display font-black text-lg text-cocoa">Pay now</span>
             <span className="font-display font-black text-2xl text-primary">৳{grand}</span>

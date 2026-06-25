@@ -508,6 +508,19 @@ function ChefDailyMealOrders({ chefId }: { chefId: string }) {
               </div>
             </div>
             <p className="mt-2 text-xs text-cocoa/70 whitespace-pre-wrap line-clamp-3">{r.plan_description}</p>
+            {(() => {
+              const keep = Math.round(r.price_total * 0.82);
+              return (
+                <div className="mt-2 rounded-lg bg-cream/80 border border-border/60 p-2 flex items-center justify-between">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">After 18% commission</div>
+                    <div className="text-[11px] text-cocoa">You get to keep this much (released after 30 days)</div>
+                  </div>
+                  <div className="font-display font-black text-cocoa text-lg">৳{keep.toLocaleString()}</div>
+                </div>
+              );
+            })()}
+
             <div className="mt-2 grid gap-1 text-[11px] text-cocoa/80">
               <div className="flex gap-1.5"><MapPin className="w-3 h-3 mt-0.5 text-leaf shrink-0" /><span>{r.delivery_address}</span></div>
               <a href={`tel:${r.contact_phone}`} className="flex items-center gap-1.5 text-leaf font-semibold"><Phone className="w-3 h-3" /> {r.contact_phone}</a>
