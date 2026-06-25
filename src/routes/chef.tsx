@@ -423,6 +423,7 @@ type DailyMealOrderRow = {
   customer_id: string;
   contact_bkash: string | null;
   renew_notified_at: string | null;
+  payment_status: string | null;
 };
 
 function ChefDailyMealOrders({ chefId }: { chefId: string }) {
