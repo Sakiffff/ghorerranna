@@ -102,7 +102,7 @@ function PlansTab() {
   return (
     <div className="space-y-6">
       <section
-        className="relative aspect-[16/11] -mx-2 sm:mx-0 flex items-center justify-center"
+        className="relative -mx-2 sm:mx-0 flex items-center justify-center overflow-hidden"
         aria-label="30 Day Meal Plans"
       >
         <img
@@ -113,7 +113,7 @@ function PlansTab() {
           fetchPriority="high"
           decoding="async"
           data-testid="meal-plans-hero-image"
-          className="block w-full h-full object-contain scale-110"
+          className="block w-full h-auto object-contain"
         />
       </section>
 
