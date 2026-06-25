@@ -261,7 +261,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
             />
           </div>
         )}
-        <div className="relative z-10 min-h-0 flex-1 overflow-y-auto bg-background p-5 grid gap-4" data-testid="plan-dialog-body">
+        <div className="relative z-10 min-h-0 flex-1 overflow-y-auto bg-background p-5 space-y-4" data-testid="plan-dialog-body">
           <DialogHeader className="p-0">
             <DialogTitle className="text-xl font-black text-cocoa">{plan.title}</DialogTitle>
             <p className="text-xs text-cocoa/60 mt-0.5">
