@@ -1,6 +1,6 @@
-import { Home, Tag, ShoppingBag, ClipboardList, User as UserIcon } from "lucide-react";
+import { Home, Tag, ChefHat, ShoppingBag, ClipboardList, User as UserIcon } from "lucide-react";
 
-type Tab = "home" | "offers" | "orders" | "account" | "cart" | null;
+type Tab = "home" | "offers" | "catering" | "orders" | "account" | "cart" | null;
 
 export function MobileTabBar({
   active = "home",
@@ -9,6 +9,7 @@ export function MobileTabBar({
   unreadCount,
   onHome,
   onOffers,
+  onCatering,
   onCart,
   onOrders,
   onAccount,
@@ -19,13 +20,13 @@ export function MobileTabBar({
   unreadCount?: number;
   onHome: () => void;
   onOffers: () => void;
+  onCatering: () => void;
   onCart: () => void;
   onOrders: () => void;
   onAccount: () => void;
 }) {
   return (
     <>
-      {/* Spacer so page content isn't covered */}
       <div className="md:hidden h-[88px]" aria-hidden />
       <nav
         className="md:hidden fixed inset-x-0 z-40 bg-card border-t border-border shadow-[0_-4px_20px_-8px_rgba(0,0,0,0.12)]"
@@ -35,9 +36,10 @@ export function MobileTabBar({
         }}
         aria-label="Primary"
       >
-        <div className="relative max-w-md mx-auto h-16 px-2 grid grid-cols-5 items-center">
+        <div className="relative max-w-md mx-auto h-16 px-1 grid grid-cols-7 items-center">
           <TabBtn label="Home" icon={<Home className="w-5 h-5" />} active={active === "home"} onClick={onHome} />
           <TabBtn label="Offers" icon={<Tag className="w-5 h-5" />} active={active === "offers"} onClick={onOffers} />
+          <TabBtn label="Catering" icon={<ChefHat className="w-5 h-5" />} active={active === "catering"} onClick={onCatering} />
 
           {/* Center cart FAB */}
           <div className="flex items-start justify-center">
@@ -80,6 +82,7 @@ export function MobileTabBar({
             onClick={onAccount}
             badge={unreadCount}
           />
+          <span aria-hidden />
         </div>
       </nav>
     </>
@@ -115,7 +118,7 @@ function TabBtn({
           </span>
         ) : null}
       </span>
-      <span className={`text-[10px] font-semibold tracking-tight ${active ? "text-primary" : "text-cocoa"}`}>
+      <span className={`text-[9px] font-semibold tracking-tight leading-none ${active ? "text-primary" : "text-cocoa"}`}>
         {label}
       </span>
     </button>
