@@ -558,10 +558,12 @@ function ChefOrderCard({
             </a>
           )}
         </div>
-        <span className={`text-[10px] font-bold px-2 py-1 rounded-full shrink-0 ${STATUS_META[group.status].tone}`}>
-          {group.status}
-        </span>
-      </div>
+        <div className="flex flex-col items-end gap-1 shrink-0">
+          <span className="text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-leaf/15 text-leaf">Instant</span>
+          <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${STATUS_META[group.status].tone}`}>
+            {group.status}
+          </span>
+        </div>
 
       <ul className="text-xs text-cocoa mt-3 space-y-0.5">
         {group.order_items.map((i) => (
