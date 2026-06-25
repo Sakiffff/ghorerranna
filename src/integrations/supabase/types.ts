@@ -629,6 +629,8 @@ export type Database = {
           address_lat: number | null
           address_lng: number | null
           auto_renew: boolean
+          bkash_sender_number: string | null
+          bkash_trx_id: string | null
           chef_id: string
           contact_bkash: string | null
           contact_phone: string
@@ -639,12 +641,17 @@ export type Database = {
           end_date: string
           id: string
           notes: string | null
+          payment_status: string
+          payment_submitted_at: string | null
+          payment_verified_at: string | null
+          payment_verified_by: string | null
           plan_description: string
           plan_id: string | null
           plan_title: string
           preferred_days: string[]
           preferred_time: string | null
           price_total: number
+          released_at: string | null
           renew_notified_at: string | null
           start_date: string
           status: string
@@ -654,6 +661,8 @@ export type Database = {
           address_lat?: number | null
           address_lng?: number | null
           auto_renew?: boolean
+          bkash_sender_number?: string | null
+          bkash_trx_id?: string | null
           chef_id: string
           contact_bkash?: string | null
           contact_phone: string
@@ -664,12 +673,17 @@ export type Database = {
           end_date: string
           id?: string
           notes?: string | null
+          payment_status?: string
+          payment_submitted_at?: string | null
+          payment_verified_at?: string | null
+          payment_verified_by?: string | null
           plan_description: string
           plan_id?: string | null
           plan_title: string
           preferred_days?: string[]
           preferred_time?: string | null
           price_total: number
+          released_at?: string | null
           renew_notified_at?: string | null
           start_date?: string
           status?: string
@@ -679,6 +693,8 @@ export type Database = {
           address_lat?: number | null
           address_lng?: number | null
           auto_renew?: boolean
+          bkash_sender_number?: string | null
+          bkash_trx_id?: string | null
           chef_id?: string
           contact_bkash?: string | null
           contact_phone?: string
@@ -689,12 +705,17 @@ export type Database = {
           end_date?: string
           id?: string
           notes?: string | null
+          payment_status?: string
+          payment_submitted_at?: string | null
+          payment_verified_at?: string | null
+          payment_verified_by?: string | null
           plan_description?: string
           plan_id?: string | null
           plan_title?: string
           preferred_days?: string[]
           preferred_time?: string | null
           price_total?: number
+          released_at?: string | null
           renew_notified_at?: string | null
           start_date?: string
           status?: string
