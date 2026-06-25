@@ -132,6 +132,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         lastUserIdRef.current = newUserId;
         setSession(s);
       }
+      // Mirror to durable backup so iOS ITP localStorage wipes don't sign users out.
+      backupSession(s);
 
       if (!initialized) {
         initialized = true;
@@ -139,13 +141,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    supabase.auth.getSession().then(({ data }) => {
+    (async () => {
+      let { data } = await supabase.auth.getSession();
+      if (!data.session) {
+        const restored = await restoreSessionIfMissing();
+        if (restored) data = { session: restored };
+      }
       if (!mounted) return;
       lastUserIdRef.current = data.session?.user?.id ?? null;
       setSession(data.session);
+      if (data.session) backupSession(data.session);
       initialized = true;
       setLoading(false);
-    });
+    })();
+
 
     return () => {
       mounted = false;
