@@ -223,7 +223,6 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
   }
 
   function addToCartAndClose(goToCart: boolean) {
-    if (!user) { toast.error("Please sign in"); return; }
     if (alreadyInCart) { toast.error("This plan is already in your cart"); return; }
     if (!preferredTime.trim()) { toast.error("Pick a preferred delivery time"); return; }
     if (preferredDays.length === 0) { toast.error("Pick at least one day of the week"); return; }
@@ -242,7 +241,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
     });
     if (!ok) return;
     onPlaced();
-    if (goToCart) navigate({ to: "/cart" });
+    if (goToCart) navigate({ to: user ? "/cart" : "/auth" });
   }
 
   return (
