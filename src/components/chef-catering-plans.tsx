@@ -12,9 +12,15 @@ import { uploadImage } from "@/lib/data";
 import { normalizePlanItems, type PlanItem } from "@/lib/meal-plan-items";
 
 
-type CateringItem = { id: string; chef_id: string; title: string; description: string | null; active: boolean };
+export type SideItem = { id: string; name: string; price: number };
+type CateringItem = {
+  id: string; chef_id: string; title: string; description: string | null; active: boolean;
+  dish_id: string | null; price_per_person: number | null; min_people: number; min_days_notice: number;
+  side_items: SideItem[];
+  dish?: { id: string; name: string; photo_url: string | null; price: number } | null;
+};
 type MealPlan = { id: string; chef_id: string; title: string; description: string; price_total: number; duration_days: number; active: boolean; photo_url: string | null; cuisine: string | null; items: PlanItem[] };
-type ChefDish = { id: string; name: string; description: string | null; photo_url: string | null; cuisine: string | null };
+type ChefDish = { id: string; name: string; description: string | null; photo_url: string | null; cuisine: string | null; price: number };
 
 
 export function ChefCateringPlans({ chefId }: { chefId: string }) {
