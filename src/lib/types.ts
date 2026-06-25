@@ -162,7 +162,7 @@ export type CartItem = {
 };
 
 export type PlanCartItem = {
-  kind: "plan";
+  kind: "plan" | "bulk";
   id: string;            // local id
   planId: string;
   chefId: string;
