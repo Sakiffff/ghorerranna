@@ -64,12 +64,12 @@ function CateringItems({ chefId }: { chefId: string }) {
         .eq("chef_id", chefId)
         .order("created_at", { ascending: false });
       if (active) {
-        const rows = (data ?? []).map((r) => ({
-          ...(r as unknown as CateringItem),
-          side_items: Array.isArray((r as { side_items?: unknown }).side_items)
-            ? ((r as { side_items: SideItem[] }).side_items)
-            : [],
-        })) as CateringItem[];
+        const rows = (data ?? []).map((r) => {
+          const rec = r as unknown as Record<string, unknown>;
+          const raw = rec.side_items;
+          const sides = Array.isArray(raw) ? (raw as SideItem[]) : [];
+          return { ...(rec as unknown as CateringItem), side_items: sides };
+        }) as CateringItem[];
         setItems(rows);
         setLoading(false);
       }
