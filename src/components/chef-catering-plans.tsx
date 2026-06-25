@@ -5,168 +5,285 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2 } from "lucide-react";
 
-type Dish = { id: string; name: string };
-type CateringCfg = { dish_id: string; enabled: boolean; min_guests: number | null; max_guests: number | null; notice_hours: number | null; price_per_person: number | null; description: string | null };
-type PlanCfg = { dish_id: string; enabled: boolean; meal_types: string[]; days_of_week: number[]; delivery_times: string[]; min_duration_days: number | null; max_subscribers: number | null; daily_capacity: number | null; delivery_areas: string[]; price_per_meal: number | null; notes: string | null };
-
-const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-const MEALS = ["Breakfast","Lunch","Dinner"];
+type CateringItem = { id: string; chef_id: string; title: string; description: string | null; active: boolean };
+type MealPlan = { id: string; chef_id: string; title: string; description: string; price_total: number; duration_days: number; active: boolean };
 
 export function ChefCateringPlans({ chefId }: { chefId: string }) {
-  const [dishes, setDishes] = useState<Dish[]>([]);
-  const [cat, setCat] = useState<Record<string, CateringCfg>>({});
-  const [plan, setPlan] = useState<Record<string, PlanCfg>>({});
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      const [{ data: d }, { data: cc }, { data: pc }] = await Promise.all([
-        supabase.from("dishes").select("id,name").eq("chef_id", chefId).order("name"),
-        supabase.from("chef_catering_config").select("*").eq("chef_id", chefId),
-        supabase.from("chef_meal_plan_config").select("*").eq("chef_id", chefId),
-      ]);
-      if (!active) return;
-      setDishes(d ?? []);
-      const cm: Record<string, CateringCfg> = {};
-      for (const r of cc ?? []) cm[r.dish_id] = r as CateringCfg;
-      const pm: Record<string, PlanCfg> = {};
-      for (const r of pc ?? []) pm[r.dish_id] = r as PlanCfg;
-      setCat(cm); setPlan(pm);
-      setLoading(false);
-    })();
-    return () => { active = false; };
-  }, [chefId]);
-
-  async function saveCatering(dishId: string) {
-    setSaving(dishId + ":cat");
-    const cur = cat[dishId] ?? emptyCat(dishId);
-    const { error } = await supabase.from("chef_catering_config").upsert({
-      chef_id: chefId, dish_id: dishId,
-      enabled: cur.enabled, min_guests: cur.min_guests, max_guests: cur.max_guests,
-      notice_hours: cur.notice_hours, price_per_person: cur.price_per_person, description: cur.description,
-    }, { onConflict: "dish_id" });
-    setSaving(null);
-    if (error) toast.error(error.message); else toast.success("Catering saved");
-  }
-  async function savePlan(dishId: string) {
-    setSaving(dishId + ":plan");
-    const cur = plan[dishId] ?? emptyPlan(dishId);
-    const { error } = await supabase.from("chef_meal_plan_config").upsert({
-      chef_id: chefId, dish_id: dishId,
-      enabled: cur.enabled, meal_types: cur.meal_types, days_of_week: cur.days_of_week,
-      delivery_times: cur.delivery_times, min_duration_days: cur.min_duration_days,
-      max_subscribers: cur.max_subscribers, daily_capacity: cur.daily_capacity,
-      delivery_areas: cur.delivery_areas, price_per_meal: cur.price_per_meal, notes: cur.notes,
-    }, { onConflict: "dish_id" });
-    setSaving(null);
-    if (error) toast.error(error.message); else toast.success("Meal plan saved");
-  }
-
-  if (loading) return <div className="p-4"><Loader2 className="w-5 h-5 animate-spin" /></div>;
-  if (dishes.length === 0) return <p className="text-sm text-muted-foreground p-4">Add dishes first to offer catering or meal plans.</p>;
-
+  const [tab, setTab] = useState<"catering" | "plans">("catering");
   return (
     <div className="space-y-4">
-      <p className="text-xs text-muted-foreground">Toggle which dishes you want to offer for events (catering) or recurring daily plans. Customers will see these in the Catering tab.</p>
-      {dishes.map(dish => {
-        const c = cat[dish.id] ?? emptyCat(dish.id);
-        const p = plan[dish.id] ?? emptyPlan(dish.id);
-        return (
-          <article key={dish.id} className="rounded-xl border bg-card p-4 space-y-3">
-            <h4 className="font-bold">{dish.name}</h4>
-
-            <div className="rounded-lg border border-cocoa/10 p-3 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-sm">Available for Catering</span>
-                <Switch checked={c.enabled} onCheckedChange={v => setCat(s => ({ ...s, [dish.id]: { ...c, enabled: v } }))} />
-              </div>
-              {c.enabled && (
-                <div className="grid grid-cols-2 gap-2">
-                  <NumField label="Min guests" value={c.min_guests} onChange={v => setCat(s => ({ ...s, [dish.id]: { ...c, min_guests: v } }))} />
-                  <NumField label="Max guests" value={c.max_guests} onChange={v => setCat(s => ({ ...s, [dish.id]: { ...c, max_guests: v } }))} />
-                  <NumField label="Notice (hours)" value={c.notice_hours} onChange={v => setCat(s => ({ ...s, [dish.id]: { ...c, notice_hours: v } }))} />
-                  <NumField label="৳ / person" value={c.price_per_person} onChange={v => setCat(s => ({ ...s, [dish.id]: { ...c, price_per_person: v } }))} />
-                  <div className="col-span-2">
-                    <Label className="text-xs">Catering description</Label>
-                    <Textarea rows={2} value={c.description ?? ""} onChange={e => setCat(s => ({ ...s, [dish.id]: { ...c, description: e.target.value } }))} />
-                  </div>
-                </div>
-              )}
-              <Button size="sm" disabled={saving === dish.id + ":cat"} onClick={() => saveCatering(dish.id)}>
-                {saving === dish.id + ":cat" ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : null}Save catering
-              </Button>
-            </div>
-
-            <div className="rounded-lg border border-cocoa/10 p-3 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-sm">Available for Daily Meal Plans</span>
-                <Switch checked={p.enabled} onCheckedChange={v => setPlan(s => ({ ...s, [dish.id]: { ...p, enabled: v } }))} />
-              </div>
-              {p.enabled && (
-                <div className="space-y-2">
-                  <div>
-                    <Label className="text-xs">Meal types</Label>
-                    <div className="flex gap-2 mt-1">
-                      {MEALS.map(m => (
-                        <button key={m} type="button" onClick={() => setPlan(s => ({ ...s, [dish.id]: { ...p, meal_types: toggle(p.meal_types, m) } }))}
-                          className={`text-xs px-3 py-1 rounded-full border ${p.meal_types.includes(m) ? "bg-turmeric border-turmeric text-cocoa" : "border-cocoa/20"}`}>{m}</button>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <Label className="text-xs">Days available</Label>
-                    <div className="flex gap-1 mt-1">
-                      {DAYS.map((d,i) => (
-                        <button key={i} type="button" onClick={() => setPlan(s => ({ ...s, [dish.id]: { ...p, days_of_week: toggle(p.days_of_week, i) } }))}
-                          className={`flex-1 text-[11px] py-1.5 rounded-md border ${p.days_of_week.includes(i) ? "bg-turmeric border-turmeric text-cocoa" : "border-cocoa/20"}`}>{d}</button>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <Label className="text-xs">Delivery times (comma-separated, e.g. 08:00, 13:00)</Label>
-                    <Input value={p.delivery_times.join(", ")} onChange={e => setPlan(s => ({ ...s, [dish.id]: { ...p, delivery_times: e.target.value.split(",").map(x => x.trim()).filter(Boolean) } }))} />
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <NumField label="Min subscription days" value={p.min_duration_days} onChange={v => setPlan(s => ({ ...s, [dish.id]: { ...p, min_duration_days: v } }))} />
-                    <NumField label="Max subscribers" value={p.max_subscribers} onChange={v => setPlan(s => ({ ...s, [dish.id]: { ...p, max_subscribers: v } }))} />
-                    <NumField label="Daily capacity" value={p.daily_capacity} onChange={v => setPlan(s => ({ ...s, [dish.id]: { ...p, daily_capacity: v } }))} />
-                    <NumField label="৳ / meal" value={p.price_per_meal} onChange={v => setPlan(s => ({ ...s, [dish.id]: { ...p, price_per_meal: v } }))} />
-                  </div>
-                  <div>
-                    <Label className="text-xs">Delivery areas (comma-separated)</Label>
-                    <Input value={p.delivery_areas.join(", ")} onChange={e => setPlan(s => ({ ...s, [dish.id]: { ...p, delivery_areas: e.target.value.split(",").map(x => x.trim()).filter(Boolean) } }))} />
-                  </div>
-                  <div>
-                    <Label className="text-xs">Subscription notes</Label>
-                    <Textarea rows={2} value={p.notes ?? ""} onChange={e => setPlan(s => ({ ...s, [dish.id]: { ...p, notes: e.target.value } }))} />
-                  </div>
-                </div>
-              )}
-              <Button size="sm" disabled={saving === dish.id + ":plan"} onClick={() => savePlan(dish.id)}>
-                {saving === dish.id + ":plan" ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : null}Save meal plan
-              </Button>
-            </div>
-          </article>
-        );
-      })}
+      <div className="grid grid-cols-2 bg-cocoa/5 rounded-full p-1">
+        <button
+          onClick={() => setTab("catering")}
+          className={`text-xs font-semibold py-2 rounded-full transition ${tab === "catering" ? "bg-turmeric text-cocoa shadow" : "text-cocoa/60"}`}
+        >
+          Catering & Bulk
+        </button>
+        <button
+          onClick={() => setTab("plans")}
+          className={`text-xs font-semibold py-2 rounded-full transition ${tab === "plans" ? "bg-turmeric text-cocoa shadow" : "text-cocoa/60"}`}
+        >
+          30 Day Planner
+        </button>
+      </div>
+      {tab === "catering" ? <CateringItems chefId={chefId} /> : <MealPlans chefId={chefId} />}
     </div>
   );
 }
 
-function emptyCat(dish_id: string): CateringCfg { return { dish_id, enabled: false, min_guests: null, max_guests: null, notice_hours: null, price_per_person: null, description: null }; }
-function emptyPlan(dish_id: string): PlanCfg { return { dish_id, enabled: false, meal_types: [], days_of_week: [], delivery_times: [], min_duration_days: 7, max_subscribers: null, daily_capacity: null, delivery_areas: [], price_per_meal: null, notes: null }; }
-function toggle<T>(arr: T[], v: T): T[] { return arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v]; }
+/* ============== Catering items ============== */
 
-function NumField({ label, value, onChange }: { label: string; value: number | null; onChange: (v: number | null) => void }) {
+function CateringItems({ chefId }: { chefId: string }) {
+  const [items, setItems] = useState<CateringItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<CateringItem | null>(null);
+  const [open, setOpen] = useState(false);
+  const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const { data } = await supabase.from("chef_catering_items").select("*").eq("chef_id", chefId).order("created_at", { ascending: false });
+      if (active) { setItems((data ?? []) as CateringItem[]); setLoading(false); }
+    })();
+    return () => { active = false; };
+  }, [chefId, reload]);
+
+  function openNew() { setEditing(null); setOpen(true); }
+  function openEdit(i: CateringItem) { setEditing(i); setOpen(true); }
+
+  async function remove(id: string) {
+    if (!confirm("Remove this item?")) return;
+    const { error } = await supabase.from("chef_catering_items").delete().eq("id", id);
+    if (error) toast.error(error.message); else { toast.success("Removed"); setReload(x => x + 1); }
+  }
+
+  if (loading) return <div className="p-4"><Loader2 className="w-5 h-5 animate-spin" /></div>;
+
   return (
-    <div>
-      <Label className="text-xs">{label}</Label>
-      <Input type="number" value={value ?? ""} onChange={e => onChange(e.target.value === "" ? null : Number(e.target.value))} />
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-muted-foreground">Items you can prepare in bulk for events, offices, parties.</p>
+        <Button size="sm" onClick={openNew} className="bg-cocoa text-cream hover:bg-cocoa/90">
+          <Plus className="w-3 h-3 mr-1" /> Add Item
+        </Button>
+      </div>
+      {items.length === 0 ? (
+        <p className="text-sm text-muted-foreground p-4 text-center bg-cocoa/5 rounded-lg">No catering items yet. Add one to start.</p>
+      ) : (
+        <div className="grid gap-2">
+          {items.map(i => (
+            <article key={i.id} className="rounded-xl border border-cocoa/10 bg-card p-3 flex gap-3">
+              <div className="flex-1 min-w-0">
+                <h4 className="font-bold text-cocoa truncate">{i.title}</h4>
+                {i.description && <p className="text-xs text-cocoa/70 mt-0.5 line-clamp-2">{i.description}</p>}
+                {!i.active && <span className="text-[10px] uppercase font-bold text-cocoa/50 mt-1 inline-block">Hidden</span>}
+              </div>
+              <div className="flex flex-col gap-1">
+                <button onClick={() => openEdit(i)} className="p-1.5 text-cocoa/60 hover:text-cocoa"><Pencil className="w-4 h-4" /></button>
+                <button onClick={() => remove(i.id)} className="p-1.5 text-cocoa/60 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+      <CateringItemDialog open={open} onOpenChange={setOpen} chefId={chefId} initial={editing} onSaved={() => { setOpen(false); setReload(x => x + 1); }} />
     </div>
+  );
+}
+
+function CateringItemDialog({ open, onOpenChange, chefId, initial, onSaved }: {
+  open: boolean; onOpenChange: (v: boolean) => void; chefId: string; initial: CateringItem | null; onSaved: () => void;
+}) {
+  const [title, setTitle] = useState("");
+  const [desc, setDesc] = useState("");
+  const [active, setActive] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setTitle(initial?.title ?? "");
+    setDesc(initial?.description ?? "");
+    setActive(initial?.active ?? true);
+  }, [open, initial]);
+
+  async function save() {
+    if (!title.trim()) { toast.error("Title required"); return; }
+    setSaving(true);
+    if (initial) {
+      const { error } = await supabase.from("chef_catering_items").update({ title: title.trim(), description: desc.trim() || null, active }).eq("id", initial.id);
+      setSaving(false);
+      if (error) { toast.error(error.message); return; }
+    } else {
+      const { error } = await supabase.from("chef_catering_items").insert({ chef_id: chefId, title: title.trim(), description: desc.trim() || null, active });
+      setSaving(false);
+      if (error) { toast.error(error.message); return; }
+    }
+    toast.success("Saved");
+    onSaved();
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader><DialogTitle>{initial ? "Edit Item" : "Add Catering Item"}</DialogTitle></DialogHeader>
+        <div className="grid gap-3">
+          <div>
+            <Label className="text-xs">Item title</Label>
+            <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Chicken Biryani" />
+          </div>
+          <div>
+            <Label className="text-xs">Description (optional)</Label>
+            <Textarea rows={3} value={desc} onChange={e => setDesc(e.target.value)} placeholder="What's included, portion details, etc." />
+          </div>
+          <div className="flex items-center justify-between rounded-md border border-cocoa/10 p-3">
+            <span className="text-sm font-semibold">Visible to customers</span>
+            <Switch checked={active} onCheckedChange={setActive} />
+          </div>
+          <Button disabled={saving} onClick={save} className="bg-cocoa text-cream hover:bg-cocoa/90">
+            {saving && <Loader2 className="w-4 h-4 animate-spin mr-2" />}{initial ? "Save" : "Add Item"}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* ============== 30 Day Meal Plans ============== */
+
+function MealPlans({ chefId }: { chefId: string }) {
+  const [plans, setPlans] = useState<MealPlan[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<MealPlan | null>(null);
+  const [open, setOpen] = useState(false);
+  const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const { data } = await supabase.from("chef_meal_plans").select("*").eq("chef_id", chefId).order("created_at", { ascending: false });
+      if (active) { setPlans((data ?? []) as MealPlan[]); setLoading(false); }
+    })();
+    return () => { active = false; };
+  }, [chefId, reload]);
+
+  function openNew() { setEditing(null); setOpen(true); }
+  function openEdit(p: MealPlan) { setEditing(p); setOpen(true); }
+
+  async function remove(id: string) {
+    if (!confirm("Remove this plan?")) return;
+    const { error } = await supabase.from("chef_meal_plans").delete().eq("id", id);
+    if (error) toast.error(error.message); else { toast.success("Removed"); setReload(x => x + 1); }
+  }
+
+  if (loading) return <div className="p-4"><Loader2 className="w-5 h-5 animate-spin" /></div>;
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-muted-foreground">30 day meal plans you offer. Set one price for 30 days and describe what's included.</p>
+        <Button size="sm" onClick={openNew} className="bg-cocoa text-cream hover:bg-cocoa/90">
+          <Plus className="w-3 h-3 mr-1" /> Add Plan
+        </Button>
+      </div>
+      {plans.length === 0 ? (
+        <p className="text-sm text-muted-foreground p-4 text-center bg-cocoa/5 rounded-lg">No plans yet. Create your first 30 day plan.</p>
+      ) : (
+        <div className="grid gap-2">
+          {plans.map(p => (
+            <article key={p.id} className="rounded-xl border border-cocoa/10 bg-card p-3">
+              <div className="flex justify-between gap-2">
+                <div className="min-w-0">
+                  <h4 className="font-bold text-cocoa truncate">{p.title}</h4>
+                  <p className="text-xs text-cocoa/60">৳{p.price_total.toLocaleString()} · {p.duration_days} days</p>
+                </div>
+                <div className="flex gap-1 shrink-0">
+                  <button onClick={() => openEdit(p)} className="p-1.5 text-cocoa/60 hover:text-cocoa"><Pencil className="w-4 h-4" /></button>
+                  <button onClick={() => remove(p.id)} className="p-1.5 text-cocoa/60 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
+                </div>
+              </div>
+              <p className="text-xs text-cocoa/70 mt-1 whitespace-pre-wrap line-clamp-3">{p.description}</p>
+              {!p.active && <span className="text-[10px] uppercase font-bold text-cocoa/50 mt-1 inline-block">Hidden</span>}
+            </article>
+          ))}
+        </div>
+      )}
+      <MealPlanDialog open={open} onOpenChange={setOpen} chefId={chefId} initial={editing} onSaved={() => { setOpen(false); setReload(x => x + 1); }} />
+    </div>
+  );
+}
+
+function MealPlanDialog({ open, onOpenChange, chefId, initial, onSaved }: {
+  open: boolean; onOpenChange: (v: boolean) => void; chefId: string; initial: MealPlan | null; onSaved: () => void;
+}) {
+  const [title, setTitle] = useState("");
+  const [price, setPrice] = useState<string>("");
+  const [desc, setDesc] = useState("");
+  const [active, setActive] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setTitle(initial?.title ?? "");
+    setPrice(initial ? String(initial.price_total) : "");
+    setDesc(initial?.description ?? "");
+    setActive(initial?.active ?? true);
+  }, [open, initial]);
+
+  async function save() {
+    if (!title.trim()) { toast.error("Title required"); return; }
+    if (!desc.trim()) { toast.error("Description required"); return; }
+    const n = Number(price);
+    if (!Number.isFinite(n) || n <= 0) { toast.error("Set a valid total price"); return; }
+    setSaving(true);
+    if (initial) {
+      const { error } = await supabase.from("chef_meal_plans").update({ title: title.trim(), description: desc.trim(), price_total: n, active }).eq("id", initial.id);
+      setSaving(false);
+      if (error) { toast.error(error.message); return; }
+    } else {
+      const { error } = await supabase.from("chef_meal_plans").insert({ chef_id: chefId, title: title.trim(), description: desc.trim(), price_total: n, active, duration_days: 30 });
+      setSaving(false);
+      if (error) { toast.error(error.message); return; }
+    }
+    toast.success("Saved");
+    onSaved();
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader><DialogTitle>{initial ? "Edit Plan" : "Add 30 Day Plan"}</DialogTitle></DialogHeader>
+        <div className="grid gap-3">
+          <div>
+            <Label className="text-xs">Title</Label>
+            <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Breakfast Plan" />
+          </div>
+          <div>
+            <Label className="text-xs">Total price for 30 days (৳)</Label>
+            <Input type="number" inputMode="numeric" value={price} onChange={e => setPrice(e.target.value)} placeholder="5000" />
+          </div>
+          <div>
+            <Label className="text-xs">Description</Label>
+            <Textarea
+              rows={6}
+              value={desc}
+              onChange={e => setDesc(e.target.value)}
+              placeholder="Every day I will send porota and one of the following:&#10;- Bhaji&#10;- Alu Bhaji&#10;- Vegetable Bhaji&#10;- Pyaj Bhaji"
+            />
+          </div>
+          <div className="flex items-center justify-between rounded-md border border-cocoa/10 p-3">
+            <span className="text-sm font-semibold">Visible to customers</span>
+            <Switch checked={active} onCheckedChange={setActive} />
+          </div>
+          <Button disabled={saving} onClick={save} className="bg-cocoa text-cream hover:bg-cocoa/90">
+            {saving && <Loader2 className="w-4 h-4 animate-spin mr-2" />}{initial ? "Save" : "Add Plan"}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

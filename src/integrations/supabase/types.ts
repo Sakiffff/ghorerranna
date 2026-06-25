@@ -171,6 +171,54 @@ export type Database = {
           },
         ]
       }
+      chef_catering_items: {
+        Row: {
+          active: boolean
+          chef_id: string
+          created_at: string
+          description: string | null
+          id: string
+          photo_url: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          chef_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          photo_url?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          chef_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          photo_url?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chef_catering_items_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chef_catering_items_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chef_meal_plan_config: {
         Row: {
           chef_id: string
@@ -243,6 +291,57 @@ export type Database = {
             columns: ["dish_id"]
             isOneToOne: true
             referencedRelation: "dishes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chef_meal_plans: {
+        Row: {
+          active: boolean
+          chef_id: string
+          created_at: string
+          description: string
+          duration_days: number
+          id: string
+          price_total: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          chef_id: string
+          created_at?: string
+          description: string
+          duration_days?: number
+          id?: string
+          price_total: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          chef_id?: string
+          created_at?: string
+          description?: string
+          duration_days?: number
+          id?: string
+          price_total?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chef_meal_plans_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chef_meal_plans_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
             referencedColumns: ["id"]
           },
         ]
@@ -522,6 +621,88 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "promo_codes"
             referencedColumns: ["code"]
+          },
+        ]
+      }
+      daily_meal_orders: {
+        Row: {
+          auto_renew: boolean
+          chef_id: string
+          contact_phone: string
+          created_at: string
+          customer_id: string
+          delivery_address: string
+          duration_days: number
+          end_date: string
+          id: string
+          notes: string | null
+          plan_description: string
+          plan_id: string | null
+          plan_title: string
+          price_total: number
+          start_date: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          auto_renew?: boolean
+          chef_id: string
+          contact_phone: string
+          created_at?: string
+          customer_id: string
+          delivery_address: string
+          duration_days?: number
+          end_date: string
+          id?: string
+          notes?: string | null
+          plan_description: string
+          plan_id?: string | null
+          plan_title: string
+          price_total: number
+          start_date?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          auto_renew?: boolean
+          chef_id?: string
+          contact_phone?: string
+          created_at?: string
+          customer_id?: string
+          delivery_address?: string
+          duration_days?: number
+          end_date?: string
+          id?: string
+          notes?: string | null
+          plan_description?: string
+          plan_id?: string | null
+          plan_title?: string
+          price_total?: number
+          start_date?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_meal_orders_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_meal_orders_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_meal_orders_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "chef_meal_plans"
+            referencedColumns: ["id"]
           },
         ]
       }
