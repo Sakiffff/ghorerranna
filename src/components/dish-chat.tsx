@@ -266,7 +266,7 @@ export function DishChatModal({
     return new Date(d).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
   };
 
-  const initial = (title?.[0] ?? "?").toUpperCase();
+  const peerInitial = (title?.[0] ?? "?").toUpperCase();
   let lastDay = "";
 
   return (
