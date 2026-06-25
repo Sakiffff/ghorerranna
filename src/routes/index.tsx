@@ -271,6 +271,18 @@ function Index() {
     detectLocation();
   }, [detectLocation]);
 
+  // Open dish from external trigger (e.g., from dish-chat photo tap)
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      const d = dishes.find((x) => x.id === id);
+      if (d) setSelected(d);
+    };
+    window.addEventListener("lovable:open-dish", onOpen as EventListener);
+    return () => window.removeEventListener("lovable:open-dish", onOpen as EventListener);
+  }, [dishes]);
+
+
   const [search, setSearch] = useState("");
   const [cuisine, setCuisine] = useState<Cuisine | "All">("All");
   const [filter, setFilter] = useState<Filter>("All");
