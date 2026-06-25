@@ -228,7 +228,7 @@ function Index() {
   const { orders: myOrders } = useMyOrders();
   const { myChefs, orders: chefOrders } = useChefOrders();
   const { favorites, toggle: toggleFavDB } = useFavorites();
-  const { cart, addToCart: ctxAddToCart, updateQty, removeItem, clear: clearCart } = useCart();
+  const { cart, planItems, addToCart: ctxAddToCart, updateQty, removeItem, clear: clearCart } = useCart();
 
   const [location, setLocation] = useState("Detecting…");
   const [locating, setLocating] = useState(false);
