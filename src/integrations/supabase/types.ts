@@ -626,8 +626,11 @@ export type Database = {
       }
       daily_meal_orders: {
         Row: {
+          address_lat: number | null
+          address_lng: number | null
           auto_renew: boolean
           chef_id: string
+          contact_bkash: string | null
           contact_phone: string
           created_at: string
           customer_id: string
@@ -642,13 +645,17 @@ export type Database = {
           preferred_days: string[]
           preferred_time: string | null
           price_total: number
+          renew_notified_at: string | null
           start_date: string
           status: string
           updated_at: string
         }
         Insert: {
+          address_lat?: number | null
+          address_lng?: number | null
           auto_renew?: boolean
           chef_id: string
+          contact_bkash?: string | null
           contact_phone: string
           created_at?: string
           customer_id: string
@@ -663,13 +670,17 @@ export type Database = {
           preferred_days?: string[]
           preferred_time?: string | null
           price_total: number
+          renew_notified_at?: string | null
           start_date?: string
           status?: string
           updated_at?: string
         }
         Update: {
+          address_lat?: number | null
+          address_lng?: number | null
           auto_renew?: boolean
           chef_id?: string
+          contact_bkash?: string | null
           contact_phone?: string
           created_at?: string
           customer_id?: string
@@ -684,6 +695,7 @@ export type Database = {
           preferred_days?: string[]
           preferred_time?: string | null
           price_total?: number
+          renew_notified_at?: string | null
           start_date?: string
           status?: string
           updated_at?: string

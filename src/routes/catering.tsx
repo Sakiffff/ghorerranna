@@ -142,8 +142,8 @@ function PlansTab() {
 function MyOrders() {
   const { user } = useAuth();
   const [orders, setOrders] = useState<Array<{
-    id: string; plan_title: string; price_total: number; start_date: string; end_date: string;
-    status: string; auto_renew: boolean; chefs: { name: string } | null;
+    id: string; plan_id: string | null; plan_title: string; price_total: number; start_date: string; end_date: string;
+    status: string; auto_renew: boolean; renew_notified_at: string | null; chef_id: string; chefs: { name: string } | null;
   }>>([]);
 
   useEffect(() => {
@@ -152,7 +152,7 @@ function MyOrders() {
     (async () => {
       const { data } = await supabase
         .from("daily_meal_orders")
-        .select("id,plan_title,price_total,start_date,end_date,status,auto_renew, chefs(name)")
+        .select("id,plan_id,chef_id,plan_title,price_total,start_date,end_date,status,auto_renew,renew_notified_at, chefs(name)")
         .eq("customer_id", user.id)
         .order("created_at", { ascending: false });
       if (alive) setOrders((data ?? []) as typeof orders);
@@ -173,7 +173,10 @@ function MyOrders() {
       <h3 className="text-sm font-bold uppercase tracking-widest text-cocoa/70 mb-3">My 30 day plans</h3>
       <div className="grid gap-3">
         {orders.map(o => {
-          const remaining = Math.max(0, Math.ceil((new Date(o.end_date).getTime() - Date.now()) / 86400000));
+          const today = new Date(); today.setHours(0,0,0,0);
+          const end = new Date(o.end_date); end.setHours(0,0,0,0);
+          const remaining = Math.max(0, Math.ceil((end.getTime() - today.getTime()) / 86400000));
+          const needsRenew = !!o.renew_notified_at || (o.status === "active" && end.getTime() <= today.getTime());
           return (
             <article key={o.id} className="bg-card border border-cocoa/10 rounded-xl p-4">
               <div className="flex justify-between gap-2">
@@ -189,6 +192,15 @@ function MyOrders() {
                 }`}>{o.status}</span>
               </div>
               <div className="mt-2 text-[11px] text-cocoa/70">{o.start_date} → {o.end_date} · {remaining}d left</div>
+              {needsRenew && (
+                <div className="mt-3 rounded-lg bg-turmeric/15 border border-turmeric/30 p-3">
+                  <p className="text-sm font-bold text-cocoa">Month finished 🎉</p>
+                  <p className="text-xs text-cocoa/70 mt-0.5">Pay ৳{o.price_total.toLocaleString()} to renew this plan for another 30 days.</p>
+                  <Button size="sm" className="mt-2 w-full bg-cocoa text-cream hover:bg-cocoa/90 font-bold">
+                    Pay ৳{o.price_total.toLocaleString()} & renew
+                  </Button>
+                </div>
+              )}
               <div className="mt-3 flex items-center justify-between rounded-md border border-cocoa/10 px-3 py-2">
                 <span className="flex items-center gap-2 text-xs font-semibold text-cocoa"><RefreshCw className="w-3 h-3" /> Auto renew after 30 days</span>
                 <Switch checked={o.auto_renew} onCheckedChange={v => toggleRenew(o.id, v)} />
@@ -201,20 +213,40 @@ function MyOrders() {
   );
 }
 
+
 function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
   plan: MealPlan; open: boolean; onOpenChange: (v: boolean) => void; onPlaced: () => void;
 }) {
   const { user } = useAuth();
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
+  const [bkash, setBkash] = useState("");
   const [notes, setNotes] = useState("");
   const [autoRenew, setAutoRenew] = useState(false);
   const [preferredTime, setPreferredTime] = useState("");
   const [preferredDays, setPreferredDays] = useState<string[]>(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [gpsLoading, setGpsLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
   function toggleDay(d: string) {
     setPreferredDays(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d]);
+  }
+
+  function useGps() {
+    if (!navigator.geolocation) { toast.error("GPS not supported on this device"); return; }
+    setGpsLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        setCoords({ lat, lng });
+        setGpsLoading(false);
+        toast.success("Location pinned");
+      },
+      (err) => { setGpsLoading(false); toast.error(err.message || "Could not get location"); },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   }
 
   // Prefill from last saved checkout info
@@ -223,9 +255,10 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
     try {
       const raw = localStorage.getItem("checkout-info");
       if (raw) {
-        const d = JSON.parse(raw) as { address?: string; phone?: string };
+        const d = JSON.parse(raw) as { address?: string; phone?: string; bkash?: string };
         if (d.address) setAddress(d.address);
         if (d.phone) setPhone(d.phone);
+        if (d.bkash) setBkash(d.bkash);
       }
     } catch { /* ignore */ }
   }, [open]);
@@ -234,6 +267,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
     if (!user) { toast.error("Please sign in"); return; }
     if (!address.trim()) { toast.error("Delivery address required"); return; }
     if (!phone.trim()) { toast.error("Phone required"); return; }
+    if (!/^01[0-9]{9}$/.test(bkash.trim())) { toast.error("Valid bKash number required (01XXXXXXXXX)"); return; }
     if (!preferredTime.trim()) { toast.error("Pick a preferred delivery time"); return; }
     if (preferredDays.length === 0) { toast.error("Pick at least one day of the week"); return; }
     setSaving(true);
@@ -251,6 +285,9 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
       end_date: end.toISOString().slice(0, 10),
       delivery_address: address.trim(),
       contact_phone: phone.trim(),
+      contact_bkash: bkash.trim(),
+      address_lat: coords?.lat ?? null,
+      address_lng: coords?.lng ?? null,
       auto_renew: autoRenew,
       preferred_time: preferredTime.trim(),
       preferred_days: preferredDays,
@@ -258,7 +295,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
     });
     setSaving(false);
     if (error) { toast.error(error.message); return; }
-    try { localStorage.setItem("checkout-info", JSON.stringify({ address: address.trim(), phone: phone.trim() })); } catch { /* ignore */ }
+    try { localStorage.setItem("checkout-info", JSON.stringify({ address: address.trim(), phone: phone.trim(), bkash: bkash.trim() })); } catch { /* ignore */ }
     toast.success("Plan ordered. The chef will reach out to confirm.");
     onPlaced();
   }
@@ -276,13 +313,25 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
             <p className="mt-2 text-xs text-cocoa/70 whitespace-pre-wrap">{plan.description}</p>
           </div>
           <div>
-            <Label className="text-xs flex items-center gap-1"><MapPin className="w-3 h-3" />Delivery address</Label>
+            <div className="flex items-center justify-between">
+              <Label className="text-xs flex items-center gap-1"><MapPin className="w-3 h-3" />Delivery address</Label>
+              <button type="button" onClick={useGps} disabled={gpsLoading} className="text-[11px] font-bold text-leaf flex items-center gap-1 disabled:opacity-50">
+                {gpsLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <MapPin className="w-3 h-3" />}
+                {coords ? "Pinned ✓ — re-pin" : "Use my GPS"}
+              </button>
+            </div>
             <Textarea rows={2} value={address} onChange={e => setAddress(e.target.value)} placeholder="House, road, area" />
+            {coords && <p className="text-[10px] text-cocoa/50 mt-1">GPS pin: {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}</p>}
           </div>
           <div>
             <Label className="text-xs flex items-center gap-1"><Phone className="w-3 h-3" />Phone</Label>
             <Input value={phone} onChange={e => setPhone(e.target.value)} placeholder="01XXXXXXXXX" />
           </div>
+          <div>
+            <Label className="text-xs">bKash number (for payment)</Label>
+            <Input value={bkash} onChange={e => setBkash(e.target.value)} placeholder="01XXXXXXXXX" inputMode="numeric" />
+          </div>
+
           <div>
             <Label className="text-xs">Time of day you want the food delivered</Label>
             <Input type="time" value={preferredTime} onChange={e => setPreferredTime(e.target.value)} />

@@ -420,6 +420,9 @@ type DailyMealOrderRow = {
   auto_renew: boolean;
   status: string;
   created_at: string;
+  customer_id: string;
+  contact_bkash: string | null;
+  renew_notified_at: string | null;
 };
 
 function ChefDailyMealOrders({ chefId }: { chefId: string }) {
@@ -430,7 +433,7 @@ function ChefDailyMealOrders({ chefId }: { chefId: string }) {
   async function load() {
     const { data } = await supabase
       .from("daily_meal_orders")
-      .select("id,plan_title,plan_description,price_total,start_date,end_date,duration_days,delivery_address,contact_phone,preferred_time,preferred_days,notes,auto_renew,status,created_at")
+      .select("id,customer_id,plan_title,plan_description,price_total,start_date,end_date,duration_days,delivery_address,contact_phone,contact_bkash,preferred_time,preferred_days,notes,auto_renew,status,renew_notified_at,created_at")
       .eq("chef_id", chefId)
       .order("created_at", { ascending: false });
     setRows((data ?? []) as DailyMealOrderRow[]);
@@ -439,12 +442,30 @@ function ChefDailyMealOrders({ chefId }: { chefId: string }) {
 
   useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [chefId]);
 
-  async function setStatus(id: string, status: "active" | "cancelled" | "completed") {
+  async function setStatus(id: string, status: "active" | "cancelled") {
     setBusy(id);
     const { error } = await supabase.from("daily_meal_orders").update({ status }).eq("id", id);
     setBusy(null);
     if (error) { toast.error(error.message); return; }
-    toast.success(status === "active" ? "Approved — customer can see it live" : status === "cancelled" ? "Declined" : "Marked completed");
+    toast.success(status === "active" ? "Approved — customer can see it live" : "Declined");
+    load();
+  }
+
+  async function notifyToPay(r: DailyMealOrderRow) {
+    setBusy(r.id);
+    const stamp = new Date().toISOString();
+    const { error } = await supabase.from("daily_meal_orders").update({ renew_notified_at: stamp, status: "completed" }).eq("id", r.id);
+    if (!error) {
+      await supabase.from("notifications").insert({
+        user_id: r.customer_id,
+        title: "Your 30 day plan is complete",
+        body: `Pay ৳${r.price_total.toLocaleString()} to renew "${r.plan_title}" for another 30 days.`,
+        link: "/catering",
+      });
+    }
+    setBusy(null);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Customer notified to pay & renew");
     load();
   }
 
@@ -455,11 +476,17 @@ function ChefDailyMealOrders({ chefId }: { chefId: string }) {
   const ongoing = rows.filter(r => r.status === "active");
   const past = rows.filter(r => r.status === "completed" || r.status === "cancelled");
 
+  const today = new Date(); today.setHours(0,0,0,0);
+
   return (
     <section className="mt-5 space-y-2">
       <h2 className="text-xs uppercase tracking-widest font-bold text-cocoa/70">30 Day Plan orders</h2>
       <div className="grid gap-2">
-        {[...pending, ...ongoing, ...past].map(r => (
+        {[...pending, ...ongoing, ...past].map(r => {
+          const end = new Date(r.end_date); end.setHours(0,0,0,0);
+          const finished = end.getTime() <= today.getTime();
+          const daysLeft = Math.max(0, Math.ceil((end.getTime() - today.getTime()) / 86400000));
+          return (
           <article key={r.id} className="rounded-2xl border border-border bg-card p-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
@@ -483,6 +510,7 @@ function ChefDailyMealOrders({ chefId }: { chefId: string }) {
             <div className="mt-2 grid gap-1 text-[11px] text-cocoa/80">
               <div className="flex gap-1.5"><MapPin className="w-3 h-3 mt-0.5 text-leaf shrink-0" /><span>{r.delivery_address}</span></div>
               <a href={`tel:${r.contact_phone}`} className="flex items-center gap-1.5 text-leaf font-semibold"><Phone className="w-3 h-3" /> {r.contact_phone}</a>
+              {r.contact_bkash && <div>💳 bKash: <span className="font-semibold">{r.contact_bkash}</span></div>}
               {r.preferred_time && <div>⏰ Preferred time: <span className="font-semibold">{r.preferred_time}</span></div>}
               {r.preferred_days && r.preferred_days.length > 0 && <div>📅 Days: <span className="font-semibold">{r.preferred_days.join(", ")}</span></div>}
               <div className="text-cocoa/60">{r.start_date} → {r.end_date}</div>
@@ -498,19 +526,33 @@ function ChefDailyMealOrders({ chefId }: { chefId: string }) {
                 </Button>
               </div>
             )}
-            {r.status === "active" && (
-              <div className="mt-3">
-                <Button size="sm" variant="outline" disabled={busy === r.id} onClick={() => setStatus(r.id, "completed")} className="w-full font-bold">
-                  Mark plan completed
+            {r.status === "active" && !finished && (
+              <div className="mt-3 rounded-lg bg-leaf/10 border border-leaf/20 px-3 py-2 text-[11px] text-cocoa/80">
+                ✅ Plan running — auto-completes on <span className="font-bold">{r.end_date}</span> ({daysLeft}d left). No action needed.
+              </div>
+            )}
+            {r.status === "active" && finished && (
+              <div className="mt-3 space-y-2">
+                <div className="rounded-lg bg-turmeric/15 border border-turmeric/30 px-3 py-2 text-[11px] text-cocoa/80">
+                  30 days completed. Notify customer to pay & renew.
+                </div>
+                <Button size="sm" disabled={busy === r.id} onClick={() => notifyToPay(r)} className="w-full bg-cocoa text-cream hover:bg-cocoa/90 font-bold">
+                  Notify customer to pay & renew
                 </Button>
               </div>
             )}
+            {r.status === "completed" && r.renew_notified_at && (
+              <div className="mt-3 rounded-lg bg-cocoa/5 px-3 py-2 text-[11px] text-cocoa/60">
+                Customer notified to renew on {new Date(r.renew_notified_at).toLocaleDateString()}.
+              </div>
+            )}
           </article>
-        ))}
+        );})}
       </div>
     </section>
   );
 }
+
 
 function ChefOrderCard({
   order,
