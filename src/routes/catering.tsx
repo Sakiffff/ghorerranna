@@ -434,10 +434,20 @@ function CateringTab() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-gradient-to-br from-turmeric/20 via-mango/15 to-transparent border border-cocoa/10 p-5">
-        <p className="text-xs font-bold uppercase tracking-widest text-cocoa/60">Catering & Bulk Orders</p>
-        <h2 className="mt-1 text-2xl font-black text-cocoa">For events, offices, parties & meetings</h2>
-        <p className="mt-2 text-sm text-cocoa/70">Tap a bulk item to see options and request a quote.</p>
+      <section
+        className="relative -mt-6 -mb-4 aspect-[1472/626] overflow-hidden"
+        aria-label="Catering & Bulk Orders"
+      >
+        <img
+          src={CATERING_BULK_HERO_URL}
+          alt="Catering and bulk orders for events, offices, parties and meetings"
+          width={1536}
+          height={1024}
+          fetchPriority="high"
+          decoding="async"
+          data-testid="catering-bulk-hero-image"
+          className="absolute inset-x-0 top-0 block w-full h-auto object-contain -translate-y-[20.4%]"
+        />
       </section>
 
       {loading ? (
