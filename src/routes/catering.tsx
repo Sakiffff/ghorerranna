@@ -435,7 +435,7 @@ function CateringTab() {
   return (
     <div className="space-y-6">
       <section
-        className="relative -mt-6 -mb-4 aspect-[1536/654] overflow-hidden"
+        className="relative -mt-6 -mb-4 aspect-[1536/624] overflow-hidden"
         aria-label="Catering & Bulk Orders"
       >
         <img
@@ -446,7 +446,7 @@ function CateringTab() {
           fetchPriority="high"
           decoding="async"
           data-testid="catering-bulk-hero-image"
-          className="absolute inset-x-0 top-0 block w-full h-auto object-contain -translate-y-[21.5%]"
+          className="absolute inset-x-0 top-0 block w-full h-auto object-contain -translate-y-[20.6%]"
         />
       </section>
 
