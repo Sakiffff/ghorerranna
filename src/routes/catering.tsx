@@ -18,6 +18,7 @@ import { getVisiblePlanItems, normalizePlanItems, type PlanItem } from "@/lib/me
 import mealPlansHeroAsset from "@/assets/meal-plans-hero.png.asset.json";
 import cateringBulkHeroAsset from "@/assets/catering-bulk-hero.png.asset.json";
 const MEAL_PLANS_HERO_URL = mealPlansHeroAsset.url;
+const CATERING_BULK_HERO_URL = cateringBulkHeroAsset.url;
 
 export const Route = createFileRoute("/catering")({
   head: () => ({
