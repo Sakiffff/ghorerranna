@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useAuth } from "@/lib/auth";
-import { useMyOrders, fetchMyReviewedGroups, type DBOrder, type DBOrderGroup } from "@/lib/data";
+import { useMyOrders, fetchMyReviewedGroups, normalizeOrderStatus, type DBOrder, type DBOrderGroup } from "@/lib/data";
 import { useCart } from "@/lib/cart";
 import type { DishWithChef } from "@/lib/types";
 import {
@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StatusTimeline, STATUS_META } from "@/components/order-tracking";
+import { StatusTimeline, getStatusMeta } from "@/components/order-tracking";
 import { LiveTrackingSheet } from "@/components/live-tracking-sheet";
 import { MyPlanOrders } from "@/components/my-plan-orders";
 import { supabase } from "@/integrations/supabase/client";
@@ -49,17 +49,31 @@ async function reorderToCart(
     toast.error("These items are no longer available");
     return 0;
   }
-  const { data, error } = await supabase
+  const { data: dishData, error: dishError } = await supabase
     .from("dishes")
-    .select("*, chef:chefs!inner(*)")
+    .select("*")
     .in("id", dishIds)
     .eq("is_available", true);
-  if (error || !data) {
+  if (dishError || !dishData) {
     toast.error("Couldn't load items. Try again.");
     return 0;
   }
+  const chefIds = Array.from(new Set((dishData as Array<{ chef_id?: string | null }>).map((d) => d.chef_id).filter((id): id is string => !!id)));
+  const { data: chefData, error: chefError } = chefIds.length
+    ? await (supabase.from("chefs_public" as any) as any).select("*").in("id", chefIds)
+    : { data: [], error: null };
+  if (chefError) {
+    toast.error("Couldn't load kitchens. Try again.");
+    return 0;
+  }
+  const chefById = new Map<string, Record<string, unknown>>(
+    ((chefData ?? []) as Array<Record<string, unknown>>).flatMap((c) => (typeof c.id === "string" ? [[c.id, c]] : [])),
+  );
   const map = new Map<string, DishWithChef>();
-  for (const d of data as unknown as DishWithChef[]) map.set(d.id, d);
+  for (const d of dishData as Array<Record<string, unknown>>) {
+    const chef = chefById.get(String(d.chef_id ?? ""));
+    if (typeof d.id === "string" && chef) map.set(d.id, { ...d, chef } as unknown as DishWithChef);
+  }
   let added = 0;
   let skipped = 0;
   for (const it of items) {
@@ -211,7 +225,7 @@ export function OrdersPanel() {
       ) : (
         <div className="space-y-4">
           {orders.map((o) => {
-            const allDelivered = o.order_groups.every((g) => g.status === "Delivered");
+            const allDelivered = o.order_groups.every((g) => normalizeOrderStatus(g.status) === "Delivered");
             if (allDelivered) {
               const primary = o.order_groups[0];
               const canReviewPrimary = primary && !reviewedGroups.has(primary.id);
@@ -301,17 +315,19 @@ export function OrdersPanel() {
 
                 <div className="mt-3 space-y-3">
                   {o.order_groups.map((g) => {
-                    const canReview = g.status === "Delivered" && !reviewedGroups.has(g.id);
-                    const isLive = g.status !== "Delivered" && g.status !== "Cancelled";
-                    const isCancelled = g.status === "Cancelled";
+                    const status = normalizeOrderStatus(g.status);
+                    const canReview = status === "Delivered" && !reviewedGroups.has(g.id);
+                    const isLive = status !== "Delivered" && status !== "Cancelled";
+                    const isCancelled = status === "Cancelled";
+                    const statusMeta = getStatusMeta(status);
                     return (
                       <div key={g.id} className="rounded-xl bg-background border border-border p-3" data-testid={`customer-group-${g.id}`}>
                         <div className="flex items-center justify-between gap-2">
                           <div className="font-semibold text-cocoa text-sm">{g.chef.name}</div>
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_META[g.status].tone}`}
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${statusMeta.tone}`}
                           >
-                            {g.status}
+                            {status}
                           </span>
                         </div>
                         <ul className="text-xs text-muted-foreground mt-1 space-y-0.5">
@@ -332,7 +348,7 @@ export function OrdersPanel() {
                             )}
                           </div>
                         ) : (
-                          <StatusTimeline status={g.status} />
+                          <StatusTimeline status={status} />
                         )}
                         <div className="flex gap-2 mt-3">
                           {isLive && (
@@ -343,7 +359,7 @@ export function OrdersPanel() {
                               <Navigation className="w-4 h-4 mr-1.5" /> Live track
                             </Button>
                           )}
-                          {g.status === "On the way" && (
+                          {status === "On the way" && (
                             <Button
                               onClick={() => markGroupReceived(g.id, reload)}
                               data-testid={`customer-received-${g.id}`}
