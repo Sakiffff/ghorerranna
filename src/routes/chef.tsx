@@ -913,6 +913,7 @@ function CancelOrderButton({ groupId }: { groupId: string }) {
 }
 
 function RiderSection({ group, reload }: { group: DBOrderGroup; chef: ChefRow; reload: () => void }) {
+  const status = normalizeOrderStatus(group.status);
   const advanceToOnTheWay = async () => {
     try {
       const { error } = await supabase
@@ -925,7 +926,7 @@ function RiderSection({ group, reload }: { group: DBOrderGroup; chef: ChefRow; r
     } catch (e) { toast.error((e as Error).message); }
   };
 
-  if (group.status === "Cooking") {
+  if (status === "Cooking") {
     return (
       <div className="mt-3 rounded-xl border border-dashed border-border p-3 bg-cream/40 space-y-2">
         <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Delivery</div>
@@ -937,7 +938,7 @@ function RiderSection({ group, reload }: { group: DBOrderGroup; chef: ChefRow; r
     );
   }
 
-  if (group.status === "On the way") {
+  if (status === "On the way") {
     return (
       <div className="mt-3 rounded-xl border border-leaf/30 bg-leaf/5 p-3 space-y-2">
         <div className="text-[10px] uppercase tracking-widest text-leaf font-bold">Out for delivery</div>
