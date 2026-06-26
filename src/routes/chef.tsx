@@ -613,7 +613,13 @@ function ChefDailyMealOrders({ chefId }: { chefId: string }) {
                 Customer notified to renew on {new Date(r.renew_notified_at).toLocaleDateString()}.
               </div>
             )}
+            <div className="mt-3 pt-2 border-t border-border/50 flex justify-end">
+              <Button size="sm" variant="ghost" disabled={busy === r.id} onClick={() => deleteOrder(r.id)} className="text-destructive hover:text-destructive hover:bg-destructive/10 h-7 px-2 text-[11px] font-bold">
+                <Trash2 className="w-3 h-3 mr-1" /> Delete order
+              </Button>
+            </div>
           </article>
+
         );})}
       </div>
     </section>
