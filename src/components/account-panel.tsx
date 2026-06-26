@@ -119,6 +119,7 @@ export function AccountPanel({
       setAvatarUrl(data?.avatar_url ?? null);
     });
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("customer_id", user.id).then(({ count }) => setOrderCount(count ?? 0));
+    supabase.from("custom_avatars").select("id, image_url, label, min_orders, requires_chef").eq("active", true).order("min_orders", { ascending: true }).then(({ data }) => setCustomAvatars(data ?? []));
   }, [user?.id]);
 
   const loadMyQueries = async () => {
