@@ -54,3 +54,27 @@ describe("Catering · 30 Day Meal Plans hero image", () => {
     );
   });
 });
+
+describe("Catering · Bulk Orders hero image", () => {
+  it("preloads and renders the bulk hero image", () => {
+    expect(routeFile).toMatch(/catering-bulk-hero-clean\.png/);
+    expect(routeFile).toMatch(/href:\s*CATERING_BULK_HERO_URL/);
+    expect(routeFile).toMatch(/data-testid="catering-bulk-hero-image"/);
+  });
+
+  it("uses a clean full-bleed image so no black border appears around the banner", () => {
+    const heroSection = routeFile.match(/<section[^>]*aria-label="Catering & Bulk Orders"[\s\S]*?<\/section>/)?.[0] ?? "";
+    expect(heroSection).toMatch(/overflow-hidden/);
+    expect(heroSection).toMatch(/rounded-\[1\.75rem\]/);
+    expect(heroSection).toMatch(/width=\{1536\}/);
+    expect(heroSection).toMatch(/height=\{656\}/);
+    expect(heroSection).toMatch(/className="block w-full h-auto"/);
+    expect(heroSection).not.toMatch(/bg-black|bg-cocoa|bg-cream|bg-card/);
+    expect(heroSection).not.toMatch(/-translate-y|-translate-x/);
+  });
+
+  it("does not use the old padded bulk upload manifest", () => {
+    expect(routeFile).not.toMatch(/catering-bulk-hero\.png\.asset\.json/);
+    expect(routeFile).not.toMatch(/cateringBulkHeroAsset\.url/);
+  });
+});

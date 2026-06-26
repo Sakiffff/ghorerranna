@@ -16,9 +16,9 @@ import { getVisiblePlanItems, normalizePlanItems, type PlanItem } from "@/lib/me
 
 
 import mealPlansHeroAsset from "@/assets/meal-plans-hero.png.asset.json";
-import cateringBulkHeroAsset from "@/assets/catering-bulk-hero.png.asset.json";
+import cateringBulkHeroUrl from "@/assets/catering-bulk-hero-clean.png";
 const MEAL_PLANS_HERO_URL = mealPlansHeroAsset.url;
-const CATERING_BULK_HERO_URL = cateringBulkHeroAsset.url;
+const CATERING_BULK_HERO_URL = cateringBulkHeroUrl;
 
 export const Route = createFileRoute("/catering")({
   head: () => ({
@@ -434,12 +434,15 @@ function CateringTab() {
 
   return (
     <div className="space-y-6">
-      <section className="-mt-6 -mb-4" aria-label="Catering & Bulk Orders">
+      <section
+        className="relative -mt-6 -mb-4 overflow-hidden rounded-[1.75rem]"
+        aria-label="Catering & Bulk Orders"
+      >
         <img
           src={CATERING_BULK_HERO_URL}
           alt="Catering and bulk orders for events, offices, parties and meetings"
           width={1536}
-          height={1024}
+          height={656}
           fetchPriority="high"
           decoding="async"
           data-testid="catering-bulk-hero-image"
