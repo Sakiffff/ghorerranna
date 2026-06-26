@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { estimatePathaoFare } from "./pathao-fare";
 import { getRoute, haversineKm } from "./routing";
 import { coordsForArea } from "./zones";
