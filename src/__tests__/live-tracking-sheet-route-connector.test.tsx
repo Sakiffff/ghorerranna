@@ -79,6 +79,15 @@ describe("LiveTrackingSheet delivery route connector", () => {
     expect(screen.queryByTestId("premium-map")).toBeNull();
   });
 
+  it("handles old database status text without showing the error boundary", () => {
+    const legacyGroup = { ...group, status: "sent to deliveryman" } as unknown as DBOrderGroup;
+
+    render(<LiveTrackingSheet open order={order} group={legacyGroup} onClose={() => {}} onRate={() => {}} />);
+
+    expect(screen.getByText(/Picked up · on the way to you/i)).toBeTruthy();
+    expect(screen.queryByTestId("premium-map")).toBeNull();
+  });
+
   it("defines the visible guide line and marching dot animation in CSS", () => {
     const css = readFileSync(join(process.cwd(), "src/styles.css"), "utf8");
 
