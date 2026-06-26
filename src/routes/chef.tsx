@@ -17,8 +17,11 @@ import {
   BadgeCheck,
   ChevronRight,
   Bell,
-  
+  Trash2,
 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-router";
+import { deleteMyPlanOrderFn } from "@/lib/plan-orders-delete.functions";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
