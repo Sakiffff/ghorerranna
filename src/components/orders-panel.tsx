@@ -225,7 +225,7 @@ export function OrdersPanel() {
       ) : (
         <div className="space-y-4">
           {orders.map((o) => {
-            const allDelivered = o.order_groups.every((g) => normalizeOrderStatus(g.status) === "Delivered");
+            const allDelivered = o.order_groups.length > 0 && o.order_groups.every((g) => normalizeOrderStatus(g.status) === "Delivered");
             if (allDelivered) {
               const primary = o.order_groups[0];
               const canReviewPrimary = primary && !reviewedGroups.has(primary.id);
