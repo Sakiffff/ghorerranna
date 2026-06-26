@@ -477,10 +477,26 @@ export function AccountPanel({
           <div className="space-y-4">
             <div className="space-y-2">
               <Label>Profile picture</Label>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 {[
-                  { url: DEFAULT_AVATAR_URL, locked: false, label: "Default" },
-                  { url: PREMIUM_AVATAR_URL, locked: orderCount === 0, label: "Foodie" },
+                  { url: DEFAULT_AVATAR_URL, locked: false, label: "Default", lockReason: "" },
+                  {
+                    url: PREMIUM_AVATAR_URL,
+                    locked: orderCount === 0,
+                    label: "Foodie",
+                    lockReason: "Place your first order to unlock",
+                  },
+                  ...customAvatars
+                    .filter((a) => !a.requires_chef || isChef)
+                    .map((a) => ({
+                      url: a.image_url,
+                      label: a.label,
+                      locked: orderCount < a.min_orders,
+                      lockReason:
+                        a.min_orders > 0
+                          ? `Place ${a.min_orders} order${a.min_orders === 1 ? "" : "s"} to unlock`
+                          : "",
+                    })),
                 ].map((opt) => {
                   const isSelected = selectedAvatar === opt.url;
                   return (
@@ -489,13 +505,14 @@ export function AccountPanel({
                       type="button"
                       onClick={() => {
                         if (opt.locked) {
-                          toast.error("You need to have 1 order to unlock");
+                          toast.error(opt.lockReason || "Locked");
                           return;
                         }
                         setSelectedAvatar(opt.url);
                       }}
                       className={`relative rounded-full border-2 transition ${isSelected ? "border-primary" : "border-border"} ${opt.locked ? "opacity-70" : "hover:border-primary/60"}`}
                       aria-label={opt.label}
+                      title={opt.locked ? opt.lockReason : opt.label}
                     >
                       <img src={opt.url} alt={opt.label} className="w-16 h-16 rounded-full object-cover" />
                       {opt.locked && (
@@ -505,9 +522,6 @@ export function AccountPanel({
                   );
                 })}
               </div>
-              {orderCount === 0 && (
-                <p className="text-[11px] text-muted-foreground">Place your first order to unlock the second avatar.</p>
-              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="edit-name-acct">Display name</Label>
