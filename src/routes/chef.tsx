@@ -17,8 +17,11 @@ import {
   BadgeCheck,
   ChevronRight,
   Bell,
-  
+  Trash2,
 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { deleteMyPlanOrderFn } from "@/lib/plan-orders-delete.functions";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -430,6 +433,24 @@ function ChefDailyMealOrders({ chefId }: { chefId: string }) {
   const [rows, setRows] = useState<DailyMealOrderRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  const deletePlanOrder = useServerFn(deleteMyPlanOrderFn);
+
+  async function deleteOrder(id: string) {
+    const reason = typeof window !== "undefined" ? window.prompt("Reason for cancelling this order (shared with the customer)?") : null;
+    if (!reason || reason.trim().length < 3) { toast.error("Please provide a reason (min 3 chars)"); return; }
+    setBusy(id);
+    try {
+      await deletePlanOrder({ data: { orderId: id, reason: reason.trim() } });
+      toast.success("Order deleted");
+      setRows(prev => prev.filter(r => r.id !== id));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to delete");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+
 
   const load = useCallback(async () => {
     const { data } = await supabase
@@ -592,7 +613,13 @@ function ChefDailyMealOrders({ chefId }: { chefId: string }) {
                 Customer notified to renew on {new Date(r.renew_notified_at).toLocaleDateString()}.
               </div>
             )}
+            <div className="mt-3 pt-2 border-t border-border/50 flex justify-end">
+              <Button size="sm" variant="ghost" disabled={busy === r.id} onClick={() => deleteOrder(r.id)} className="text-destructive hover:text-destructive hover:bg-destructive/10 h-7 px-2 text-[11px] font-bold">
+                <Trash2 className="w-3 h-3 mr-1" /> Delete order
+              </Button>
+            </div>
           </article>
+
         );})}
       </div>
     </section>
