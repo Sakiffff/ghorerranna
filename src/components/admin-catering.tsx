@@ -3,6 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { deleteMyPlanOrderFn } from "@/lib/plan-orders-delete.functions";
+import { Trash2 } from "lucide-react";
 
 type CateringRow = {
   id: string; customer_id: string; event_type: string; guests_bucket: string; event_date: string;
