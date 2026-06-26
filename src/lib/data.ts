@@ -90,6 +90,25 @@ export type DBOrder = {
   order_groups: DBOrderGroup[];
 };
 
+export function normalizeOrderStatus(status: unknown): OrderStatus {
+  const raw = String(status ?? "").trim().toLowerCase();
+  if (raw === "placed" || raw === "pending" || raw === "order placed") return "Placed";
+  if (raw === "cooking" || raw === "accepted" || raw === "preparing" || raw === "confirmed") return "Cooking";
+  if (
+    raw === "on the way" ||
+    raw === "out for delivery" ||
+    raw === "sent to deliveryman" ||
+    raw === "sent to delivery man" ||
+    raw === "picked up" ||
+    raw === "dispatched"
+  ) {
+    return "On the way";
+  }
+  if (raw === "delivered" || raw === "complete" || raw === "completed") return "Delivered";
+  if (raw === "cancelled" || raw === "canceled") return "Cancelled";
+  return "Placed";
+}
+
 
 export type CustomerAddress = {
   id: string;
@@ -205,21 +224,44 @@ const ORDERS_CACHE_KEY = (uid: string) => `gr.orders.cache.${uid}`;
 
 function normalizeCustomerOrders(raw: unknown): DBOrder[] {
   const rows = Array.isArray(raw) ? raw : [];
-  return rows.map((order) => {
+  return rows.map((order, orderIndex) => {
     const o = order as Partial<DBOrder> & { order_groups?: unknown };
     const groups = Array.isArray(o.order_groups) ? o.order_groups : [];
+    const orderId = String(o.id ?? `cached-order-${orderIndex}`);
     return {
       ...o,
+      id: orderId,
+      customer_name: String(o.customer_name ?? "Customer"),
+      location: String(o.location ?? ""),
+      trx_id: String(o.trx_id ?? ""),
       total: Number(o.total ?? 0),
       delivery_fee: Number(o.delivery_fee ?? 0),
       platform_fee: Number(o.platform_fee ?? 0),
       discount: Number(o.discount ?? 0),
-      order_groups: groups.map((group) => {
-        const g = group as Partial<DBOrderGroup> & { chef?: Partial<DBOrderGroup["chef"]> | null; order_items?: unknown };
+      delivery_method: String(o.delivery_method ?? "cod"),
+      promo_code: o.promo_code ?? null,
+      phone: o.phone ?? null,
+      address_area: o.address_area ?? null,
+      address_road: o.address_road ?? null,
+      address_house: o.address_house ?? null,
+      address_landmark: o.address_landmark ?? null,
+      created_at: String(o.created_at ?? new Date(0).toISOString()),
+      customer_id: String(o.customer_id ?? ""),
+      order_groups: groups.map((group, groupIndex) => {
+        const g = group as Partial<DBOrderGroup> & { chef?: Partial<DBOrderGroup["chef"]> | null; rider?: unknown; order_items?: unknown };
+        const groupId = String(g.id ?? `${orderId}-group-${groupIndex}`);
+        const items = Array.isArray(g.order_items) ? g.order_items : [];
         return {
           ...g,
+          id: groupId,
+          chef_id: String(g.chef_id ?? ""),
           subtotal: Number(g.subtotal ?? 0),
-          status: (g.status ?? "Placed") as OrderStatus,
+          status: normalizeOrderStatus(g.status),
+          updated_at: String(g.updated_at ?? o.created_at ?? new Date(0).toISOString()),
+          rider_id: g.rider_id ?? null,
+          delivery_otp: g.delivery_otp ?? null,
+          picked_up_at: g.picked_up_at ?? null,
+          delivered_at: g.delivered_at ?? null,
           chef: {
             name: g.chef?.name ?? "Kitchen",
             bkash_number: g.chef?.bkash_number ?? "",
@@ -228,7 +270,17 @@ function normalizeCustomerOrders(raw: unknown): DBOrder[] {
             lat: g.chef?.lat ?? null,
             lng: g.chef?.lng ?? null,
           },
-          order_items: Array.isArray(g.order_items) ? (g.order_items as DBOrderItem[]) : [],
+          rider: (g.rider as RiderRow | null | undefined) ?? null,
+          order_items: items.map((item, itemIndex) => {
+            const i = item as Partial<DBOrderItem>;
+            return {
+              id: String(i.id ?? `${groupId}-item-${itemIndex}`),
+              dish_id: i.dish_id ?? null,
+              dish_name: String(i.dish_name ?? "Item"),
+              price: Number(i.price ?? 0),
+              qty: Number(i.qty ?? 0),
+            };
+          }),
         } as DBOrderGroup;
       }),
     } as DBOrder;
@@ -262,16 +314,61 @@ export function useMyOrders() {
     const { data, error } = await supabase
       .from("orders")
       .select(
-        "*, order_groups(*, chef:chefs_public(name, bkash_number, area, user_id, lat, lng), rider:assigned_rider_public(*), order_items(*))",
+        "*, order_groups(*, order_items(*))",
       )
       .eq("customer_id", user.id)
       .order("created_at", { ascending: false });
     if (!error && data) {
-      const list = normalizeCustomerOrders(data);
+      const chefIds = Array.from(
+        new Set(
+          (data as Array<{ order_groups?: Array<{ chef_id?: string | null }> }>).flatMap((o) =>
+            (o.order_groups ?? []).map((g) => g.chef_id).filter((id): id is string => !!id),
+          ),
+        ),
+      );
+      const riderIds = Array.from(
+        new Set(
+          (data as Array<{ order_groups?: Array<{ rider_id?: string | null }> }>).flatMap((o) =>
+            (o.order_groups ?? []).map((g) => g.rider_id).filter((id): id is string => !!id),
+          ),
+        ),
+      );
+
+      const [chefRes, riderRes] = await Promise.all([
+        chefIds.length
+          ? (supabase.from("chefs_public" as any) as any)
+              .select("id, name, bkash_number, area, user_id, lat, lng")
+              .in("id", chefIds)
+          : Promise.resolve({ data: [], error: null }),
+        riderIds.length
+          ? (supabase.from("assigned_rider_public" as any) as any).select("*").in("id", riderIds)
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+
+      const chefById = new Map<string, Partial<DBOrderGroup["chef"]>>(
+        ((chefRes.data ?? []) as Array<Partial<DBOrderGroup["chef"]> & { id?: string }>).flatMap((c) =>
+          c.id ? [[c.id, c]] : [],
+        ),
+      );
+      const riderById = new Map<string, RiderRow>(
+        ((riderRes.data ?? []) as RiderRow[]).flatMap((r) => (r.id ? [[r.id, r]] : [])),
+      );
+
+      const stitched = (data as Array<{ order_groups?: Array<Record<string, unknown>> }>).map((order) => ({
+        ...order,
+        order_groups: (order.order_groups ?? []).map((group) => ({
+          ...group,
+          chef: chefById.get(String(group.chef_id ?? "")) ?? null,
+          rider: group.rider_id ? riderById.get(String(group.rider_id)) ?? null : null,
+        })),
+      }));
+      const list = normalizeCustomerOrders(stitched);
       setOrders(list);
       try {
         window.localStorage.setItem(ORDERS_CACHE_KEY(user.id), JSON.stringify(list));
       } catch { /* quota */ }
+    } else if (error) {
+      console.warn("[orders] Could not refresh customer orders", error.message);
     }
     setLoadedUserId(user.id);
     setLoading(false);
