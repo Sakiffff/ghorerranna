@@ -19,7 +19,7 @@ import {
   Bell,
   Trash2,
 } from "lucide-react";
-import { useServerFn } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { deleteMyPlanOrderFn } from "@/lib/plan-orders-delete.functions";
 
 import { Button } from "@/components/ui/button";
