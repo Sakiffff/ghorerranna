@@ -669,6 +669,8 @@ function ChefOrderCard({
     order.address_area,
   ].filter(Boolean).join(", ");
   const placedAt = new Date(order.created_at);
+  const status = normalizeOrderStatus(group.status);
+  const statusMeta = getStatusMeta(status);
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
@@ -691,8 +693,8 @@ function ChefOrderCard({
               Payment in review
             </span>
           )}
-          <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${STATUS_META[group.status].tone}`}>
-            {group.status}
+          <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${statusMeta.tone}`}>
+            {status}
           </span>
         </div>
 
@@ -778,15 +780,15 @@ function ChefOrderCard({
           </div>
       )}
 
-      {group.status !== "Cancelled" && <StatusTimeline status={group.status} />}
+      {status !== "Cancelled" && <StatusTimeline status={status} />}
 
       {/* Rider section (only relevant once cooking has started) */}
-      {(group.status === "Cooking" || group.status === "On the way" || group.status === "Delivered") && (
+      {(status === "Cooking" || status === "On the way" || status === "Delivered") && (
         <RiderSection group={group} chef={chef} reload={reload} />
       )}
 
       {/* Cancellation notice (shown to the chef so they remember what was sent to customer) */}
-      {group.status === "Cancelled" && (
+      {status === "Cancelled" && (
         <div className="mt-3 rounded-xl bg-destructive/10 border border-destructive/30 p-3 text-xs">
           <div className="font-display font-bold text-destructive">You cancelled this order</div>
           {group.cancellation_reason && (
@@ -798,7 +800,7 @@ function ChefOrderCard({
       {/* Chef-controlled advance button — only Placed → Cooking is chef-driven.
           After Cooking, the rider takes over (Find riders → claim → mark picked up).
           For bKash orders, we hold the chef back until admin verifies the payment. */}
-      {nextStatus && group.status === "Placed" && (() => {
+      {nextStatus && status === "Placed" && (() => {
         const awaitingPayment =
           order.delivery_method === "bkash" &&
           (order.payment_status ?? "pending") !== "paid" &&
@@ -829,7 +831,7 @@ function ChefOrderCard({
 
 
       {/* Chef cancel button — available until the order is delivered or already cancelled */}
-      {group.status !== "Delivered" && group.status !== "Cancelled" && (
+      {status !== "Delivered" && status !== "Cancelled" && (
         <CancelOrderButton groupId={group.id} />
       )}
     </div>
