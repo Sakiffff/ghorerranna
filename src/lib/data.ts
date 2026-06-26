@@ -458,7 +458,7 @@ export function useChefOrders() {
         id: g.id,
         chef_id: g.chef_id,
         subtotal: g.subtotal,
-        status: g.status,
+        status: normalizeOrderStatus(g.status),
         updated_at: g.updated_at,
         rider_id: g.rider_id,
         delivery_otp: g.delivery_otp,
