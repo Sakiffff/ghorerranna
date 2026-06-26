@@ -52,4 +52,20 @@ describe("cart clear()", () => {
     const second = renderHook(() => useCart(), { wrapper });
     expect(second.result.current.cart).toEqual([]);
   });
+
+  it("drops malformed persisted cart rows instead of crashing on mobile browsers", () => {
+    window.localStorage.setItem(
+      "gr_cart_v1",
+      JSON.stringify([
+        { dish: { id: "broken", name: "Old cached item", price: 100 }, qty: 1 },
+        { dish, chef: dish.chef, qty: 2 },
+      ]),
+    );
+
+    const { result } = renderHook(() => useCart(), { wrapper });
+
+    expect(result.current.cart).toHaveLength(1);
+    expect(result.current.cart[0].dish.id).toBe("d1");
+    expect(result.current.cartCount).toBe(2);
+  });
 });
