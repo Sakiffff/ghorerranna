@@ -3,6 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { deleteMyPlanOrderFn } from "@/lib/plan-orders-delete.functions";
+import { Trash2 } from "lucide-react";
 
 type CateringRow = {
   id: string; customer_id: string; event_type: string; guests_bucket: string; event_date: string;
@@ -72,6 +75,23 @@ function PlanPaymentsList() {
   const [rows, setRows] = useState<PlanPayRow[]>([]);
   const [filter, setFilter] = useState<string>("submitted");
   const [reload, setReload] = useState(0);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const deletePlanOrder = useServerFn(deleteMyPlanOrderFn);
+
+  async function adminDelete(id: string) {
+    const reason = window.prompt("Reason for deleting this order (shared with chef):", "Admin removed test/invalid order");
+    if (!reason || reason.trim().length < 3) return;
+    setDeletingId(id);
+    try {
+      await deletePlanOrder({ data: { orderId: id, reason: reason.trim() } });
+      toast.success("Order deleted");
+      setRows(prev => prev.filter(r => r.id !== id));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to delete");
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   const load = useCallback(async () => {
     const { data } = await supabase
@@ -165,6 +185,15 @@ function PlanPaymentsList() {
                   <Button size="sm" variant="outline" onClick={() => reject(r.id)}>Reject</Button>
                 </div>
               )}
+              <div className="mt-2 flex justify-end">
+                <button
+                  onClick={() => adminDelete(r.id)}
+                  disabled={deletingId === r.id}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 hover:text-red-700 disabled:opacity-50"
+                >
+                  <Trash2 className="w-3 h-3" /> {deletingId === r.id ? "Deleting…" : "Delete order"}
+                </button>
+              </div>
             </article>
           ))}
         </div>
