@@ -193,7 +193,7 @@ function AdminPage() {
         <Tabs defaultValue="finance">
           <div className="sticky top-[57px] z-20 -mx-4 px-4 py-2 bg-muted/40 backdrop-blur border-b mb-4">
             <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
-              <TabsList className="inline-flex w-max sm:grid sm:grid-cols-10 sm:w-full sm:max-w-5xl h-10">
+              <TabsList className="inline-flex w-max sm:grid sm:grid-cols-11 sm:w-full sm:max-w-5xl h-10">
                 {tabs.map((t) => (
                   <TabsTrigger key={t.value} value={t.value} className="text-sm font-medium relative">
                     {t.label}
