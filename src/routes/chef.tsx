@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChefHat,
   ArrowLeft,
@@ -431,7 +431,7 @@ function ChefDailyMealOrders({ chefId }: { chefId: string }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
 
-  async function load() {
+  const load = useCallback(async () => {
     const { data } = await supabase
       .from("daily_meal_orders")
       .select("id,customer_id,plan_title,plan_description,price_total,start_date,end_date,duration_days,delivery_address,contact_phone,contact_bkash,preferred_time,preferred_days,notes,auto_renew,status,renew_notified_at,payment_status,created_at")
@@ -439,9 +439,36 @@ function ChefDailyMealOrders({ chefId }: { chefId: string }) {
       .order("created_at", { ascending: false });
     setRows((data ?? []) as DailyMealOrderRow[]);
     setLoading(false);
-  }
+  }, [chefId]);
 
-  useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [chefId]);
+  useEffect(() => {
+    load();
+
+    // Keep catering orders synced across customer, chef, and admin devices.
+    // DELETE events can be missing the chef_id payload, so listen to deletes
+    // without a chef filter and then reload this chef's rows from the DB.
+    const ch = supabase
+      .channel(`chef-daily-meal-orders-${chefId}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "daily_meal_orders", filter: `chef_id=eq.${chefId}` }, () => load())
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "daily_meal_orders", filter: `chef_id=eq.${chefId}` }, () => load())
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "daily_meal_orders" }, () => load())
+      .subscribe();
+
+    const refresh = () => load();
+    const refreshWhenVisible = () => {
+      if (typeof document === "undefined" || document.visibilityState === "visible") load();
+    };
+    if (typeof window !== "undefined") window.addEventListener("focus", refresh);
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", refreshWhenVisible);
+    const pollId = typeof window !== "undefined" ? window.setInterval(refreshWhenVisible, 15000) : undefined;
+
+    return () => {
+      supabase.removeChannel(ch);
+      if (typeof window !== "undefined") window.removeEventListener("focus", refresh);
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", refreshWhenVisible);
+      if (pollId !== undefined) window.clearInterval(pollId);
+    };
+  }, [chefId, load]);
 
   async function setStatus(id: string, status: "active" | "cancelled") {
     setBusy(id);

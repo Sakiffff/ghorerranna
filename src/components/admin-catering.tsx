@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -72,15 +72,41 @@ function PlanPaymentsList() {
   const [rows, setRows] = useState<PlanPayRow[]>([]);
   const [filter, setFilter] = useState<string>("submitted");
   const [reload, setReload] = useState(0);
+
+  const load = useCallback(async () => {
+    const { data } = await supabase
+      .from("daily_meal_orders")
+      .select("id,customer_id,chef_id,plan_title,price_total,start_date,end_date,payment_status,bkash_sender_number,bkash_trx_id,payment_submitted_at,contact_phone,delivery_address, chefs(name)")
+      .order("payment_submitted_at", { ascending: false, nullsFirst: false });
+    setRows((data ?? []) as unknown as PlanPayRow[]);
+  }, []);
+
   useEffect(() => {
-    (async () => {
-      const { data } = await supabase
-        .from("daily_meal_orders")
-        .select("id,customer_id,chef_id,plan_title,price_total,start_date,end_date,payment_status,bkash_sender_number,bkash_trx_id,payment_submitted_at,contact_phone,delivery_address, chefs(name)")
-        .order("payment_submitted_at", { ascending: false, nullsFirst: false });
-      setRows((data ?? []) as unknown as PlanPayRow[]);
-    })();
-  }, [reload]);
+    load();
+  }, [load, reload]);
+
+  useEffect(() => {
+    const ch = supabase
+      .channel("admin-daily-meal-order-payments")
+      .on("postgres_changes", { event: "*", schema: "public", table: "daily_meal_orders" }, () => load())
+      .subscribe();
+
+    const refresh = () => load();
+    const refreshWhenVisible = () => {
+      if (typeof document === "undefined" || document.visibilityState === "visible") load();
+    };
+    if (typeof window !== "undefined") window.addEventListener("focus", refresh);
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", refreshWhenVisible);
+    const pollId = typeof window !== "undefined" ? window.setInterval(refreshWhenVisible, 15000) : undefined;
+
+    return () => {
+      supabase.removeChannel(ch);
+      if (typeof window !== "undefined") window.removeEventListener("focus", refresh);
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", refreshWhenVisible);
+      if (pollId !== undefined) window.clearInterval(pollId);
+    };
+  }, [load]);
+
   const pendingCount = rows.filter(r => r.payment_status === "submitted").length;
   const filtered = filter === "all" ? rows : rows.filter(r => r.payment_status === filter);
 
