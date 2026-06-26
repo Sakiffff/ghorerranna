@@ -433,6 +433,24 @@ function ChefDailyMealOrders({ chefId }: { chefId: string }) {
   const [rows, setRows] = useState<DailyMealOrderRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  const deletePlanOrder = useServerFn(deleteMyPlanOrderFn);
+
+  async function deleteOrder(id: string) {
+    const reason = typeof window !== "undefined" ? window.prompt("Reason for cancelling this order (shared with the customer)?") : null;
+    if (!reason || reason.trim().length < 3) { toast.error("Please provide a reason (min 3 chars)"); return; }
+    setBusy(id);
+    try {
+      await deletePlanOrder({ data: { orderId: id, reason: reason.trim() } });
+      toast.success("Order deleted");
+      setRows(prev => prev.filter(r => r.id !== id));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to delete");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+
 
   const load = useCallback(async () => {
     const { data } = await supabase
