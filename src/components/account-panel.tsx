@@ -47,6 +47,7 @@ export function AccountPanel({
   const { myChefs, orders, loading: chefsLoading } = useChefOrders();
   const { rider, loading: riderLoading } = useMyRider();
   const { available: availableJobs } = useRiderJobs(rider);
+  const { isAdmin } = useIsAdmin();
   const cacheKey = user?.id ? `ghorer:account-roles:${user.id}` : null;
   const [cached, setCached] = useState<AccountCache | null>(() => readAccountCache(cacheKey));
   const activeCached = cached ?? readAccountCache(cacheKey);
