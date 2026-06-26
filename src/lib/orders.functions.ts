@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { estimatePathaoFare } from "./pathao-fare";
 import { getRoute, haversineKm } from "./routing";
 import { coordsForArea } from "./zones";
@@ -40,6 +39,7 @@ export const placeOrderFn = createServerFn({ method: "POST" })
   .inputValidator((d) => placeOrderSchema.parse(d))
   .handler(async ({ data, context }) => {
     const userId = context.userId;
+    const supabaseAdmin = context.supabase;
 
     // 1) Re-fetch dish prices + chef ids
     const dishIds = Array.from(new Set(data.items.map((i) => i.dishId)));
@@ -200,7 +200,7 @@ export const placeOrderFn = createServerFn({ method: "POST" })
       .select("id, chef_id");
     if (gErr || !insertedGroups) throw new Error(gErr?.message ?? "Group insert failed");
 
-    const itemRows = insertedGroups.flatMap((ig) => {
+    const itemRows = insertedGroups.flatMap((ig: { id: string; chef_id: string }) => {
       const g = groups.get(ig.chef_id as string)!;
       return g.items.map((it) => ({
         group_id: ig.id,
