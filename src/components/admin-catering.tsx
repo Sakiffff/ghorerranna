@@ -185,6 +185,15 @@ function PlanPaymentsList() {
                   <Button size="sm" variant="outline" onClick={() => reject(r.id)}>Reject</Button>
                 </div>
               )}
+              <div className="mt-2 flex justify-end">
+                <button
+                  onClick={() => adminDelete(r.id)}
+                  disabled={deletingId === r.id}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 hover:text-red-700 disabled:opacity-50"
+                >
+                  <Trash2 className="w-3 h-3" /> {deletingId === r.id ? "Deleting…" : "Delete order"}
+                </button>
+              </div>
             </article>
           ))}
         </div>
