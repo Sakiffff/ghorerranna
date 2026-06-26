@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
-import { useChefOrders, useMyRider, useRiderJobs } from "@/lib/data";
+import { useChefOrders, useMyRider, useRiderJobs, useIsAdmin } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
-import { ChefHat, LogOut, Pencil, ChevronRight, MessageCircle } from "lucide-react";
+import { ChefHat, LogOut, Pencil, ChevronRight, MessageCircle, Shield } from "lucide-react";
 import { EnablePushButton } from "@/components/enable-push-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
@@ -47,6 +47,7 @@ export function AccountPanel({
   const { myChefs, orders, loading: chefsLoading } = useChefOrders();
   const { rider, loading: riderLoading } = useMyRider();
   const { available: availableJobs } = useRiderJobs(rider);
+  const { isAdmin } = useIsAdmin();
   const cacheKey = user?.id ? `ghorer:account-roles:${user.id}` : null;
   const [cached, setCached] = useState<AccountCache | null>(() => readAccountCache(cacheKey));
   const activeCached = cached ?? readAccountCache(cacheKey);
@@ -340,6 +341,14 @@ export function AccountPanel({
               onClick={() => setTab("contact")}
               badge={unreadReplies}
             />
+            {isAdmin && (
+              <Row
+                icon={<Shield className="w-4 h-4" />}
+                label="Admin panel"
+                sub="Manage the platform"
+                onClick={() => navigate({ to: "/admin" })}
+              />
+            )}
             <div className="pt-1 px-2"><EnablePushButton /></div>
             <button
               onClick={async () => { await signOut(); toast("Signed out"); }}
