@@ -28,13 +28,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
-import { useChefOrders, advanceGroupStatus, broadcastJobToRiders, uploadImage, ORDER_FLOW, type DBOrder, type DBOrderGroup, type OrderStatus } from "@/lib/data";
+import { useChefOrders, advanceGroupStatus, broadcastJobToRiders, uploadImage, ORDER_FLOW, normalizeOrderStatus, type DBOrder, type DBOrderGroup, type OrderStatus } from "@/lib/data";
 import { chefCancelOrderGroupFn } from "@/lib/cancel.functions";
 import type { ChefRow } from "@/lib/types";
 import { supabase } from "@/integrations/supabase/client";
 import { ChefTabBar, type ChefTab } from "@/components/chef-tab-bar";
 import { ChefWallet } from "@/components/chef-wallet";
-import { MyDishesManager, STATUS_META, StatusTimeline } from "@/components/order-tracking";
+import { MyDishesManager, getStatusMeta, StatusTimeline } from "@/components/order-tracking";
 import { ChefCateringPlans } from "@/components/chef-catering-plans";
 import logo from "@/assets/logo.png";
 import { KitchenLocationPicker } from "@/components/kitchen-location-picker";
@@ -131,8 +131,14 @@ function ChefDashboard({
     return rows;
   }, [orders, chef.id]);
 
-  const active = myJobs.filter((r) => r.group.status !== "Delivered" && r.group.status !== "Cancelled");
-  const done = myJobs.filter((r) => r.group.status === "Delivered" || r.group.status === "Cancelled");
+  const active = myJobs.filter((r) => {
+    const status = normalizeOrderStatus(r.group.status);
+    return status !== "Delivered" && status !== "Cancelled";
+  });
+  const done = myJobs.filter((r) => {
+    const status = normalizeOrderStatus(r.group.status);
+    return status === "Delivered" || status === "Cancelled";
+  });
   const ordersBadge = active.length;
 
   const switchTab = (next: ChefTab) => {
