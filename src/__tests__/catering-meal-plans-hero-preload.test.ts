@@ -69,7 +69,7 @@ describe("Catering · Bulk Orders hero image", () => {
   });
 
   it("crops the source image padding so no black border appears around the banner", () => {
-    const heroSection = routeFile.match(/<section[\s\S]*?aria-label="Catering & Bulk Orders"[\s\S]*?<\/section>/)?.[0] ?? "";
+    const heroSection = routeFile.match(/<section[^>]*aria-label="Catering & Bulk Orders"[\s\S]*?<\/section>/)?.[0] ?? "";
     expect(heroSection).toMatch(/aspect-\[1536\/654\]/);
     expect(heroSection).toMatch(/overflow-hidden/);
     expect(heroSection).toMatch(/-translate-y-\[21\.5%\]/);
