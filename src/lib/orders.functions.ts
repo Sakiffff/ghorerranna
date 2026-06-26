@@ -39,11 +39,11 @@ export const placeOrderFn = createServerFn({ method: "POST" })
   .inputValidator((d) => placeOrderSchema.parse(d))
   .handler(async ({ data, context }) => {
     const userId = context.userId;
-    const supabaseAdmin = context.supabase;
+    const supabase = context.supabase;
 
     // 1) Re-fetch dish prices + chef ids
     const dishIds = Array.from(new Set(data.items.map((i) => i.dishId)));
-    const { data: dishRows, error: dishErr } = await supabaseAdmin
+    const { data: dishRows, error: dishErr } = await supabase
       .from("dishes")
       .select("id, price, name, chef_id, is_available")
       .in("id", dishIds);
@@ -74,10 +74,11 @@ export const placeOrderFn = createServerFn({ method: "POST" })
 
     // Fetch chef delivery config + coords
     const chefIds = Array.from(groups.keys());
-    const { data: chefRows } = await supabaseAdmin
-      .from("chefs")
+    const { data: chefRows, error: chefErr } = await supabase
+      .from("chefs_public")
       .select("id, lat, lng, area, delivery_mode, own_delivery_fee, own_free_delivery_above")
       .in("id", chefIds);
+    if (chefErr) throw new Error(chefErr.message);
     type ChefLite = {
       id: string;
       lat: number | null;
@@ -136,7 +137,7 @@ export const placeOrderFn = createServerFn({ method: "POST" })
     let promoCodeStr: string | null = null;
     if (data.promoCode) {
       const code = data.promoCode.trim();
-      const { data: cp } = await supabaseAdmin
+      const { data: cp } = await supabase
         .from("customer_promos")
         .select("code, used_at, promo_codes!inner(active, amount, min_order, expires_at)")
         .eq("user_id", userId)
@@ -155,7 +156,7 @@ export const placeOrderFn = createServerFn({ method: "POST" })
     }
 
     // 6) Insert order
-    const { data: ord, error: ordErr } = await supabaseAdmin
+    const { data: ord, error: ordErr } = await supabase
       .from("orders")
       .insert({
         customer_id: userId,
@@ -194,7 +195,7 @@ export const placeOrderFn = createServerFn({ method: "POST" })
       chef_id: g.chefId,
       subtotal: g.subtotal,
     }));
-    const { data: insertedGroups, error: gErr } = await supabaseAdmin
+    const { data: insertedGroups, error: gErr } = await supabase
       .from("order_groups")
       .insert(groupInserts)
       .select("id, chef_id");
@@ -210,11 +211,11 @@ export const placeOrderFn = createServerFn({ method: "POST" })
         qty: it.qty,
       }));
     });
-    const { error: iErr } = await supabaseAdmin.from("order_items").insert(itemRows);
+    const { error: iErr } = await supabase.from("order_items").insert(itemRows);
     if (iErr) throw new Error(iErr.message);
 
     if (promoCodeStr) {
-      await supabaseAdmin
+      await supabase
         .from("customer_promos")
         .update({ used_at: new Date().toISOString(), used_order_id: ord.id })
         .eq("user_id", userId)

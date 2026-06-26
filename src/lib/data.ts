@@ -203,6 +203,38 @@ export function useCatalog() {
 // ---- Orders (customer side) ----
 const ORDERS_CACHE_KEY = (uid: string) => `gr.orders.cache.${uid}`;
 
+function normalizeCustomerOrders(raw: unknown): DBOrder[] {
+  const rows = Array.isArray(raw) ? raw : [];
+  return rows.map((order) => {
+    const o = order as Partial<DBOrder> & { order_groups?: unknown };
+    const groups = Array.isArray(o.order_groups) ? o.order_groups : [];
+    return {
+      ...o,
+      total: Number(o.total ?? 0),
+      delivery_fee: Number(o.delivery_fee ?? 0),
+      platform_fee: Number(o.platform_fee ?? 0),
+      discount: Number(o.discount ?? 0),
+      order_groups: groups.map((group) => {
+        const g = group as Partial<DBOrderGroup> & { chef?: Partial<DBOrderGroup["chef"]> | null; order_items?: unknown };
+        return {
+          ...g,
+          subtotal: Number(g.subtotal ?? 0),
+          status: (g.status ?? "Placed") as OrderStatus,
+          chef: {
+            name: g.chef?.name ?? "Kitchen",
+            bkash_number: g.chef?.bkash_number ?? "",
+            area: g.chef?.area ?? undefined,
+            user_id: g.chef?.user_id ?? undefined,
+            lat: g.chef?.lat ?? null,
+            lng: g.chef?.lng ?? null,
+          },
+          order_items: Array.isArray(g.order_items) ? (g.order_items as DBOrderItem[]) : [],
+        } as DBOrderGroup;
+      }),
+    } as DBOrder;
+  });
+}
+
 export function useMyOrders() {
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -212,7 +244,7 @@ export function useMyOrders() {
     if (typeof window === "undefined" || !userId) return [];
     try {
       const raw = window.localStorage.getItem(ORDERS_CACHE_KEY(userId));
-      return raw ? (JSON.parse(raw) as DBOrder[]) : [];
+      return raw ? normalizeCustomerOrders(JSON.parse(raw)) : [];
     } catch {
       return [];
     }
@@ -230,12 +262,12 @@ export function useMyOrders() {
     const { data, error } = await supabase
       .from("orders")
       .select(
-        "*, order_groups(*, chef:chefs(name, bkash_number, area, user_id, lat, lng), rider:riders(*), order_items(*))",
+        "*, order_groups(*, chef:chefs_public(name, bkash_number, area, user_id, lat, lng), rider:assigned_rider_public(*), order_items(*))",
       )
       .eq("customer_id", user.id)
       .order("created_at", { ascending: false });
     if (!error && data) {
-      const list = data as unknown as DBOrder[];
+      const list = normalizeCustomerOrders(data);
       setOrders(list);
       try {
         window.localStorage.setItem(ORDERS_CACHE_KEY(user.id), JSON.stringify(list));
@@ -253,7 +285,7 @@ export function useMyOrders() {
     }
     try {
       const raw = window.localStorage.getItem(ORDERS_CACHE_KEY(userId));
-      if (raw) setOrders(JSON.parse(raw) as DBOrder[]);
+      if (raw) setOrders(normalizeCustomerOrders(JSON.parse(raw)));
     } catch { /* ignore */ }
   }, [userId]);
 

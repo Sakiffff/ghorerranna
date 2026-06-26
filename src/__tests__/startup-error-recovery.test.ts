@@ -19,9 +19,9 @@ describe("first-load startup recovery", () => {
     expect(router).toMatch(/window\.location\.replace\("\/"\)/);
   });
 
-  it("clears only app asset caches before sending users safely home", () => {
+  it("clears app asset and shell caches before sending users safely home", () => {
     const router = read("src/router.tsx");
-    expect(router).toMatch(/\/\^gr-assets-\//);
+    expect(router).toMatch(/\/\^gr-\(assets\|shell\)-\//);
     expect(router).not.toMatch(/Promise\.allSettled\(names\.map/);
   });
 
