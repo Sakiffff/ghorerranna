@@ -575,6 +575,42 @@ export type Database = {
           },
         ]
       }
+      custom_avatars: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          image_url: string
+          label: string
+          min_orders: number
+          requires_chef: boolean
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          image_url: string
+          label?: string
+          min_orders?: number
+          requires_chef?: boolean
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          image_url?: string
+          label?: string
+          min_orders?: number
+          requires_chef?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       customer_addresses: {
         Row: {
           area: string
