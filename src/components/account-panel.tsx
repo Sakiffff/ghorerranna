@@ -341,6 +341,14 @@ export function AccountPanel({
               onClick={() => setTab("contact")}
               badge={unreadReplies}
             />
+            {isAdmin && (
+              <Row
+                icon={<Shield className="w-4 h-4" />}
+                label="Admin panel"
+                sub="Manage the platform"
+                onClick={() => navigate({ to: "/admin" })}
+              />
+            )}
             <div className="pt-1 px-2"><EnablePushButton /></div>
             <button
               onClick={async () => { await signOut(); toast("Signed out"); }}
