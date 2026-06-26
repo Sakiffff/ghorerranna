@@ -500,7 +500,8 @@ export function useChefOrders() {
 }
 
 export async function advanceGroupStatus(groupId: string, current: OrderStatus) {
-  const idx = ORDER_FLOW.indexOf(current);
+  const safeCurrent = normalizeOrderStatus(current);
+  const idx = ORDER_FLOW.indexOf(safeCurrent);
   if (idx >= ORDER_FLOW.length - 1) return null;
   const next = ORDER_FLOW[idx + 1];
   const { error } = await supabase.from("order_groups").update({ status: next }).eq("id", groupId);
@@ -511,7 +512,7 @@ export async function advanceGroupStatus(groupId: string, current: OrderStatus) 
   if (next === "Cooking" || next === "On the way" || next === "Delivered") {
     const { data: g } = await supabase
       .from("order_groups")
-      .select("chef:chefs(name), rider:riders(name)")
+      .select("chef:chefs_public(name), rider:assigned_rider_public(name)")
       .eq("id", groupId)
       .maybeSingle();
     const chefName = (g as { chef?: { name?: string } } | null)?.chef?.name;
