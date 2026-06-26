@@ -300,9 +300,12 @@ function HomeTab({
           {[...active, ...done].slice(0, 5).length === 0 ? (
             <div className="p-5 text-center text-sm text-muted-foreground">No orders yet — your kitchen is live and waiting.</div>
           ) : (
-            [...active, ...done].slice(0, 5).map(({ order, group }) => (
+            [...active, ...done].slice(0, 5).map(({ order, group }) => {
+              const status = normalizeOrderStatus(group.status);
+              const statusMeta = getStatusMeta(status);
+              return (
               <div key={group.id} className="p-3.5 flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-full grid place-items-center shrink-0 ${group.status === "Delivered" ? "bg-leaf/15 text-leaf" : "bg-mango/30 text-cocoa"}`}>
+                <div className={`w-10 h-10 rounded-full grid place-items-center shrink-0 ${status === "Delivered" ? "bg-leaf/15 text-leaf" : "bg-mango/30 text-cocoa"}`}>
                   <Utensils className="w-4 h-4" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -313,10 +316,11 @@ function HomeTab({
                 </div>
                 <div className="text-right">
                   <div className="font-display font-black text-cocoa">৳{group.subtotal}</div>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_META[group.status].tone}`}>{group.status}</span>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${statusMeta.tone}`}>{status}</span>
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </div>
       </section>
@@ -391,7 +395,8 @@ function OrdersTab({
           </div>
         ) : (
           list.map(({ order, group }) => {
-            const idx = ORDER_FLOW.indexOf(group.status);
+            const status = normalizeOrderStatus(group.status);
+            const idx = ORDER_FLOW.indexOf(status);
             const nextStatus = ORDER_FLOW[idx + 1];
             return (
               <ChefOrderCard
@@ -400,7 +405,7 @@ function OrdersTab({
                 group={group}
                 chef={chef}
                 nextStatus={nextStatus}
-                onAdvance={() => handleAdvance(group.id, group.status)}
+                onAdvance={() => handleAdvance(group.id, status)}
                 reload={reload}
               />
             );
