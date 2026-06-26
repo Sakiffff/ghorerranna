@@ -446,7 +446,7 @@ function CateringTab() {
           fetchPriority="high"
           decoding="async"
           data-testid="catering-bulk-hero-image"
-          className="absolute inset-x-0 top-0 block w-full h-auto object-contain -translate-y-[20.6%]"
+          className="absolute top-0 block w-[106.8%] max-w-none h-auto object-contain -translate-x-[3.1%] -translate-y-[20.6%]"
         />
       </section>
 

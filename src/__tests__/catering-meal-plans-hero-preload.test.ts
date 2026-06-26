@@ -72,6 +72,8 @@ describe("Catering · Bulk Orders hero image", () => {
     const heroSection = routeFile.match(/<section[^>]*aria-label="Catering & Bulk Orders"[\s\S]*?<\/section>/)?.[0] ?? "";
     expect(heroSection).toMatch(/aspect-\[1536\/624\]/);
     expect(heroSection).toMatch(/overflow-hidden/);
+    expect(heroSection).toMatch(/w-\[106\.8%\]/);
+    expect(heroSection).toMatch(/-translate-x-\[3\.1%\]/);
     expect(heroSection).toMatch(/-translate-y-\[20\.6%\]/);
     expect(heroSection).not.toMatch(/bg-black|bg-cocoa|bg-cream|bg-card/);
   });
