@@ -30,6 +30,7 @@ export const Route = createFileRoute("/catering")({
     ],
     links: [
       { rel: "preload", as: "image", href: MEAL_PLANS_HERO_URL, fetchPriority: "high" },
+      { rel: "preload", as: "image", href: CATERING_BULK_HERO_URL, fetchPriority: "high" },
     ],
   }),
   component: CateringPage,
