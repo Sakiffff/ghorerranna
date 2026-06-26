@@ -246,6 +246,10 @@ function AdminPage() {
             <SectionHeader title="Catering & Meal Plans" subtitle="Review requests and active subscriptions" />
             <AdminCatering />
           </TabsContent>
+          <TabsContent value="avatars" className="mt-2">
+            <SectionHeader title="Avatars" subtitle="Upload profile pictures and set unlock rules" />
+            <AdminAvatars />
+          </TabsContent>
         </Tabs>
       </main>
     </div>
