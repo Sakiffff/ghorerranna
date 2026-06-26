@@ -75,6 +75,23 @@ function PlanPaymentsList() {
   const [rows, setRows] = useState<PlanPayRow[]>([]);
   const [filter, setFilter] = useState<string>("submitted");
   const [reload, setReload] = useState(0);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const deletePlanOrder = useServerFn(deleteMyPlanOrderFn);
+
+  async function adminDelete(id: string) {
+    const reason = window.prompt("Reason for deleting this order (shared with chef):", "Admin removed test/invalid order");
+    if (!reason || reason.trim().length < 3) return;
+    setDeletingId(id);
+    try {
+      await deletePlanOrder({ data: { orderId: id, reason: reason.trim() } });
+      toast.success("Order deleted");
+      setRows(prev => prev.filter(r => r.id !== id));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to delete");
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   const load = useCallback(async () => {
     const { data } = await supabase
