@@ -33,6 +33,7 @@ import { NotificationsBell } from "@/components/notifications-bell";
 import { AdminDeliveryPricing } from "@/components/admin-delivery-pricing";
 import { AdminFinanceDashboard } from "@/components/admin-finance";
 import { AdminReferrals } from "@/components/admin-referrals";
+import { AdminAvatars } from "@/components/admin-avatars";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
