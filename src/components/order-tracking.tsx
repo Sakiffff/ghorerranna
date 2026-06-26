@@ -16,6 +16,7 @@ import {
   ORDER_FLOW,
   advanceGroupStatus,
   fetchMyReviewedGroups,
+  normalizeOrderStatus,
   uploadImage,
   type DBOrder,
   type DBOrderGroup,
@@ -53,8 +54,13 @@ export const STATUS_META: Record<
   Cancelled: { icon: CircleDot, tone: "bg-destructive text-destructive-foreground", label: "Cancelled" },
 };
 
+export function getStatusMeta(status: unknown) {
+  return STATUS_META[normalizeOrderStatus(status)];
+}
+
 export function StatusTimeline({ status }: { status: OrderStatus }) {
-  const currentIdx = ORDER_FLOW.indexOf(status);
+  const safeStatus = normalizeOrderStatus(status);
+  const currentIdx = Math.max(0, ORDER_FLOW.indexOf(safeStatus));
   return (
     <div className="flex items-center gap-1 mt-2">
       {ORDER_FLOW.map((s, i) => {
@@ -155,24 +161,26 @@ export function OrdersSheet({
 
                   <div className="mt-3 space-y-3">
                     {o.order_groups.map((g) => {
-                      const canReview = g.status === "Delivered" && !reviewedGroups.has(g.id);
+                      const status = normalizeOrderStatus(g.status);
+                      const canReview = status === "Delivered" && !reviewedGroups.has(g.id);
+                      const meta = getStatusMeta(status);
                       return (
                         <div key={g.id} className="rounded-xl bg-background border border-border p-3">
                           <div className="flex items-center justify-between gap-2">
                             <div className="font-semibold text-cocoa text-sm">{g.chef.name}</div>
                             <div className="flex items-center gap-1.5">
-                              {g.status !== "Delivered" && user && (
+                              {status !== "Delivered" && user && (
                                 <OrderChat
                                   groupId={g.id}
                                   meId={user.id}
                                   meRole="customer"
-                                  title={`${g.rider?.name ? g.rider.name + " · " : ""}${g.status}`}
+                                  title={`${g.rider?.name ? g.rider.name + " · " : ""}${status}`}
                                   callPhone={g.rider?.phone ?? null}
                                   callLabel={g.rider?.name ?? "rider"}
                                 />
                               )}
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_META[g.status].tone}`}>
-                                {g.status}
+                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${meta.tone}`}>
+                                {status}
                               </span>
                             </div>
                           </div>
@@ -183,7 +191,7 @@ export function OrdersSheet({
                               </li>
                             ))}
                           </ul>
-                          <StatusTimeline status={g.status} />
+                          <StatusTimeline status={status} />
                           {g.chef.bkash_number && (
                             <a
                               href={`tel:${g.chef.bkash_number}`}
@@ -439,8 +447,10 @@ export function ChefDashboardSheet({
               ) : (
                 <div className="space-y-3">
                   {active.map(({ order, group }) => {
-                    const idx = ORDER_FLOW.indexOf(group.status);
+                    const status = normalizeOrderStatus(group.status);
+                    const idx = ORDER_FLOW.indexOf(status);
                     const nextStatus = ORDER_FLOW[idx + 1];
+                    const meta = getStatusMeta(status);
                     return (
                       <div key={group.id} className="rounded-2xl border border-border bg-cream p-4">
                         <div className="flex items-start justify-between gap-2">
@@ -454,8 +464,8 @@ export function ChefDashboardSheet({
                             </div>
                             <div className="text-[10px] text-muted-foreground mt-0.5">Trx: {order.trx_id}</div>
                           </div>
-                          <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${STATUS_META[group.status].tone}`}>
-                            {group.status}
+                          <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${meta.tone}`}>
+                            {status}
                           </span>
                         </div>
                         <ul className="text-xs text-cocoa mt-2 space-y-0.5">
@@ -468,10 +478,10 @@ export function ChefDashboardSheet({
                             </li>
                           ))}
                         </ul>
-                        <StatusTimeline status={group.status} />
+                        <StatusTimeline status={status} />
                         {nextStatus && (
                           <Button
-                            onClick={() => handleAdvance(group.id, group.status)}
+                            onClick={() => handleAdvance(group.id, status)}
                             className="w-full mt-3 bg-cocoa hover:bg-leaf text-cream rounded-full"
                           >
                             Mark as {nextStatus} →
