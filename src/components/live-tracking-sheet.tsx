@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { DBOrder, DBOrderGroup, OrderStatus } from "@/lib/data";
-import { ORDER_FLOW } from "@/lib/data";
+import { ORDER_FLOW, normalizeOrderStatus } from "@/lib/data";
 import { OrderChat } from "@/components/order-chat";
 import { useAuth } from "@/lib/auth";
 
@@ -50,6 +50,7 @@ export function LiveTrackingSheet({
   );
   const chefArea = group.chef.area ?? "";
   const customerArea = order.address_area ?? order.location;
+  const status = normalizeOrderStatus(group.status);
   // Prefer precise pinned coordinates; fall back to area centroid
   const chefPos: [number, number] | null =
     group.chef.lat != null && group.chef.lng != null
@@ -61,9 +62,9 @@ export function LiveTrackingSheet({
       : coordsForArea(customerArea);
 
   const phase: "wait" | "to-chef" | "to-customer" | "done" =
-    group.status === "Delivered"
+    status === "Delivered"
       ? "done"
-      : group.status === "On the way"
+      : status === "On the way"
       ? "to-customer"
       : group.rider_id
       ? "to-chef"
@@ -111,8 +112,8 @@ export function LiveTrackingSheet({
   const destLabel =
     phase === "to-customer" ? "Your home" : phase === "to-chef" ? group.chef.name : undefined;
 
-  const currentIdx = ORDER_FLOW.indexOf(group.status);
-  const isDelivered = group.status === "Delivered";
+  const currentIdx = Math.max(0, ORDER_FLOW.indexOf(status));
+  const isDelivered = status === "Delivered";
 
   // Lock background scroll while open
   useEffect(() => {
@@ -245,7 +246,7 @@ export function LiveTrackingSheet({
                 ? `${group.rider?.name ?? "Rider"} is on the way`
                 : phase === "to-chef"
                 ? `${group.rider?.name ?? "Rider"} is heading to the kitchen`
-                : group.status === "Cooking"
+                : status === "Cooking"
                 ? "Your food is being prepared"
                 : "Order placed"}
             </h3>
@@ -313,7 +314,7 @@ export function LiveTrackingSheet({
                     groupId={group.id}
                     meId={user.id}
                     meRole="customer"
-                    title={`${group.rider.name} · ${group.status}`}
+                    title={`${group.rider.name} · ${status}`}
                     callPhone={group.rider.phone ?? null}
                     callLabel={group.rider.name}
                   />

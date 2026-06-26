@@ -6,6 +6,22 @@ import { getAvailability, availabilityLabel } from "@/lib/availability";
 const CART_STORAGE_KEY = "gr_cart_v1";
 const PLAN_CART_STORAGE_KEY = "gr_plan_cart_v1";
 
+function isValidCartItem(p: unknown): p is CartItem {
+  if (!p || typeof p !== "object") return false;
+  const item = p as Partial<CartItem>;
+  return !!(
+    item.dish &&
+    item.chef &&
+    typeof item.dish.id === "string" &&
+    typeof item.dish.name === "string" &&
+    Number.isFinite(Number(item.dish.price)) &&
+    typeof item.chef.id === "string" &&
+    typeof item.chef.name === "string" &&
+    Number.isFinite(Number(item.qty)) &&
+    Number(item.qty) > 0
+  );
+}
+
 function loadCart(): CartItem[] {
   if (typeof window === "undefined") return [];
   try {
@@ -13,9 +29,11 @@ function loadCart(): CartItem[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (p) => p && p.dish && p.chef && typeof p.qty === "number" && p.qty > 0,
-    );
+    return parsed.filter(isValidCartItem).map((p) => ({
+      ...p,
+      qty: Number(p.qty),
+      dish: { ...p.dish, price: Number(p.dish.price) },
+    }));
   } catch {
     return [];
   }
@@ -74,6 +92,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [planItems, hydrated]);
 
   const addToCart = useCallback((d: DishWithChef, qty = 1) => {
+    if (!d?.id || !d?.chef?.id || !Number.isFinite(Number(d.price)) || !Number.isFinite(Number(qty)) || qty <= 0) {
+      toast.error("Couldn't add this item. Please refresh and try again.");
+      return false;
+    }
     const av = getAvailability(d.chef);
     if (av.state === "closed") {
       toast.error(`${d.chef.name} is not accepting orders right now`, {
@@ -82,9 +104,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return false;
     }
     setCart((prev) => {
-      const ex = prev.find((p) => p.dish.id === d.id);
-      if (ex) return prev.map((p) => (p.dish.id === d.id ? { ...p, qty: p.qty + qty } : p));
-      return [...prev, { dish: d, chef: d.chef, qty }];
+      const safePrev = prev.filter(isValidCartItem);
+      const ex = safePrev.find((p) => p.dish.id === d.id);
+      if (ex) return safePrev.map((p) => (p.dish.id === d.id ? { ...p, qty: p.qty + qty } : p));
+      return [...safePrev, { dish: d, chef: d.chef, qty }];
     });
     toast.success(`${d.name} added to cart`, { description: `by ${d.chef.name}` });
     return true;
@@ -92,12 +115,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const updateQty = useCallback((id: string, delta: number) => {
     setCart((prev) =>
-      prev.map((p) => (p.dish.id === id ? { ...p, qty: p.qty + delta } : p)).filter((p) => p.qty > 0),
+      prev
+        .filter(isValidCartItem)
+        .map((p) => (p.dish.id === id ? { ...p, qty: p.qty + delta } : p))
+        .filter((p) => p.qty > 0),
     );
   }, []);
 
   const removeItem = useCallback((id: string) => {
-    setCart((prev) => prev.filter((p) => p.dish.id !== id));
+    setCart((prev) => prev.filter(isValidCartItem).filter((p) => p.dish.id !== id));
   }, []);
 
   const addPlan = useCallback((p: Omit<PlanCartItem, "id" | "kind"> & { kind?: "plan" | "bulk" }) => {
@@ -135,14 +161,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const cartCount = cart.reduce((s, c) => s + c.qty, 0) + planItems.length;
-  const cartTotal = cart.reduce((s, c) => s + c.qty * c.dish.price, 0);
+  const safeCart = cart.filter(isValidCartItem);
+  const cartCount = safeCart.reduce((s, c) => s + c.qty, 0) + planItems.length;
+  const cartTotal = safeCart.reduce((s, c) => s + c.qty * Number(c.dish.price), 0);
   const planTotal = planItems.reduce((s, p) => s + p.priceTotal, 0);
   const grandTotal = cartTotal + planTotal;
 
   return (
     <Ctx.Provider value={{
-      cart, planItems, cartCount, cartTotal, planTotal, grandTotal, hydrated,
+      cart: safeCart, planItems, cartCount, cartTotal, planTotal, grandTotal, hydrated,
       addToCart, updateQty, removeItem, addPlan, removePlan, clear,
     }}>
       {children}

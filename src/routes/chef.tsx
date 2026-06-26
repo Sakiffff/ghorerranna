@@ -28,13 +28,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
-import { useChefOrders, advanceGroupStatus, broadcastJobToRiders, uploadImage, ORDER_FLOW, type DBOrder, type DBOrderGroup, type OrderStatus } from "@/lib/data";
+import { useChefOrders, advanceGroupStatus, broadcastJobToRiders, uploadImage, ORDER_FLOW, normalizeOrderStatus, type DBOrder, type DBOrderGroup, type OrderStatus } from "@/lib/data";
 import { chefCancelOrderGroupFn } from "@/lib/cancel.functions";
 import type { ChefRow } from "@/lib/types";
 import { supabase } from "@/integrations/supabase/client";
 import { ChefTabBar, type ChefTab } from "@/components/chef-tab-bar";
 import { ChefWallet } from "@/components/chef-wallet";
-import { MyDishesManager, STATUS_META, StatusTimeline } from "@/components/order-tracking";
+import { MyDishesManager, getStatusMeta, StatusTimeline } from "@/components/order-tracking";
 import { ChefCateringPlans } from "@/components/chef-catering-plans";
 import logo from "@/assets/logo.png";
 import { KitchenLocationPicker } from "@/components/kitchen-location-picker";
@@ -131,8 +131,14 @@ function ChefDashboard({
     return rows;
   }, [orders, chef.id]);
 
-  const active = myJobs.filter((r) => r.group.status !== "Delivered" && r.group.status !== "Cancelled");
-  const done = myJobs.filter((r) => r.group.status === "Delivered" || r.group.status === "Cancelled");
+  const active = myJobs.filter((r) => {
+    const status = normalizeOrderStatus(r.group.status);
+    return status !== "Delivered" && status !== "Cancelled";
+  });
+  const done = myJobs.filter((r) => {
+    const status = normalizeOrderStatus(r.group.status);
+    return status === "Delivered" || status === "Cancelled";
+  });
   const ordersBadge = active.length;
 
   const switchTab = (next: ChefTab) => {
@@ -294,9 +300,12 @@ function HomeTab({
           {[...active, ...done].slice(0, 5).length === 0 ? (
             <div className="p-5 text-center text-sm text-muted-foreground">No orders yet — your kitchen is live and waiting.</div>
           ) : (
-            [...active, ...done].slice(0, 5).map(({ order, group }) => (
+            [...active, ...done].slice(0, 5).map(({ order, group }) => {
+              const status = normalizeOrderStatus(group.status);
+              const statusMeta = getStatusMeta(status);
+              return (
               <div key={group.id} className="p-3.5 flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-full grid place-items-center shrink-0 ${group.status === "Delivered" ? "bg-leaf/15 text-leaf" : "bg-mango/30 text-cocoa"}`}>
+                <div className={`w-10 h-10 rounded-full grid place-items-center shrink-0 ${status === "Delivered" ? "bg-leaf/15 text-leaf" : "bg-mango/30 text-cocoa"}`}>
                   <Utensils className="w-4 h-4" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -307,10 +316,11 @@ function HomeTab({
                 </div>
                 <div className="text-right">
                   <div className="font-display font-black text-cocoa">৳{group.subtotal}</div>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_META[group.status].tone}`}>{group.status}</span>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${statusMeta.tone}`}>{status}</span>
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </div>
       </section>
@@ -385,7 +395,8 @@ function OrdersTab({
           </div>
         ) : (
           list.map(({ order, group }) => {
-            const idx = ORDER_FLOW.indexOf(group.status);
+            const status = normalizeOrderStatus(group.status);
+            const idx = ORDER_FLOW.indexOf(status);
             const nextStatus = ORDER_FLOW[idx + 1];
             return (
               <ChefOrderCard
@@ -394,7 +405,7 @@ function OrdersTab({
                 group={group}
                 chef={chef}
                 nextStatus={nextStatus}
-                onAdvance={() => handleAdvance(group.id, group.status)}
+                onAdvance={() => handleAdvance(group.id, status)}
                 reload={reload}
               />
             );
@@ -658,6 +669,8 @@ function ChefOrderCard({
     order.address_area,
   ].filter(Boolean).join(", ");
   const placedAt = new Date(order.created_at);
+  const status = normalizeOrderStatus(group.status);
+  const statusMeta = getStatusMeta(status);
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
@@ -680,8 +693,8 @@ function ChefOrderCard({
               Payment in review
             </span>
           )}
-          <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${STATUS_META[group.status].tone}`}>
-            {group.status}
+          <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${statusMeta.tone}`}>
+            {status}
           </span>
         </div>
 
@@ -767,15 +780,15 @@ function ChefOrderCard({
           </div>
       )}
 
-      {group.status !== "Cancelled" && <StatusTimeline status={group.status} />}
+      {status !== "Cancelled" && <StatusTimeline status={status} />}
 
       {/* Rider section (only relevant once cooking has started) */}
-      {(group.status === "Cooking" || group.status === "On the way" || group.status === "Delivered") && (
+      {(status === "Cooking" || status === "On the way" || status === "Delivered") && (
         <RiderSection group={group} chef={chef} reload={reload} />
       )}
 
       {/* Cancellation notice (shown to the chef so they remember what was sent to customer) */}
-      {group.status === "Cancelled" && (
+      {status === "Cancelled" && (
         <div className="mt-3 rounded-xl bg-destructive/10 border border-destructive/30 p-3 text-xs">
           <div className="font-display font-bold text-destructive">You cancelled this order</div>
           {group.cancellation_reason && (
@@ -787,7 +800,7 @@ function ChefOrderCard({
       {/* Chef-controlled advance button — only Placed → Cooking is chef-driven.
           After Cooking, the rider takes over (Find riders → claim → mark picked up).
           For bKash orders, we hold the chef back until admin verifies the payment. */}
-      {nextStatus && group.status === "Placed" && (() => {
+      {nextStatus && status === "Placed" && (() => {
         const awaitingPayment =
           order.delivery_method === "bkash" &&
           (order.payment_status ?? "pending") !== "paid" &&
@@ -818,7 +831,7 @@ function ChefOrderCard({
 
 
       {/* Chef cancel button — available until the order is delivered or already cancelled */}
-      {group.status !== "Delivered" && group.status !== "Cancelled" && (
+      {status !== "Delivered" && status !== "Cancelled" && (
         <CancelOrderButton groupId={group.id} />
       )}
     </div>
@@ -900,6 +913,7 @@ function CancelOrderButton({ groupId }: { groupId: string }) {
 }
 
 function RiderSection({ group, reload }: { group: DBOrderGroup; chef: ChefRow; reload: () => void }) {
+  const status = normalizeOrderStatus(group.status);
   const advanceToOnTheWay = async () => {
     try {
       const { error } = await supabase
@@ -912,7 +926,7 @@ function RiderSection({ group, reload }: { group: DBOrderGroup; chef: ChefRow; r
     } catch (e) { toast.error((e as Error).message); }
   };
 
-  if (group.status === "Cooking") {
+  if (status === "Cooking") {
     return (
       <div className="mt-3 rounded-xl border border-dashed border-border p-3 bg-cream/40 space-y-2">
         <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Delivery</div>
@@ -924,7 +938,7 @@ function RiderSection({ group, reload }: { group: DBOrderGroup; chef: ChefRow; r
     );
   }
 
-  if (group.status === "On the way") {
+  if (status === "On the way") {
     return (
       <div className="mt-3 rounded-xl border border-leaf/30 bg-leaf/5 p-3 space-y-2">
         <div className="text-[10px] uppercase tracking-widest text-leaf font-bold">Out for delivery</div>

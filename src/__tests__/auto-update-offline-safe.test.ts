@@ -38,11 +38,11 @@ describe("Chunk-error stale recovery is offline-safe and non-destructive", () =>
     expect(root).toMatch(/addEventListener\(['"]online['"]/);
   });
 
-  it("only clears gr-assets-* caches (never wipes Firebase/push or unrelated caches)", () => {
+  it("only clears gr-assets-* and gr-shell-* caches (never wipes Firebase/push or unrelated caches)", () => {
     // Old behavior nuked ALL caches via `ks.map(...delete...)`. New behavior
-    // filters to gr-assets-* first.
+    // filters to our app asset/shell caches first.
     const recover = root.split("function recoverStale")[1] ?? "";
-    expect(recover).toMatch(/\/\^gr-assets-\//);
+    expect(recover).toMatch(/\/\^gr-\(assets\|shell\)-\//);
   });
 
   it("no longer unregisters the service worker on chunk errors (push notifications keep working)", () => {

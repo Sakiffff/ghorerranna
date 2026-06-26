@@ -11,7 +11,7 @@ export function isRecoverableStartupError(error: unknown) {
 async function clearAppAssetCaches() {
   if (typeof window === "undefined" || !window.caches?.keys) return;
   const names = await window.caches.keys();
-  await Promise.allSettled(names.filter((name) => /^gr-assets-/.test(name)).map((name) => window.caches.delete(name)));
+  await Promise.allSettled(names.filter((name) => /^gr-(assets|shell)-/.test(name)).map((name) => window.caches.delete(name)));
 }
 
 function DefaultErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
