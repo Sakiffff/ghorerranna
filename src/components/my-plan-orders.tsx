@@ -27,16 +27,23 @@ export function MyPlanOrders() {
   const [orders, setOrders] = useState<PlanOrder[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [reason, setReason] = useState("");
   const [deleting, setDeleting] = useState(false);
 
   const deletePlanOrder = useServerFn(deleteMyPlanOrderFn);
 
   async function handleDelete(id: string) {
+    const trimmed = reason.trim();
+    if (trimmed.length < 3) {
+      toast.error("Please tell the chef why (at least 3 characters)");
+      return;
+    }
     setDeleting(true);
     try {
-      await deletePlanOrder({ data: { orderId: id } });
+      await deletePlanOrder({ data: { orderId: id, reason: trimmed } });
       setOrders((prev) => prev.filter((o) => o.id !== id));
       setConfirmId(null);
+      setReason("");
       toast.success("Plan order cancelled");
     } catch {
       toast.error("Couldn't cancel. Try again.");
@@ -191,9 +198,23 @@ export function MyPlanOrders() {
                   If you've already paid for this plan, cancelling here will not refund you automatically. Please confirm with the chef or contact support before proceeding, or your payment may be lost.
                 </div>
               )}
+              <div className="mt-4">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-cocoa/60 mb-1">
+                  Reason (shared with chef)
+                </label>
+                <textarea
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  disabled={deleting}
+                  rows={3}
+                  maxLength={500}
+                  placeholder="e.g. Change of plans, schedule no longer works…"
+                  className="w-full rounded-xl border border-cocoa/15 bg-white p-3 text-sm text-cocoa placeholder:text-cocoa/40 focus:outline-none focus:ring-2 focus:ring-turmeric/40 resize-none"
+                />
+              </div>
               <div className="mt-4 flex gap-2">
                 <button
-                  onClick={() => setConfirmId(null)}
+                  onClick={() => { setConfirmId(null); setReason(""); }}
                   disabled={deleting}
                   className="flex-1 h-11 rounded-full border border-cocoa/15 bg-white font-bold text-cocoa text-sm"
                 >
@@ -201,10 +222,10 @@ export function MyPlanOrders() {
                 </button>
                 <button
                   onClick={() => handleDelete(confirmId)}
-                  disabled={deleting}
+                  disabled={deleting || reason.trim().length < 3}
                   className="flex-1 h-11 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-sm disabled:opacity-60"
                 >
-                  {deleting ? "Cancelling…" : "Cancel order"}
+                  {deleting ? "Cancelling…" : "Cancel & delete"}
                 </button>
               </div>
             </div>
