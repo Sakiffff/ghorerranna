@@ -27,16 +27,23 @@ export function MyPlanOrders() {
   const [orders, setOrders] = useState<PlanOrder[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [reason, setReason] = useState("");
   const [deleting, setDeleting] = useState(false);
 
   const deletePlanOrder = useServerFn(deleteMyPlanOrderFn);
 
   async function handleDelete(id: string) {
+    const trimmed = reason.trim();
+    if (trimmed.length < 3) {
+      toast.error("Please tell the chef why (at least 3 characters)");
+      return;
+    }
     setDeleting(true);
     try {
-      await deletePlanOrder({ data: { orderId: id } });
+      await deletePlanOrder({ data: { orderId: id, reason: trimmed } });
       setOrders((prev) => prev.filter((o) => o.id !== id));
       setConfirmId(null);
+      setReason("");
       toast.success("Plan order cancelled");
     } catch {
       toast.error("Couldn't cancel. Try again.");
