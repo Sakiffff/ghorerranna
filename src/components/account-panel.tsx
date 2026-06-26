@@ -92,6 +92,7 @@ export function AccountPanel({
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [orderCount, setOrderCount] = useState(0);
   const [selectedAvatar, setSelectedAvatar] = useState<string>(DEFAULT_AVATAR_URL);
+  const [customAvatars, setCustomAvatars] = useState<{ id: string; image_url: string; label: string; min_orders: number; requires_chef: boolean }[]>([]);
 
   useEffect(() => {
     if (!cacheKey || typeof window === "undefined") {
