@@ -13,6 +13,12 @@ const assetPointer = JSON.parse(
     "utf8",
   ),
 ) as { url: string };
+const bulkAssetPointer = JSON.parse(
+  readFileSync(
+    join(process.cwd(), "src/assets/catering-bulk-hero.png.asset.json"),
+    "utf8",
+  ),
+) as { url: string };
 
 describe("Catering · 30 Day Meal Plans hero image", () => {
   it("imports the meal-plans-hero asset pointer", () => {
@@ -51,6 +57,28 @@ describe("Catering · 30 Day Meal Plans hero image", () => {
   it("asset pointer resolves to the CDN url", () => {
     expect(assetPointer.url).toMatch(
       /^\/__l5e\/assets-v1\/[a-f0-9-]+\/meal-plans-hero\.png$/,
+    );
+  });
+});
+
+describe("Catering · Bulk Orders hero image", () => {
+  it("preloads and renders the bulk hero image", () => {
+    expect(routeFile).toMatch(/catering-bulk-hero\.png\.asset\.json/);
+    expect(routeFile).toMatch(/href:\s*CATERING_BULK_HERO_URL/);
+    expect(routeFile).toMatch(/data-testid="catering-bulk-hero-image"/);
+  });
+
+  it("crops the source image padding so no black border appears around the banner", () => {
+    const heroSection = routeFile.match(/<section[\s\S]*?aria-label="Catering & Bulk Orders"[\s\S]*?<\/section>/)?.[0] ?? "";
+    expect(heroSection).toMatch(/aspect-\[1536\/654\]/);
+    expect(heroSection).toMatch(/overflow-hidden/);
+    expect(heroSection).toMatch(/-translate-y-\[21\.5%\]/);
+    expect(heroSection).not.toMatch(/bg-black|bg-cocoa|bg-cream|bg-card/);
+  });
+
+  it("bulk asset pointer resolves to the CDN url", () => {
+    expect(bulkAssetPointer.url).toMatch(
+      /^\/__l5e\/assets-v1\/[a-f0-9-]+\/catering-bulk-hero\.png$/,
     );
   });
 });
