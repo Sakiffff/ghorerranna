@@ -435,7 +435,7 @@ function CateringTab() {
   return (
     <div className="space-y-6">
       <section
-        className="relative -mt-6 -mb-4 overflow-hidden rounded-[1.75rem]"
+        className="relative -mt-6 mb-2 overflow-hidden rounded-[1.75rem]"
         aria-label="Catering & Bulk Orders"
       >
         <img
