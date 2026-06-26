@@ -39,6 +39,7 @@ export const placeOrderFn = createServerFn({ method: "POST" })
   .inputValidator((d) => placeOrderSchema.parse(d))
   .handler(async ({ data, context }) => {
     const userId = context.userId;
+    const supabaseAdmin = context.supabase;
 
     // 1) Re-fetch dish prices + chef ids
     const dishIds = Array.from(new Set(data.items.map((i) => i.dishId)));
