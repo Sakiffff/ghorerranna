@@ -162,6 +162,7 @@ function AdminPage() {
     { value: "referrals", label: "Referrals" },
     { value: "notify", label: "Notify" },
     { value: "catering", label: "Catering", badge: cateringPending },
+    { value: "avatars", label: "Avatars" },
   ];
 
   return (
