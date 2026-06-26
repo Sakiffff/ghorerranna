@@ -381,8 +381,8 @@ export function ChefDashboardSheet({
     return rows;
   }, [orders, selectedChefId]);
 
-  const active = myJobs.filter((r) => r.group.status !== "Delivered");
-  const done = myJobs.filter((r) => r.group.status === "Delivered");
+  const active = myJobs.filter((r) => normalizeOrderStatus(r.group.status) !== "Delivered");
+  const done = myJobs.filter((r) => normalizeOrderStatus(r.group.status) === "Delivered");
 
   const handleAdvance = async (groupId: string, current: OrderStatus) => {
     try {
