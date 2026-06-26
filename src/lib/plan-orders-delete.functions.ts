@@ -34,14 +34,24 @@ export const deleteMyPlanOrderFn = createServerFn({ method: "POST" })
       .eq("role", "admin")
       .maybeSingle();
     const isAdmin = !!adminRow;
-    if (!isAdmin && row.customer_id !== userId) throw new Error("Not authorized");
-
     const chefUserId = (row as { chefs?: { user_id?: string } | null }).chefs?.user_id;
-    if (chefUserId) {
+    const isChef = !!chefUserId && chefUserId === userId;
+    const isCustomer = row.customer_id === userId;
+    if (!isAdmin && !isChef && !isCustomer) throw new Error("Not authorized");
+
+    // Notify the other party.
+    if (isChef) {
+      await supabaseAdmin.from("notifications").insert({
+        user_id: row.customer_id,
+        title: "Your catering order was cancelled",
+        body: `${row.plan_title ?? "A plan order"} was cancelled by the chef. Reason: ${data.reason}`,
+        link: "/orders",
+      });
+    } else if (chefUserId) {
       await supabaseAdmin.from("notifications").insert({
         user_id: chefUserId,
         title: "A catering order was cancelled",
-        body: `${row.plan_title ?? "A plan order"} was cancelled by the customer. Reason: ${data.reason}`,
+        body: `${row.plan_title ?? "A plan order"} was cancelled${isAdmin ? " by admin" : " by the customer"}. Reason: ${data.reason}`,
         link: "/chef",
       });
     }
@@ -53,3 +63,4 @@ export const deleteMyPlanOrderFn = createServerFn({ method: "POST" })
     if (delErr) throw new Error(delErr.message);
     return { ok: true };
   });
+
