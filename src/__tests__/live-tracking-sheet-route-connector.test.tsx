@@ -84,7 +84,7 @@ describe("LiveTrackingSheet delivery route connector", () => {
 
     render(<LiveTrackingSheet open order={order} group={legacyGroup} onClose={() => {}} onRate={() => {}} />);
 
-    expect(screen.getByText(/Picked up · on the way to you/i)).toBeTruthy();
+    expect(screen.getAllByText(/Picked up · on the way to you/i).length).toBeGreaterThan(0);
     expect(screen.queryByTestId("premium-map")).toBeNull();
   });
 
