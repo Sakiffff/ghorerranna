@@ -200,7 +200,7 @@ export const placeOrderFn = createServerFn({ method: "POST" })
       .select("id, chef_id");
     if (gErr || !insertedGroups) throw new Error(gErr?.message ?? "Group insert failed");
 
-    const itemRows = insertedGroups.flatMap((ig) => {
+    const itemRows = insertedGroups.flatMap((ig: { id: string; chef_id: string }) => {
       const g = groups.get(ig.chef_id as string)!;
       return g.items.map((it) => ({
         group_id: ig.id,
