@@ -179,7 +179,22 @@ export function ChefOrderAlarm({
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "order_groups" },
-        (payload) => handleRow(payload.new as { id?: string; chef_id?: string; created_at?: string }),
+        async (payload) => {
+          // Only ring once the parent order's payment has been verified by admin.
+          const row = payload.new as { id?: string; chef_id?: string; order_id?: string; created_at?: string };
+          if (!row?.order_id) return;
+          try {
+            const { data } = await supabase
+              .from("orders")
+              .select("payment_status, payment_verified_at")
+              .eq("id", row.order_id)
+              .maybeSingle();
+            if (data?.payment_status !== "paid") return;
+            handleRow({ id: row.id, chef_id: row.chef_id, created_at: data.payment_verified_at ?? row.created_at });
+          } catch {
+            /* noop */
+          }
+        },
       )
       .on(
         "postgres_changes",
