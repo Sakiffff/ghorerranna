@@ -231,11 +231,14 @@ function CheckoutPage() {
         const nowIso = new Date().toISOString();
         const rows = planItems.map((p) => {
           const end = new Date(start.getTime() + (p.durationDays - 1) * 86400000);
+          const isBulk = p.kind === "bulk";
           return {
             customer_id: user.id,
             chef_id: p.chefId,
-            plan_id: p.planId,
-            plan_title: p.title,
+            // plan_id has an FK to chef_meal_plans, so bulk items (which aren't meal plans)
+            // must store null here. We tag the title so chefs/admins can see it's a bulk order.
+            plan_id: isBulk ? null : p.planId,
+            plan_title: isBulk ? `[Bulk order] ${p.title}` : p.title,
             plan_description: p.description,
             price_total: p.priceTotal,
             duration_days: p.durationDays,
@@ -257,6 +260,7 @@ function CheckoutPage() {
             status: "pending",
           };
         });
+
         const { error: planErr } = await supabase.from("daily_meal_orders").insert(rows);
         if (planErr) throw planErr;
       }
