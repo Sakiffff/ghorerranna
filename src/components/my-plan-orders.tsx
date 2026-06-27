@@ -19,7 +19,7 @@ type PlanOrder = {
   auto_renew: boolean;
   preferred_time: string | null;
   preferred_days: string[] | null;
-  chefs: { name: string; phone: string | null } | null;
+  chefs: { name: string | null } | null;
 };
 
 export function MyPlanOrders() {
