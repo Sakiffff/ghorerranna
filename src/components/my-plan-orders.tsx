@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Calendar, CheckCircle2, Clock, RefreshCw, Trash2, AlertTriangle, Phone } from "lucide-react";
+import { Calendar, CheckCircle2, Clock, RefreshCw, Trash2, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 
@@ -19,7 +19,7 @@ type PlanOrder = {
   auto_renew: boolean;
   preferred_time: string | null;
   preferred_days: string[] | null;
-  chefs: { name: string; phone: string | null } | null;
+  chefs: { name: string | null } | null;
 };
 
 export function MyPlanOrders() {
@@ -59,7 +59,7 @@ export function MyPlanOrders() {
     (async () => {
       const { data } = await supabase
         .from("daily_meal_orders")
-        .select("id,plan_title,price_total,start_date,end_date,status,payment_status,auto_renew,preferred_time,preferred_days, chefs(name,phone)")
+        .select("id,plan_title,price_total,start_date,end_date,status,payment_status,auto_renew,preferred_time,preferred_days, chefs:chefs_public!chef_id(name)")
         .eq("customer_id", user.id)
         .order("created_at", { ascending: false });
       if (alive) { setOrders((data ?? []) as unknown as PlanOrder[]); setLoaded(true); }
@@ -151,13 +151,10 @@ export function MyPlanOrders() {
                 </p>
               )}
 
-              {approved && o.chefs?.phone && !finished && (
-                <a
-                  href={`tel:${o.chefs.phone}`}
-                  className="mt-3 inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-cocoa text-cream text-xs font-bold hover:bg-cocoa/90"
-                >
-                  <Phone className="w-3.5 h-3.5" /> Call chef
-                </a>
+              {approved && !finished && (
+                <p className="mt-3 text-[11px] text-cocoa/60">
+                  Your plan is active — message your chef from the home screen anytime.
+                </p>
               )}
 
               {o.auto_renew && approved && !finished && (
