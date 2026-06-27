@@ -147,7 +147,12 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
 
 
   if (installed) return null;
-  if (!alwaysShow && !show && !deferred && !isIOS() && !isAndroid()) return null;
+  // Show the install entry on every popular browser — including desktop
+  // Chrome / Brave / Edge / Safari — even when beforeinstallprompt is
+  // suppressed (Brave hides it; Safari never fires it). The help dialog
+  // walks the user through their browser's exact install step.
+  const supported = isIOS() || isAndroid() || isDesktopChromiumLike() || isMacSafari();
+  if (!alwaysShow && !show && !deferred && !supported) return null;
 
   const handleClick = async () => {
     if (deferred) {
