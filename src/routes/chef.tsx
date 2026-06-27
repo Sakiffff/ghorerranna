@@ -140,7 +140,31 @@ function ChefDashboard({
     const status = normalizeOrderStatus(r.group.status);
     return status === "Delivered" || status === "Cancelled";
   });
-  const ordersBadge = active.length;
+  const [pendingPlanCount, setPendingPlanCount] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      const { count } = await supabase
+        .from("daily_meal_orders")
+        .select("id", { count: "exact", head: true })
+        .eq("chef_id", chef.id)
+        .eq("status", "pending")
+        .eq("payment_status", "paid");
+      if (!cancelled) setPendingPlanCount(count ?? 0);
+    };
+    load();
+    const ch = supabase
+      .channel(`chef-pending-plan-${chef.id}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "daily_meal_orders", filter: `chef_id=eq.${chef.id}` }, () => load())
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "daily_meal_orders", filter: `chef_id=eq.${chef.id}` }, () => load())
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "daily_meal_orders" }, () => load())
+      .subscribe();
+    return () => {
+      cancelled = true;
+      supabase.removeChannel(ch);
+    };
+  }, [chef.id]);
+  const ordersBadge = active.length + pendingPlanCount;
 
   const switchTab = (next: ChefTab) => {
     if (next === tab) return;
