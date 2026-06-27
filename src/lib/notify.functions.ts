@@ -295,6 +295,37 @@ export const notifyChefPlanOrderPaid = createServerFn({ method: "POST" })
     return { notified: 1 };
   });
 
+/** Admin verified an INSTANT (homepage) order payment — alert every chef on that order, on every device, right now. */
+export const notifyChefInstantOrderPaid = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context.userId))) throw new Error("Admin only");
+    const { data: order } = await supabaseAdmin
+      .from("orders")
+      .select("id, customer_name, customer_id")
+      .eq("id", data.orderId)
+      .maybeSingle();
+    const { data: groups } = await supabaseAdmin
+      .from("order_groups")
+      .select("id, subtotal, chefs!inner(user_id, name)")
+      .eq("order_id", data.orderId);
+    const rows =
+      (groups as Array<{ id: string; subtotal: number; chefs: { user_id: string; name: string } }> | null) ?? [];
+    await Promise.all(
+      rows.map((g) =>
+        deliver(
+          [g.chefs.user_id],
+          "New order received! 🍽️",
+          `${order?.customer_name ?? "A customer"} ordered from you (৳${g.subtotal}). Tap to start cooking.`,
+          "/chef",
+          `chef-new-order-${g.id}`,
+        ),
+      ),
+    );
+    return { notified: rows.length };
+  });
+
 /** Admin updated a rider payout request status (paid / rejected). */
 export const notifyRiderPayoutUpdate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

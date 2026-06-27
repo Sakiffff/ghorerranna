@@ -179,7 +179,22 @@ export function ChefOrderAlarm({
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "order_groups" },
-        (payload) => handleRow(payload.new as { id?: string; chef_id?: string; created_at?: string }),
+        async (payload) => {
+          // Only ring once the parent order's payment has been verified by admin.
+          const row = payload.new as { id?: string; chef_id?: string; order_id?: string; created_at?: string };
+          if (!row?.order_id) return;
+          try {
+            const { data } = await supabase
+              .from("orders")
+              .select("payment_status, payment_verified_at")
+              .eq("id", row.order_id)
+              .maybeSingle();
+            if (data?.payment_status !== "paid") return;
+            handleRow({ id: row.id, chef_id: row.chef_id, created_at: data.payment_verified_at ?? row.created_at });
+          } catch {
+            /* noop */
+          }
+        },
       )
       .on(
         "postgres_changes",
@@ -195,36 +210,60 @@ export function ChefOrderAlarm({
           handleRow({ id: row.id, chef_id: row.chef_id, created_at: row.payment_verified_at });
         },
       )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "orders" },
+        async (payload) => {
+          const row = payload.new as { id?: string; payment_status?: string; payment_verified_at?: string };
+          if (!row?.id || row.payment_status !== "paid") return;
+          try {
+            const { data } = await supabase
+              .from("order_groups")
+              .select("id, chef_id")
+              .eq("order_id", row.id);
+            (data ?? []).forEach((g) =>
+              handleRow({ id: g.id, chef_id: g.chef_id, created_at: row.payment_verified_at }),
+            );
+          } catch {
+            /* noop */
+          }
+        },
+      )
       .subscribe();
 
-    // Polling fallback — every 10s look for any group/plan order created after mount
+    // Polling fallback — every 10s look for orders whose payment was just verified
+    // (instant: orders.payment_status -> 'paid'; catering/meal-plans: daily_meal_orders.payment_status -> 'paid').
+    // Note: we DO NOT poll order_groups.updated_at, because that fires when the
+    // chef moves a status (e.g. "cooking") and would re-alarm the chef after they act.
     const poll = async () => {
       try {
         const sinceIso = new Date(mountedAtRef.current - 5000).toISOString();
         const [groupsRes, plansRes] = await Promise.all([
           supabase
             .from("order_groups")
-            .select("id, chef_id, updated_at")
+            .select("id, chef_id, orders!inner(payment_status, payment_verified_at)")
             .in("chef_id", chefIds)
-            .gte("updated_at", sinceIso)
+            .eq("orders.payment_status", "paid")
+            .gte("orders.payment_verified_at", sinceIso)
             .limit(20),
           supabase
             .from("daily_meal_orders")
-            .select("id, chef_id, created_at")
+            .select("id, chef_id, payment_verified_at")
             .in("chef_id", chefIds)
             .eq("payment_status", "paid")
-            .gte("created_at", sinceIso)
+            .gte("payment_verified_at", sinceIso)
             .limit(20),
         ]);
-        const groups = (groupsRes.data ?? []) as Array<{ id: string; chef_id: string; updated_at: string }>;
-        const plans = (plansRes.data ?? []) as Array<{ id: string; chef_id: string; created_at: string }>;
-        groups.forEach((g) => handleRow({ id: g.id, chef_id: g.chef_id, created_at: g.updated_at }));
-        plans.forEach(handleRow);
+        const groups = (groupsRes.data ?? []) as Array<{ id: string; chef_id: string; orders?: { payment_verified_at?: string } }>;
+        const plans = (plansRes.data ?? []) as Array<{ id: string; chef_id: string; payment_verified_at?: string }>;
+        groups.forEach((g) => handleRow({ id: g.id, chef_id: g.chef_id, created_at: g.orders?.payment_verified_at }));
+        plans.forEach((p) => handleRow({ id: p.id, chef_id: p.chef_id, created_at: p.payment_verified_at }));
       } catch {
         /* noop */
       }
     };
     const interval = window.setInterval(poll, 10_000);
+
 
     return () => {
       supabase.removeChannel(channel);
