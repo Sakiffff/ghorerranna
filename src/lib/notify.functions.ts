@@ -235,8 +235,8 @@ export const notifyCustomerStatusChange = createServerFn({ method: "POST" })
     } as const;
     const bodies = {
       Cooking: `${data.chefName ?? "Your chef"} just started cooking your order.`,
-      "On the way": `${data.riderName ?? "Your rider"} picked up your food and is heading to you.`,
-      Delivered: "Tap to confirm you received it and leave a quick review 🌟",
+      "On the way": `${data.riderName ?? "Your rider"} picked up your food and is heading to you. Tap once it arrives to confirm & review 🌟`,
+      Delivered: "Enjoy your meal! Tap to leave a quick review for your chef 🌟",
     } as const;
     await deliver([customerId], titles[data.status], bodies[data.status], "/orders", `status-${data.groupId}`);
     return { notified: 1 };
