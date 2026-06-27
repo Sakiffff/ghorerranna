@@ -11,14 +11,16 @@ export function GlobalTabBar() {
   const loc = useLocation();
   const { user, loading: authLoading } = useAuth();
   const { cartCount } = useCart();
-  const [unread, setUnread] = useState(0);
+  const [, setUnread] = useState(0);
   const [ordersCount, setOrdersCount] = useState(0);
+  const [accountBadge, setAccountBadge] = useState(0);
   const [pendingAuthPath, setPendingAuthPath] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user?.id) {
       setUnread(0);
       setOrdersCount(0);
+      setAccountBadge(0);
       return;
     }
     let active = true;
@@ -27,7 +29,7 @@ export function GlobalTabBar() {
       let lastSeen = 0;
       try { lastSeen = Number(localStorage.getItem(seenKey) || 0); } catch { /* ignore */ }
       const sinceIso = new Date(lastSeen || 0).toISOString();
-      const [{ count: u }, { data: activeGroups }] = await Promise.all([
+      const [{ count: u }, { data: activeGroups }, { data: myChefs }] = await Promise.all([
         supabase
           .from("disputes")
           .select("id", { count: "exact", head: true })
@@ -35,18 +37,37 @@ export function GlobalTabBar() {
           .not("admin_replied_at", "is", null)
           .gt("admin_replied_at", sinceIso),
         supabase.from("order_groups").select("order_id, orders!inner(customer_id)").eq("orders.customer_id", user.id).neq("status", "Delivered"),
+        supabase.from("chefs").select("id").eq("user_id", user.id),
       ]);
+      const chefIds = (myChefs ?? []).map((c: { id: string }) => c.id);
+      let chefPending = 0;
+      if (chefIds.length > 0) {
+        const [{ count: gCount }, { count: pCount }] = await Promise.all([
+          supabase.from("order_groups").select("id", { count: "exact", head: true }).in("chef_id", chefIds).neq("status", "Delivered"),
+          supabase.from("daily_meal_orders").select("id", { count: "exact", head: true }).in("chef_id", chefIds).eq("status", "pending"),
+        ]);
+        chefPending = (gCount ?? 0) + (pCount ?? 0);
+      }
       if (active) {
-        setUnread(u ?? 0);
+        const unreadReplies = u ?? 0;
+        setUnread(unreadReplies);
         const uniq = new Set((activeGroups ?? []).map((g: { order_id: string }) => g.order_id));
         setOrdersCount(uniq.size);
+        setAccountBadge(unreadReplies + chefPending);
       }
     };
     refresh();
     const onSeen = () => refresh();
     window.addEventListener("ghorer:contact-seen", onSeen);
-    return () => { active = false; window.removeEventListener("ghorer:contact-seen", onSeen); };
+    const ch = supabase
+      .channel(`account-badge-${user.id}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "order_groups" }, () => refresh())
+      .on("postgres_changes", { event: "*", schema: "public", table: "daily_meal_orders" }, () => refresh())
+      .on("postgres_changes", { event: "*", schema: "public", table: "disputes", filter: `customer_id=eq.${user.id}` }, () => refresh())
+      .subscribe();
+    return () => { active = false; window.removeEventListener("ghorer:contact-seen", onSeen); supabase.removeChannel(ch); };
   }, [user?.id, loc.pathname]);
+
 
   // Hide on auth & admin & rider routes
   const hidden = ["/auth", "/admin", "/rider", "/chef", "/checkout"].some((p) => loc.pathname.startsWith(p));
@@ -93,7 +114,8 @@ export function GlobalTabBar() {
       active={active}
       cartCount={cartCount}
       ordersBadge={user ? ordersCount : 0}
-      unreadCount={user ? unread : 0}
+      unreadCount={user ? accountBadge : 0}
+
       onHome={() => {
         if (path === "/") {
           window.scrollTo({ top: 0, behavior: "smooth" });
