@@ -11,7 +11,7 @@ export function GlobalTabBar() {
   const loc = useLocation();
   const { user, loading: authLoading } = useAuth();
   const { cartCount } = useCart();
-  const [unread, setUnread] = useState(0);
+  const [, setUnread] = useState(0);
   const [ordersCount, setOrdersCount] = useState(0);
   const [accountBadge, setAccountBadge] = useState(0);
   const [pendingAuthPath, setPendingAuthPath] = useState<string | null>(null);
