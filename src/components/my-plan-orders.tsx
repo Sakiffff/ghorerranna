@@ -70,7 +70,7 @@ export function MyPlanOrders() {
           .from("chefs_public")
           .select("id,name,bkash_number")
           .in("id", chefIds);
-        chefMap = new Map((chefs ?? []).map((c: { id: string; name: string | null; bkash_number: string | null }) => [c.id, { name: c.name, bkash_number: c.bkash_number }]));
+        chefMap = new Map((chefs ?? []).filter((c): c is { id: string; name: string | null; bkash_number: string | null } => !!c.id).map((c) => [c.id, { name: c.name, bkash_number: c.bkash_number }]));
       }
       const merged = rows.map((r) => ({ ...r, chefs: chefMap.get(r.chef_id) ?? null }));
       if (alive) { setOrders(merged); setLoaded(true); }
