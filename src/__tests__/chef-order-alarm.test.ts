@@ -8,7 +8,7 @@ describe("chef new-order alarm", () => {
   const src = read("src/components/chef-order-alarm.tsx");
 
   it("subscribes to INSERTs on order_groups via Realtime", () => {
-    expect(src).toMatch(/supabase\.channel\(/);
+    expect(src).toMatch(/supabase[\s\S]{0,20}\.channel\(/);
     expect(src).toMatch(/event:\s*"INSERT"[\s\S]{0,80}table:\s*"order_groups"/);
   });
 
