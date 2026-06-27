@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Calendar, CheckCircle2, Clock, RefreshCw, Trash2, AlertTriangle } from "lucide-react";
+import { Calendar, CheckCircle2, Clock, RefreshCw, Trash2, AlertTriangle, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 
@@ -19,7 +19,7 @@ type PlanOrder = {
   auto_renew: boolean;
   preferred_time: string | null;
   preferred_days: string[] | null;
-  chefs: { name: string | null } | null;
+  chefs: { name: string | null; bkash_number: string | null } | null;
 };
 
 export function MyPlanOrders() {
@@ -59,7 +59,7 @@ export function MyPlanOrders() {
     (async () => {
       const { data } = await supabase
         .from("daily_meal_orders")
-        .select("id,plan_title,price_total,start_date,end_date,status,payment_status,auto_renew,preferred_time,preferred_days, chefs:chefs_public!chef_id(name)")
+        .select("id,plan_title,price_total,start_date,end_date,status,payment_status,auto_renew,preferred_time,preferred_days, chefs:chefs_public!chef_id(name,bkash_number)")
         .eq("customer_id", user.id)
         .order("created_at", { ascending: false });
       if (alive) { setOrders((data ?? []) as unknown as PlanOrder[]); setLoaded(true); }
@@ -107,6 +107,14 @@ export function MyPlanOrders() {
                   <p className="text-xs text-cocoa/60">
                     {o.chefs?.name ?? "Chef"}{o.preferred_time ? ` · ${o.preferred_time}` : ""}
                   </p>
+                  {o.chefs?.bkash_number && (
+                    <a
+                      href={`tel:${o.chefs.bkash_number}`}
+                      className="mt-1 inline-flex items-center gap-1 text-leaf font-semibold text-xs"
+                    >
+                      <Phone className="w-3 h-3" /> Call {o.chefs.name ?? "chef"} · {o.chefs.bkash_number}
+                    </a>
+                  )}
                 </div>
                 <div className="text-right shrink-0">
                   <div className="font-display font-black text-cocoa">৳{o.price_total.toLocaleString()}</div>
