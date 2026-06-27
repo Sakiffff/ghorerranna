@@ -100,6 +100,14 @@ export const notifyChefsNewOrder = createServerFn({ method: "POST" })
         ),
       ),
     );
+    // Also push the customer themselves so they get an instant "order placed" confirmation
+    await deliver(
+      [order.customer_id],
+      "Order placed ✅",
+      "We've sent your order to the chef. We'll keep you posted at every step!",
+      "/orders",
+      `placed-${order.id}`,
+    );
     return { notified: rows.length };
   });
 
@@ -228,7 +236,7 @@ export const notifyCustomerStatusChange = createServerFn({ method: "POST" })
     const bodies = {
       Cooking: `${data.chefName ?? "Your chef"} just started cooking your order.`,
       "On the way": `${data.riderName ?? "Your rider"} picked up your food and is heading to you.`,
-      Delivered: "Enjoy your meal! Tap to rate your experience.",
+      Delivered: "Tap to confirm you received it and leave a quick review 🌟",
     } as const;
     await deliver([customerId], titles[data.status], bodies[data.status], "/orders", `status-${data.groupId}`);
     return { notified: 1 };
