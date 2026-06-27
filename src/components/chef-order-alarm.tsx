@@ -2,13 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { BellRing } from "lucide-react";
+import logo from "@/assets/logo.png";
 
 /**
  * Full-screen "new order" alarm for chefs.
- * - Subscribes to INSERTs on `order_groups` for this chef.
+ * - Subscribes to INSERTs on `order_groups` AND `daily_meal_orders` via Realtime.
+ * - Also runs a 10s polling fallback so a flaky Realtime connection never
+ *   makes the chef miss an order.
  * - Plays a soothing looped chime (Web Audio API, no asset required).
- * - Works on desktop + Android. iOS Safari requires a prior user gesture,
- *   so we unlock audio on the first tap/click anywhere in the chef app.
+ * - Requests browser Notification permission on mount and fires an OS-level
+ *   notification when the in-app alarm rings (works on desktop, Android, and
+ *   installed iOS PWAs). iOS Safari still requires a prior user gesture for
+ *   audio, so we unlock the AudioContext on the first tap/click anywhere.
  */
 export function ChefOrderAlarm({
   chefIds,
@@ -22,6 +27,17 @@ export function ChefOrderAlarm({
   const stopRef = useRef<(() => void) | null>(null);
   const seenRef = useRef<Set<string>>(new Set());
   const mountedAtRef = useRef<number>(Date.now());
+
+  // Request notification permission as soon as the chef enters the app.
+  useEffect(() => {
+    try {
+      if (typeof Notification !== "undefined" && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+    } catch {
+      /* noop */
+    }
+  }, []);
 
   // Unlock audio on first user gesture (required by iOS/Safari).
   useEffect(() => {
@@ -58,7 +74,6 @@ export function ChefOrderAlarm({
       const master = ctx.createGain();
       master.gain.value = 0.0001;
       master.connect(ctx.destination);
-      // Soft attack
       master.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.4);
 
       const notes = [523.25, 659.25, 783.99]; // C5 E5 G5 — soothing major triad
@@ -68,13 +83,11 @@ export function ChefOrderAlarm({
         const g = ctx.createGain();
         osc.type = "sine";
         osc.frequency.value = freq;
-        // LFO-style gentle pulse per voice
         g.gain.value = 0;
         osc.connect(g).connect(master);
         const t0 = ctx.currentTime + i * 0.15;
         g.gain.setValueAtTime(0, t0);
         g.gain.linearRampToValueAtTime(0.7, t0 + 0.05);
-        // Sustained loop pulses every 2.4s
         for (let k = 0; k < 600; k++) {
           const start = t0 + k * 2.4;
           g.gain.setValueAtTime(0.7, start);
@@ -107,7 +120,6 @@ export function ChefOrderAlarm({
     }
   };
 
-  // Vibrate on mobile if supported
   const buzz = () => {
     try {
       if (typeof navigator !== "undefined" && "vibrate" in navigator) {
@@ -118,34 +130,94 @@ export function ChefOrderAlarm({
     }
   };
 
-  // Subscribe to new order_groups for these chefs
+  const osNotify = () => {
+    try {
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        const n = new Notification("New order! 🍽️", {
+          body: "Open Ghorer Ranna to accept or reject it.",
+          icon: "/icon-192.png",
+          badge: "/icon-192.png",
+          tag: "chef-new-order",
+          requireInteraction: true,
+        });
+        n.onclick = () => {
+          window.focus();
+          n.close();
+        };
+      }
+    } catch {
+      /* noop */
+    }
+  };
+
+  const trigger = (id: string) => {
+    if (seenRef.current.has(id)) return;
+    seenRef.current.add(id);
+    setRinging(true);
+    startChime();
+    buzz();
+    osNotify();
+  };
+
+  // Realtime subscription + polling fallback
   useEffect(() => {
     if (chefIds.length === 0) return;
     mountedAtRef.current = Date.now();
+
+    const handleRow = (row: { id?: string; chef_id?: string; created_at?: string } | null) => {
+      if (!row?.id || !row.chef_id) return;
+      if (!chefIds.includes(row.chef_id)) return;
+      if (row.created_at) {
+        const t = new Date(row.created_at).getTime();
+        if (!Number.isNaN(t) && t < mountedAtRef.current - 5000) return;
+      }
+      trigger(row.id);
+    };
+
     const channel = supabase
       .channel(`chef-new-order-alarm-${chefIds.join("-")}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "order_groups" },
-        (payload) => {
-          const row = payload.new as { id?: string; chef_id?: string; created_at?: string };
-          if (!row?.id || !row.chef_id) return;
-          if (!chefIds.includes(row.chef_id)) return;
-          // Ignore old rows surfaced on reconnect
-          if (row.created_at) {
-            const t = new Date(row.created_at).getTime();
-            if (!Number.isNaN(t) && t < mountedAtRef.current - 5000) return;
-          }
-          if (seenRef.current.has(row.id)) return;
-          seenRef.current.add(row.id);
-          setRinging(true);
-          startChime();
-          buzz();
-        },
+        (payload) => handleRow(payload.new as { id?: string; chef_id?: string; created_at?: string }),
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "daily_meal_orders" },
+        (payload) => handleRow(payload.new as { id?: string; chef_id?: string; created_at?: string }),
       )
       .subscribe();
+
+    // Polling fallback — every 10s look for any group/plan order created after mount
+    const poll = async () => {
+      try {
+        const sinceIso = new Date(mountedAtRef.current - 5000).toISOString();
+        const [{ data: groups }, { data: plans }] = await Promise.all([
+          supabase
+            .from("order_groups")
+            .select("id, chef_id, created_at")
+            .in("chef_id", chefIds)
+            .gte("created_at", sinceIso)
+            .limit(20),
+          supabase
+            .from("daily_meal_orders")
+            .select("id, chef_id, created_at")
+            .in("chef_id", chefIds)
+            .eq("payment_status", "paid")
+            .gte("created_at", sinceIso)
+            .limit(20),
+        ]);
+        ((groups ?? []) as { id: string; chef_id: string; created_at: string }[]).forEach(handleRow);
+        ((plans ?? []) as { id: string; chef_id: string; created_at: string }[]).forEach(handleRow);
+      } catch {
+        /* noop */
+      }
+    };
+    const interval = window.setInterval(poll, 10_000);
+
     return () => {
       supabase.removeChannel(channel);
+      window.clearInterval(interval);
       stopChime();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -153,12 +225,12 @@ export function ChefOrderAlarm({
 
   if (!ringing) return null;
 
-  const dismiss = () => {
+  const reject = () => {
     stopChime();
     setRinging(false);
   };
 
-  const accept = () => {
+  const goToOrders = () => {
     stopChime();
     setRinging(false);
     onAccept();
@@ -173,31 +245,31 @@ export function ChefOrderAlarm({
     >
       <div className="relative w-[min(92vw,420px)] rounded-3xl bg-gradient-to-b from-mango to-turmeric p-7 text-center shadow-2xl">
         <div className="mx-auto mb-4 grid h-24 w-24 place-items-center rounded-full bg-white/95 shadow-inner">
-          <img src="/icon-192.png" alt="GhorerRanna" className="h-16 w-16 animate-pulse" />
+          <img src={logo} alt="Ghorer Ranna" className="h-16 w-16 animate-pulse" />
         </div>
         <div className="flex items-center justify-center gap-2 text-white">
           <BellRing className="h-5 w-5 animate-bounce" />
           <span className="text-xs font-black uppercase tracking-[0.25em]">Incoming</span>
         </div>
         <h2 className="mt-2 font-display text-4xl font-black text-white drop-shadow-sm">
-          New Order!
+          You got a new order!
         </h2>
         <p className="mt-2 text-sm font-medium text-white/90">
-          A customer just placed an order with you. Tap Accept to start cooking.
+          Tap “Go to Orders” to start cooking, or reject this alert.
         </p>
         <div className="mt-6 grid grid-cols-2 gap-3">
           <Button
             variant="secondary"
             className="h-12 rounded-2xl bg-white/95 font-bold text-charcoal hover:bg-white"
-            onClick={dismiss}
+            onClick={reject}
           >
-            Dismiss
+            Reject
           </Button>
           <Button
             className="h-12 rounded-2xl bg-charcoal font-black text-white hover:bg-charcoal/90"
-            onClick={accept}
+            onClick={goToOrders}
           >
-            Accept
+            Go to Orders
           </Button>
         </div>
       </div>
