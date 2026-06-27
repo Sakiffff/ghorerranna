@@ -30,6 +30,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { useChefOrders, advanceGroupStatus, broadcastJobToRiders, uploadImage, ORDER_FLOW, normalizeOrderStatus, type DBOrder, type DBOrderGroup, type OrderStatus } from "@/lib/data";
 import { chefCancelOrderGroupFn } from "@/lib/cancel.functions";
+import { notifyCustomerStatusChange } from "@/lib/notify.functions";
 import type { ChefRow } from "@/lib/types";
 import { supabase } from "@/integrations/supabase/client";
 import { ChefTabBar, type ChefTab } from "@/components/chef-tab-bar";
