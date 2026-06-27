@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "sonner";
 import { Wallet, CheckCircle2, XCircle, Clock, DollarSign } from "lucide-react";
 import { adminSaveOrderGroupEarningsFn } from "@/lib/admin-earnings.functions";
+import { notifyChefInstantOrderPaid } from "@/lib/notify.functions";
 import { chefCommissionPct, splitForChef } from "@/routes/admin";
 
 type PendingOrder = {
