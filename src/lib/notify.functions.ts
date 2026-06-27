@@ -100,6 +100,14 @@ export const notifyChefsNewOrder = createServerFn({ method: "POST" })
         ),
       ),
     );
+    // Also push the customer themselves so they get an instant "order placed" confirmation
+    await deliver(
+      [order.customer_id],
+      "Order placed ✅",
+      "We've sent your order to the chef. We'll keep you posted at every step!",
+      "/orders",
+      `placed-${order.id}`,
+    );
     return { notified: rows.length };
   });
 
