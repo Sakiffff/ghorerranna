@@ -57,6 +57,23 @@ function isAndroidChromeLike() {
   return isAndroid() && !isInAppBrowser();
 }
 
+function isMacSafari() {
+  const u = ua();
+  return /Macintosh/.test(u) && /Safari/.test(u) && !/Chrome|Chromium|Edg|OPR|Brave/i.test(u);
+}
+
+function isBrave() {
+  const nav = typeof navigator !== "undefined" ? (navigator as unknown as { brave?: { isBrave?: () => Promise<boolean> } }) : undefined;
+  // Brave exposes navigator.brave; sync check is fine for UI hinting.
+  return !!nav?.brave;
+}
+
+function isDesktopChromiumLike() {
+  const u = ua();
+  if (isIOS() || isAndroid()) return false;
+  return /Chrome|Chromium|Edg|OPR|Brave/i.test(u);
+}
+
 export function InstallAppButton({ variant = "header", alwaysShow = false }: { variant?: "header" | "inline"; alwaysShow?: boolean }) {
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [installed, setInstalled] = useState(false);
@@ -130,7 +147,12 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
 
 
   if (installed) return null;
-  if (!alwaysShow && !show && !deferred && !isIOS() && !isAndroid()) return null;
+  // Show the install entry on every popular browser — including desktop
+  // Chrome / Brave / Edge / Safari — even when beforeinstallprompt is
+  // suppressed (Brave hides it; Safari never fires it). The help dialog
+  // walks the user through their browser's exact install step.
+  const supported = isIOS() || isAndroid() || isDesktopChromiumLike() || isMacSafari();
+  if (!alwaysShow && !show && !deferred && !supported) return null;
 
   const handleClick = async () => {
     if (deferred) {
@@ -154,6 +176,8 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
   const showIOSHelp = isIOS();
   const showInAppHelp = !isIOS() && isInAppBrowser();
   const showAndroidHelp = !isIOS() && !isInAppBrowser() && isAndroid();
+  const showDesktopHelp = !isIOS() && !isAndroid() && !isInAppBrowser();
+  const desktopBrand = isBrave() ? "Brave" : isMacSafari() ? "Safari" : "Chrome / Edge";
 
   return (
     <>
@@ -257,6 +281,32 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
               </li>
             </ol>
           )}
+
+          {showDesktopHelp && !showAndroidHelp && (
+            <ol className="space-y-3 mt-2">
+              <li className="flex items-start gap-3 rounded-xl border bg-cream/40 p-3">
+                <span className="grid place-items-center w-7 h-7 rounded-full bg-primary text-cream text-xs font-black shrink-0">1</span>
+                <div className="text-sm">
+                  In <span className="font-semibold">{desktopBrand}</span>, look for the
+                  <Download className="w-4 h-4 inline mx-1 text-primary" />
+                  <span className="font-semibold">Install</span> icon in the address bar
+                  {isMacSafari() ? " — or open the File menu." : ", or open the browser menu."}
+                </div>
+              </li>
+              <li className="flex items-start gap-3 rounded-xl border bg-cream/40 p-3">
+                <span className="grid place-items-center w-7 h-7 rounded-full bg-primary text-cream text-xs font-black shrink-0">2</span>
+                <div className="text-sm">
+                  Choose <span className="font-semibold">{isMacSafari() ? "Add to Dock" : "Install Ghorer Ranna"}</span>.
+                </div>
+              </li>
+              <li className="flex items-start gap-3 rounded-xl border bg-cream/40 p-3">
+                <span className="grid place-items-center w-7 h-7 rounded-full bg-primary text-cream text-xs font-black shrink-0">3</span>
+                <div className="text-sm">Launch it from your dock or start menu — no browser bar.</div>
+              </li>
+            </ol>
+          )}
+
+
 
           <Button
             variant="ghost"
