@@ -192,12 +192,12 @@ export function ChefOrderAlarm({
     const poll = async () => {
       try {
         const sinceIso = new Date(mountedAtRef.current - 5000).toISOString();
-        const [{ data: groups }, { data: plans }] = await Promise.all([
+        const [groupsRes, plansRes] = await Promise.all([
           supabase
             .from("order_groups")
-            .select("id, chef_id, created_at")
+            .select("id, chef_id, updated_at")
             .in("chef_id", chefIds)
-            .gte("created_at", sinceIso)
+            .gte("updated_at", sinceIso)
             .limit(20),
           supabase
             .from("daily_meal_orders")
@@ -207,8 +207,10 @@ export function ChefOrderAlarm({
             .gte("created_at", sinceIso)
             .limit(20),
         ]);
-        ((groups ?? []) as { id: string; chef_id: string; created_at: string }[]).forEach(handleRow);
-        ((plans ?? []) as { id: string; chef_id: string; created_at: string }[]).forEach(handleRow);
+        const groups = (groupsRes.data ?? []) as Array<{ id: string; chef_id: string; updated_at: string }>;
+        const plans = (plansRes.data ?? []) as Array<{ id: string; chef_id: string; created_at: string }>;
+        groups.forEach((g) => handleRow({ id: g.id, chef_id: g.chef_id, created_at: g.updated_at }));
+        plans.forEach(handleRow);
       } catch {
         /* noop */
       }
