@@ -12,8 +12,24 @@ describe("chef new-order alarm", () => {
     expect(src).toMatch(/event:\s*"INSERT"[\s\S]{0,80}table:\s*"order_groups"/);
   });
 
+  it("also subscribes to INSERTs on daily_meal_orders (catering / meal plans)", () => {
+    expect(src).toMatch(/event:\s*"INSERT"[\s\S]{0,80}table:\s*"daily_meal_orders"/);
+  });
+
+  it("has a polling fallback so flaky Realtime never drops an order", () => {
+    expect(src).toMatch(/setInterval\(\s*poll/);
+  });
+
   it("filters incoming rows by chef_id so unrelated chefs never get alarmed", () => {
     expect(src).toMatch(/chefIds\.includes\(row\.chef_id\)/);
+  });
+
+  it("requests Notification permission as soon as the chef enters the app", () => {
+    expect(src).toMatch(/Notification\.requestPermission/);
+  });
+
+  it("fires an OS-level Notification when ringing", () => {
+    expect(src).toMatch(/new Notification\(/);
   });
 
   it("unlocks audio on first user gesture (iOS Safari requirement)", () => {
@@ -26,10 +42,11 @@ describe("chef new-order alarm", () => {
     expect(src).toMatch(/navigator\.vibrate/);
   });
 
-  it("renders a full-screen overlay with Accept and Dismiss buttons", () => {
+  it("renders a full-screen overlay with the logo, Go to Orders, and Reject buttons", () => {
     expect(src).toMatch(/data-testid="chef-order-alarm"/);
-    expect(src).toMatch(/Accept/);
-    expect(src).toMatch(/Dismiss/);
+    expect(src).toMatch(/Go to Orders/);
+    expect(src).toMatch(/Reject/);
+    expect(src).toMatch(/from "@\/assets\/logo\.png"/);
   });
 
   it("is wired into the chef dashboard for all of the chef's kitchens", () => {
