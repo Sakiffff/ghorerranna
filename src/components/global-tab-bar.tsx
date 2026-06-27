@@ -114,7 +114,8 @@ export function GlobalTabBar() {
       active={active}
       cartCount={cartCount}
       ordersBadge={user ? ordersCount : 0}
-      unreadCount={user ? unread : 0}
+      unreadCount={user ? accountBadge : 0}
+
       onHome={() => {
         if (path === "/") {
           window.scrollTo({ top: 0, behavior: "smooth" });
