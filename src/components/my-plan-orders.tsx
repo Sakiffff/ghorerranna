@@ -59,10 +59,21 @@ export function MyPlanOrders() {
     (async () => {
       const { data } = await supabase
         .from("daily_meal_orders")
-        .select("id,plan_title,price_total,start_date,end_date,status,payment_status,auto_renew,preferred_time,preferred_days, chefs:chefs_public!chef_id(name,bkash_number)")
+        .select("id,plan_title,price_total,start_date,end_date,status,payment_status,auto_renew,preferred_time,preferred_days,chef_id")
         .eq("customer_id", user.id)
         .order("created_at", { ascending: false });
-      if (alive) { setOrders((data ?? []) as unknown as PlanOrder[]); setLoaded(true); }
+      const rows = (data ?? []) as unknown as Array<PlanOrder & { chef_id: string }>;
+      const chefIds = Array.from(new Set(rows.map((r) => r.chef_id).filter(Boolean)));
+      let chefMap = new Map<string, { name: string | null; bkash_number: string | null }>();
+      if (chefIds.length > 0) {
+        const { data: chefs } = await supabase
+          .from("chefs_public")
+          .select("id,name,bkash_number")
+          .in("id", chefIds);
+        chefMap = new Map((chefs ?? []).map((c: { id: string; name: string | null; bkash_number: string | null }) => [c.id, { name: c.name, bkash_number: c.bkash_number }]));
+      }
+      const merged = rows.map((r) => ({ ...r, chefs: chefMap.get(r.chef_id) ?? null }));
+      if (alive) { setOrders(merged); setLoaded(true); }
     })();
     return () => { alive = false; };
   }, [user]);
