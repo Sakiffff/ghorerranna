@@ -186,6 +186,15 @@ export function ChefOrderAlarm({
         { event: "INSERT", schema: "public", table: "daily_meal_orders" },
         (payload) => handleRow(payload.new as { id?: string; chef_id?: string; created_at?: string }),
       )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "daily_meal_orders" },
+        (payload) => {
+          const row = payload.new as { id?: string; chef_id?: string; payment_status?: string; payment_verified_at?: string };
+          if (row?.payment_status !== "paid") return;
+          handleRow({ id: row.id, chef_id: row.chef_id, created_at: row.payment_verified_at });
+        },
+      )
       .subscribe();
 
     // Polling fallback — every 10s look for any group/plan order created after mount

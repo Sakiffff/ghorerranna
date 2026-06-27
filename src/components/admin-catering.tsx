@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { deleteMyPlanOrderFn } from "@/lib/plan-orders-delete.functions";
+import { notifyChefPlanOrderPaid } from "@/lib/notify.functions";
 import { Trash2 } from "lucide-react";
 
 type CateringRow = {
@@ -137,7 +138,13 @@ function PlanPaymentsList() {
       payment_verified_at: new Date().toISOString(),
       released_at: endDate,
     }).eq("id", id);
-    if (error) toast.error(error.message); else { toast.success("Payment verified — chef can now accept"); setReload(x => x + 1); }
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Payment verified — chef can now accept");
+      // Fire-and-forget: instant push to every device the chef is signed into.
+      notifyChefPlanOrderPaid({ data: { orderId: id } }).catch(() => {});
+      setReload(x => x + 1);
+    }
   }
   async function reject(id: string) {
     const { error } = await supabase.from("daily_meal_orders").update({ payment_status: "rejected" }).eq("id", id);
