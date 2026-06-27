@@ -176,6 +176,8 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
   const showIOSHelp = isIOS();
   const showInAppHelp = !isIOS() && isInAppBrowser();
   const showAndroidHelp = !isIOS() && !isInAppBrowser() && isAndroid();
+  const showDesktopHelp = !isIOS() && !isAndroid() && !isInAppBrowser();
+  const desktopBrand = isBrave() ? "Brave" : isMacSafari() ? "Safari" : "Chrome / Edge";
 
   return (
     <>
