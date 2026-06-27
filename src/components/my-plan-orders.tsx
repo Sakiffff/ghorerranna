@@ -151,13 +151,10 @@ export function MyPlanOrders() {
                 </p>
               )}
 
-              {approved && o.chefs?.phone && !finished && (
-                <a
-                  href={`tel:${o.chefs.phone}`}
-                  className="mt-3 inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-cocoa text-cream text-xs font-bold hover:bg-cocoa/90"
-                >
-                  <Phone className="w-3.5 h-3.5" /> Call chef
-                </a>
+              {approved && !finished && (
+                <p className="mt-3 text-[11px] text-cocoa/60">
+                  Your plan is active — message your chef from the home screen anytime.
+                </p>
               )}
 
               {o.auto_renew && approved && !finished && (
