@@ -57,6 +57,23 @@ function isAndroidChromeLike() {
   return isAndroid() && !isInAppBrowser();
 }
 
+function isMacSafari() {
+  const u = ua();
+  return /Macintosh/.test(u) && /Safari/.test(u) && !/Chrome|Chromium|Edg|OPR|Brave/i.test(u);
+}
+
+function isBrave() {
+  const nav = typeof navigator !== "undefined" ? (navigator as unknown as { brave?: { isBrave?: () => Promise<boolean> } }) : undefined;
+  // Brave exposes navigator.brave; sync check is fine for UI hinting.
+  return !!nav?.brave;
+}
+
+function isDesktopChromiumLike() {
+  const u = ua();
+  if (isIOS() || isAndroid()) return false;
+  return /Chrome|Chromium|Edg|OPR|Brave/i.test(u);
+}
+
 export function InstallAppButton({ variant = "header", alwaysShow = false }: { variant?: "header" | "inline"; alwaysShow?: boolean }) {
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [installed, setInstalled] = useState(false);
