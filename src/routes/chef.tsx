@@ -954,6 +954,17 @@ function RiderSection({ group, reload }: { group: DBOrderGroup; chef: ChefRow; r
         .update({ status: "On the way" as OrderStatus, picked_up_at: new Date().toISOString() })
         .eq("id", group.id);
       if (error) throw error;
+      // Push the customer so they know the food is on the way (works even when app is closed)
+      const { data: g } = await supabase
+        .from("order_groups")
+        .select("chef:chefs_public(name), rider:assigned_rider_public(name)")
+        .eq("id", group.id)
+        .maybeSingle();
+      const chefName = (g as { chef?: { name?: string } } | null)?.chef?.name;
+      const riderName = (g as { rider?: { name?: string } } | null)?.rider?.name;
+      notifyCustomerStatusChange({
+        data: { groupId: group.id, status: "On the way", chefName, riderName },
+      }).catch(() => {});
       toast.success("Sent to delivery man — waiting for customer to confirm receipt");
       reload();
     } catch (e) { toast.error((e as Error).message); }
