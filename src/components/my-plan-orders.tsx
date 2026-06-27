@@ -107,6 +107,14 @@ export function MyPlanOrders() {
                   <p className="text-xs text-cocoa/60">
                     {o.chefs?.name ?? "Chef"}{o.preferred_time ? ` · ${o.preferred_time}` : ""}
                   </p>
+                  {o.chefs?.bkash_number && (
+                    <a
+                      href={`tel:${o.chefs.bkash_number}`}
+                      className="mt-1 inline-flex items-center gap-1 text-leaf font-semibold text-xs"
+                    >
+                      <Phone className="w-3 h-3" /> Call {o.chefs.name ?? "chef"} · {o.chefs.bkash_number}
+                    </a>
+                  )}
                 </div>
                 <div className="text-right shrink-0">
                   <div className="font-display font-black text-cocoa">৳{o.price_total.toLocaleString()}</div>
