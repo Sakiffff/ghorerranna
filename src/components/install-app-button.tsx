@@ -282,6 +282,32 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
             </ol>
           )}
 
+          {showDesktopHelp && !showAndroidHelp && (
+            <ol className="space-y-3 mt-2">
+              <li className="flex items-start gap-3 rounded-xl border bg-cream/40 p-3">
+                <span className="grid place-items-center w-7 h-7 rounded-full bg-primary text-cream text-xs font-black shrink-0">1</span>
+                <div className="text-sm">
+                  In <span className="font-semibold">{desktopBrand}</span>, look for the
+                  <Download className="w-4 h-4 inline mx-1 text-primary" />
+                  <span className="font-semibold">Install</span> icon in the address bar
+                  {isMacSafari() ? " — or open the File menu." : ", or open the browser menu."}
+                </div>
+              </li>
+              <li className="flex items-start gap-3 rounded-xl border bg-cream/40 p-3">
+                <span className="grid place-items-center w-7 h-7 rounded-full bg-primary text-cream text-xs font-black shrink-0">2</span>
+                <div className="text-sm">
+                  Choose <span className="font-semibold">{isMacSafari() ? "Add to Dock" : "Install Ghorer Ranna"}</span>.
+                </div>
+              </li>
+              <li className="flex items-start gap-3 rounded-xl border bg-cream/40 p-3">
+                <span className="grid place-items-center w-7 h-7 rounded-full bg-primary text-cream text-xs font-black shrink-0">3</span>
+                <div className="text-sm">Launch it from your dock or start menu — no browser bar.</div>
+              </li>
+            </ol>
+          )}
+
+
+
           <Button
             variant="ghost"
             onClick={() => {
