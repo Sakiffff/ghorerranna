@@ -114,6 +114,9 @@ export function AdminFinanceDashboard() {
       .eq("id", id);
     if (error) return toast.error(error.message);
     toast.success(status === "paid" ? "Payment marked as paid" : "Payment rejected");
+    if (status === "paid") {
+      notifyChefInstantOrderPaid({ data: { orderId: id } }).catch(() => {});
+    }
     load();
   };
 
