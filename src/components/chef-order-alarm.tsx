@@ -195,6 +195,25 @@ export function ChefOrderAlarm({
           handleRow({ id: row.id, chef_id: row.chef_id, created_at: row.payment_verified_at });
         },
       )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "orders" },
+        async (payload) => {
+          const row = payload.new as { id?: string; payment_status?: string; payment_verified_at?: string };
+          if (!row?.id || row.payment_status !== "paid") return;
+          try {
+            const { data } = await supabase
+              .from("order_groups")
+              .select("id, chef_id")
+              .eq("order_id", row.id);
+            (data ?? []).forEach((g) =>
+              handleRow({ id: g.id, chef_id: g.chef_id, created_at: row.payment_verified_at }),
+            );
+          } catch {
+            /* noop */
+          }
+        },
+      )
       .subscribe();
 
     // Polling fallback — every 10s look for any group/plan order created after mount
