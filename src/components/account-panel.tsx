@@ -124,6 +124,28 @@ export function AccountPanel({
     supabase.from("custom_avatars").select("id, image_url, label, min_orders, requires_chef").eq("active", true).order("min_orders", { ascending: true }).then(({ data }) => setCustomAvatars(data ?? []));
   }, [user?.id]);
 
+  // Pending catering / daily-meal-plan orders for this user's kitchens — rolls up into chef dashboard badge.
+  useEffect(() => {
+    const chefIds = myChefs.map((c) => c.id);
+    if (chefIds.length === 0) { setPendingPlanCount(0); return; }
+    let active = true;
+    const load = async () => {
+      const { count } = await supabase
+        .from("daily_meal_orders")
+        .select("id", { count: "exact", head: true })
+        .in("chef_id", chefIds)
+        .eq("status", "pending");
+      if (active) setPendingPlanCount(count ?? 0);
+    };
+    load();
+    const ch = supabase
+      .channel(`account-plan-pending-${chefIds.join("-")}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "daily_meal_orders" }, () => load())
+      .subscribe();
+    return () => { active = false; supabase.removeChannel(ch); };
+  }, [myChefs]);
+
+
   const loadMyQueries = async () => {
     if (!user?.id) return;
     setQueriesLoading(true);
