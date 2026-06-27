@@ -57,11 +57,13 @@ export function AccountPanel({
   // Use cache while live role queries are loading; once loaded, prefer live values.
   const isChef = chefsLoading ? (activeCached?.isChef ?? false) : liveIsChef;
   const isRider = riderLoading ? (activeCached?.isRider ?? false) : liveIsRider;
+  const [pendingPlanCount, setPendingPlanCount] = useState(0);
   const chefPendingCount = orders.reduce(
     (acc, o) => acc + o.order_groups.filter((g) => g.status !== "Delivered").length,
     0,
-  );
+  ) + pendingPlanCount;
   const riderAvailableCount = availableJobs.length;
+
   const [displayName, setDisplayName] = useState<string | null>(activeCached?.displayName ?? null);
   const [tab, setTab] = useState<"account" | "contact">("account");
   const [contactSubject, setContactSubject] = useState("");
