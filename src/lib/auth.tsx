@@ -40,14 +40,43 @@ async function idbGet(): Promise<string | null> {
     } catch { resolve(null); }
   });
 }
+// Cookie backup — the most durable store for Brave/Safari where localStorage
+// and IndexedDB can be wiped by shields/ITP. Uses SameSite=Lax + Secure so it
+// survives cross-device sign-ins and lasts 400 days (max allowed by Chrome).
+const COOKIE_KEY = "gr_sb_auth";
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 400;
+function cookieSet(value: string | null) {
+  if (typeof document === "undefined") return;
+  try {
+    const secure = location.protocol === "https:" ? "; Secure" : "";
+    if (value == null) {
+      document.cookie = `${COOKIE_KEY}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+    } else {
+      // Cookies have a ~4KB limit; sessions are usually ~2KB. Skip if too big.
+      const encoded = encodeURIComponent(value);
+      if (encoded.length > 3800) return;
+      document.cookie = `${COOKIE_KEY}=${encoded}; Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax${secure}`;
+    }
+  } catch { /* ignore */ }
+}
+function cookieGet(): string | null {
+  if (typeof document === "undefined") return null;
+  try {
+    const m = document.cookie.split("; ").find((c) => c.startsWith(`${COOKIE_KEY}=`));
+    return m ? decodeURIComponent(m.slice(COOKIE_KEY.length + 1)) : null;
+  } catch { return null; }
+}
+
 function backupSession(s: Session | null) {
   try {
     if (s) {
       const payload = JSON.stringify(s);
       try { localStorage.setItem(SB_STORAGE_KEY, payload); } catch { /* ignore */ }
       idbSet(payload);
+      cookieSet(payload);
     } else {
       idbSet(null);
+      cookieSet(null);
     }
   } catch { /* ignore */ }
 }
@@ -56,7 +85,8 @@ async function restoreSessionIfMissing(): Promise<Session | null> {
   try {
     if (localStorage.getItem(SB_STORAGE_KEY)) return null; // already there
   } catch { /* ignore */ }
-  const backup = await idbGet();
+  // Try IndexedDB first, then cookie (survives Brave shields wiping IDB).
+  const backup = (await idbGet()) ?? cookieGet();
   if (!backup) return null;
   try {
     const parsed = JSON.parse(backup) as { access_token?: string; refresh_token?: string };
