@@ -267,7 +267,7 @@ export function NotificationPrompt() {
             </button>
 
 
-            {platform === "ios" ? (
+            {iosNeedsInstalledAppForPush() ? (
               <>
                 <div className="px-6 pt-10 pb-5 text-center">
                   <div className="mx-auto w-16 h-16 rounded-2xl bg-black/5 grid place-items-center mb-4">

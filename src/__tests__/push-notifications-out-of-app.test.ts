@@ -11,12 +11,15 @@ describe("real phone-bar push notifications", () => {
     expect(prompt).toMatch(/iosNeedsInstalledAppForPush\(\)/);
     expect(button).toMatch(/iosNeedsInstalledAppForPush\(\)/);
     expect(prompt).not.toMatch(/platformNow === "ios"[\s\S]{0,120}setOpen\(true\)/);
+    expect(prompt).not.toMatch(/platform === "ios" \? \(/);
     expect(button).not.toMatch(/if \(isIOS\(\)\) \{/);
   });
 
   it("refreshes stale browser push subscriptions when the app push key changes", () => {
     const client = read("src/lib/push-client.ts");
     expect(client).toMatch(/VAPID_CACHE_KEY/);
+    expect(client).toMatch(/applicationServerKey/);
+    expect(client).toMatch(/currentSubKey && currentSubKey !== publicKey/);
     expect(client).toMatch(/getCachedVapidKey\(\) !== publicKey/);
     expect(client).toMatch(/sub\.unsubscribe\(\)/);
     expect(client).toMatch(/pushManager\.subscribe/);
