@@ -142,12 +142,14 @@ export type ReviewRow = {
 };
 
 // ---- Catalog (chefs + dishes) ----
-async function withCatalogTimeout<T>(query: PromiseLike<T>, fallback: unknown, label: string): Promise<T> {
+type CatalogQueryResult = { data: unknown[] | null; error: { message?: string } | null };
+
+async function withCatalogTimeout(query: PromiseLike<CatalogQueryResult>, fallback: CatalogQueryResult, label: string): Promise<CatalogQueryResult> {
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<T>((resolve) => {
     timeoutId = setTimeout(() => {
       console.warn(`[catalog] ${label} took too long, showing the page without it for now`);
-      resolve(fallback as T);
+      resolve(fallback);
     }, 12_000);
   });
   try {
