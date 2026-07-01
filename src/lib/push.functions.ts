@@ -57,8 +57,7 @@ export const savePushSubscription = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const role = await roleForUser(userId);
-    const { error } = await supabaseAdmin.from("push_subscriptions").upsert(
-      {
+    const row = {
         user_id: userId,
         role,
         endpoint: data.endpoint,
@@ -66,7 +65,9 @@ export const savePushSubscription = createServerFn({ method: "POST" })
         auth: data.auth,
         user_agent: data.user_agent ?? null,
         updated_at: new Date().toISOString(),
-      },
+      } as Record<string, unknown>;
+    const { error } = await supabaseAdmin.from("push_subscriptions").upsert(
+      row as never,
       { onConflict: "endpoint" },
     );
     if (error) throw new Error(error.message);
