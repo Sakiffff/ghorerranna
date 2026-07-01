@@ -9,9 +9,36 @@ export const VAPID_PUBLIC_KEY =
 
 function configureWebPush() {
   const subject = process.env.VAPID_SUBJECT || "mailto:hello@ghorerranna.app";
-  const privateKey = process.env.VAPID_PRIVATE_KEY!;
+  const privateKey = process.env.VAPID_PRIVATE_KEY;
+  if (!privateKey) {
+    throw new Error("VAPID_PRIVATE_KEY is missing, so browser push cannot be delivered.");
+  }
   webpush.setVapidDetails(subject, VAPID_PUBLIC_KEY, privateKey);
 }
+
+export type PushNotificationType = "general" | "new_order_alert";
+
+export type PushPayload = {
+  type?: PushNotificationType;
+  title: string;
+  body?: string;
+  url?: string;
+  tag?: string;
+  orderId?: string;
+  groupId?: string;
+  planOrderId?: string;
+  summary?: string;
+  badgeCount?: number;
+  icon?: string;
+  image?: string;
+};
+
+export type PushDeliveryResult = {
+  sent: number;
+  failed: number;
+  subscribers: number;
+  stale: number;
+};
 
 export const getVapidPublicKey = createServerFn({ method: "GET" }).handler(async () => {
   return { publicKey: VAPID_PUBLIC_KEY };
