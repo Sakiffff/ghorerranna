@@ -112,6 +112,26 @@ self.addEventListener("push", (event) => {
         ],
   };
   const tasks = [self.registration.showNotification(title, options)];
+  if (isChefAlarm) {
+    tasks.push(
+      self.clients
+        .matchAll({ type: "window", includeUncontrolled: true })
+        .then((clients) =>
+          Promise.all(
+            clients.map((client) =>
+              client.postMessage({
+                type: "chef-new-order-alarm",
+                title,
+                body: options.body,
+                url: options.data.url,
+                tag,
+              }),
+            ),
+          ),
+        )
+        .catch(() => {}),
+    );
+  }
   if (self.navigator && "setAppBadge" in self.navigator) {
     tasks.push(self.navigator.setAppBadge(typeof data.badgeCount === "number" ? data.badgeCount : 1).catch(() => {}));
   }

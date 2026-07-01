@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
-import { getVapidPublicKey, savePushSubscription } from "@/lib/push.functions";
+import { ensurePushSubscriptionSaved, iosNeedsInstalledAppForPush, pushSupported } from "@/lib/push-client";
 import bell3dAsset from "@/assets/icon-bell-3d.png";
 
 
@@ -26,56 +26,9 @@ import bell3dAsset from "@/assets/icon-bell-3d.png";
 // but coming back to the homepage from anywhere re-shows it.
 const COOLDOWN_KEY = "gr_push_prompt_cooldown_until";
 const COOLDOWN_MS = 45 * 1000; // 45 seconds
-const IOS_UNAVAILABLE_MESSAGE = "notification still not available in ios versions";
-
-function urlBase64ToUint8Array(base64String: string) {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const raw = atob(base64);
-  const arr = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
-  return arr;
-}
+const IOS_INSTALL_MESSAGE = "Install the app from Safari first, then open it to enable phone notifications.";
 
 type Platform = "ios" | "android" | "desktop";
-
-function pushSupported() {
-  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-}
-
-async function getPushRegistration() {
-  const existing = await navigator.serviceWorker.getRegistration("/");
-  if (existing) return existing;
-  const registered = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-  return navigator.serviceWorker.ready.then(
-    () => registered,
-    () => registered,
-  );
-}
-
-async function ensurePushSubscriptionSaved() {
-  const reg = await getPushRegistration();
-  let sub = await reg.pushManager.getSubscription();
-  if (!sub) {
-    const { publicKey } = await getVapidPublicKey();
-    sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(publicKey),
-    });
-  }
-  const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
-  if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) {
-    throw new Error("Notification subscription is missing browser keys");
-  }
-  await savePushSubscription({
-    data: {
-      endpoint: json.endpoint,
-      p256dh: json.keys.p256dh,
-      auth: json.keys.auth,
-      user_agent: navigator.userAgent.slice(0, 400),
-    },
-  });
-}
 
 function detectPlatform(): Platform {
   if (typeof navigator === "undefined") return "desktop";
@@ -137,9 +90,7 @@ export function NotificationPrompt() {
       pathname.startsWith("/rider/") ||
       pathname === "/admin" ||
       pathname.startsWith("/admin/");
-    const platformNow = detectPlatform();
-
-    if (platformNow === "ios") {
+    if (iosNeedsInstalledAppForPush()) {
       setPermission("default");
       setShowFloating(false);
       setShowHow(false);
@@ -208,10 +159,8 @@ export function NotificationPrompt() {
   const allow = async () => {
     setBusy(true);
     try {
-      const platformNow = detectPlatform();
-
-      if (platformNow === "ios") {
-        toast(IOS_UNAVAILABLE_MESSAGE);
+      if (iosNeedsInstalledAppForPush()) {
+        toast(IOS_INSTALL_MESSAGE);
         dismiss();
         return;
       }
@@ -318,7 +267,7 @@ export function NotificationPrompt() {
             </button>
 
 
-            {platform === "ios" ? (
+            {iosNeedsInstalledAppForPush() ? (
               <>
                 <div className="px-6 pt-10 pb-5 text-center">
                   <div className="mx-auto w-16 h-16 rounded-2xl bg-black/5 grid place-items-center mb-4">
@@ -328,7 +277,7 @@ export function NotificationPrompt() {
                     iPhone
                   </span>
                   <h2 className="text-[21px] font-bold text-cocoa tracking-tight leading-tight">
-                    {IOS_UNAVAILABLE_MESSAGE}
+                    {IOS_INSTALL_MESSAGE}
                   </h2>
                 </div>
 

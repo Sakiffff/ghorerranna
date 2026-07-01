@@ -179,6 +179,21 @@ export function ChefOrderAlarm({
     osNotify();
   };
 
+  // When a web-push arrives while the chef already has the app open, the
+  // service worker forwards it here so the same full-screen alarm appears
+  // immediately even if Realtime is delayed or blocked by the browser.
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; tag?: string } | null;
+      if (data?.type !== "chef-new-order-alarm") return;
+      trigger(data.tag || `chef-new-order-push-${Date.now()}`);
+    };
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", onMessage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Realtime subscription + polling fallback
   useEffect(() => {
     if (chefIds.length === 0) return;
