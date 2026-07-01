@@ -39,6 +39,26 @@ export function ChefOrderAlarm({
     }
   }, []);
 
+  // If the chef opened the app from a push notification (`/chef?alarm=1`),
+  // ring the full-screen alarm right away — this is what makes the push
+  // handoff work across devices, browsers, and app-closed states.
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("alarm") === "1") {
+        setRinging(true);
+        startChime();
+        buzz();
+        const url = new URL(window.location.href);
+        url.searchParams.delete("alarm");
+        window.history.replaceState({}, "", url.toString());
+      }
+    } catch {
+      /* noop */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Unlock audio on first user gesture (required by iOS/Safari).
   useEffect(() => {
     const unlock = () => {

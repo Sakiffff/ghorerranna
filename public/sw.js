@@ -84,21 +84,32 @@ self.addEventListener("push", (event) => {
     data = { title: "Ghorer Ranna", body: event.data ? event.data.text() : "" };
   }
   const title = data.title || "Ghorer Ranna";
+  const tag = data.tag || "ghorer-ranna";
+  // Chef "new order" pushes act as an alarm: sticky notification, aggressive
+  // vibration, and a deep-link that the in-app alarm listens for so every
+  // signed-in device (phone / laptop / installed PWA) rings simultaneously
+  // — even when the app is closed.
+  const isChefAlarm = typeof tag === "string" && tag.startsWith("chef-new-order-");
   const options = {
     body: data.body || "",
     icon: data.icon || "/notification-icon.png",
     badge: "/notification-badge.png",
     image: data.image || undefined,
-    tag: data.tag || "ghorer-ranna",
-    renotify: !!data.tag,
-    requireInteraction: false,
+    tag,
+    renotify: true,
+    requireInteraction: isChefAlarm,
     silent: false,
-    data: { url: data.url || "/" },
-    vibrate: [80, 40, 80, 40, 80],
-    actions: [
-      { action: "open", title: "Open app" },
-      { action: "dismiss", title: "Dismiss" },
-    ],
+    data: { url: isChefAlarm ? "/chef?alarm=1" : (data.url || "/"), isChefAlarm },
+    vibrate: isChefAlarm ? [500, 200, 500, 200, 500, 200, 500] : [80, 40, 80, 40, 80],
+    actions: isChefAlarm
+      ? [
+          { action: "open", title: "Go to Orders" },
+          { action: "dismiss", title: "Reject" },
+        ]
+      : [
+          { action: "open", title: "Open app" },
+          { action: "dismiss", title: "Dismiss" },
+        ],
   };
   const tasks = [self.registration.showNotification(title, options)];
   if (self.navigator && "setAppBadge" in self.navigator) {
