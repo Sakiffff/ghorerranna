@@ -249,8 +249,6 @@ export const sendPushToUsers = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!roleRow) throw new Error("Admin only");
 
-    configureWebPush();
-
     let userIds: string[] = data.user_ids ?? [];
     if (data.to_all) {
       const { data: rows, error } = await supabaseAdmin.from("profiles").select("id").limit(10000);
@@ -278,36 +276,12 @@ export const sendPushToUsers = createServerFn({ method: "POST" })
       saved = rows.length;
     }
 
-    const payload = JSON.stringify({
+    const result = await sendPushToSubscriptions((subs ?? []) as PushSubRow[], {
+      type: "general",
       title: data.title,
       body: data.body ?? "",
       url: data.url ?? "/",
       tag: data.tag,
     });
-
-    let sent = 0;
-    let failed = 0;
-    const stale: string[] = [];
-    await Promise.all(
-      ((subs ?? []) as PushSubRow[]).map(async (s) => {
-        try {
-          await webpush.sendNotification(
-            { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-            payload,
-          );
-          sent++;
-        } catch (err: unknown) {
-          failed++;
-          const statusCode =
-            typeof err === "object" && err !== null && "statusCode" in err
-              ? Number((err as { statusCode?: unknown }).statusCode)
-              : undefined;
-          if (statusCode === 404 || statusCode === 410) stale.push(s.endpoint);
-        }
-      }),
-    );
-    if (stale.length) {
-      await supabaseAdmin.from("push_subscriptions").delete().in("endpoint", stale);
-    }
-    return { sent, failed, saved, subscribers: subs?.length ?? 0 };
+    return { sent: result.sent, failed: result.failed, saved, subscribers: result.subscribers };
   });
