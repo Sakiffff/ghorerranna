@@ -96,6 +96,85 @@ const SendInput = z.object({
 
 type PushSubRow = { endpoint: string; p256dh: string; auth: string };
 
+async function roleForUser(userId: string) {
+  const [{ data: adminRole }, { data: chef }, { data: rider }] = await Promise.all([
+    supabaseAdmin.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle(),
+    supabaseAdmin.from("chefs").select("id").eq("user_id", userId).limit(1).maybeSingle(),
+    supabaseAdmin.from("riders").select("id").eq("user_id", userId).limit(1).maybeSingle(),
+  ]);
+  if (adminRole) return "admin";
+  if (chef) return "chef";
+  if (rider) return "rider";
+  return "user";
+}
+
+export async function sendPushToSubscriptions(
+  subs: PushSubRow[] | null | undefined,
+  payload: PushPayload,
+): Promise<PushDeliveryResult> {
+  const rows = subs ?? [];
+  if (rows.length === 0) return { sent: 0, failed: 0, subscribers: 0, stale: 0 };
+  configureWebPush();
+
+  const normalizedPayload = JSON.stringify({
+    type: payload.type ?? "general",
+    title: payload.title,
+    body: payload.body ?? "",
+    url: payload.url ?? "/",
+    tag: payload.tag,
+    orderId: payload.orderId,
+    groupId: payload.groupId,
+    planOrderId: payload.planOrderId,
+    summary: payload.summary,
+    badgeCount: payload.badgeCount,
+    icon: payload.icon,
+    image: payload.image,
+  });
+
+  let sent = 0;
+  let failed = 0;
+  const staleEndpoints: string[] = [];
+
+  await Promise.all(
+    rows.map(async (s) => {
+      try {
+        await webpush.sendNotification(
+          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+          normalizedPayload,
+        );
+        sent++;
+      } catch (err: unknown) {
+        failed++;
+        const statusCode =
+          typeof err === "object" && err !== null && "statusCode" in err
+            ? Number((err as { statusCode?: unknown }).statusCode)
+            : undefined;
+        if (statusCode === 404 || statusCode === 410) staleEndpoints.push(s.endpoint);
+        console.warn("[push] delivery failed", { statusCode, endpoint: s.endpoint.slice(0, 80) });
+      }
+    }),
+  );
+
+  if (staleEndpoints.length) {
+    await supabaseAdmin.from("push_subscriptions").delete().in("endpoint", staleEndpoints);
+  }
+
+  return { sent, failed, subscribers: rows.length, stale: staleEndpoints.length };
+}
+
+export async function sendPushToUserIds(userIds: string[], payload: PushPayload): Promise<PushDeliveryResult> {
+  const uniqueUserIds = Array.from(new Set(userIds.filter(Boolean)));
+  if (uniqueUserIds.length === 0) return { sent: 0, failed: 0, subscribers: 0, stale: 0 };
+
+  const { data: subs, error } = await supabaseAdmin
+    .from("push_subscriptions")
+    .select("endpoint, p256dh, auth")
+    .in("user_id", uniqueUserIds);
+  if (error) throw new Error(error.message);
+
+  return sendPushToSubscriptions((subs ?? []) as PushSubRow[], payload);
+}
+
 /**
  * Send a push notification (admin only).
  * Optionally also saves an in-app notification row per user.
