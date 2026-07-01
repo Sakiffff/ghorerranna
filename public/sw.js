@@ -83,13 +83,15 @@ self.addEventListener("push", (event) => {
   } catch (_) {
     data = { title: "Ghorer Ranna", body: event.data ? event.data.text() : "" };
   }
-  const title = data.title || "Ghorer Ranna";
-  const tag = data.tag || "ghorer-ranna";
+  const type = data.type || "general";
+  const title = data.title || (type === "new_order_alert" ? "New order received! 🍽️" : "Ghorer Ranna");
+  const tag = data.tag || (type === "new_order_alert" ? `chef-new-order-${data.orderId || data.groupId || data.planOrderId || Date.now()}` : "ghorer-ranna");
   // Chef "new order" pushes act as an alarm: sticky notification, aggressive
   // vibration, and a deep-link that the in-app alarm listens for so every
   // signed-in device (phone / laptop / installed PWA) rings simultaneously
   // — even when the app is closed.
-  const isChefAlarm = typeof tag === "string" && tag.startsWith("chef-new-order-");
+  const isChefAlarm = type === "new_order_alert" || (typeof tag === "string" && tag.startsWith("chef-new-order-"));
+  const targetUrl = isChefAlarm ? "/chef?alarm=1" : (data.url || "/");
   const options = {
     body: data.body || "",
     icon: data.icon || "/notification-icon.png",
@@ -99,7 +101,15 @@ self.addEventListener("push", (event) => {
     renotify: true,
     requireInteraction: isChefAlarm,
     silent: false,
-    data: { url: isChefAlarm ? "/chef?alarm=1" : (data.url || "/"), isChefAlarm },
+    data: {
+      type,
+      url: targetUrl,
+      isChefAlarm,
+      orderId: data.orderId,
+      groupId: data.groupId,
+      planOrderId: data.planOrderId,
+      summary: data.summary,
+    },
     vibrate: isChefAlarm ? [500, 200, 500, 200, 500, 200, 500] : [80, 40, 80, 40, 80],
     actions: isChefAlarm
       ? [
