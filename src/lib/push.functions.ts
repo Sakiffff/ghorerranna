@@ -16,7 +16,8 @@ async function configureWebPush() {
   // that are imported by client code (for subscription saving), and a top-level
   // web-push import pulls Node-only `buffer`/crypto code into the home page,
   // crashing startup with `Cannot read properties of undefined (reading 'prototype')`.
-  const webpushModule = await import(/* @vite-ignore */ "web-push");
+  const importServerOnly = new Function("specifier", "return import(specifier)") as (specifier: string) => Promise<any>;
+  const webpushModule = await importServerOnly("web-push");
   const webpush = webpushModule.default ?? webpushModule;
   webpush.setVapidDetails(subject, VAPID_PUBLIC_KEY, privateKey);
   return webpush;
