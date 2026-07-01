@@ -1,51 +1,38 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import webpush from "web-push";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { VAPID_PUBLIC_KEY } from "./push.functions";
+import { sendPushToUserIds, type PushNotificationType } from "./push.functions";
 
-function configureWebPush() {
-  const subject = process.env.VAPID_SUBJECT || "mailto:hello@ghorerranna.app";
-  const privateKey = process.env.VAPID_PRIVATE_KEY!;
-  webpush.setVapidDetails(subject, VAPID_PUBLIC_KEY, privateKey);
-}
+type DeliveryOptions = {
+  type?: PushNotificationType;
+  tag?: string;
+  orderId?: string;
+  groupId?: string;
+  planOrderId?: string;
+  summary?: string;
+};
 
-type PushSubRow = { endpoint: string; p256dh: string; auth: string };
-
-async function deliver(userIds: string[], title: string, body: string, url: string, tag?: string) {
+async function deliver(userIds: string[], title: string, body: string, url: string, tagOrOptions?: string | DeliveryOptions) {
   if (userIds.length === 0) return;
+  const options: DeliveryOptions = typeof tagOrOptions === "string" ? { tag: tagOrOptions } : (tagOrOptions ?? {});
+  const uniqueUserIds = Array.from(new Set(userIds.filter(Boolean)));
   // 1) In-app notifications
   await supabaseAdmin.from("notifications").insert(
-    userIds.map((uid) => ({ user_id: uid, title, body, link: url })),
+    uniqueUserIds.map((uid) => ({ user_id: uid, title, body, link: url })),
   );
   // 2) Push
-  configureWebPush();
-  const { data: subs } = await supabaseAdmin
-    .from("push_subscriptions")
-    .select("endpoint, p256dh, auth")
-    .in("user_id", userIds);
-  const payload = JSON.stringify({ title, body, url, tag });
-  const stale: string[] = [];
-  await Promise.all(
-    ((subs ?? []) as PushSubRow[]).map(async (s) => {
-      try {
-        await webpush.sendNotification(
-          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-          payload,
-        );
-      } catch (err: unknown) {
-        const code =
-          typeof err === "object" && err !== null && "statusCode" in err
-            ? Number((err as { statusCode?: unknown }).statusCode)
-            : undefined;
-        if (code === 404 || code === 410) stale.push(s.endpoint);
-      }
-    }),
-  );
-  if (stale.length) {
-    await supabaseAdmin.from("push_subscriptions").delete().in("endpoint", stale);
-  }
+  await sendPushToUserIds(uniqueUserIds, {
+    type: options.type ?? "general",
+    title,
+    body,
+    url,
+    tag: options.tag,
+    orderId: options.orderId,
+    groupId: options.groupId,
+    planOrderId: options.planOrderId,
+    summary: options.summary,
+  });
 }
 
 async function chefUserIdsForGroup(groupId: string): Promise<{ userId: string | null; chefName: string | null }> {
