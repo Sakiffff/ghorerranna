@@ -3,7 +3,7 @@ import { Bell, BellOff, BellRing } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { removePushSubscription } from "@/lib/push.functions";
-import { ensurePushSubscriptionSaved, iosNeedsInstalledAppForPush, isIOS, pushSupported } from "@/lib/push-client";
+import { ensurePushSubscriptionSaved, iosNeedsInstalledAppForPush, pushSupported } from "@/lib/push-client";
 
 const IOS_INSTALL_MESSAGE = "Install the app from Safari first, then open it to enable phone notifications.";
 

@@ -90,9 +90,7 @@ export function NotificationPrompt() {
       pathname.startsWith("/rider/") ||
       pathname === "/admin" ||
       pathname.startsWith("/admin/");
-    const platformNow = detectPlatform();
-
-      if (iosNeedsInstalledAppForPush()) {
+    if (iosNeedsInstalledAppForPush()) {
       setPermission("default");
       setShowFloating(false);
       setShowHow(false);
@@ -161,9 +159,7 @@ export function NotificationPrompt() {
   const allow = async () => {
     setBusy(true);
     try {
-      const platformNow = detectPlatform();
-
-      if (platformNow === "ios") {
+      if (iosNeedsInstalledAppForPush()) {
         toast(IOS_INSTALL_MESSAGE);
         dismiss();
         return;

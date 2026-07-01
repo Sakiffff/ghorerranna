@@ -56,6 +56,14 @@ function cacheVapidKey(publicKey: string) {
   }
 }
 
+function arrayBufferToBase64Url(buffer: ArrayBuffer | null | undefined) {
+  if (!buffer) return null;
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
 export async function ensurePushSubscriptionSaved() {
   if (!pushSupported()) throw new Error("Push notifications are not supported on this browser.");
   if (Notification.permission !== "granted") throw new Error("Notifications are not allowed yet.");
@@ -63,11 +71,12 @@ export async function ensurePushSubscriptionSaved() {
   const reg = await getPushRegistration();
   const { publicKey } = await getVapidPublicKey();
   let sub = await reg.pushManager.getSubscription();
+  const currentSubKey = sub ? arrayBufferToBase64Url(sub.options?.applicationServerKey) : null;
 
   // If the server push key ever changes, old browser subscriptions cannot
   // receive pushes anymore. Refresh them automatically so phone-bar alerts
   // start working again without users debugging browser settings.
-  if (sub && getCachedVapidKey() && getCachedVapidKey() !== publicKey) {
+  if (sub && ((currentSubKey && currentSubKey !== publicKey) || (getCachedVapidKey() && getCachedVapidKey() !== publicKey))) {
     await sub.unsubscribe().catch(() => {});
     sub = null;
   }
