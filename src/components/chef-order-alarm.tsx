@@ -10,10 +10,11 @@ import logo from "@/assets/logo.png";
  * - Also runs a 10s polling fallback so a flaky Realtime connection never
  *   makes the chef miss an order.
  * - Plays a soothing looped chime (Web Audio API, no asset required).
- * - Requests browser Notification permission on mount and fires an OS-level
- *   notification when the in-app alarm rings (works on desktop, Android, and
- *   installed iOS PWAs). iOS Safari still requires a prior user gesture for
- *   audio, so we unlock the AudioContext on the first tap/click anywhere.
+ * - Uses the already-granted browser Notification permission for an extra
+ *   OS-level notification when the app is open. Permission is requested only
+ *   from the dedicated "Enable notifications" button elsewhere, because
+ *   browsers block silent permission prompts. iOS Safari still requires a prior
+ *   user gesture for audio, so we unlock the AudioContext on the first tap/click anywhere.
  */
 export function ChefOrderAlarm({
   chefIds,
@@ -27,17 +28,6 @@ export function ChefOrderAlarm({
   const stopRef = useRef<(() => void) | null>(null);
   const seenRef = useRef<Set<string>>(new Set());
   const mountedAtRef = useRef<number>(Date.now());
-
-  // Request notification permission as soon as the chef enters the app.
-  useEffect(() => {
-    try {
-      if (typeof Notification !== "undefined" && Notification.permission === "default") {
-        Notification.requestPermission().catch(() => {});
-      }
-    } catch {
-      /* noop */
-    }
-  }, []);
 
   // If the chef opened the app from a push notification (`/chef?alarm=1`),
   // ring the full-screen alarm right away — this is what makes the push
