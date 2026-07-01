@@ -65,9 +65,9 @@ export const savePushSubscription = createServerFn({ method: "POST" })
         auth: data.auth,
         user_agent: data.user_agent ?? null,
         updated_at: new Date().toISOString(),
-      } as Record<string, unknown>;
+      };
     const { error } = await supabaseAdmin.from("push_subscriptions").upsert(
-      row as never,
+      row,
       { onConflict: "endpoint" },
     );
     if (error) throw new Error(error.message);
@@ -98,7 +98,7 @@ const SendInput = z.object({
   also_save: z.boolean().optional(),
 });
 
-type PushSubRow = { endpoint: string; p256dh: string; auth: string };
+export type PushSubRow = { endpoint: string; p256dh: string; auth: string };
 
 async function roleForUser(userId: string) {
   const [{ data: adminRole }, { data: chef }, { data: rider }] = await Promise.all([
