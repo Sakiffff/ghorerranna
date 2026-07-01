@@ -56,13 +56,16 @@ export const savePushSubscription = createServerFn({ method: "POST" })
   .inputValidator((d) => SubscribeInput.parse(d))
   .handler(async ({ data, context }) => {
     const { userId } = context;
+    const role = await roleForUser(userId);
     const { error } = await supabaseAdmin.from("push_subscriptions").upsert(
       {
         user_id: userId,
+        role,
         endpoint: data.endpoint,
         p256dh: data.p256dh,
         auth: data.auth,
         user_agent: data.user_agent ?? null,
+        updated_at: new Date().toISOString(),
       },
       { onConflict: "endpoint" },
     );
