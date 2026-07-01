@@ -16,6 +16,16 @@ export function isIOS() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent || "");
 }
 
+export function isStandalonePwa() {
+  if (typeof window === "undefined") return false;
+  return (
+    window.matchMedia?.("(display-mode: standalone)").matches ||
+    window.matchMedia?.("(display-mode: fullscreen)").matches ||
+    window.matchMedia?.("(display-mode: minimal-ui)").matches ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
+}
+
 export function pushSupported() {
   return (
     typeof navigator !== "undefined" &&
@@ -27,7 +37,10 @@ export function pushSupported() {
 }
 
 export function iosNeedsInstalledAppForPush() {
-  return isIOS() && !pushSupported();
+  // iPhone/iPad Safari only delivers Web Push for Home Screen installed web apps.
+  // Do not try to subscribe from a normal Safari tab even if a partial Push API
+  // surface is present — the subscription will be unreliable or rejected.
+  return isIOS() && !isStandalonePwa();
 }
 
 export async function getPushRegistration() {
