@@ -16,8 +16,7 @@ async function configureWebPush() {
   // that are imported by client code (for subscription saving), and a top-level
   // web-push import pulls Node-only `buffer`/crypto code into the home page,
   // crashing startup with `Cannot read properties of undefined (reading 'prototype')`.
-  const importServerOnly = new Function("specifier", "return import(specifier)") as (specifier: string) => Promise<any>;
-  const webpushModule = await importServerOnly("web-push");
+  const webpushModule = await import("web-push");
   const webpush = webpushModule.default ?? webpushModule;
   webpush.setVapidDetails(subject, VAPID_PUBLIC_KEY, privateKey);
   return webpush;
@@ -177,10 +176,12 @@ export async function sendPushToUserIds(userIds: string[], payload: PushPayload)
   const uniqueUserIds = Array.from(new Set(userIds.filter(Boolean)));
   if (uniqueUserIds.length === 0) return { sent: 0, failed: 0, subscribers: 0, stale: 0 };
 
-  const { data: subs, error } = await supabaseAdmin
+  const query = supabaseAdmin
     .from("push_subscriptions")
     .select("endpoint, p256dh, auth")
-    .in("user_id", uniqueUserIds);
+  const { data: subs, error } = uniqueUserIds.length === 1
+    ? await query.eq("user_id", uniqueUserIds[0])
+    : await query.in("user_id", uniqueUserIds);
   if (error) throw new Error(error.message);
 
   return sendPushToSubscriptions((subs ?? []) as PushSubRow[], payload);
