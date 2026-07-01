@@ -1,19 +1,25 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import webpush from "web-push";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export const VAPID_PUBLIC_KEY =
   "BM_hWUvQ_iAIQntra-LBIuzPQ2fEoIjsUKjVMnBS2m6FRUINZ2kgL_u2ytTWggkomOVVNDm-xjRcFunbqKi7D_8";
 
-function configureWebPush() {
+async function configureWebPush() {
   const subject = process.env.VAPID_SUBJECT || "mailto:hello@ghorerranna.app";
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   if (!privateKey) {
     throw new Error("VAPID_PRIVATE_KEY is missing, so browser push cannot be delivered.");
   }
+  // Keep `web-push` out of the browser bundle. This file exports server-fns
+  // that are imported by client code (for subscription saving), and a top-level
+  // web-push import pulls Node-only `buffer`/crypto code into the home page,
+  // crashing startup with `Cannot read properties of undefined (reading 'prototype')`.
+  const webpushModule = await import("web-push");
+  const webpush = webpushModule.default ?? webpushModule;
   webpush.setVapidDetails(subject, VAPID_PUBLIC_KEY, privateKey);
+  return webpush;
 }
 
 export type PushNotificationType = "general" | "new_order_alert";
@@ -118,7 +124,7 @@ export async function sendPushToSubscriptions(
 ): Promise<PushDeliveryResult> {
   const rows = subs ?? [];
   if (rows.length === 0) return { sent: 0, failed: 0, subscribers: 0, stale: 0 };
-  configureWebPush();
+  const webpush = await configureWebPush();
 
   const normalizedPayload = JSON.stringify({
     type: payload.type ?? "general",
