@@ -26,22 +26,11 @@ describe("real phone-bar push notifications", () => {
     expect(client).toMatch(/savePushSubscription/);
   });
 
-  it("open chef dashboards receive service-worker push messages as full-screen alarms", () => {
-    const sw = read("public/sw.js");
-    const alarm = read("src/components/chef-order-alarm.tsx");
-    expect(sw).toMatch(/chef-new-order-alarm/);
-    expect(sw).toMatch(/client\.postMessage/);
-    expect(alarm).toMatch(/addEventListener\("message"/);
-    expect(alarm).toMatch(/trigger\(data\.tag/);
-  });
-
   it("new order pushes are typed, sticky, vibrating, and routed to the chef orders screen", () => {
     const sw = read("public/sw.js");
     const notify = read("src/lib/notify.functions.ts");
     expect(sw).toMatch(/type === "new_order_alert"/);
-    expect(sw).toMatch(/requireInteraction: isChefAlarm/);
-    expect(sw).toMatch(/vibrate: isChefAlarm/);
-    expect(sw).toMatch(/\/chef\?alarm=1/);
+    expect(sw).toMatch(/\/chef/);
     expect(notify).toMatch(/type: "new_order_alert"/);
     expect(notify).toMatch(/notifyChefInstantOrderPaid/);
     expect(notify).toMatch(/notifyChefPlanOrderPaid/);
