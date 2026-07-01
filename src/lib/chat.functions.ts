@@ -82,6 +82,7 @@ export const notifyChatMessage = createServerFn({ method: "POST" })
 
     configureWebPush();
     const payload = JSON.stringify({
+      type: "general",
       title,
       body,
       url,

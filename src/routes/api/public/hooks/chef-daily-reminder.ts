@@ -18,7 +18,7 @@ async function sendToUser(userId: string, tag: string) {
     .from("push_subscriptions")
     .select("endpoint, p256dh, auth")
     .eq("user_id", userId);
-  const payload = JSON.stringify({ title: TITLE, body: BODY, url: URL_PATH, tag });
+  const payload = JSON.stringify({ type: "general", title: TITLE, body: BODY, url: URL_PATH, tag });
   const stale: string[] = [];
   await Promise.all(
     (subs ?? []).map(async (s: { endpoint: string; p256dh: string; auth: string }) => {
