@@ -165,7 +165,7 @@ export function useCatalog() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const emptyRes = { data: [], error: null };
+      const emptyRes = { data: [], error: null, count: null, status: 200, statusText: "OK", success: true };
       const [dishRes, chefRes, offersRes] = await Promise.all([
         withCatalogTimeout(
           supabase
