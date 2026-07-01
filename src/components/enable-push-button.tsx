@@ -2,27 +2,10 @@ import { useEffect, useState } from "react";
 import { Bell, BellOff, BellRing } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
-import {
-  getVapidPublicKey,
-  savePushSubscription,
-  removePushSubscription,
-} from "@/lib/push.functions";
+import { removePushSubscription } from "@/lib/push.functions";
+import { ensurePushSubscriptionSaved, iosNeedsInstalledAppForPush, isIOS, pushSupported } from "@/lib/push-client";
 
-const IOS_UNAVAILABLE_MESSAGE = "notification still not available in ios versions";
-
-function isIOS() {
-  if (typeof navigator === "undefined") return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent || "");
-}
-
-function urlBase64ToUint8Array(base64String: string) {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const raw = atob(base64);
-  const arr = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
-  return arr;
-}
+const IOS_INSTALL_MESSAGE = "Install the app from Safari first, then open it to enable phone notifications.";
 
 type Status = "unsupported" | "ios-unavailable" | "denied" | "off" | "on" | "loading";
 
@@ -34,11 +17,11 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
     let cancelled = false;
     (async () => {
       if (typeof window === "undefined") return;
-      if (isIOS()) {
+      if (iosNeedsInstalledAppForPush()) {
         if (!cancelled) setStatus("ios-unavailable");
         return;
       }
-      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      if (!pushSupported()) {
         if (!cancelled) setStatus("unsupported");
         return;
       }
@@ -50,17 +33,7 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
         const reg = await navigator.serviceWorker.getRegistration("/");
         const sub = await reg?.pushManager.getSubscription();
         if (sub && user) {
-          const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
-          if (json.endpoint && json.keys?.p256dh && json.keys?.auth) {
-            await savePushSubscription({
-              data: {
-                endpoint: json.endpoint,
-                p256dh: json.keys.p256dh,
-                auth: json.keys.auth,
-                user_agent: navigator.userAgent.slice(0, 400),
-              },
-            });
-          }
+          await ensurePushSubscriptionSaved();
         }
         if (!cancelled) setStatus(sub ? "on" : "off");
       } catch {
@@ -77,12 +50,12 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
       toast.error("Please log in to enable notifications");
       return;
     }
-    if (isIOS()) {
+    if (iosNeedsInstalledAppForPush()) {
       setStatus("ios-unavailable");
-      toast(IOS_UNAVAILABLE_MESSAGE);
+      toast(IOS_INSTALL_MESSAGE);
       return;
     }
-    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    if (!pushSupported()) {
       setStatus("unsupported");
       toast.error("Push notifications are not supported on this browser.");
       return;
@@ -105,24 +78,7 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
         toast.error("Notifications blocked. Enable them in your browser settings.");
         return;
       }
-      const reg =
-        (await navigator.serviceWorker.getRegistration("/")) ||
-        (await navigator.serviceWorker.register("/sw.js", { scope: "/" }));
-      await navigator.serviceWorker.ready.catch(() => {});
-      const { publicKey } = await getVapidPublicKey();
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(publicKey),
-      });
-      const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
-      await savePushSubscription({
-        data: {
-          endpoint: json.endpoint!,
-          p256dh: json.keys!.p256dh!,
-          auth: json.keys!.auth!,
-          user_agent: navigator.userAgent.slice(0, 400),
-        },
-      });
+      await ensurePushSubscriptionSaved();
       setStatus("on");
       try {
         window.dispatchEvent(new Event("gr:notifications-enabled"));
@@ -166,7 +122,7 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
   if (status === "ios-unavailable") {
     return compact ? null : (
       <div className="flex items-center gap-2 text-xs text-muted-foreground px-3 py-2">
-        <BellOff className="w-4 h-4" /> {IOS_UNAVAILABLE_MESSAGE}
+        <BellOff className="w-4 h-4" /> {IOS_INSTALL_MESSAGE}
       </div>
     );
   }
