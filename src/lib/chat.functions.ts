@@ -1,22 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import webpush from "web-push";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { VAPID_PUBLIC_KEY } from "./push.functions";
-
-function configureWebPush() {
-  const subject = process.env.VAPID_SUBJECT || "mailto:hello@ghorerranna.app";
-  const privateKey = process.env.VAPID_PRIVATE_KEY!;
-  webpush.setVapidDetails(subject, VAPID_PUBLIC_KEY, privateKey);
-}
+import { sendPushToUserIds } from "./push.functions";
 
 const Input = z.object({
   group_id: z.string().uuid(),
   preview: z.string().min(1).max(140),
 });
-
-type SubRow = { endpoint: string; p256dh: string; auth: string };
 
 /**
  * Notify the *other* party (customer or rider) of a new chat message
@@ -72,46 +63,12 @@ export const notifyChatMessage = createServerFn({ method: "POST" })
       link: url,
     });
 
-    // Send web push
-    const { data: subs } = await supabaseAdmin
-      .from("push_subscriptions")
-      .select("endpoint, p256dh, auth")
-      .eq("user_id", recipientId);
-
-    if (!subs?.length) return { sent: 0, failed: 0 };
-
-    configureWebPush();
-    const payload = JSON.stringify({
+    const result = await sendPushToUserIds([recipientId], {
       type: "general",
       title,
       body,
       url,
       tag: `chat-${data.group_id}`,
     });
-
-    let sent = 0;
-    let failed = 0;
-    const stale: string[] = [];
-    await Promise.all(
-      (subs as SubRow[]).map(async (s) => {
-        try {
-          await webpush.sendNotification(
-            { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-            payload
-          );
-          sent++;
-        } catch (err: unknown) {
-          failed++;
-          const statusCode =
-            typeof err === "object" && err !== null && "statusCode" in err
-              ? Number((err as { statusCode?: unknown }).statusCode)
-              : undefined;
-          if (statusCode === 404 || statusCode === 410) stale.push(s.endpoint);
-        }
-      })
-    );
-    if (stale.length) {
-      await supabaseAdmin.from("push_subscriptions").delete().in("endpoint", stale);
-    }
-    return { sent, failed };
+    return { sent: result.sent, failed: result.failed };
   });

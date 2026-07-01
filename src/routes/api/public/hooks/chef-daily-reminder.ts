@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import webpush from "web-push";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { VAPID_PUBLIC_KEY } from "@/lib/push.functions";
+import { sendPushToUserIds } from "@/lib/push.functions";
 
 const TITLE = "Keep your kitchen fresh 👩‍🍳";
 const BODY = "Add a new dish or post an offer today to attract more customers on GhorerRanna.";
@@ -14,32 +13,14 @@ async function sendToUser(userId: string, tag: string) {
     body: BODY,
     link: URL_PATH,
   });
-  const { data: subs } = await supabaseAdmin
-    .from("push_subscriptions")
-    .select("endpoint, p256dh, auth")
-    .eq("user_id", userId);
-  const payload = JSON.stringify({ type: "general", title: TITLE, body: BODY, url: URL_PATH, tag });
-  const stale: string[] = [];
-  await Promise.all(
-    (subs ?? []).map(async (s: { endpoint: string; p256dh: string; auth: string }) => {
-      try {
-        await webpush.sendNotification(
-          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-          payload,
-        );
-      } catch (err: unknown) {
-        const code =
-          typeof err === "object" && err !== null && "statusCode" in err
-            ? Number((err as { statusCode?: unknown }).statusCode)
-            : undefined;
-        if (code === 404 || code === 410) stale.push(s.endpoint);
-      }
-    }),
-  );
-  if (stale.length) {
-    await supabaseAdmin.from("push_subscriptions").delete().in("endpoint", stale);
-  }
-  return subs?.length ?? 0;
+  const result = await sendPushToUserIds([userId], {
+    type: "general",
+    title: TITLE,
+    body: BODY,
+    url: URL_PATH,
+    tag,
+  });
+  return result.subscribers;
 }
 
 export function isAuthorized(apiKey: string | null, secret?: string, anon?: string): boolean {
@@ -56,9 +37,6 @@ export const Route = createFileRoute("/api/public/hooks/chef-daily-reminder")({
         if (!isAuthorized(apiKey, secret, anon)) {
           return new Response("Unauthorized", { status: 401 });
         }
-        const subject = process.env.VAPID_SUBJECT || "mailto:hello@ghorerranna.app";
-        webpush.setVapidDetails(subject, VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY!);
-
         const { data: chefRoles, error } = await supabaseAdmin
           .from("user_roles")
           .select("user_id")
