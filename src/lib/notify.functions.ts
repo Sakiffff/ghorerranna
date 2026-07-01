@@ -260,15 +260,11 @@ export const notifyChefPayoutPaid = createServerFn({ method: "POST" })
   });
 
 /** Admin verified a meal-plan / catering payment — instantly alert the chef on every device. */
-export const notifyChefPlanOrderPaid = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
-  .handler(async ({ data, context }) => {
-    if (!(await isAdmin(context.userId))) throw new Error("Admin only");
+async function sendChefPlanOrderPaidAlert(orderId: string) {
     const { data: row } = await supabaseAdmin
       .from("daily_meal_orders")
       .select("id, plan_title, price_total, chefs!inner(user_id, name)")
-      .eq("id", data.orderId)
+      .eq("id", orderId)
       .maybeSingle();
     const chef = (row as { plan_title?: string; price_total?: number; chefs?: { user_id?: string } } | null)?.chefs;
     if (!chef?.user_id) return { notified: 0 };
@@ -279,29 +275,33 @@ export const notifyChefPlanOrderPaid = createServerFn({ method: "POST" })
       "/chef",
       {
         type: "new_order_alert",
-        tag: `chef-new-order-${data.orderId}`,
-        planOrderId: data.orderId,
+        tag: `chef-new-order-${orderId}`,
+        planOrderId: orderId,
         summary: (row as { plan_title?: string })?.plan_title ?? "Catering order",
       },
     );
     return { notified: 1 };
-  });
+}
 
-/** Admin verified an INSTANT (homepage) order payment — alert every chef on that order, on every device, right now. */
-export const notifyChefInstantOrderPaid = createServerFn({ method: "POST" })
+export const notifyChefPlanOrderPaid = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     if (!(await isAdmin(context.userId))) throw new Error("Admin only");
+    return sendChefPlanOrderPaidAlert(data.orderId);
+  });
+
+/** Admin verified an INSTANT (homepage) order payment — alert every chef on that order, on every device, right now. */
+async function sendChefInstantOrderPaidAlert(orderId: string) {
     const { data: order } = await supabaseAdmin
       .from("orders")
       .select("id, customer_name, customer_id")
-      .eq("id", data.orderId)
+      .eq("id", orderId)
       .maybeSingle();
     const { data: groups } = await supabaseAdmin
       .from("order_groups")
       .select("id, subtotal, chefs!inner(user_id, name)")
-      .eq("order_id", data.orderId);
+      .eq("order_id", orderId);
     const rows =
       (groups as Array<{ id: string; subtotal: number; chefs: { user_id: string; name: string } }> | null) ?? [];
     await Promise.all(
@@ -314,7 +314,7 @@ export const notifyChefInstantOrderPaid = createServerFn({ method: "POST" })
           {
             type: "new_order_alert",
             tag: `chef-new-order-${g.id}`,
-            orderId: data.orderId,
+            orderId,
             groupId: g.id,
             summary: `${order?.customer_name ?? "A customer"} · ৳${g.subtotal}`,
           },
@@ -322,6 +322,68 @@ export const notifyChefInstantOrderPaid = createServerFn({ method: "POST" })
       ),
     );
     return { notified: rows.length };
+}
+
+export const notifyChefInstantOrderPaid = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context.userId))) throw new Error("Admin only");
+    return sendChefInstantOrderPaidAlert(data.orderId);
+  });
+
+export const adminVerifyInstantOrderPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ orderId: z.string().uuid(), status: z.enum(["paid", "rejected"]) }).parse(d))
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context.userId))) throw new Error("Admin only");
+    const { error } = await supabaseAdmin
+      .from("orders")
+      .update({
+        payment_status: data.status,
+        payment_verified_at: new Date().toISOString(),
+        payment_verified_by: context.userId,
+      })
+      .eq("id", data.orderId);
+    if (error) throw new Error(error.message);
+    if (data.status !== "paid") return { notified: 0 };
+    return sendChefInstantOrderPaidAlert(data.orderId);
+  });
+
+export const adminVerifyPlanOrderPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({ orderId: z.string().uuid(), status: z.enum(["paid", "rejected"]), endDate: z.string().optional() }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context.userId))) throw new Error("Admin only");
+    if (data.status === "rejected") {
+      const { error } = await supabaseAdmin
+        .from("daily_meal_orders")
+        .update({ payment_status: "rejected" })
+        .eq("id", data.orderId);
+      if (error) throw new Error(error.message);
+      return { notified: 0 };
+    }
+
+    const { data: row, error: rowError } = await supabaseAdmin
+      .from("daily_meal_orders")
+      .select("end_date")
+      .eq("id", data.orderId)
+      .maybeSingle();
+    if (rowError) throw new Error(rowError.message);
+
+    const { error } = await supabaseAdmin
+      .from("daily_meal_orders")
+      .update({
+        payment_status: "paid",
+        payment_verified_at: new Date().toISOString(),
+        payment_verified_by: context.userId,
+        released_at: data.endDate ?? (row as { end_date?: string } | null)?.end_date ?? null,
+      })
+      .eq("id", data.orderId);
+    if (error) throw new Error(error.message);
+    return sendChefPlanOrderPaidAlert(data.orderId);
   });
 
 /** Admin updated a rider payout request status (paid / rejected). */
