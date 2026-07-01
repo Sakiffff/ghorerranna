@@ -16,8 +16,12 @@ describe("chef alarm + customer notifications work across PC / iOS / Android and
     expect(alarm).toMatch(/addEventListener\("pointerdown"/);
   });
 
-  it("alarm asks for Notification permission so desktop + Android + installed iOS PWAs all get OS-level alerts", () => {
-    expect(alarm).toMatch(/Notification\.requestPermission/);
+  it("alarm does not silently ask for Notification permission; the dedicated CTA handles the user gesture", () => {
+    const prompt = read("src/components/notification-prompt.tsx");
+    const button = read("src/components/enable-push-button.tsx");
+    expect(alarm).not.toMatch(/Notification\.requestPermission/);
+    expect(prompt).toMatch(/Notification\.requestPermission/);
+    expect(button).toMatch(/Notification\.requestPermission/);
     expect(alarm).toMatch(/new Notification\(/);
   });
 
@@ -32,6 +36,9 @@ describe("chef alarm + customer notifications work across PC / iOS / Android and
   it("service worker delivers push notifications on every browser (Chrome, Edge, Brave, Firefox, Opera, installed iOS/Android PWAs)", () => {
     expect(sw).toMatch(/addEventListener\("push"/);
     expect(sw).toMatch(/showNotification/);
+    expect(sw).toMatch(/new_order_alert/);
+    expect(sw).toMatch(/requireInteraction: isChefAlarm/);
+    expect(sw).toMatch(/vibrate: isChefAlarm/);
   });
 
   it("customers get a phone push the moment their order is placed, even when they ordered from their own chef account (self-order)", () => {

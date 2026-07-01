@@ -33,9 +33,11 @@ describe("phone notifications are wired end-to-end", () => {
 
   it("the notify helper inserts an in-app row AND sends a web-push payload", () => {
     const notify = read("src/lib/notify.functions.ts");
+    const push = read("src/lib/push.functions.ts");
     expect(notify).toMatch(/from\("notifications"\)\.insert/);
-    expect(notify).toMatch(/webpush\.sendNotification/);
+    expect(notify).toMatch(/sendPushToUserIds/);
+    expect(push).toMatch(/webpush\.sendNotification/);
     // stale 404/410 endpoints get cleaned up so future sends succeed
-    expect(notify).toMatch(/from\("push_subscriptions"\)\.delete\(\)\.in\("endpoint"/);
+    expect(push).toMatch(/from\("push_subscriptions"\)\.delete\(\)\.in\("endpoint"/);
   });
 });
