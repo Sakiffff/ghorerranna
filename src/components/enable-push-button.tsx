@@ -75,7 +75,9 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
       const perm = await permPromise;
       if (perm !== "granted") {
         setStatus(perm === "denied" ? "denied" : "off");
-        toast.error("Notifications blocked. Enable them in your browser settings.");
+        toast.error("Notifications are blocked — you'll miss order and chef alerts. Re-enable them from this browser's site settings.", {
+          duration: 7000,
+        });
         return;
       }
       await ensurePushSubscriptionSaved();
@@ -135,7 +137,7 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
     return (
       <button
         onClick={isOn ? disable : enable}
-        disabled={loading || isDenied}
+        disabled={loading}
         aria-label={isOn ? "Disable notifications" : "Enable notifications"}
         className={`relative inline-flex items-center justify-center h-9 w-9 sm:h-10 sm:w-10 rounded-full border transition-colors ${
           isOn
@@ -152,7 +154,7 @@ export function EnablePushButton({ compact = false }: { compact?: boolean }) {
   return (
     <button
       onClick={isOn ? disable : enable}
-      disabled={loading || isDenied}
+    disabled={loading}
       className={`w-full flex items-center gap-3 px-3 py-3 text-left rounded-xl transition group ${
         isOn ? "bg-leaf/10 text-leaf hover:bg-leaf/15" : "text-cocoa hover:bg-cream"
       } ${loading || isDenied ? "opacity-70" : ""}`}
