@@ -1,51 +1,38 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import webpush from "web-push";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { VAPID_PUBLIC_KEY } from "./push.functions";
+import { sendPushToUserIds, type PushNotificationType } from "./push.functions";
 
-function configureWebPush() {
-  const subject = process.env.VAPID_SUBJECT || "mailto:hello@ghorerranna.app";
-  const privateKey = process.env.VAPID_PRIVATE_KEY!;
-  webpush.setVapidDetails(subject, VAPID_PUBLIC_KEY, privateKey);
-}
+type DeliveryOptions = {
+  type?: PushNotificationType;
+  tag?: string;
+  orderId?: string;
+  groupId?: string;
+  planOrderId?: string;
+  summary?: string;
+};
 
-type PushSubRow = { endpoint: string; p256dh: string; auth: string };
-
-async function deliver(userIds: string[], title: string, body: string, url: string, tag?: string) {
+async function deliver(userIds: string[], title: string, body: string, url: string, tagOrOptions?: string | DeliveryOptions) {
   if (userIds.length === 0) return;
+  const options: DeliveryOptions = typeof tagOrOptions === "string" ? { tag: tagOrOptions } : (tagOrOptions ?? {});
+  const uniqueUserIds = Array.from(new Set(userIds.filter(Boolean)));
   // 1) In-app notifications
   await supabaseAdmin.from("notifications").insert(
-    userIds.map((uid) => ({ user_id: uid, title, body, link: url })),
+    uniqueUserIds.map((uid) => ({ user_id: uid, title, body, link: url })),
   );
   // 2) Push
-  configureWebPush();
-  const { data: subs } = await supabaseAdmin
-    .from("push_subscriptions")
-    .select("endpoint, p256dh, auth")
-    .in("user_id", userIds);
-  const payload = JSON.stringify({ title, body, url, tag });
-  const stale: string[] = [];
-  await Promise.all(
-    ((subs ?? []) as PushSubRow[]).map(async (s) => {
-      try {
-        await webpush.sendNotification(
-          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-          payload,
-        );
-      } catch (err: unknown) {
-        const code =
-          typeof err === "object" && err !== null && "statusCode" in err
-            ? Number((err as { statusCode?: unknown }).statusCode)
-            : undefined;
-        if (code === 404 || code === 410) stale.push(s.endpoint);
-      }
-    }),
-  );
-  if (stale.length) {
-    await supabaseAdmin.from("push_subscriptions").delete().in("endpoint", stale);
-  }
+  await sendPushToUserIds(uniqueUserIds, {
+    type: options.type ?? "general",
+    title,
+    body,
+    url,
+    tag: options.tag,
+    orderId: options.orderId,
+    groupId: options.groupId,
+    planOrderId: options.planOrderId,
+    summary: options.summary,
+  });
 }
 
 async function chefUserIdsForGroup(groupId: string): Promise<{ userId: string | null; chefName: string | null }> {
@@ -273,15 +260,11 @@ export const notifyChefPayoutPaid = createServerFn({ method: "POST" })
   });
 
 /** Admin verified a meal-plan / catering payment — instantly alert the chef on every device. */
-export const notifyChefPlanOrderPaid = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
-  .handler(async ({ data, context }) => {
-    if (!(await isAdmin(context.userId))) throw new Error("Admin only");
+async function sendChefPlanOrderPaidAlert(orderId: string) {
     const { data: row } = await supabaseAdmin
       .from("daily_meal_orders")
       .select("id, plan_title, price_total, chefs!inner(user_id, name)")
-      .eq("id", data.orderId)
+      .eq("id", orderId)
       .maybeSingle();
     const chef = (row as { plan_title?: string; price_total?: number; chefs?: { user_id?: string } } | null)?.chefs;
     if (!chef?.user_id) return { notified: 0 };
@@ -290,26 +273,35 @@ export const notifyChefPlanOrderPaid = createServerFn({ method: "POST" })
       "New order received! 🍽️",
       `${(row as { plan_title?: string })?.plan_title ?? "A plan"} · ৳${(row as { price_total?: number })?.price_total ?? 0} — tap to accept.`,
       "/chef",
-      `chef-new-order-${data.orderId}`,
+      {
+        type: "new_order_alert",
+        tag: `chef-new-order-${orderId}`,
+        planOrderId: orderId,
+        summary: (row as { plan_title?: string })?.plan_title ?? "Catering order",
+      },
     );
     return { notified: 1 };
-  });
+}
 
-/** Admin verified an INSTANT (homepage) order payment — alert every chef on that order, on every device, right now. */
-export const notifyChefInstantOrderPaid = createServerFn({ method: "POST" })
+export const notifyChefPlanOrderPaid = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     if (!(await isAdmin(context.userId))) throw new Error("Admin only");
+    return sendChefPlanOrderPaidAlert(data.orderId);
+  });
+
+/** Admin verified an INSTANT (homepage) order payment — alert every chef on that order, on every device, right now. */
+async function sendChefInstantOrderPaidAlert(orderId: string) {
     const { data: order } = await supabaseAdmin
       .from("orders")
       .select("id, customer_name, customer_id")
-      .eq("id", data.orderId)
+      .eq("id", orderId)
       .maybeSingle();
     const { data: groups } = await supabaseAdmin
       .from("order_groups")
       .select("id, subtotal, chefs!inner(user_id, name)")
-      .eq("order_id", data.orderId);
+      .eq("order_id", orderId);
     const rows =
       (groups as Array<{ id: string; subtotal: number; chefs: { user_id: string; name: string } }> | null) ?? [];
     await Promise.all(
@@ -319,11 +311,79 @@ export const notifyChefInstantOrderPaid = createServerFn({ method: "POST" })
           "New order received! 🍽️",
           `${order?.customer_name ?? "A customer"} ordered from you (৳${g.subtotal}). Tap to start cooking.`,
           "/chef",
-          `chef-new-order-${g.id}`,
+          {
+            type: "new_order_alert",
+            tag: `chef-new-order-${g.id}`,
+            orderId,
+            groupId: g.id,
+            summary: `${order?.customer_name ?? "A customer"} · ৳${g.subtotal}`,
+          },
         ),
       ),
     );
     return { notified: rows.length };
+}
+
+export const notifyChefInstantOrderPaid = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context.userId))) throw new Error("Admin only");
+    return sendChefInstantOrderPaidAlert(data.orderId);
+  });
+
+export const adminVerifyInstantOrderPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ orderId: z.string().uuid(), status: z.enum(["paid", "rejected"]) }).parse(d))
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context.userId))) throw new Error("Admin only");
+    const { error } = await supabaseAdmin
+      .from("orders")
+      .update({
+        payment_status: data.status,
+        payment_verified_at: new Date().toISOString(),
+        payment_verified_by: context.userId,
+      })
+      .eq("id", data.orderId);
+    if (error) throw new Error(error.message);
+    if (data.status !== "paid") return { notified: 0 };
+    return sendChefInstantOrderPaidAlert(data.orderId);
+  });
+
+export const adminVerifyPlanOrderPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({ orderId: z.string().uuid(), status: z.enum(["paid", "rejected"]), endDate: z.string().optional() }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    if (!(await isAdmin(context.userId))) throw new Error("Admin only");
+    if (data.status === "rejected") {
+      const { error } = await supabaseAdmin
+        .from("daily_meal_orders")
+        .update({ payment_status: "rejected" })
+        .eq("id", data.orderId);
+      if (error) throw new Error(error.message);
+      return { notified: 0 };
+    }
+
+    const { data: row, error: rowError } = await supabaseAdmin
+      .from("daily_meal_orders")
+      .select("end_date")
+      .eq("id", data.orderId)
+      .maybeSingle();
+    if (rowError) throw new Error(rowError.message);
+
+    const { error } = await supabaseAdmin
+      .from("daily_meal_orders")
+      .update({
+        payment_status: "paid",
+        payment_verified_at: new Date().toISOString(),
+        payment_verified_by: context.userId,
+        released_at: data.endDate ?? (row as { end_date?: string } | null)?.end_date ?? null,
+      })
+      .eq("id", data.orderId);
+    if (error) throw new Error(error.message);
+    return sendChefPlanOrderPaidAlert(data.orderId);
   });
 
 /** Admin updated a rider payout request status (paid / rejected). */

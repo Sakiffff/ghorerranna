@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/lib/auth";
+import { useServerFn } from "@tanstack/react-start";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "sonner";
 import { Wallet, CheckCircle2, XCircle, Clock, DollarSign } from "lucide-react";
 import { adminSaveOrderGroupEarningsFn } from "@/lib/admin-earnings.functions";
-import { notifyChefInstantOrderPaid } from "@/lib/notify.functions";
+import { adminVerifyInstantOrderPayment } from "@/lib/notify.functions";
 import { chefCommissionPct, splitForChef } from "@/routes/admin";
 
 type PendingOrder = {
@@ -59,7 +59,7 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export function AdminFinanceDashboard() {
-  const { user } = useAuth();
+  const verifyOrderPayment = useServerFn(adminVerifyInstantOrderPayment);
   const [pending, setPending] = useState<PendingOrder[]>([]);
   const [groups, setGroups] = useState<OrderGroup[]>([]);
   const [bkash, setBkash] = useState("");
@@ -104,20 +104,13 @@ export function AdminFinanceDashboard() {
   }, [load]);
 
   const verify = async (id: string, status: "paid" | "rejected") => {
-    const { error } = await supabase
-      .from("orders")
-      .update({
-        payment_status: status,
-        payment_verified_at: new Date().toISOString(),
-        payment_verified_by: user?.id ?? null,
-      })
-      .eq("id", id);
-    if (error) return toast.error(error.message);
-    toast.success(status === "paid" ? "Payment marked as paid" : "Payment rejected");
-    if (status === "paid") {
-      notifyChefInstantOrderPaid({ data: { orderId: id } }).catch(() => {});
+    try {
+      await verifyOrderPayment({ data: { orderId: id, status } });
+      toast.success(status === "paid" ? "Payment marked as paid — chef alerted" : "Payment rejected");
+      load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not update payment");
     }
-    load();
   };
 
   const saveBkash = async () => {

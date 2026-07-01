@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import webpush from "web-push";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { VAPID_PUBLIC_KEY } from "@/lib/push.functions";
+import { sendPushToUserIds } from "@/lib/push.functions";
 
 type Meal = "breakfast" | "lunch" | "dinner";
 
@@ -52,31 +51,7 @@ async function sendPush(userId: string, title: string, body: string, tag: string
     body,
     link: "/",
   });
-  const { data: subs } = await supabaseAdmin
-    .from("push_subscriptions")
-    .select("endpoint, p256dh, auth")
-    .eq("user_id", userId);
-  const payload = JSON.stringify({ title, body, url: "/", tag });
-  const stale: string[] = [];
-  await Promise.all(
-    (subs ?? []).map(async (s: { endpoint: string; p256dh: string; auth: string }) => {
-      try {
-        await webpush.sendNotification(
-          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-          payload,
-        );
-      } catch (err: unknown) {
-        const code =
-          typeof err === "object" && err !== null && "statusCode" in err
-            ? Number((err as { statusCode?: unknown }).statusCode)
-            : undefined;
-        if (code === 404 || code === 410) stale.push(s.endpoint);
-      }
-    }),
-  );
-  if (stale.length) {
-    await supabaseAdmin.from("push_subscriptions").delete().in("endpoint", stale);
-  }
+  await sendPushToUserIds([userId], { type: "general", title, body, url: "/", tag });
 }
 
 export const Route = createFileRoute("/api/public/hooks/meal-reminders")({
@@ -94,9 +69,6 @@ export const Route = createFileRoute("/api/public/hooks/meal-reminders")({
         if (!ok) {
           return new Response("Unauthorized", { status: 401 });
         }
-        const subject = process.env.VAPID_SUBJECT || "mailto:hello@ghorerranna.app";
-        webpush.setVapidDetails(subject, VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY!);
-
         const { data: rows, error } = await supabaseAdmin
           .from("meal_preferences")
           .select("*")

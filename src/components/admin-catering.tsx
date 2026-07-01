@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { deleteMyPlanOrderFn } from "@/lib/plan-orders-delete.functions";
-import { notifyChefPlanOrderPaid } from "@/lib/notify.functions";
+import { adminVerifyPlanOrderPayment } from "@/lib/notify.functions";
 import { Trash2 } from "lucide-react";
 
 type CateringRow = {
@@ -78,6 +78,7 @@ function PlanPaymentsList() {
   const [reload, setReload] = useState(0);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const deletePlanOrder = useServerFn(deleteMyPlanOrderFn);
+  const verifyPlanPayment = useServerFn(adminVerifyPlanOrderPayment);
 
   async function adminDelete(id: string) {
     const reason = window.prompt("Reason for deleting this order (shared with chef):", "Admin removed test/invalid order");
@@ -133,22 +134,22 @@ function PlanPaymentsList() {
 
 
   async function verify(id: string, endDate: string) {
-    const { error } = await supabase.from("daily_meal_orders").update({
-      payment_status: "paid",
-      payment_verified_at: new Date().toISOString(),
-      released_at: endDate,
-    }).eq("id", id);
-    if (error) toast.error(error.message);
-    else {
-      toast.success("Payment verified — chef can now accept");
-      // Fire-and-forget: instant push to every device the chef is signed into.
-      notifyChefPlanOrderPaid({ data: { orderId: id } }).catch(() => {});
+    try {
+      await verifyPlanPayment({ data: { orderId: id, status: "paid", endDate } });
+      toast.success("Payment verified — chef alerted and can now accept");
       setReload(x => x + 1);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to verify payment");
     }
   }
   async function reject(id: string) {
-    const { error } = await supabase.from("daily_meal_orders").update({ payment_status: "rejected" }).eq("id", id);
-    if (error) toast.error(error.message); else { toast.success("Marked rejected"); setReload(x => x + 1); }
+    try {
+      await verifyPlanPayment({ data: { orderId: id, status: "rejected" } });
+      toast.success("Marked rejected");
+      setReload(x => x + 1);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to reject payment");
+    }
   }
 
   return (
