@@ -277,7 +277,12 @@ export const notifyChefPlanOrderPaid = createServerFn({ method: "POST" })
       "New order received! 🍽️",
       `${(row as { plan_title?: string })?.plan_title ?? "A plan"} · ৳${(row as { price_total?: number })?.price_total ?? 0} — tap to accept.`,
       "/chef",
-      `chef-new-order-${data.orderId}`,
+      {
+        type: "new_order_alert",
+        tag: `chef-new-order-${data.orderId}`,
+        planOrderId: data.orderId,
+        summary: (row as { plan_title?: string })?.plan_title ?? "Catering order",
+      },
     );
     return { notified: 1 };
   });
@@ -306,7 +311,13 @@ export const notifyChefInstantOrderPaid = createServerFn({ method: "POST" })
           "New order received! 🍽️",
           `${order?.customer_name ?? "A customer"} ordered from you (৳${g.subtotal}). Tap to start cooking.`,
           "/chef",
-          `chef-new-order-${g.id}`,
+          {
+            type: "new_order_alert",
+            tag: `chef-new-order-${g.id}`,
+            orderId: data.orderId,
+            groupId: g.id,
+            summary: `${order?.customer_name ?? "A customer"} · ৳${g.subtotal}`,
+          },
         ),
       ),
     );
