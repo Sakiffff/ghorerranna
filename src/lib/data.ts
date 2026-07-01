@@ -142,6 +142,23 @@ export type ReviewRow = {
 };
 
 // ---- Catalog (chefs + dishes) ----
+type CatalogQueryResult = { data: unknown[] | null; error: { message?: string } | null };
+
+async function withCatalogTimeout(query: PromiseLike<CatalogQueryResult>, fallback: CatalogQueryResult, label: string): Promise<CatalogQueryResult> {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<CatalogQueryResult>((resolve) => {
+    timeoutId = setTimeout(() => {
+      console.warn(`[catalog] ${label} took too long, showing the page without it for now`);
+      resolve(fallback);
+    }, 12_000);
+  });
+  try {
+    return await Promise.race([Promise.resolve(query), timeout]);
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
+}
+
 export function useCatalog() {
   const [dishes, setDishes] = useState<DishWithChef[]>([]);
   const [chefs, setChefs] = useState<ChefRow[]>([]);
@@ -149,45 +166,59 @@ export function useCatalog() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [dishRes, chefRes, offersRes] = await Promise.all([
-      supabase
-        .from("dishes")
-        .select("*")
-        .eq("is_available", true)
-        .order("created_at", { ascending: false }),
-      // Public-safe view: excludes referral/reward internals (see migration).
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (supabase.from("chefs_public" as any) as any).select("*").order("created_at", { ascending: false }),
-      supabase
-        .from("dish_offers")
-        .select("id, dish_id, original_price, offer_price, expires_at")
-        .eq("active", true)
-        .gt("expires_at", new Date().toISOString()),
-    ]);
-    const offerMap = new Map<string, { id: string; original_price: number; offer_price: number; expires_at: string }>();
-    for (const o of (offersRes.data ?? []) as Array<{ id: string; dish_id: string; original_price: number; offer_price: number; expires_at: string }>) {
-      offerMap.set(o.dish_id, { id: o.id, original_price: o.original_price, offer_price: o.offer_price, expires_at: o.expires_at });
+    try {
+      const emptyRes = { data: [], error: null, count: null, status: 200, statusText: "OK", success: true };
+      const [dishRes, chefRes, offersRes] = await Promise.all([
+        withCatalogTimeout(
+          supabase
+            .from("dishes")
+            .select("*")
+            .eq("is_available", true)
+            .order("created_at", { ascending: false }),
+          emptyRes,
+          "dishes",
+        ),
+        // Public-safe view: excludes referral/reward internals (see migration).
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        withCatalogTimeout((supabase.from("chefs_public" as any) as any).select("*").order("created_at", { ascending: false }), emptyRes, "chefs"),
+        withCatalogTimeout(
+          supabase
+            .from("dish_offers")
+            .select("id, dish_id, original_price, offer_price, expires_at")
+            .eq("active", true)
+            .gt("expires_at", new Date().toISOString()),
+          emptyRes,
+          "offers",
+        ),
+      ]);
+      const offerMap = new Map<string, { id: string; original_price: number; offer_price: number; expires_at: string }>();
+      for (const o of (offersRes.data ?? []) as Array<{ id: string; dish_id: string; original_price: number; offer_price: number; expires_at: string }>) {
+        offerMap.set(o.dish_id, { id: o.id, original_price: o.original_price, offer_price: o.offer_price, expires_at: o.expires_at });
+      }
+      const chefList = !chefRes.error && chefRes.data ? (chefRes.data as ChefRow[]) : [];
+      const chefById = new Map<string, ChefRow>(chefList.map((c) => [c.id, c]));
+      if (!chefRes.error && chefRes.data) {
+        // founding_rank now lives on the chefs row (assigned by claim_founding_rank).
+        setChefs(chefList);
+      }
+      if (!dishRes.error && dishRes.data) {
+        // Join chef client-side from chefs_public — the chefs base table is
+        // RLS-locked to owner/admin, so a PostgREST embed returns 0 rows for
+        // normal customers (this was causing "0 dishes" for everyone else).
+        const withOffers = (dishRes.data as unknown as DishRow[])
+          .map((d) => {
+            const chef = chefById.get(d.chef_id);
+            if (!chef) return null;
+            return { ...d, chef, offer: offerMap.get(d.id) ?? null } as DishWithChef;
+          })
+          .filter((d): d is DishWithChef => d !== null);
+        setDishes(withOffers);
+      }
+    } catch (error) {
+      console.error("[catalog] failed to load", error);
+    } finally {
+      setLoading(false);
     }
-    const chefList = !chefRes.error && chefRes.data ? (chefRes.data as ChefRow[]) : [];
-    const chefById = new Map<string, ChefRow>(chefList.map((c) => [c.id, c]));
-    if (!chefRes.error && chefRes.data) {
-      // founding_rank now lives on the chefs row (assigned by claim_founding_rank).
-      setChefs(chefList);
-    }
-    if (!dishRes.error && dishRes.data) {
-      // Join chef client-side from chefs_public — the chefs base table is
-      // RLS-locked to owner/admin, so a PostgREST embed returns 0 rows for
-      // normal customers (this was causing "0 dishes" for everyone else).
-      const withOffers = (dishRes.data as unknown as DishRow[])
-        .map((d) => {
-          const chef = chefById.get(d.chef_id);
-          if (!chef) return null;
-          return { ...d, chef, offer: offerMap.get(d.id) ?? null } as DishWithChef;
-        })
-        .filter((d): d is DishWithChef => d !== null);
-      setDishes(withOffers);
-    }
-    setLoading(false);
   }, []);
 
   useEffect(() => {
