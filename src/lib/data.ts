@@ -146,7 +146,7 @@ type CatalogQueryResult = { data: unknown[] | null; error: { message?: string } 
 
 async function withCatalogTimeout(query: PromiseLike<CatalogQueryResult>, fallback: CatalogQueryResult, label: string): Promise<CatalogQueryResult> {
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<T>((resolve) => {
+  const timeout = new Promise<CatalogQueryResult>((resolve) => {
     timeoutId = setTimeout(() => {
       console.warn(`[catalog] ${label} took too long, showing the page without it for now`);
       resolve(fallback);
