@@ -375,8 +375,8 @@ function MealPlans({ chefId }: { chefId: string }) {
   );
 }
 
-function MealPlanDialog({ open, onOpenChange, chefId, initial, onSaved }: {
-  open: boolean; onOpenChange: (v: boolean) => void; chefId: string; initial: MealPlan | null; onSaved: () => void;
+function MealPlanDialog({ open, onOpenChange, chefId, initial, onSaved, preselectedDish }: {
+  open: boolean; onOpenChange: (v: boolean) => void; chefId: string; initial: MealPlan | null; onSaved: () => void; preselectedDish?: ChefDish | null;
 }) {
   const [title, setTitle] = useState("");
   const [price, setPrice] = useState<string>("");
