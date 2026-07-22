@@ -407,6 +407,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
 /* ====================== Catering & Bulk Orders ====================== */
 
 function CateringTab() {
+  const { user } = useAuth();
   const [items, setItems] = useState<CateringItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [quoteOpen, setQuoteOpen] = useState(false);
