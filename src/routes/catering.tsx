@@ -57,6 +57,24 @@ type CateringItem = {
 type MealPlan = { id: string; chef_id: string; title: string; description: string; price_total: number; duration_days: number; photo_url: string | null; cuisine: string | null; items: PlanItem[]; chefs: Chef | null };
 
 
+function TrackOrdersLink() {
+  return (
+    <Link
+      to="/orders"
+      className="group flex items-center justify-between gap-3 rounded-2xl border border-turmeric/40 bg-gradient-to-r from-turmeric/10 to-mango/10 px-4 py-3 text-cocoa shadow-sm hover:shadow-md transition-shadow"
+    >
+      <span className="flex items-center gap-2.5 min-w-0">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-turmeric/25 text-cocoa">
+          <ClipboardList className="h-4 w-4" />
+        </span>
+        <span className="text-[13px] font-semibold leading-tight">Track your orders in <span className="font-black">My Orders</span></span>
+      </span>
+      <ChevronRight className="h-4 w-4 text-cocoa/50 group-hover:translate-x-0.5 transition-transform" />
+    </Link>
+  );
+}
+
+
 function CateringPage() {
   const [tab, setTab] = useState<Tab>("plans");
   return (
