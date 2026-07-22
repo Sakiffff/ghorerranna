@@ -2160,6 +2160,8 @@ function ChefsGrid({
   onAdd,
   onClearFilters,
   cuisine,
+  isSuperAdmin,
+  onAdminAddCatering,
 }: {
   items: DishWithChef[];
   allDishes: DishWithChef[];
