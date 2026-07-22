@@ -539,6 +539,13 @@ function Index() {
 
       {user?.id && <DishChatsBubble meId={user.id} mode="auto" />}
 
+      {isSuperAdmin && (
+        <AdminAddCateringFlow
+          dish={adminCateringDish}
+          onClose={() => setAdminCateringDish(null)}
+        />
+      )}
+
       <CartSheet
         open={cartOpen}
         onOpenChange={setCartOpen}
