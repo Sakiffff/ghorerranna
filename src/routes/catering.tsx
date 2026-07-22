@@ -15,10 +15,17 @@ import { getVisiblePlanItems, normalizePlanItems, type PlanItem } from "@/lib/me
 
 
 
-import mealPlansHeroAsset from "@/assets/meal-plans-hero.png.asset.json";
-import cateringBulkHeroUrl from "@/assets/catering-bulk-hero-clean.png";
-const MEAL_PLANS_HERO_URL = mealPlansHeroAsset.url;
-const CATERING_BULK_HERO_URL = cateringBulkHeroUrl;
+import mealPlansHero3d from "@/assets/meal-plans-hero-3d.jpg";
+import cateringBulkHero3d from "@/assets/catering-bulk-hero-3d.jpg";
+const MEAL_PLANS_HERO_URL = mealPlansHero3d;
+const CATERING_BULK_HERO_URL = cateringBulkHero3d;
+
+function scrollToId(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const y = el.getBoundingClientRect().top + window.scrollY - 80;
+  window.scrollTo({ top: y, behavior: "smooth" });
+}
 
 export const Route = createFileRoute("/catering")({
   head: () => ({
@@ -122,30 +129,40 @@ function PlansTab() {
 
   return (
     <div className="space-y-6">
-      <section
-        className="relative -mt-6 -mb-4 aspect-[1472/626] overflow-hidden"
-        aria-label="30 Day Meal Plans"
-      >
-        <img
-          src={MEAL_PLANS_HERO_URL}
-          alt="Daily home-cooked meals delivered for 30 days"
-          width={1472}
-          height={1020}
-          fetchPriority="high"
-          decoding="async"
-          data-testid="meal-plans-hero-image"
-          className="absolute inset-x-0 top-0 block w-full h-auto object-contain -translate-y-[20.4%]"
-        />
+      <section aria-label="30 Day Meal Plans" className="-mt-2">
+        <button
+          type="button"
+          onClick={() => scrollToId("plans-list")}
+          className="group relative block w-full overflow-hidden rounded-[1.75rem] border border-turmeric/30 bg-gradient-to-br from-cream via-turmeric/10 to-mango/15 shadow-[0_10px_30px_-12px_rgba(180,120,20,0.25)] focus:outline-none focus-visible:ring-2 focus-visible:ring-turmeric"
+          aria-label="Scroll to available 30 day meal plans"
+        >
+          <img
+            src={MEAL_PLANS_HERO_URL}
+            alt="Thirty day home-cooked meal plans delivered daily"
+            width={1600}
+            height={704}
+            fetchPriority="high"
+            decoding="async"
+            data-testid="meal-plans-hero-image"
+            className="block w-full h-auto transition-transform duration-500 group-hover:scale-[1.02]"
+          />
+          <div className="absolute inset-x-0 bottom-0 px-5 pt-10 pb-4 bg-gradient-to-t from-cocoa/70 via-cocoa/25 to-transparent text-cream">
+            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-turmeric">Daily Meal Plans</div>
+            <div className="text-lg font-black leading-tight">30 days of home-cooked meals</div>
+            <div className="text-[11px] text-cream/85">Pick a chef's plan · Tap to see plans ↓</div>
+          </div>
+        </button>
       </section>
 
+      <div className="h-px bg-gradient-to-r from-transparent via-turmeric/40 to-transparent" />
 
       {user && (
-        <div className="mt-6 rounded-xl bg-turmeric/15 border border-turmeric/40 px-4 py-3 text-xs text-cocoa/80">
+        <div className="rounded-xl bg-turmeric/15 border border-turmeric/40 px-4 py-3 text-xs text-cocoa/80">
           Your active 30 day plans now live on the <a href="/orders" className="font-bold text-cocoa underline decoration-turmeric decoration-2 underline-offset-2">My Orders</a> page.
         </div>
       )}
 
-      <section>
+      <section id="plans-list">
         <h3 className="text-sm font-bold uppercase tracking-widest text-cocoa/70 mb-3">Available plans</h3>
         {loading ? (
           <div className="grid gap-3">{[0,1,2].map(i => <div key={i} className="h-32 rounded-xl bg-cocoa/5 animate-pulse" />)}</div>
@@ -425,22 +442,34 @@ function CateringTab() {
   // Items are already ordered newest-first by the query. Show them flat, no grouping.
   return (
     <div className="space-y-6">
-      <section
-        className="relative -mt-6 mb-2 overflow-hidden rounded-[1.75rem]"
-        aria-label="Catering & Bulk Orders"
-      >
-        <img
-          src={CATERING_BULK_HERO_URL}
-          alt="Catering and bulk orders for events, offices, parties and meetings"
-          width={1536}
-          height={656}
-          fetchPriority="high"
-          decoding="async"
-          data-testid="catering-bulk-hero-image"
-          className="block w-full h-auto"
-        />
+      <section aria-label="Catering & Bulk Orders" className="-mt-2">
+        <button
+          type="button"
+          onClick={() => scrollToId("bulk-list")}
+          className="group relative block w-full overflow-hidden rounded-[1.75rem] border border-turmeric/30 bg-gradient-to-br from-cream via-mango/10 to-turmeric/15 shadow-[0_10px_30px_-12px_rgba(180,120,20,0.25)] focus:outline-none focus-visible:ring-2 focus-visible:ring-turmeric"
+          aria-label="Scroll to catering and bulk order items"
+        >
+          <img
+            src={CATERING_BULK_HERO_URL}
+            alt="Catering and bulk orders for events, offices, parties and meetings"
+            width={1600}
+            height={704}
+            fetchPriority="high"
+            decoding="async"
+            data-testid="catering-bulk-hero-image"
+            className="block w-full h-auto transition-transform duration-500 group-hover:scale-[1.02]"
+          />
+          <div className="absolute inset-x-0 bottom-0 px-5 pt-10 pb-4 bg-gradient-to-t from-cocoa/70 via-cocoa/25 to-transparent text-cream">
+            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-turmeric">Catering & Bulk</div>
+            <div className="text-lg font-black leading-tight">For events, offices & parties</div>
+            <div className="text-[11px] text-cream/85">Tap a bulk item for a quote · Tap to browse ↓</div>
+          </div>
+        </button>
       </section>
 
+      <div className="h-px bg-gradient-to-r from-transparent via-turmeric/40 to-transparent" />
+
+      <div id="bulk-list">
       {loading ? (
         <div className="grid gap-4">{[0,1,2].map(i => <div key={i} className="h-72 rounded-2xl bg-cocoa/5 animate-pulse" />)}</div>
       ) : items.length === 0 ? (
@@ -517,6 +546,7 @@ function CateringTab() {
           })}
         </div>
       )}
+      </div>
 
       <CateringQuoteDialog open={quoteOpen} onOpenChange={setQuoteOpen} item={activeItem} />
     </div>

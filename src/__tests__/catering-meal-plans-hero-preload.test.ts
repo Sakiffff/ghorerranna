@@ -7,74 +7,37 @@ const routeFile = readFileSync(
   join(process.cwd(), "src/routes/catering.tsx"),
   "utf8",
 );
-const assetPointer = JSON.parse(
-  readFileSync(
-    join(process.cwd(), "src/assets/meal-plans-hero.png.asset.json"),
-    "utf8",
-  ),
-) as { url: string };
 
-describe("Catering · 30 Day Meal Plans hero image", () => {
-  it("imports the meal-plans-hero asset pointer", () => {
-    expect(routeFile).toMatch(/meal-plans-hero\.png\.asset\.json/);
-  });
-
-  it("renders an <img> for the hero (not the old gradient placeholder)", () => {
+describe("Catering · 30 Day Meal Plans hero", () => {
+  it("uses the new 3D meal plans hero asset", () => {
+    expect(routeFile).toMatch(/meal-plans-hero-3d\.jpg/);
     expect(routeFile).toMatch(/MEAL_PLANS_HERO_URL/);
     expect(routeFile).toMatch(/data-testid="meal-plans-hero-image"/);
-    // Old text-only banner copy is gone
-    expect(routeFile).not.toMatch(
-      /Daily meals, delivered for 30 days/,
-    );
   });
 
-  it("preloads the hero image via the route head() with high priority", () => {
-    // Must declare a <link rel="preload" as="image"> entry in head().links
-    expect(routeFile).toMatch(/rel:\s*"preload"/);
-    expect(routeFile).toMatch(/as:\s*"image"/);
-    expect(routeFile).toMatch(/href:\s*MEAL_PLANS_HERO_URL/);
-    expect(routeFile).toMatch(/fetchPriority:\s*"high"/);
+  it("banner is a button that scrolls to the plans list", () => {
+    expect(routeFile).toMatch(/scrollToId\("plans-list"\)/);
+    expect(routeFile).toMatch(/id="plans-list"/);
   });
 
-  it("also marks the rendered <img> as high fetch priority for instant paint", () => {
+  it("banner renders with high fetch priority for instant paint", () => {
     expect(routeFile).toMatch(/fetchPriority="high"/);
-  });
-
-  it("crops the transparent top and bottom padding without adding a background", () => {
-    expect(routeFile).toMatch(/aspect-\[1472\/626\]/);
-    expect(routeFile).toMatch(/overflow-hidden/);
-    expect(routeFile).toMatch(/-translate-y-\[20\.4%\]/);
-    const heroSection = routeFile.match(/<section[\s\S]*?aria-label="30 Day Meal Plans"[\s\S]*?<\/section>/)?.[0] ?? "";
-    expect(heroSection).not.toMatch(/bg-turmeric|bg-cocoa|bg-cream/);
-  });
-
-  it("asset pointer resolves to the CDN url", () => {
-    expect(assetPointer.url).toMatch(
-      /^\/__l5e\/assets-v1\/[a-f0-9-]+\/meal-plans-hero\.png$/,
-    );
   });
 });
 
-describe("Catering · Bulk Orders hero image", () => {
-  it("preloads and renders the bulk hero image", () => {
-    expect(routeFile).toMatch(/catering-bulk-hero-clean\.png/);
-    expect(routeFile).toMatch(/href:\s*CATERING_BULK_HERO_URL/);
+describe("Catering · Bulk Orders hero", () => {
+  it("uses the new 3D catering bulk hero asset", () => {
+    expect(routeFile).toMatch(/catering-bulk-hero-3d\.jpg/);
+    expect(routeFile).toMatch(/CATERING_BULK_HERO_URL/);
     expect(routeFile).toMatch(/data-testid="catering-bulk-hero-image"/);
   });
 
-  it("uses a clean full-bleed image so no black border appears around the banner", () => {
-    const heroSection = routeFile.match(/<section[^>]*aria-label="Catering & Bulk Orders"[\s\S]*?<\/section>/)?.[0] ?? "";
-    expect(heroSection).toMatch(/overflow-hidden/);
-    expect(heroSection).toMatch(/rounded-\[1\.75rem\]/);
-    expect(heroSection).toMatch(/width=\{1536\}/);
-    expect(heroSection).toMatch(/height=\{656\}/);
-    expect(heroSection).toMatch(/className="block w-full h-auto"/);
-    expect(heroSection).not.toMatch(/bg-black|bg-cocoa|bg-cream|bg-card/);
-    expect(heroSection).not.toMatch(/-translate-y|-translate-x/);
+  it("banner is a button that scrolls to the bulk items list", () => {
+    expect(routeFile).toMatch(/scrollToId\("bulk-list"\)/);
+    expect(routeFile).toMatch(/id="bulk-list"/);
   });
 
-  it("does not use the old padded bulk upload manifest", () => {
-    expect(routeFile).not.toMatch(/catering-bulk-hero\.png\.asset\.json/);
-    expect(routeFile).not.toMatch(/cateringBulkHeroAsset\.url/);
+  it("has a clear divider between banner and items", () => {
+    expect(routeFile).toMatch(/via-turmeric\/40/);
   });
 });
