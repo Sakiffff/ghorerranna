@@ -466,6 +466,8 @@ function CateringTab() {
 
       <div className="h-px bg-gradient-to-r from-transparent via-turmeric/40 to-transparent" />
 
+      {user && <TrackOrdersLink />}
+
       <div id="bulk-list">
       {loading ? (
         <div className="grid gap-4">{[0,1,2].map(i => <div key={i} className="h-72 rounded-2xl bg-cocoa/5 animate-pulse" />)}</div>
