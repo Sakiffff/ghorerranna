@@ -437,6 +437,9 @@ function Index() {
   const cartCount = cart.reduce((s, c) => s + c.qty, 0) + planItems.length;
   const cartTotal = cart.reduce((s, c) => s + c.qty * c.dish.price, 0);
 
+  const isSuperAdmin = (user?.email ?? "").toLowerCase() === "officialshadmanmohammadsakif@gmail.com";
+  const [adminCateringDish, setAdminCateringDish] = useState<DishWithChef | null>(null);
+
   // Show marketing landing page to unauthenticated visitors,
   // unless they explicitly chose "Visit as a guest" from /auth.
   const isGuest = typeof window !== "undefined" && sessionStorage.getItem("gr_guest") === "1";
