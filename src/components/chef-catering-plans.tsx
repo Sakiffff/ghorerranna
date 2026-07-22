@@ -20,7 +20,7 @@ type CateringItem = {
   dish?: { id: string; name: string; photo_url: string | null; price: number } | null;
 };
 type MealPlan = { id: string; chef_id: string; title: string; description: string; price_total: number; duration_days: number; active: boolean; photo_url: string | null; cuisine: string | null; items: PlanItem[] };
-type ChefDish = { id: string; name: string; description: string | null; photo_url: string | null; cuisine: string | null; price: number };
+export type ChefDish = { id: string; name: string; description: string | null; photo_url: string | null; cuisine: string | null; price: number };
 
 
 export function ChefCateringPlans({ chefId }: { chefId: string }) {
