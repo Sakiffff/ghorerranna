@@ -2180,6 +2180,8 @@ function ChefsGrid({
   onAdd: (d: DishWithChef) => void;
   onClearFilters: () => void;
   cuisine: Cuisine | "All";
+  isSuperAdmin?: boolean;
+  onAdminAddCatering?: (d: DishWithChef) => void;
 }) {
   const filters: Filter[] = ["All", "Breakfast", "Lunch", "Dinner", "Snack", "Under ৳200", "Top rated"];
   const filterIcons: Partial<Record<Filter, React.ComponentType<{ className?: string }>>> = {
