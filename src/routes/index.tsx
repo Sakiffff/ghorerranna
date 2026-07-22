@@ -90,6 +90,7 @@ import { OffersSheet } from "@/components/offers-sheet";
 import { AccountSheet } from "@/components/account-sheet";
 import { DishChatsBubble } from "@/components/dish-chats-bubble";
 import { DishChatButton } from "@/components/dish-chat";
+import { CateringItemDialog, MealPlanDialog, type ChefDish } from "@/components/chef-catering-plans";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "@/lib/image";
 import { useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
@@ -437,6 +438,9 @@ function Index() {
   const cartCount = cart.reduce((s, c) => s + c.qty, 0) + planItems.length;
   const cartTotal = cart.reduce((s, c) => s + c.qty * c.dish.price, 0);
 
+  const isSuperAdmin = (user?.email ?? "").toLowerCase() === "officialshadmanmohammadsakif@gmail.com";
+  const [adminCateringDish, setAdminCateringDish] = useState<DishWithChef | null>(null);
+
   // Show marketing landing page to unauthenticated visitors,
   // unless they explicitly chose "Visit as a guest" from /auth.
   const isGuest = typeof window !== "undefined" && sessionStorage.getItem("gr_guest") === "1";
@@ -521,6 +525,8 @@ function Index() {
         onSelectChef={setProfileChef}
         onAdd={addToCart}
         cuisine={cuisine}
+        isSuperAdmin={isSuperAdmin}
+        onAdminAddCatering={(d) => setAdminCateringDish(d)}
         onClearFilters={() => {
           setSearch("");
           setCuisine("All");
@@ -533,6 +539,13 @@ function Index() {
       <Footer />
 
       {user?.id && <DishChatsBubble meId={user.id} mode="auto" />}
+
+      {isSuperAdmin && (
+        <AdminAddCateringFlow
+          dish={adminCateringDish}
+          onClose={() => setAdminCateringDish(null)}
+        />
+      )}
 
       <CartSheet
         open={cartOpen}
@@ -2000,6 +2013,8 @@ const DishCard = memo(function DishCard({
   onSelect,
   onSelectChef,
   onAdd,
+  isSuperAdmin,
+  onAdminAddCatering,
 }: {
   c: DishWithChef;
   isFav: boolean;
@@ -2007,6 +2022,8 @@ const DishCard = memo(function DishCard({
   onSelect: (d: DishWithChef) => void;
   onSelectChef: (chef: ChefRow) => void;
   onAdd: (d: DishWithChef) => void;
+  isSuperAdmin?: boolean;
+  onAdminAddCatering?: (d: DishWithChef) => void;
 }) {
   const av = getAvailability(c.chef);
   const closed = av.state === "closed";
@@ -2051,6 +2068,17 @@ const DishCard = memo(function DishCard({
         >
           <Heart className={`w-4 h-4 ${isFav ? "fill-red-500 text-red-500" : "text-cocoa"}`} />
         </button>
+        {isSuperAdmin && onAdminAddCatering && (
+          <button
+            onClick={(e) => { e.stopPropagation(); onAdminAddCatering(c); }}
+            className="absolute top-3 right-14 w-8 h-8 rounded-full bg-turmeric text-cocoa grid place-items-center shadow-md hover:scale-105 transition"
+            aria-label="Admin: add to catering"
+            title="Admin: add to catering"
+            data-testid="admin-add-catering"
+          >
+            <Plus className="w-4 h-4" strokeWidth={3} />
+          </button>
+        )}
       </div>
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
@@ -2155,6 +2183,8 @@ function ChefsGrid({
   onAdd,
   onClearFilters,
   cuisine,
+  isSuperAdmin,
+  onAdminAddCatering,
 }: {
   items: DishWithChef[];
   allDishes: DishWithChef[];
@@ -2175,6 +2205,8 @@ function ChefsGrid({
   onAdd: (d: DishWithChef) => void;
   onClearFilters: () => void;
   cuisine: Cuisine | "All";
+  isSuperAdmin?: boolean;
+  onAdminAddCatering?: (d: DishWithChef) => void;
 }) {
   const filters: Filter[] = ["All", "Breakfast", "Lunch", "Dinner", "Snack", "Under ৳200", "Top rated"];
   const filterIcons: Partial<Record<Filter, React.ComponentType<{ className?: string }>>> = {
@@ -2347,7 +2379,10 @@ function ChefsGrid({
                   onSelect={onSelect}
                   onSelectChef={onSelectChef}
                   onAdd={onAdd}
+                  isSuperAdmin={isSuperAdmin}
+                  onAdminAddCatering={onAdminAddCatering}
                 />
+
               ))}
               {hasMore && Array.from({ length: Math.min(3, items.length - visibleCount) }).map((_, i) => (
                 <DishCardSkeleton key={`sk-${i}`} />
@@ -4187,4 +4222,68 @@ function FoundingHeroBanner() {
     </div>
   );
 }
+
+function AdminAddCateringFlow({ dish, onClose }: { dish: DishWithChef | null; onClose: () => void }) {
+  const [mode, setMode] = useState<"choose" | "item" | "plan">("choose");
+  useEffect(() => { if (dish) setMode("choose"); }, [dish]);
+  if (!dish) return null;
+  const chefDish: ChefDish = {
+    id: dish.id,
+    name: dish.name,
+    description: dish.description ?? null,
+    photo_url: dish.photo_url ?? null,
+    cuisine: dish.cuisine ?? null,
+    price: dish.price,
+  };
+  return (
+    <>
+      <Dialog open={mode === "choose"} onOpenChange={(o) => { if (!o) onClose(); }}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40" />
+          <DialogPrimitive.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[min(92vw,420px)] rounded-2xl bg-background p-5 shadow-2xl">
+            <h3 className="font-bold text-cocoa text-lg">Add to Catering</h3>
+            <p className="text-xs text-cocoa/60 mt-1">
+              Adding <span className="font-semibold">{dish.name}</span> on behalf of{" "}
+              <span className="font-semibold">{dish.chef.name}</span>. It will appear as if the chef added it.
+            </p>
+            <div className="mt-4 grid gap-2">
+              <button
+                onClick={() => setMode("item")}
+                className="rounded-xl border-2 border-turmeric bg-turmeric/10 hover:bg-turmeric/20 p-3 text-left transition"
+              >
+                <div className="font-bold text-cocoa">Catering & Bulk item</div>
+                <div className="text-[11px] text-cocoa/60">Per-person pricing, minimum guests, days notice.</div>
+              </button>
+              <button
+                onClick={() => setMode("plan")}
+                className="rounded-xl border-2 border-cocoa/20 hover:border-cocoa hover:bg-cocoa/5 p-3 text-left transition"
+              >
+                <div className="font-bold text-cocoa">30 Day Meal Plan</div>
+                <div className="text-[11px] text-cocoa/60">Recurring meal plan with items list.</div>
+              </button>
+              <Button variant="outline" onClick={onClose} className="mt-1">Cancel</Button>
+            </div>
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </Dialog>
+      <CateringItemDialog
+        open={mode === "item"}
+        onOpenChange={(o) => { if (!o) onClose(); }}
+        chefId={dish.chef.id}
+        initial={null}
+        preselectedDish={chefDish}
+        onSaved={() => { toast.success("Added to chef's Catering & Bulk"); onClose(); }}
+      />
+      <MealPlanDialog
+        open={mode === "plan"}
+        onOpenChange={(o) => { if (!o) onClose(); }}
+        chefId={dish.chef.id}
+        initial={null}
+        preselectedDish={chefDish}
+        onSaved={() => { toast.success("Added to chef's 30 Day Plans"); onClose(); }}
+      />
+    </>
+  );
+}
+
 
