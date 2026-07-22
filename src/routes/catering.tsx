@@ -1,6 +1,6 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ChefHat, Loader2, Phone, RefreshCw, ShoppingCart, Star, Utensils } from "lucide-react";
+import { ChefHat, ChevronRight, ClipboardList, Loader2, Phone, RefreshCw, ShoppingCart, Star, Utensils } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
@@ -55,6 +55,24 @@ type CateringItem = {
   chefs: Chef | null;
 };
 type MealPlan = { id: string; chef_id: string; title: string; description: string; price_total: number; duration_days: number; photo_url: string | null; cuisine: string | null; items: PlanItem[]; chefs: Chef | null };
+
+
+function TrackOrdersLink() {
+  return (
+    <Link
+      to="/orders"
+      className="group flex items-center justify-between gap-3 rounded-2xl border border-turmeric/40 bg-gradient-to-r from-turmeric/10 to-mango/10 px-4 py-3 text-cocoa shadow-sm hover:shadow-md transition-shadow"
+    >
+      <span className="flex items-center gap-2.5 min-w-0">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-turmeric/25 text-cocoa">
+          <ClipboardList className="h-4 w-4" />
+        </span>
+        <span className="text-[13px] font-semibold leading-tight">Track your orders in <span className="font-black">My Orders</span></span>
+      </span>
+      <ChevronRight className="h-4 w-4 text-cocoa/50 group-hover:translate-x-0.5 transition-transform" />
+    </Link>
+  );
+}
 
 
 function CateringPage() {
@@ -156,11 +174,8 @@ function PlansTab() {
 
       <div className="h-px bg-gradient-to-r from-transparent via-turmeric/40 to-transparent" />
 
-      {user && (
-        <div className="rounded-xl bg-turmeric/15 border border-turmeric/40 px-4 py-3 text-xs text-cocoa/80">
-          Your active 30 day plans now live on the <a href="/orders" className="font-bold text-cocoa underline decoration-turmeric decoration-2 underline-offset-2">My Orders</a> page.
-        </div>
-      )}
+      {user && <TrackOrdersLink />}
+
 
       <section id="plans-list">
         <h3 className="text-sm font-bold uppercase tracking-widest text-cocoa/70 mb-3">Available plans</h3>
@@ -410,6 +425,7 @@ function OrderPlanDialog({ plan, open, onOpenChange, onPlaced }: {
 /* ====================== Catering & Bulk Orders ====================== */
 
 function CateringTab() {
+  const { user } = useAuth();
   const [items, setItems] = useState<CateringItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [quoteOpen, setQuoteOpen] = useState(false);
@@ -468,6 +484,8 @@ function CateringTab() {
       </section>
 
       <div className="h-px bg-gradient-to-r from-transparent via-turmeric/40 to-transparent" />
+
+      {user && <TrackOrdersLink />}
 
       <div id="bulk-list">
       {loading ? (
