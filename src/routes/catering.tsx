@@ -546,6 +546,7 @@ function CateringTab() {
           })}
         </div>
       )}
+      </div>
 
       <CateringQuoteDialog open={quoteOpen} onOpenChange={setQuoteOpen} item={activeItem} />
     </div>
