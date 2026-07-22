@@ -2005,6 +2005,8 @@ const DishCard = memo(function DishCard({
   onSelect,
   onSelectChef,
   onAdd,
+  isSuperAdmin,
+  onAdminAddCatering,
 }: {
   c: DishWithChef;
   isFav: boolean;
@@ -2012,6 +2014,8 @@ const DishCard = memo(function DishCard({
   onSelect: (d: DishWithChef) => void;
   onSelectChef: (chef: ChefRow) => void;
   onAdd: (d: DishWithChef) => void;
+  isSuperAdmin?: boolean;
+  onAdminAddCatering?: (d: DishWithChef) => void;
 }) {
   const av = getAvailability(c.chef);
   const closed = av.state === "closed";
