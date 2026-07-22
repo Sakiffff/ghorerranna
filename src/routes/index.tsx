@@ -521,6 +521,8 @@ function Index() {
         onSelectChef={setProfileChef}
         onAdd={addToCart}
         cuisine={cuisine}
+        isSuperAdmin={isSuperAdmin}
+        onAdminAddCatering={(d) => setAdminCateringDish(d)}
         onClearFilters={() => {
           setSearch("");
           setCuisine("All");
