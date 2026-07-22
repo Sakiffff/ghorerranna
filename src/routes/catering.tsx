@@ -442,22 +442,34 @@ function CateringTab() {
   // Items are already ordered newest-first by the query. Show them flat, no grouping.
   return (
     <div className="space-y-6">
-      <section
-        className="relative -mt-6 mb-2 overflow-hidden rounded-[1.75rem]"
-        aria-label="Catering & Bulk Orders"
-      >
-        <img
-          src={CATERING_BULK_HERO_URL}
-          alt="Catering and bulk orders for events, offices, parties and meetings"
-          width={1536}
-          height={656}
-          fetchPriority="high"
-          decoding="async"
-          data-testid="catering-bulk-hero-image"
-          className="block w-full h-auto"
-        />
+      <section aria-label="Catering & Bulk Orders" className="-mt-2">
+        <button
+          type="button"
+          onClick={() => scrollToId("bulk-list")}
+          className="group relative block w-full overflow-hidden rounded-[1.75rem] border border-turmeric/30 bg-gradient-to-br from-cream via-mango/10 to-turmeric/15 shadow-[0_10px_30px_-12px_rgba(180,120,20,0.25)] focus:outline-none focus-visible:ring-2 focus-visible:ring-turmeric"
+          aria-label="Scroll to catering and bulk order items"
+        >
+          <img
+            src={CATERING_BULK_HERO_URL}
+            alt="Catering and bulk orders for events, offices, parties and meetings"
+            width={1600}
+            height={704}
+            fetchPriority="high"
+            decoding="async"
+            data-testid="catering-bulk-hero-image"
+            className="block w-full h-auto transition-transform duration-500 group-hover:scale-[1.02]"
+          />
+          <div className="absolute inset-x-0 bottom-0 px-5 pt-10 pb-4 bg-gradient-to-t from-cocoa/70 via-cocoa/25 to-transparent text-cream">
+            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-turmeric">Catering & Bulk</div>
+            <div className="text-lg font-black leading-tight">For events, offices & parties</div>
+            <div className="text-[11px] text-cream/85">Tap a bulk item for a quote · Tap to browse ↓</div>
+          </div>
+        </button>
       </section>
 
+      <div className="h-px bg-gradient-to-r from-transparent via-turmeric/40 to-transparent" />
+
+      <div id="bulk-list">
       {loading ? (
         <div className="grid gap-4">{[0,1,2].map(i => <div key={i} className="h-72 rounded-2xl bg-cocoa/5 animate-pulse" />)}</div>
       ) : items.length === 0 ? (
