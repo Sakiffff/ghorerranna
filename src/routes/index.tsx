@@ -4223,3 +4223,67 @@ function FoundingHeroBanner() {
   );
 }
 
+function AdminAddCateringFlow({ dish, onClose }: { dish: DishWithChef | null; onClose: () => void }) {
+  const [mode, setMode] = useState<"choose" | "item" | "plan">("choose");
+  useEffect(() => { if (dish) setMode("choose"); }, [dish]);
+  if (!dish) return null;
+  const chefDish: ChefDish = {
+    id: dish.id,
+    name: dish.name,
+    description: dish.description ?? null,
+    photo_url: dish.photo_url ?? null,
+    cuisine: dish.cuisine ?? null,
+    price: dish.price,
+  };
+  return (
+    <>
+      <Dialog open={mode === "choose"} onOpenChange={(o) => { if (!o) onClose(); }}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40" />
+          <DialogPrimitive.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[min(92vw,420px)] rounded-2xl bg-background p-5 shadow-2xl">
+            <h3 className="font-bold text-cocoa text-lg">Add to Catering</h3>
+            <p className="text-xs text-cocoa/60 mt-1">
+              Adding <span className="font-semibold">{dish.name}</span> on behalf of{" "}
+              <span className="font-semibold">{dish.chef.name}</span>. It will appear as if the chef added it.
+            </p>
+            <div className="mt-4 grid gap-2">
+              <button
+                onClick={() => setMode("item")}
+                className="rounded-xl border-2 border-turmeric bg-turmeric/10 hover:bg-turmeric/20 p-3 text-left transition"
+              >
+                <div className="font-bold text-cocoa">Catering & Bulk item</div>
+                <div className="text-[11px] text-cocoa/60">Per-person pricing, minimum guests, days notice.</div>
+              </button>
+              <button
+                onClick={() => setMode("plan")}
+                className="rounded-xl border-2 border-cocoa/20 hover:border-cocoa hover:bg-cocoa/5 p-3 text-left transition"
+              >
+                <div className="font-bold text-cocoa">30 Day Meal Plan</div>
+                <div className="text-[11px] text-cocoa/60">Recurring meal plan with items list.</div>
+              </button>
+              <Button variant="outline" onClick={onClose} className="mt-1">Cancel</Button>
+            </div>
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </Dialog>
+      <CateringItemDialog
+        open={mode === "item"}
+        onOpenChange={(o) => { if (!o) onClose(); }}
+        chefId={dish.chef.id}
+        initial={null}
+        preselectedDish={chefDish}
+        onSaved={() => { toast.success("Added to chef's Catering & Bulk"); onClose(); }}
+      />
+      <MealPlanDialog
+        open={mode === "plan"}
+        onOpenChange={(o) => { if (!o) onClose(); }}
+        chefId={dish.chef.id}
+        initial={null}
+        preselectedDish={chefDish}
+        onSaved={() => { toast.success("Added to chef's 30 Day Plans"); onClose(); }}
+      />
+    </>
+  );
+}
+
+
