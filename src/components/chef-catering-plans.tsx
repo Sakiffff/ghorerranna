@@ -126,8 +126,8 @@ function CateringItems({ chefId }: { chefId: string }) {
   );
 }
 
-function CateringItemDialog({ open, onOpenChange, chefId, initial, onSaved }: {
-  open: boolean; onOpenChange: (v: boolean) => void; chefId: string; initial: CateringItem | null; onSaved: () => void;
+export function CateringItemDialog({ open, onOpenChange, chefId, initial, onSaved, preselectedDish }: {
+  open: boolean; onOpenChange: (v: boolean) => void; chefId: string; initial: CateringItem | null; onSaved: () => void; preselectedDish?: ChefDish | null;
 }) {
   const [dishId, setDishId] = useState<string | null>(null);
   const [dishName, setDishName] = useState<string>("");
@@ -143,16 +143,31 @@ function CateringItemDialog({ open, onOpenChange, chefId, initial, onSaved }: {
 
   useEffect(() => {
     if (!open) return;
-    setDishId(initial?.dish_id ?? null);
-    setDishName(initial?.title ?? initial?.dish?.name ?? "");
-    setDishPhoto(initial?.dish?.photo_url ?? null);
-    setDesc(initial?.description ?? "");
-    setPricePer(initial?.price_per_person != null ? String(initial.price_per_person) : "");
-    setMinPeople(String(initial?.min_people ?? 5));
-    setMinDays(String(initial?.min_days_notice ?? 1));
-    setSides(Array.isArray(initial?.side_items) ? initial!.side_items : []);
-    setActive(initial?.active ?? true);
-  }, [open, initial]);
+    if (initial) {
+      setDishId(initial.dish_id ?? null);
+      setDishName(initial.title ?? initial.dish?.name ?? "");
+      setDishPhoto(initial.dish?.photo_url ?? null);
+      setDesc(initial.description ?? "");
+      setPricePer(initial.price_per_person != null ? String(initial.price_per_person) : "");
+      setMinPeople(String(initial.min_people ?? 5));
+      setMinDays(String(initial.min_days_notice ?? 1));
+      setSides(Array.isArray(initial.side_items) ? initial.side_items : []);
+      setActive(initial.active ?? true);
+    } else if (preselectedDish) {
+      setDishId(preselectedDish.id);
+      setDishName(preselectedDish.name);
+      setDishPhoto(preselectedDish.photo_url);
+      setDesc(preselectedDish.description ?? "");
+      setPricePer(String(preselectedDish.price));
+      setMinPeople("5");
+      setMinDays("1");
+      setSides([]);
+      setActive(true);
+    } else {
+      setDishId(null); setDishName(""); setDishPhoto(null); setDesc("");
+      setPricePer(""); setMinPeople("5"); setMinDays("1"); setSides([]); setActive(true);
+    }
+  }, [open, initial, preselectedDish]);
 
   function newId() { return globalThis.crypto?.randomUUID?.() ?? `s_${Date.now()}_${Math.random().toString(36).slice(2,6)}`; }
   function addSide() { setSides(p => [...p, { id: newId(), name: "", price: 0 }]); }
