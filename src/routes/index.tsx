@@ -2356,7 +2356,10 @@ function ChefsGrid({
                   onSelect={onSelect}
                   onSelectChef={onSelectChef}
                   onAdd={onAdd}
+                  isSuperAdmin={isSuperAdmin}
+                  onAdminAddCatering={onAdminAddCatering}
                 />
+
               ))}
               {hasMore && Array.from({ length: Math.min(3, items.length - visibleCount) }).map((_, i) => (
                 <DishCardSkeleton key={`sk-${i}`} />
