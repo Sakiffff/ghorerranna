@@ -375,7 +375,7 @@ function MealPlans({ chefId }: { chefId: string }) {
   );
 }
 
-function MealPlanDialog({ open, onOpenChange, chefId, initial, onSaved, preselectedDish }: {
+export function MealPlanDialog({ open, onOpenChange, chefId, initial, onSaved, preselectedDish }: {
   open: boolean; onOpenChange: (v: boolean) => void; chefId: string; initial: MealPlan | null; onSaved: () => void; preselectedDish?: ChefDish | null;
 }) {
   const [title, setTitle] = useState("");
@@ -394,11 +394,23 @@ function MealPlanDialog({ open, onOpenChange, chefId, initial, onSaved, preselec
     setTitle(initial?.title ?? "");
     setPrice(initial ? String(initial.price_total) : "");
     setDesc(initial?.description ?? "");
-    setCuisine(initial?.cuisine ?? "");
-    setPhotoUrl(initial?.photo_url ?? null);
-    setItems(normalizePlanItems(initial?.items));
+    setCuisine(initial?.cuisine ?? (preselectedDish?.cuisine ?? ""));
+    setPhotoUrl(initial?.photo_url ?? (preselectedDish?.photo_url ?? null));
+    if (initial) {
+      setItems(normalizePlanItems(initial.items));
+    } else if (preselectedDish) {
+      setItems([{
+        id: globalThis.crypto?.randomUUID?.() ?? `it_${Date.now()}`,
+        name: preselectedDish.name,
+        description: preselectedDish.description ?? "",
+        photo_url: preselectedDish.photo_url,
+        source_dish_id: preselectedDish.id,
+      }]);
+    } else {
+      setItems([]);
+    }
     setActive(initial?.active ?? true);
-  }, [open, initial]);
+  }, [open, initial, preselectedDish]);
 
   async function onPickFile(file: File | null) {
     if (!file) return;
