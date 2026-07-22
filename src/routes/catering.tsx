@@ -422,16 +422,7 @@ function CateringTab() {
     return () => { alive = false; };
   }, []);
 
-  // Group by chef
-  const grouped = new Map<string, { chef: Chef; items: CateringItem[] }>();
-  for (const it of items) {
-    if (!it.chefs) continue;
-    const g = grouped.get(it.chef_id) ?? { chef: it.chefs, items: [] };
-    g.items.push(it);
-    grouped.set(it.chef_id, g);
-  }
-  const chefs = [...grouped.values()];
-
+  // Items are already ordered newest-first by the query. Show them flat, no grouping.
   return (
     <div className="space-y-6">
       <section
@@ -451,54 +442,79 @@ function CateringTab() {
       </section>
 
       {loading ? (
-        <div className="grid gap-3">{[0,1].map(i => <div key={i} className="h-40 rounded-xl bg-cocoa/5 animate-pulse" />)}</div>
-      ) : chefs.length === 0 ? (
+        <div className="grid gap-4">{[0,1,2].map(i => <div key={i} className="h-72 rounded-2xl bg-cocoa/5 animate-pulse" />)}</div>
+      ) : items.length === 0 ? (
         <p className="text-sm text-cocoa/60">No catering items listed yet.</p>
       ) : (
-        <div className="grid gap-4">
-          {chefs.map(({ chef, items: list }) => (
-            <article key={chef.id} className="bg-card border border-cocoa/10 rounded-2xl p-4">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-cocoa/10 overflow-hidden flex-shrink-0">
-                  {chef.photo_url && <img src={chef.photo_url} alt="" className="w-full h-full object-cover" />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h4 className="font-black text-cocoa truncate">{chef.name}</h4>
-                  <p className="text-xs text-cocoa/60 flex items-center gap-2">
-                    <span>{chef.area ?? "—"}</span>
-                    {chef.rating != null && chef.rating > 0 && <span className="flex items-center gap-0.5"><Star className="w-3 h-3 fill-turmeric text-turmeric" />{chef.rating.toFixed(1)}</span>}
-                  </p>
-                </div>
-                {chef.bkash_number && (
-                  <a
-                    href={`tel:${chef.bkash_number}`}
-                    className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-leaf/10 text-leaf px-3 py-1.5 text-xs font-bold hover:bg-leaf/15"
-                    aria-label={`Call ${chef.name} to ask about delivery charges`}
-                  >
-                    <Phone className="w-3.5 h-3.5" /> Call
-                  </a>
-                )}
-              </div>
-              <div className="mt-3 grid gap-2">
-                {list.map(i => (
-                  <button key={i.id} onClick={() => { setActiveItem(i); setQuoteOpen(true); }} className="flex items-center gap-3 rounded-xl border border-cocoa/10 p-2 text-left hover:border-turmeric hover:bg-turmeric/5 transition">
-                    {i.dish?.photo_url
-                      ? <img src={i.dish.photo_url} alt="" className="w-14 h-14 rounded-lg object-cover shrink-0" />
-                      : <div className="w-14 h-14 rounded-lg bg-turmeric/20 grid place-items-center shrink-0"><Utensils className="w-5 h-5 text-cream" /></div>}
-                    <div className="flex-1 min-w-0">
-                      <div className="font-bold text-cocoa text-sm truncate">{i.title}</div>
-                      <p className="text-[11px] text-cocoa/60 mt-0.5">
-                        ৳{(i.price_per_person ?? 0).toLocaleString()}/person · min {i.min_people} ppl · {i.min_days_notice}d notice
-                      </p>
-                      {i.side_items.length > 0 && (
-                        <p className="text-[11px] text-cocoa/50 mt-0.5 truncate">+ sides: {i.side_items.map(s => s.name).join(", ")}</p>
+        <div className="grid gap-5 sm:grid-cols-2">
+          {items.map(i => {
+            const photo = i.dish?.photo_url;
+            const chef = i.chefs;
+            return (
+              <button
+                key={i.id}
+                onClick={() => { setActiveItem(i); setQuoteOpen(true); }}
+                className="group relative flex flex-col text-left bg-card border border-cocoa/10 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-turmeric transition"
+              >
+                <div className="relative aspect-[4/3] w-full bg-cocoa/5 overflow-hidden">
+                  {photo ? (
+                    <img src={photo} alt={i.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />
+                  ) : (
+                    <div className="w-full h-full grid place-items-center bg-turmeric/20">
+                      <Utensils className="w-10 h-10 text-cream" />
+                    </div>
+                  )}
+                  {/* Event / Bulk badge */}
+                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-cocoa/90 text-cream text-[10px] font-black uppercase tracking-wider px-2.5 py-1 shadow">
+                    <Utensils className="w-3 h-3" /> Bulk · For events
+                  </span>
+                  {/* Chef avatar chip */}
+                  {chef && (
+                    <div className="absolute bottom-2 left-2 right-2 flex items-center gap-2 rounded-full bg-cream/95 backdrop-blur px-2 py-1 shadow">
+                      <div className="w-7 h-7 rounded-full bg-cocoa/10 overflow-hidden flex-shrink-0">
+                        {chef.photo_url && <img src={chef.photo_url} alt="" className="w-full h-full object-cover" />}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-[11px] font-bold text-cocoa truncate leading-tight">{chef.name}</div>
+                        <div className="text-[10px] text-cocoa/60 flex items-center gap-1 leading-tight">
+                          <span className="truncate">{chef.area ?? "—"}</span>
+                          {chef.rating != null && chef.rating > 0 && (
+                            <span className="flex items-center gap-0.5"><Star className="w-2.5 h-2.5 fill-turmeric text-turmeric" />{chef.rating.toFixed(1)}</span>
+                          )}
+                        </div>
+                      </div>
+                      {chef.bkash_number && (
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          onClick={(e) => { e.stopPropagation(); window.location.href = `tel:${chef.bkash_number}`; }}
+                          onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); window.location.href = `tel:${chef.bkash_number}`; } }}
+                          className="shrink-0 inline-flex items-center gap-1 rounded-full bg-leaf/15 text-leaf px-2 py-1 text-[10px] font-bold hover:bg-leaf/25"
+                          aria-label={`Call ${chef.name}`}
+                        >
+                          <Phone className="w-3 h-3" />
+                        </span>
                       )}
                     </div>
-                  </button>
-                ))}
-              </div>
-            </article>
-          ))}
+                  )}
+                </div>
+                <div className="p-4 flex-1 flex flex-col">
+                  <h4 className="font-black text-cocoa text-lg leading-tight line-clamp-2">{i.title}</h4>
+                  <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-turmeric">Catering for events & big orders</p>
+                  <div className="mt-3 flex items-baseline gap-1">
+                    <span className="text-xl font-black text-cocoa">৳{(i.price_per_person ?? 0).toLocaleString()}</span>
+                    <span className="text-xs text-cocoa/60">/person</span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-cocoa/60">
+                    Min {i.min_people} people · {i.min_days_notice}d notice
+                  </p>
+                  {i.side_items.length > 0 && (
+                    <p className="mt-1 text-[11px] text-cocoa/50 line-clamp-1">+ sides: {i.side_items.map(s => s.name).join(", ")}</p>
+                  )}
+                </div>
+              </button>
+            );
+          })}
         </div>
       )}
 
