@@ -2060,6 +2060,17 @@ const DishCard = memo(function DishCard({
         >
           <Heart className={`w-4 h-4 ${isFav ? "fill-red-500 text-red-500" : "text-cocoa"}`} />
         </button>
+        {isSuperAdmin && onAdminAddCatering && (
+          <button
+            onClick={(e) => { e.stopPropagation(); onAdminAddCatering(c); }}
+            className="absolute top-3 right-14 w-8 h-8 rounded-full bg-turmeric text-cocoa grid place-items-center shadow-md hover:scale-105 transition"
+            aria-label="Admin: add to catering"
+            title="Admin: add to catering"
+            data-testid="admin-add-catering"
+          >
+            <Plus className="w-4 h-4" strokeWidth={3} />
+          </button>
+        )}
       </div>
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
