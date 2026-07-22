@@ -15,10 +15,17 @@ import { getVisiblePlanItems, normalizePlanItems, type PlanItem } from "@/lib/me
 
 
 
-import mealPlansHeroAsset from "@/assets/meal-plans-hero.png.asset.json";
-import cateringBulkHeroUrl from "@/assets/catering-bulk-hero-clean.png";
-const MEAL_PLANS_HERO_URL = mealPlansHeroAsset.url;
-const CATERING_BULK_HERO_URL = cateringBulkHeroUrl;
+import mealPlansHero3d from "@/assets/meal-plans-hero-3d.jpg";
+import cateringBulkHero3d from "@/assets/catering-bulk-hero-3d.jpg";
+const MEAL_PLANS_HERO_URL = mealPlansHero3d;
+const CATERING_BULK_HERO_URL = cateringBulkHero3d;
+
+function scrollToId(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const y = el.getBoundingClientRect().top + window.scrollY - 80;
+  window.scrollTo({ top: y, behavior: "smooth" });
+}
 
 export const Route = createFileRoute("/catering")({
   head: () => ({
