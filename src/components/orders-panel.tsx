@@ -785,6 +785,13 @@ function SimpleReviewDialog({
   const [busy, setBusy] = useState(false);
   const hasRider = !!group.rider_id;
 
+  const friendlyReviewError = (msg: string) => {
+    if (/duplicate key|already exists/i.test(msg)) return "You've already reviewed this order.";
+    if (/row-level security|not allowed|permission/i.test(msg))
+      return "Couldn't save your review right now. Please try again.";
+    return msg;
+  };
+
   const submit = async () => {
     if (!user) return;
     setBusy(true);
@@ -797,7 +804,7 @@ function SimpleReviewDialog({
         comment: chefComment.trim() || null,
       });
       setBusy(false);
-      if (error) return toast.error(error.message);
+      if (error) return toast.error(friendlyReviewError(error.message));
       if (hasRider) return setStep("rider");
       toast.success("Thanks for the review! ⭐");
       onClose(true);
@@ -810,10 +817,11 @@ function SimpleReviewDialog({
         comment: riderComment.trim() || null,
       });
       setBusy(false);
-      if (error) return toast.error(error.message);
+      if (error) return toast.error(friendlyReviewError(error.message));
       toast.success("Thanks for both reviews! ⭐");
       onClose(true);
     }
+
   };
 
   const isChef = step === "chef";
