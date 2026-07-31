@@ -1679,7 +1679,7 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
           type="button"
           aria-label="Scroll categories left"
           onClick={() => scrollBy(-1)}
-          className={`hidden md:grid place-items-center absolute left-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-mango text-cocoa shadow-lg shadow-mango/40 border border-mango transition ${
+          className={`hidden place-items-center absolute left-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-mango text-cocoa shadow-lg shadow-mango/40 border border-mango transition ${
             canLeft ? "opacity-100 hover:scale-105" : "opacity-0 pointer-events-none"
           }`}
         >
@@ -1689,7 +1689,7 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
           type="button"
           aria-label="Scroll categories right"
           onClick={() => scrollBy(1)}
-          className={`hidden md:grid place-items-center absolute right-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-mango text-cocoa shadow-lg shadow-mango/40 border border-mango transition ${
+          className={`hidden place-items-center absolute right-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-mango text-cocoa shadow-lg shadow-mango/40 border border-mango transition ${
             canRight ? "opacity-100 hover:scale-105" : "opacity-0 pointer-events-none"
           }`}
         >
@@ -1698,12 +1698,12 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
 
         {/* Edge fades (desktop) */}
         <div
-          className={`hidden md:block pointer-events-none absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-cream to-transparent z-[5] transition-opacity ${
+          className={`hidden pointer-events-none absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-cream to-transparent z-[5] transition-opacity ${
             canLeft ? "opacity-100" : "opacity-0"
           }`}
         />
         <div
-          className={`hidden md:block pointer-events-none absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-cream to-transparent z-[5] transition-opacity ${
+          className={`hidden pointer-events-none absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-cream to-transparent z-[5] transition-opacity ${
             canRight ? "opacity-100" : "opacity-0"
           }`}
         />
