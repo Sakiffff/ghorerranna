@@ -2517,15 +2517,13 @@ export function DishDialog({
 
               {/* Hero image (full bleed) */}
               <div className="relative h-[44vh] sm:h-[46vh] shrink-0 bg-cocoa">
-                <img
-                  src={getOptimizedImageUrl(activeDish.photo_url, { width: 900, height: 700 }) || FALLBACK_DISH_IMG}
-                  srcSet={getOptimizedImageSrcSet(activeDish.photo_url, [480, 720, 900], { aspectRatio: 900 / 700 })}
-                  sizes="(min-width: 640px) 36rem, 100vw"
+                <DishHeroImage
+                  src={activeDish.photo_url}
                   alt={activeDish.name}
-                  loading="eager"
-                  decoding="async"
-                  className="w-full h-full object-cover"
+                  fallback={FALLBACK_DISH_IMG}
+                  className="w-full h-full"
                 />
+
                 <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 to-transparent pointer-events-none" />
 
                 {/* Top action row */}
