@@ -1968,8 +1968,13 @@ const DishCard = memo(function DishCard({
   const av = getAvailability(c.chef);
   const closed = av.state === "closed";
   return (
-    <article className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition">
+    <article
+      className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition"
+      onPointerEnter={() => prefetchDishHero(c.photo_url)}
+      onPointerDown={() => prefetchDishHero(c.photo_url)}
+    >
       <div className="relative aspect-[5/4] overflow-hidden cursor-pointer" onClick={() => onSelect(c)}>
+
         <DishImage
           src={c.photo_url}
           alt={c.name}
