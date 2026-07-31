@@ -67,6 +67,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
 import { ChefProfileSheet, FALLBACK_DISH_IMG } from "@/components/chef-profile";
 import { DishImage } from "@/components/dish-image";
+import { DishHeroImage, prefetchDishHero } from "@/components/dish-hero-image";
+
 import { useAuth } from "@/lib/auth";
 import {
   useCatalog,
@@ -1966,8 +1968,13 @@ const DishCard = memo(function DishCard({
   const av = getAvailability(c.chef);
   const closed = av.state === "closed";
   return (
-    <article className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition">
+    <article
+      className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition"
+      onPointerEnter={() => prefetchDishHero(c.photo_url)}
+      onPointerDown={() => prefetchDishHero(c.photo_url)}
+    >
       <div className="relative aspect-[5/4] overflow-hidden cursor-pointer" onClick={() => onSelect(c)}>
+
         <DishImage
           src={c.photo_url}
           alt={c.name}
@@ -2517,15 +2524,13 @@ export function DishDialog({
 
               {/* Hero image (full bleed) */}
               <div className="relative h-[44vh] sm:h-[46vh] shrink-0 bg-cocoa">
-                <img
-                  src={getOptimizedImageUrl(activeDish.photo_url, { width: 900, height: 700 }) || FALLBACK_DISH_IMG}
-                  srcSet={getOptimizedImageSrcSet(activeDish.photo_url, [480, 720, 900], { aspectRatio: 900 / 700 })}
-                  sizes="(min-width: 640px) 36rem, 100vw"
+                <DishHeroImage
+                  src={activeDish.photo_url}
                   alt={activeDish.name}
-                  loading="eager"
-                  decoding="async"
-                  className="w-full h-full object-cover"
+                  fallback={FALLBACK_DISH_IMG}
+                  className="w-full h-full"
                 />
+
                 <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 to-transparent pointer-events-none" />
 
                 {/* Top action row */}
