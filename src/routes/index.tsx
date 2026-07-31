@@ -67,6 +67,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
 import { ChefProfileSheet, FALLBACK_DISH_IMG } from "@/components/chef-profile";
 import { DishImage } from "@/components/dish-image";
+import { DishHeroImage, prefetchDishHero } from "@/components/dish-hero-image";
+
 import { useAuth } from "@/lib/auth";
 import {
   useCatalog,
