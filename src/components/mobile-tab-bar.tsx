@@ -25,9 +25,9 @@ export function MobileTabBar({
 }) {
   return (
     <>
-      <div className="md:hidden h-[88px]" aria-hidden />
+      <div className="h-[88px]" aria-hidden />
       <nav
-        className="md:hidden fixed inset-x-0 z-40 bg-card border-t border-border shadow-[0_-4px_20px_-8px_rgba(0,0,0,0.12)]"
+        className="fixed inset-x-0 z-40 bg-card border-t border-border shadow-[0_-4px_20px_-8px_rgba(0,0,0,0.12)]"
         style={{
           bottom: "calc(env(safe-area-inset-bottom, 0px) * -1)",
           paddingBottom: "env(safe-area-inset-bottom, 0px)",

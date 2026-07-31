@@ -819,7 +819,7 @@ function Nav({
             />
             <div
               className={`leading-tight flex flex-col wordmark-stack ${
-                scrolled ? "hidden md:flex" : "flex"
+                scrolled ? "hidden" : "flex"
               }`}
               translate="no"
             >
@@ -828,11 +828,11 @@ function Nav({
             </div>
           </Link>
 
-          {/* Inline search beside logo when scrolled (mobile) — mount only when scrolled to avoid layout thrash */}
+          {/* Inline search beside logo when scrolled — mount only when scrolled to avoid layout thrash */}
           {scrolled && (
             <div
               data-testid="inline-search-mobile"
-              className="md:hidden flex-1 ml-1 motion-safe:animate-fade-in"
+              className="flex-1 ml-1 motion-safe:animate-fade-in"
             >
               <SearchField
                 search={search}
@@ -848,33 +848,13 @@ function Nav({
             </div>
           )}
 
-          {/* Desktop search inline */}
-          <div className="hidden md:flex flex-1 max-w-2xl items-center gap-2">
-            <SearchField
-              search={search}
-              setSearch={setSearch}
-              searchFocused={searchFocused}
-              setSearchFocused={setSearchFocused}
-              showSuggest={showSuggest}
-              setShowSuggest={setShowSuggest}
-              suggestions={suggestions}
-              pickSuggestion={pickSuggestion}
-              onAddToCart={onAddToCart}
-            />
-            <LocationPill
-              location={location}
-              shortLocation={shortLocation}
-              locating={locating}
-              onRefresh={onRefreshLocation}
-            />
-          </div>
 
           {/* Right-side actions — cart always visible, others hide on mobile when scrolled */}
           <div
             data-testid="header-actions"
             className="flex items-center gap-1 sm:gap-2 shrink-0 min-w-0"
           >
-            <div className={scrolled ? "hidden md:flex items-center gap-1 sm:gap-2" : "flex items-center gap-1 sm:gap-2"}>
+            <div className={scrolled ? "hidden" : "flex items-center gap-1 sm:gap-2"}>
               <InstallAppButton alwaysShow />
             </div>
             <Link
@@ -890,48 +870,6 @@ function Nav({
                 </span>
               )}
             </Link>
-            {/* Desktop-only icons; on mobile these live in the bottom tab bar */}
-            <div className="hidden md:flex items-center gap-2">
-              {user && <NotificationsBell />}
-              {user ? (
-                <button
-                  onClick={onOpenOrders}
-                  className="relative w-10 h-10 grid place-items-center bg-cream border border-border text-cocoa rounded-full hover:border-primary transition"
-                  title="My orders"
-                  aria-label="My orders"
-                >
-                  <ClipboardList className="w-4 h-4" />
-                  {ordersCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-leaf text-cream text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
-                      {ordersCount}
-                    </span>
-                  )}
-                </button>
-              ) : null}
-              <Link
-                to="/cart"
-                className="relative bg-cocoa text-cream rounded-full px-4 py-2 text-sm font-semibold hover:bg-leaf transition flex items-center gap-2"
-                aria-label="Cart"
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span>Cart</span>
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] font-black w-5 h-5 grid place-items-center rounded-full">
-                    {cartCount}
-                  </span>
-                )}
-              </Link>
-              {user && (
-                <ProfileMenu
-                  user={user}
-                  isChef={isChef}
-                  onOpenChefDash={onOpenChefDash}
-                  onSignOut={onSignOut}
-                  cartCount={cartCount}
-                  onOpenCart={onOpenCart}
-                />
-              )}
-            </div>
             {!user && !authLoading && (
               <Link to="/auth" className="text-xs sm:text-sm font-semibold text-cocoa hover:text-leaf transition px-2 sm:px-3 py-2">
                 Log in
@@ -944,7 +882,7 @@ function Nav({
         {!scrolled && (
           <div
             data-testid="mobile-search-row"
-            className="md:hidden flex items-center gap-2 mt-2.5"
+            className="flex items-center gap-2 mt-2.5"
           >
             <SearchField
               search={search}
@@ -1741,7 +1679,7 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
           type="button"
           aria-label="Scroll categories left"
           onClick={() => scrollBy(-1)}
-          className={`hidden md:grid place-items-center absolute left-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-mango text-cocoa shadow-lg shadow-mango/40 border border-mango transition ${
+          className={`hidden place-items-center absolute left-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-mango text-cocoa shadow-lg shadow-mango/40 border border-mango transition ${
             canLeft ? "opacity-100 hover:scale-105" : "opacity-0 pointer-events-none"
           }`}
         >
@@ -1751,7 +1689,7 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
           type="button"
           aria-label="Scroll categories right"
           onClick={() => scrollBy(1)}
-          className={`hidden md:grid place-items-center absolute right-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-mango text-cocoa shadow-lg shadow-mango/40 border border-mango transition ${
+          className={`hidden place-items-center absolute right-0 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-mango text-cocoa shadow-lg shadow-mango/40 border border-mango transition ${
             canRight ? "opacity-100 hover:scale-105" : "opacity-0 pointer-events-none"
           }`}
         >
@@ -1760,12 +1698,12 @@ function CuisineStrip({ selected, onSelect, dishes }: { selected: Cuisine | "All
 
         {/* Edge fades (desktop) */}
         <div
-          className={`hidden md:block pointer-events-none absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-cream to-transparent z-[5] transition-opacity ${
+          className={`hidden pointer-events-none absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-cream to-transparent z-[5] transition-opacity ${
             canLeft ? "opacity-100" : "opacity-0"
           }`}
         />
         <div
-          className={`hidden md:block pointer-events-none absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-cream to-transparent z-[5] transition-opacity ${
+          className={`hidden pointer-events-none absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-cream to-transparent z-[5] transition-opacity ${
             canRight ? "opacity-100" : "opacity-0"
           }`}
         />
