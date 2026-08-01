@@ -9,6 +9,9 @@ import { FoundingChefBadge } from "@/components/founding-badge";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "@/lib/image";
 import { getChefDisplayPhoto } from "@/lib/chef-photo";
 import defaultAvatar from "@/assets/default-avatar.png.asset.json";
+import { ChefTypeBadge } from "@/components/chef-type-badge";
+import { ClaimKitchenDialog } from "@/components/claim-kitchen-dialog";
+import { chefTypeOf, logDiscoverEvent } from "@/lib/discover";
 
 export function ChefProfileSheet({
   chef,
@@ -19,6 +22,7 @@ export function ChefProfileSheet({
   onToggleFav,
   onAdd,
   onSelectDish,
+  onRequestOrder,
 }: {
   chef: ChefRow | null;
   open: boolean;
@@ -28,8 +32,17 @@ export function ChefProfileSheet({
   onToggleFav: (dishId: string) => void;
   onAdd: (d: DishWithChef) => void;
   onSelectDish: (d: DishWithChef) => void;
+  onRequestOrder?: (d: DishWithChef) => void;
 }) {
   const [reviews, setReviews] = useState<ReviewRow[]>([]);
+  const [claimOpen, setClaimOpen] = useState(false);
+  const isDiscover = chef ? chefTypeOf(chef) === "discover" : false;
+
+  useEffect(() => {
+    if (chef && open && chefTypeOf(chef) === "discover") {
+      logDiscoverEvent("profile_view", { chefId: chef.id });
+    }
+  }, [chef?.id, open]);
 
   useEffect(() => {
     if (chef && open) {
@@ -49,6 +62,23 @@ export function ChefProfileSheet({
         <SheetHeader>
           <SheetTitle className="sr-only">{chef.name}</SheetTitle>
         </SheetHeader>
+
+        {/* Kitchen type + claim CTA */}
+        {isDiscover && (
+          <div className="mb-2 flex items-center justify-between gap-2 rounded-2xl bg-mango/10 border border-mango/30 px-3 py-2">
+            <ChefTypeBadge type="discover" />
+            <button
+              onClick={() => setClaimOpen(true)}
+              className="text-[11px] font-bold text-cocoa underline"
+              data-testid="claim-kitchen"
+            >
+              Claim this Kitchen
+            </button>
+          </div>
+        )}
+        {chef && (
+          <ClaimKitchenDialog chefId={chef.id} chefName={chef.name} open={claimOpen} onOpenChange={setClaimOpen} />
+        )}
 
         {/* Mobile-friendly back / close bar */}
         <div className="sticky top-0 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2 mb-2 flex items-center justify-between bg-background/85 backdrop-blur border-b border-border/50">
@@ -184,10 +214,11 @@ export function ChefProfileSheet({
                         <div className="font-display font-black text-cocoa">৳{d.price}</div>
                         <Button
                           size="sm"
-                          onClick={() => onAdd(d)}
+                          onClick={() => (isDiscover ? onRequestOrder?.(d) : onAdd(d))}
+                          data-testid={isDiscover ? "profile-request-order" : "profile-add"}
                           className="bg-cocoa hover:bg-leaf text-cream rounded-full text-xs h-8"
                         >
-                          Add
+                          {isDiscover ? "Request Order" : "Add"}
                         </Button>
                       </div>
                     </div>

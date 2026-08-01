@@ -34,6 +34,7 @@ import { AdminDeliveryPricing } from "@/components/admin-delivery-pricing";
 import { AdminFinanceDashboard } from "@/components/admin-finance";
 import { AdminReferrals } from "@/components/admin-referrals";
 import { AdminAvatars } from "@/components/admin-avatars";
+import { AdminDiscover } from "@/components/admin-discover";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -162,6 +163,7 @@ function AdminPage() {
     { value: "referrals", label: "Referrals" },
     { value: "notify", label: "Notify" },
     { value: "catering", label: "Catering", badge: cateringPending },
+    { value: "discover", label: "Discover Chefs" },
     { value: "avatars", label: "Avatars" },
   ];
 
@@ -193,7 +195,7 @@ function AdminPage() {
         <Tabs defaultValue="finance">
           <div className="sticky top-[57px] z-20 -mx-4 px-4 py-2 bg-muted/40 backdrop-blur border-b mb-4">
             <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
-              <TabsList className="inline-flex w-max sm:grid sm:grid-cols-11 sm:w-full sm:max-w-5xl h-10">
+              <TabsList className="inline-flex w-max sm:grid sm:grid-cols-12 sm:w-full sm:max-w-5xl h-10">
                 {tabs.map((t) => (
                   <TabsTrigger key={t.value} value={t.value} className="text-sm font-medium relative">
                     {t.label}
@@ -245,6 +247,10 @@ function AdminPage() {
           <TabsContent value="catering" className="mt-2">
             <SectionHeader title="Catering & Meal Plans" subtitle="Review requests and active subscriptions" />
             <AdminCatering />
+          </TabsContent>
+          <TabsContent value="discover" className="mt-2">
+            <SectionHeader title="Discover Chefs" subtitle="List neighbourhood kitchens and fulfil their orders manually" />
+            <AdminDiscover />
           </TabsContent>
           <TabsContent value="avatars" className="mt-2">
             <SectionHeader title="Avatars" subtitle="Upload profile pictures and set unlock rules" />
