@@ -9,7 +9,6 @@ import { Card } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadImage } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
-import { CUISINES } from "@/lib/types";
 import type { ChefRow } from "@/lib/types";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
 
@@ -118,11 +117,6 @@ export function DiscoverChefForm({
     }
   };
 
-  const toggleCategory = (c: string) =>
-    setF((p) => ({
-      ...p,
-      categories: p.categories.includes(c) ? p.categories.filter((x) => x !== c) : [...p.categories, c],
-    }));
 
   const save = async () => {
     if (!f.name.trim() || !f.area.trim()) {
@@ -141,7 +135,7 @@ export function DiscoverChefForm({
       contact_facebook: f.contact_facebook.trim() || null,
       open_time: f.open_time || null,
       close_time: f.close_time || null,
-      categories: f.categories,
+      
       photo_url: f.photo_url,
       banner_url: f.banner_url,
       delivery_mode: f.delivery_mode,
@@ -252,39 +246,20 @@ export function DiscoverChefForm({
         </div>
       </div>
 
-      <div>
-        <Label>Categories</Label>
-        <div className="flex flex-wrap gap-2 mt-1">
-          {CUISINES.map((c) => {
-            const on = f.categories.includes(c.name);
-            return (
-              <button
-                key={c.name}
-                type="button"
-                onClick={() => toggleCategory(c.name)}
-                className={`text-xs font-semibold rounded-full border px-3 py-1.5 transition ${
-                  on ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:border-primary"
-                }`}
-              >
-                {c.emoji} {c.name}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       <div className="grid gap-4 sm:grid-cols-2">
         <ImageField
           label="Logo"
           url={f.photo_url}
           busy={uploading === "logo"}
           onFile={(file) => pickImage("logo", file)}
+          onUrl={(u) => set("photo_url", u)}
         />
         <ImageField
           label="Banner"
           url={f.banner_url}
           busy={uploading === "banner"}
           onFile={(file) => pickImage("banner", file)}
+          onUrl={(u) => set("banner_url", u)}
         />
       </div>
 
@@ -331,16 +306,18 @@ function ImageField({
   url,
   busy,
   onFile,
+  onUrl,
 }: {
   label: string;
   url: string | null;
   busy: boolean;
   onFile: (f: File | null) => void;
+  onUrl: (u: string | null) => void;
 }) {
   return (
     <div>
       <Label>{label}</Label>
-      <label className="mt-1 flex items-center gap-3 rounded-xl border border-dashed px-3 py-2 cursor-pointer hover:border-primary">
+      <div className="mt-1 flex items-center gap-3 rounded-xl border px-3 py-2">
         {url ? (
           <img src={url} alt={label} className="w-12 h-12 rounded-lg object-cover" loading="lazy" />
         ) : (
@@ -348,9 +325,26 @@ function ImageField({
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4 text-muted-foreground" />}
           </div>
         )}
-        <span className="text-xs text-muted-foreground">{url ? "Tap to replace" : `Upload ${label.toLowerCase()}`}</span>
-        <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
-      </label>
+        <div className="flex-1 space-y-1">
+          <Input
+            value={url ?? ""}
+            placeholder="Paste image URL or press Ctrl+V here"
+            onChange={(e) => onUrl(e.target.value.trim() || null)}
+            onPaste={(e) => {
+              const file = Array.from(e.clipboardData.files)[0];
+              if (file && file.type.startsWith("image/")) {
+                e.preventDefault();
+                onFile(file);
+              }
+            }}
+            data-testid={`img-url-${label.toLowerCase()}`}
+          />
+          <label className="text-xs text-primary font-semibold cursor-pointer inline-block">
+            or choose a file
+            <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
+          </label>
+        </div>
+      </div>
     </div>
   );
 }
