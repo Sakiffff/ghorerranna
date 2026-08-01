@@ -91,6 +91,10 @@ import { InstallAppButton } from "@/components/install-app-button";
 import { OffersSheet } from "@/components/offers-sheet";
 import { AccountSheet } from "@/components/account-sheet";
 import { DishChatsBubble } from "@/components/dish-chats-bubble";
+import { ChefTypeBadge } from "@/components/chef-type-badge";
+import { DiscoverRequestDialog, type RequestTarget } from "@/components/discover-request-dialog";
+import { ClaimKitchenDialog } from "@/components/claim-kitchen-dialog";
+import { chefTypeOf, distanceToChef, formatDistanceKm, logDiscoverEvent, useUserPosition } from "@/lib/discover";
 import { DishChatButton } from "@/components/dish-chat";
 import { CateringItemDialog, MealPlanDialog, type ChefDish } from "@/components/chef-catering-plans";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "@/lib/image";
@@ -287,6 +291,9 @@ function Index() {
 
 
   const [search, setSearch] = useState("");
+  const [chefTab, setChefTab] = useState<ChefTab>("All");
+  const [requestTarget, setRequestTarget] = useState<RequestTarget | null>(null);
+  const { pos: userPos } = useUserPosition();
   const [cuisine, setCuisine] = useState<Cuisine | "All">("All");
   const [filter, setFilter] = useState<Filter>("All");
   const [dietary, setDietary] = useState<Set<string>>(new Set());
@@ -387,11 +394,14 @@ function Index() {
 
 
   const filtered = useMemo(() => {
-    return dishes.filter((d) => {
+    const list = dishes.filter((d) => {
+      const type = chefTypeOf(d.chef);
+      if (chefTab === "Partners" && type !== "partner") return false;
+      if (chefTab === "Discover" && type !== "discover") return false;
       if (showFavsOnly && !favorites.has(d.id)) return false;
       if (search) {
         const q = search.toLowerCase();
-        const hay = `${d.name} ${d.chef.name} ${d.chef.area} ${d.cuisine ?? ""} ${d.description ?? ""}`.toLowerCase();
+        const hay = `${d.name} ${d.chef.name} ${d.chef.area} ${d.chef.address ?? ""} ${(d.chef.categories ?? []).join(" ")} ${d.cuisine ?? ""} ${d.description ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       if (cuisine !== "All" && !dishMatchesCategory(d, cuisine)) return false;
@@ -406,7 +416,17 @@ function Index() {
       }
       return true;
     });
-  }, [dishes, search, cuisine, filter, dietary, showFavsOnly, favorites]);
+    // Nearby kitchens first when GPS is available; otherwise keep popularity
+    // (rating) ordering so the grid is still sensibly sorted.
+    return [...list].sort((a, b) => {
+      const da = distanceToChef(userPos, a.chef);
+      const db = distanceToChef(userPos, b.chef);
+      if (da != null && db != null && da !== db) return da - db;
+      if (da != null && db == null) return -1;
+      if (db != null && da == null) return 1;
+      return Number(b.chef.rating) - Number(a.chef.rating);
+    });
+  }, [dishes, search, cuisine, filter, dietary, showFavsOnly, favorites, chefTab, userPos]);
 
   const addToCart = useCallback((d: DishWithChef, qty = 1) => {
     if (!requireAuth()) return;
@@ -509,6 +529,14 @@ function Index() {
         dishes={dishes}
       />
       <ChefsGrid
+        chefTab={chefTab}
+        setChefTab={setChefTab}
+        userPos={userPos}
+        onRequestOrder={(d) => {
+          if (!requireAuth()) return;
+          logDiscoverEvent("request_click", { chefId: d.chef.id, dishId: d.id, userId: user?.id ?? null });
+          setRequestTarget({ chef: d.chef, dish: d });
+        }}
         items={filtered}
         allDishes={dishes}
         allChefs={allChefs}
@@ -548,6 +576,8 @@ function Index() {
           onClose={() => setAdminCateringDish(null)}
         />
       )}
+
+      <DiscoverRequestDialog target={requestTarget} onClose={() => setRequestTarget(null)} />
 
       <CartSheet
         open={cartOpen}
@@ -1955,6 +1985,8 @@ const DishCard = memo(function DishCard({
   onAdd,
   isSuperAdmin,
   onAdminAddCatering,
+  distanceLabel,
+  onRequestOrder,
 }: {
   c: DishWithChef;
   isFav: boolean;
@@ -1964,9 +1996,12 @@ const DishCard = memo(function DishCard({
   onAdd: (d: DishWithChef) => void;
   isSuperAdmin?: boolean;
   onAdminAddCatering?: (d: DishWithChef) => void;
+  distanceLabel?: string | null;
+  onRequestOrder?: (d: DishWithChef) => void;
 }) {
   const av = getAvailability(c.chef);
   const closed = av.state === "closed";
+  const isDiscover = chefTypeOf(c.chef) === "discover";
   return (
     <article
       className="group bg-card rounded-3xl overflow-hidden border border-border hover:shadow-xl hover:shadow-cocoa/10 hover:-translate-y-1 transition"
@@ -2071,6 +2106,10 @@ const DishCard = memo(function DishCard({
             <MapPin className="w-3 h-3" />
             {c.chef.area}
           </span>
+          {distanceLabel && (
+            <span className="text-[11px] font-semibold text-muted-foreground">{distanceLabel}</span>
+          )}
+          <ChefTypeBadge type={isDiscover ? "discover" : "partner"} />
         </div>
         {av.state !== "unset" && (
           <div className={`mt-3 text-[11px] font-bold px-2.5 py-1 rounded-full border inline-flex items-center gap-1.5 ${
@@ -2083,11 +2122,12 @@ const DishCard = memo(function DishCard({
           </div>
         )}
         <button
-          onClick={() => onAdd(c)}
-          disabled={closed}
+          onClick={() => (isDiscover ? onRequestOrder?.(c) : onAdd(c))}
+          disabled={closed && !isDiscover}
+          data-testid={isDiscover ? "request-order" : "add-to-cart"}
           className="mt-4 w-full bg-primary text-primary-foreground font-bold py-3 rounded-full hover:bg-cocoa hover:text-cream transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {closed ? "Not accepting orders now" : "Add to cart"}
+          {isDiscover ? "Request Order" : closed ? "Not accepting orders now" : "Add to cart"}
         </button>
       </div>
     </article>
@@ -2108,7 +2148,13 @@ function DishCardSkeleton() {
   );
 }
 
+export type ChefTab = "All" | "Partners" | "Discover";
+
 function ChefsGrid({
+  chefTab,
+  setChefTab,
+  userPos,
+  onRequestOrder,
   items,
   allDishes,
   allChefs,
@@ -2131,6 +2177,10 @@ function ChefsGrid({
   isSuperAdmin,
   onAdminAddCatering,
 }: {
+  chefTab: ChefTab;
+  setChefTab: (t: ChefTab) => void;
+  userPos: [number, number] | null;
+  onRequestOrder: (d: DishWithChef) => void;
   items: DishWithChef[];
   allDishes: DishWithChef[];
   allChefs: ChefRow[];
@@ -2213,6 +2263,28 @@ function ChefsGrid({
 
 
         <FeaturedKitchensRow chefs={allChefs} dishes={allDishes} onSelectChef={onSelectChef} />
+
+        <div className="flex items-center gap-2 mb-4" role="tablist" aria-label="Kitchen type">
+          {(["All", "Partners", "Discover"] as ChefTab[]).map((t) => {
+            const active = chefTab === t;
+            return (
+              <button
+                key={t}
+                role="tab"
+                aria-selected={active}
+                data-testid={`chef-tab-${t.toLowerCase()}`}
+                onClick={() => setChefTab(t)}
+                className={`flex-1 sm:flex-none text-sm font-bold px-5 py-2.5 rounded-full border-2 transition ${
+                  active
+                    ? "bg-cocoa text-cream border-cocoa shadow-md"
+                    : "bg-background border-border text-cocoa hover:border-primary"
+                }`}
+              >
+                {t}
+              </button>
+            );
+          })}
+        </div>
 
         <div className="filter-rail mb-3">
           <div className="filter-rail__scroll">
@@ -2319,6 +2391,8 @@ function ChefsGrid({
                 <DishCard
                   key={c.id}
                   c={c}
+                  distanceLabel={formatDistanceKm(distanceToChef(userPos, c.chef))}
+                  onRequestOrder={onRequestOrder}
                   isFav={favorites.has(c.id)}
                   toggleFav={toggleFav}
                   onSelect={onSelect}
