@@ -52,12 +52,12 @@ export const notifyAdminsDiscoverRequest = createServerFn({ method: "POST" })
     if (!row) throw new Error("Request not found");
     if (row.customer_id !== context.userId && !(await isAdmin(context.userId))) throw new Error("Forbidden");
 
-    const { data: chef } = await supabaseAdmin.from("chefs").select("name, area, contact_phone, bkash_number").eq("id", row.chef_id).maybeSingle();
-    const c = chef as null | { name: string; area: string; contact_phone: string | null; bkash_number: string | null };
+    const { data: chef } = await supabaseAdmin.from("chefs").select("name, area, contact_phone, contact_facebook, bkash_number").eq("id", row.chef_id).maybeSingle();
+    const c = chef as null | { name: string; area: string; contact_phone: string | null; contact_facebook: string | null; bkash_number: string | null };
 
     const lines = [
       `${row.dish_name} × ${row.qty}`,
-      `Kitchen: ${c?.name ?? "Discover kitchen"} (${c?.area ?? "—"})${c?.contact_phone ? ` · ${c.contact_phone}` : ""}`,
+      `Kitchen: ${c?.name ?? "Discover kitchen"} (${c?.area ?? "—"})${c?.contact_phone ? ` · ${c.contact_phone}` : ""}${c?.contact_facebook ? ` · ${c.contact_facebook}` : ""}`,
       `Customer: ${row.customer_name} · ${row.phone}`,
       `Address: ${row.address}`,
       row.preferred_time ? `Preferred: ${row.preferred_time}` : "",
