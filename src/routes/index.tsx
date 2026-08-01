@@ -506,6 +506,11 @@ function Index() {
           onOpenOrders={() => (requireAuth() ? setOrdersOpen(true) : null)}
           onOpenChefDash={() => (requireAuth() ? navigate({ to: "/chef" }) : null)}
           onSelectDish={setSelected}
+        onRequestOrder={(d) => {
+          if (!requireAuth()) return;
+          logDiscoverEvent("request_click", { chefId: d.chef.id, dishId: d.id, userId: user?.id ?? null });
+          setRequestTarget({ chef: d.chef, dish: d });
+        }}
           onAddToCart={addToCart}
           ordersCount={myOrders.length}
           user={user}
