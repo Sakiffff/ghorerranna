@@ -9,7 +9,6 @@ import { Card } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadImage } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
-import { CUISINES } from "@/lib/types";
 import type { ChefRow } from "@/lib/types";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
 
