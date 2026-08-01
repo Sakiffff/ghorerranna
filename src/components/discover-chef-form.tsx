@@ -252,39 +252,20 @@ export function DiscoverChefForm({
         </div>
       </div>
 
-      <div>
-        <Label>Categories</Label>
-        <div className="flex flex-wrap gap-2 mt-1">
-          {CUISINES.map((c) => {
-            const on = f.categories.includes(c.name);
-            return (
-              <button
-                key={c.name}
-                type="button"
-                onClick={() => toggleCategory(c.name)}
-                className={`text-xs font-semibold rounded-full border px-3 py-1.5 transition ${
-                  on ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:border-primary"
-                }`}
-              >
-                {c.emoji} {c.name}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       <div className="grid gap-4 sm:grid-cols-2">
         <ImageField
           label="Logo"
           url={f.photo_url}
           busy={uploading === "logo"}
           onFile={(file) => pickImage("logo", file)}
+          onUrl={(u) => set("photo_url", u)}
         />
         <ImageField
           label="Banner"
           url={f.banner_url}
           busy={uploading === "banner"}
           onFile={(file) => pickImage("banner", file)}
+          onUrl={(u) => set("banner_url", u)}
         />
       </div>
 
