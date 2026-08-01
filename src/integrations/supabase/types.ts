@@ -457,11 +457,17 @@ export type Database = {
       }
       chefs: {
         Row: {
+          address: string | null
           area: string
+          banner_url: string | null
           bio: string | null
-          bkash_number: string
+          bkash_number: string | null
+          categories: string[]
+          chef_type: string
           close_time: string | null
+          contact_phone: string | null
           created_at: string
+          created_by: string | null
           delivery_mode: string
           disabled: boolean
           founding_rank: number | null
@@ -486,16 +492,23 @@ export type Database = {
           reward_marked_at: string | null
           reward_marked_by: string | null
           reward_status: string
-          user_id: string
+          updated_at: string
+          user_id: string | null
           valid_referral_count: number
           verified: boolean
         }
         Insert: {
+          address?: string | null
           area: string
+          banner_url?: string | null
           bio?: string | null
-          bkash_number: string
+          bkash_number?: string | null
+          categories?: string[]
+          chef_type?: string
           close_time?: string | null
+          contact_phone?: string | null
           created_at?: string
+          created_by?: string | null
           delivery_mode?: string
           disabled?: boolean
           founding_rank?: number | null
@@ -520,16 +533,23 @@ export type Database = {
           reward_marked_at?: string | null
           reward_marked_by?: string | null
           reward_status?: string
-          user_id: string
+          updated_at?: string
+          user_id?: string | null
           valid_referral_count?: number
           verified?: boolean
         }
         Update: {
+          address?: string | null
           area?: string
+          banner_url?: string | null
           bio?: string | null
-          bkash_number?: string
+          bkash_number?: string | null
+          categories?: string[]
+          chef_type?: string
           close_time?: string | null
+          contact_phone?: string | null
           created_at?: string
+          created_by?: string | null
           delivery_mode?: string
           disabled?: boolean
           founding_rank?: number | null
@@ -554,7 +574,8 @@ export type Database = {
           reward_marked_at?: string | null
           reward_marked_by?: string | null
           reward_status?: string
-          user_id?: string
+          updated_at?: string
+          user_id?: string | null
           valid_referral_count?: number
           verified?: boolean
         }
@@ -868,6 +889,212 @@ export type Database = {
           weather_medium?: number
         }
         Relationships: []
+      }
+      discover_claims: {
+        Row: {
+          admin_notes: string | null
+          chef_id: string
+          created_at: string
+          email: string
+          id: string
+          name: string
+          phone: string
+          proof_note: string | null
+          proof_url: string | null
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          chef_id: string
+          created_at?: string
+          email: string
+          id?: string
+          name: string
+          phone: string
+          proof_note?: string | null
+          proof_url?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          chef_id?: string
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+          phone?: string
+          proof_note?: string | null
+          proof_url?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discover_claims_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "discover_claims_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      discover_events: {
+        Row: {
+          chef_id: string | null
+          created_at: string
+          dish_id: string | null
+          event: string
+          id: string
+          user_id: string | null
+        }
+        Insert: {
+          chef_id?: string | null
+          created_at?: string
+          dish_id?: string | null
+          event: string
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          chef_id?: string | null
+          created_at?: string
+          dish_id?: string | null
+          event?: string
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discover_events_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "discover_events_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "discover_events_dish_id_fkey"
+            columns: ["dish_id"]
+            isOneToOne: false
+            referencedRelation: "dishes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      discover_orders: {
+        Row: {
+          address: string
+          admin_note: string | null
+          cancelled_at: string | null
+          chef_id: string
+          confirmed_at: string | null
+          created_at: string
+          customer_id: string
+          customer_name: string
+          delivered_at: string | null
+          delivery_charge: number | null
+          dish_id: string | null
+          dish_name: string
+          eta_text: string | null
+          food_total: number | null
+          id: string
+          notes: string | null
+          phone: string
+          preferred_time: string | null
+          qty: number
+          status: string
+          unit_price: number | null
+          updated_at: string
+        }
+        Insert: {
+          address: string
+          admin_note?: string | null
+          cancelled_at?: string | null
+          chef_id: string
+          confirmed_at?: string | null
+          created_at?: string
+          customer_id: string
+          customer_name: string
+          delivered_at?: string | null
+          delivery_charge?: number | null
+          dish_id?: string | null
+          dish_name: string
+          eta_text?: string | null
+          food_total?: number | null
+          id?: string
+          notes?: string | null
+          phone: string
+          preferred_time?: string | null
+          qty?: number
+          status?: string
+          unit_price?: number | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          admin_note?: string | null
+          cancelled_at?: string | null
+          chef_id?: string
+          confirmed_at?: string | null
+          created_at?: string
+          customer_id?: string
+          customer_name?: string
+          delivered_at?: string | null
+          delivery_charge?: number | null
+          dish_id?: string | null
+          dish_name?: string
+          eta_text?: string | null
+          food_total?: number | null
+          id?: string
+          notes?: string | null
+          phone?: string
+          preferred_time?: string | null
+          qty?: number
+          status?: string
+          unit_price?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discover_orders_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "discover_orders_chef_id_fkey"
+            columns: ["chef_id"]
+            isOneToOne: false
+            referencedRelation: "chefs_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "discover_orders_dish_id_fkey"
+            columns: ["dish_id"]
+            isOneToOne: false
+            referencedRelation: "dishes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       dish_messages: {
         Row: {
@@ -2279,9 +2506,13 @@ export type Database = {
       }
       chefs_public: {
         Row: {
+          address: string | null
           area: string | null
+          banner_url: string | null
           bio: string | null
           bkash_number: string | null
+          categories: string[] | null
+          chef_type: string | null
           close_time: string | null
           created_at: string | null
           delivery_mode: string | null
@@ -2301,13 +2532,18 @@ export type Database = {
           photo_url: string | null
           rating: number | null
           rating_count: number | null
+          updated_at: string | null
           user_id: string | null
           verified: boolean | null
         }
         Insert: {
+          address?: string | null
           area?: string | null
+          banner_url?: string | null
           bio?: string | null
           bkash_number?: string | null
+          categories?: string[] | null
+          chef_type?: string | null
           close_time?: string | null
           created_at?: string | null
           delivery_mode?: string | null
@@ -2327,13 +2563,18 @@ export type Database = {
           photo_url?: string | null
           rating?: number | null
           rating_count?: number | null
+          updated_at?: string | null
           user_id?: string | null
           verified?: boolean | null
         }
         Update: {
+          address?: string | null
           area?: string | null
+          banner_url?: string | null
           bio?: string | null
           bkash_number?: string | null
+          categories?: string[] | null
+          chef_type?: string | null
           close_time?: string | null
           created_at?: string | null
           delivery_mode?: string | null
@@ -2353,6 +2594,7 @@ export type Database = {
           photo_url?: string | null
           rating?: number | null
           rating_count?: number | null
+          updated_at?: string | null
           user_id?: string | null
           verified?: boolean | null
         }
