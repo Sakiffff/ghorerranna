@@ -32,6 +32,9 @@ export type DiscoverOrderRow = {
   delivery_charge: number | null;
   eta_text: string | null;
   admin_note: string | null;
+  confirmed_at: string | null;
+  delivered_at: string | null;
+  cancelled_at: string | null;
   created_at: string;
   updated_at: string;
 };

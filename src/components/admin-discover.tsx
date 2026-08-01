@@ -256,7 +256,7 @@ export function DiscoverRequestsTable({ chefId }: { chefId?: string }) {
   }, [load, chefId]);
 
   const setStatus = async (row: DiscoverOrderRow, status: DiscoverStatus) => {
-    const patch: Record<string, unknown> = { status };
+    const patch: { status: DiscoverStatus; delivered_at?: string; cancelled_at?: string } = { status };
     if (status === "Delivered") patch.delivered_at = new Date().toISOString();
     if (status === "Cancelled") patch.cancelled_at = new Date().toISOString();
     const { error } = await supabase.from("discover_orders").update(patch).eq("id", row.id);
@@ -385,7 +385,7 @@ function ConfirmDiscoverDialog({
         eta_text: eta.trim() || null,
         admin_note: note.trim() || null,
         status: row.status === "Requested" ? "Confirmed" : row.status,
-        confirmed_at: row.confirmed_at ?? new Date().toISOString(),
+        confirmed_at: new Date().toISOString(),
       })
       .eq("id", row.id);
     setSaving(false);
