@@ -123,7 +123,17 @@ export type ChefRow = {
   referral_code_used?: string | null;
   valid_referral_count?: number | null;
   reward_status?: "pending" | "eligible" | "rewarded" | null;
+  /** "partner" (onboarded chef) or "discover" (admin-listed kitchen). */
+  chef_type?: string | null;
+  banner_url?: string | null;
+  address?: string | null;
+  categories?: string[] | null;
+  contact_phone?: string | null;
+  disabled?: boolean | null;
+  created_at?: string;
+  updated_at?: string;
 };
+
 
 export type DishRow = {
   id: string;
