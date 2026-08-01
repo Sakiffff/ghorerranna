@@ -46,6 +46,9 @@ import { DishChatsBubble } from "@/components/dish-chats-bubble";
 
 
 export const Route = createFileRoute("/chef")({
+  validateSearch: (search: Record<string, unknown>): { chef?: string } => ({
+    chef: typeof search.chef === "string" ? search.chef : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Chef Dashboard — Ghorer Ranna" },
@@ -59,6 +62,29 @@ function ChefPage() {
   const { user, loading: authLoading, signOut } = useAuth();
   const { myChefs, orders, reload } = useChefOrders();
   const navigate = useNavigate();
+  const { chef: previewChefId } = Route.useSearch();
+  const { isAdmin } = useIsAdmin();
+  const [previewChef, setPreviewChef] = useState<ChefRow | null>(null);
+
+  // Admins can preview any kitchen's dashboard (used by Admin -> Discover Chefs).
+  useEffect(() => {
+    if (!previewChefId || !isAdmin) {
+      setPreviewChef(null);
+      return;
+    }
+    let active = true;
+    supabase
+      .from("chefs")
+      .select("*")
+      .eq("id", previewChefId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (active) setPreviewChef((data ?? null) as ChefRow | null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [previewChefId, isAdmin]);
 
   useEffect(() => {
     if (!authLoading && !user) navigate({ to: "/auth" });
@@ -73,7 +99,9 @@ function ChefPage() {
   }
   if (!user) return null;
 
-  if (myChefs.length === 0) {
+  const dashboardChefs = previewChef ? [previewChef] : myChefs;
+
+  if (dashboardChefs.length === 0) {
     return (
       <div className="min-h-screen bg-cream grid place-items-center px-6 text-center">
         <div className="max-w-sm">
@@ -94,7 +122,7 @@ function ChefPage() {
 
   return (
     <ChefDashboard
-      chefs={myChefs}
+      chefs={dashboardChefs}
       orders={orders}
       onChange={reload}
       onSignOut={signOut}
