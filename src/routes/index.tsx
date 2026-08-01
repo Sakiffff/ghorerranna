@@ -2265,7 +2265,12 @@ function ChefsGrid({
 
         <FeaturedKitchensRow chefs={allChefs} dishes={allDishes} onSelectChef={onSelectChef} />
 
-        <div className="flex items-center gap-2 mb-4" role="tablist" aria-label="Kitchen type">
+        {/* Segmented kitchen-type control — one compact unit instead of 3 loose buttons */}
+        <div
+          className="mb-3 inline-flex w-full sm:w-auto items-center gap-1 rounded-full bg-cream border border-border p-1"
+          role="tablist"
+          aria-label="Kitchen type"
+        >
           {(["All", "Partners", "Discover"] as ChefTab[]).map((t) => {
             const active = chefTab === t;
             return (
@@ -2275,10 +2280,8 @@ function ChefsGrid({
                 aria-selected={active}
                 data-testid={`chef-tab-${t.toLowerCase()}`}
                 onClick={() => setChefTab(t)}
-                className={`flex-1 sm:flex-none text-sm font-bold px-5 py-2.5 rounded-full border-2 transition ${
-                  active
-                    ? "bg-cocoa text-cream border-cocoa shadow-md"
-                    : "bg-background border-border text-cocoa hover:border-primary"
+                className={`flex-1 sm:flex-none text-[13px] font-bold px-4 py-2 rounded-full transition ${
+                  active ? "bg-cocoa text-cream shadow-sm" : "text-cocoa/70 hover:text-cocoa"
                 }`}
               >
                 {t}
@@ -2296,20 +2299,18 @@ function ChefsGrid({
                 <button
                   key={f}
                   onClick={() => setFilter(f)}
-                  className={`shrink-0 text-sm font-semibold px-4 py-2 rounded-full border transition flex items-center gap-1.5 ${
+                  className={`shrink-0 text-[13px] font-semibold px-3.5 py-1.5 rounded-full border transition flex items-center gap-1.5 ${
                     active ? "bg-cocoa text-cream border-cocoa" : "bg-background border-border text-cocoa hover:border-primary"
                   }`}
                 >
-                  {Icon && (
-                    <Icon className={`w-4 h-4 ${active ? "text-turmeric" : "text-turmeric"}`} />
-                  )}
+                  {Icon && <Icon className="w-3.5 h-3.5 text-turmeric" />}
                   {f}
                 </button>
               );
             })}
             <button
               onClick={() => setShowFavsOnly(!showFavsOnly)}
-              className={`shrink-0 text-sm font-semibold px-4 py-2 rounded-full border transition flex items-center gap-1.5 ${
+              className={`shrink-0 text-[13px] font-semibold px-3.5 py-1.5 rounded-full border transition flex items-center gap-1.5 ${
                 showFavsOnly ? "bg-red-500 text-white border-red-500" : "bg-background border-border text-cocoa hover:border-primary"
               }`}
             >
@@ -2318,35 +2319,64 @@ function ChefsGrid({
           </div>
         </div>
 
-        <div id="dishes" className="filter-rail mb-10 scroll-mt-24">
-          <div className="filter-rail__scroll">
-            {DIETARY_TAGS.map((t) => {
-              const on = dietary.has(t);
-              const meta: Record<string, { emoji: string }> = {
-                Vegan: { emoji: "🌱" },
-                Vegetarian: { emoji: "🥬" },
-                Halal: { emoji: "🕌" },
-                "Gluten-free": { emoji: "🌾" },
-                "Dairy-free": { emoji: "🥛" },
-                Spicy: { emoji: "🌶️" },
-              };
-              const m = meta[t] ?? { emoji: "✨" };
-              const onCls = "bg-mango text-cocoa border-mango shadow-md shadow-mango/40";
-              const offCls = "bg-mango/10 border-mango/40 text-cocoa hover:bg-mango/25 hover:border-mango";
-              return (
-                <button
-                  key={t}
-                  onClick={() => toggleDietary(t)}
-                  className={`chip-card ${on ? "is-active" : ""} shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border-2 transition flex items-center gap-1.5 ${on ? onCls : offCls}`}
-                >
-                  <span aria-hidden className="text-sm leading-none">{m.emoji}</span>
-                  {t}
-                  {on && <span aria-hidden className="ml-0.5">✓</span>}
-                </button>
-              );
-            })}
-          </div>
+        {/* Dietary tags tucked behind a single toggle so the page stays calm */}
+        <div id="dishes" className="mb-10 scroll-mt-24">
+          <button
+            onClick={() => setDietaryOpen((o) => !o)}
+            aria-expanded={dietaryOpen}
+            className={`inline-flex items-center gap-2 text-[13px] font-bold px-3.5 py-1.5 rounded-full border transition ${
+              dietary.size > 0
+                ? "bg-mango/20 border-mango text-cocoa"
+                : "bg-background border-border text-cocoa hover:border-primary"
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-turmeric" />
+            Dietary
+            {dietary.size > 0 && (
+              <span className="min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-cocoa text-cream text-[10px] font-black">
+                {dietary.size}
+              </span>
+            )}
+          </button>
+
+          {dietary.size > 0 && !dietaryOpen && (
+            <button onClick={() => setDietary(new Set())} className="ml-3 text-xs font-semibold text-muted-foreground underline">
+              clear
+            </button>
+          )}
+
+          {dietaryOpen && (
+            <div className="filter-rail mt-3 animate-fade-in">
+              <div className="filter-rail__scroll">
+                {DIETARY_TAGS.map((t) => {
+                  const on = dietary.has(t);
+                  const meta: Record<string, { emoji: string }> = {
+                    Vegan: { emoji: "🌱" },
+                    Vegetarian: { emoji: "🥬" },
+                    Halal: { emoji: "🕌" },
+                    "Gluten-free": { emoji: "🌾" },
+                    "Dairy-free": { emoji: "🥛" },
+                    Spicy: { emoji: "🌶️" },
+                  };
+                  const m = meta[t] ?? { emoji: "✨" };
+                  return (
+                    <button
+                      key={t}
+                      onClick={() => toggleDietary(t)}
+                      className={`shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition flex items-center gap-1.5 ${
+                        on ? "bg-mango text-cocoa border-mango" : "bg-background border-border text-cocoa hover:border-mango"
+                      }`}
+                    >
+                      <span aria-hidden className="text-sm leading-none">{m.emoji}</span>
+                      {t}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
+
 
 
         {loading ? (
