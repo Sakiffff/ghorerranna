@@ -243,26 +243,19 @@ function DishEditor({
           </div>
         </div>
       </div>
-      <div className="flex items-center justify-between">
-        <button
-          onClick={() => onPatch(dish.id, { is_available: !dish.is_available })}
-          className="text-xs font-semibold"
-        >
-          <Input
-            value={dish.photo_url ?? ""}
-            placeholder="Paste image URL or press Ctrl+V here"
-            className="h-9"
-            onChange={(e) => onPatch(dish.id, { photo_url: e.target.value.trim() || null })}
-            onPaste={(e) => {
-              const file = Array.from(e.clipboardData.files)[0];
-              if (file && file.type.startsWith("image/")) {
-                e.preventDefault();
-                replacePhoto(file);
-              }
-            }}
-          />
-        </div>
-      </div>
+      <Input
+        value={dish.photo_url ?? ""}
+        placeholder="Paste image URL or press Ctrl+V here"
+        className="h-9"
+        onChange={(e) => onPatch(dish.id, { photo_url: e.target.value.trim() || null })}
+        onPaste={(e) => {
+          const file = Array.from(e.clipboardData.files)[0];
+          if (file && file.type.startsWith("image/")) {
+            e.preventDefault();
+            replacePhoto(file);
+          }
+        }}
+      />
       <div className="flex items-center justify-between">
         <button
           onClick={() => onPatch(dish.id, { is_available: !dish.is_available })}
@@ -271,6 +264,7 @@ function DishEditor({
           <Badge variant={dish.is_available ? "default" : "secondary"}>
             {dish.is_available ? "Available" : "Unavailable"}
           </Badge>
+
 
         </button>
         <Button size="sm" variant="ghost" className="text-destructive" onClick={() => onRemove(dish.id)}>
