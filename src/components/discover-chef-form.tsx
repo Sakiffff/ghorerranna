@@ -118,11 +118,6 @@ export function DiscoverChefForm({
     }
   };
 
-  const toggleCategory = (c: string) =>
-    setF((p) => ({
-      ...p,
-      categories: p.categories.includes(c) ? p.categories.filter((x) => x !== c) : [...p.categories, c],
-    }));
 
   const save = async () => {
     if (!f.name.trim() || !f.area.trim()) {
