@@ -28,7 +28,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
-import { useChefOrders, advanceGroupStatus, broadcastJobToRiders, uploadImage, ORDER_FLOW, normalizeOrderStatus, type DBOrder, type DBOrderGroup, type OrderStatus } from "@/lib/data";
+import { useChefOrders, useIsAdmin, advanceGroupStatus, broadcastJobToRiders, uploadImage, ORDER_FLOW, normalizeOrderStatus, type DBOrder, type DBOrderGroup, type OrderStatus } from "@/lib/data";
 import { chefCancelOrderGroupFn } from "@/lib/cancel.functions";
 import { notifyCustomerStatusChange } from "@/lib/notify.functions";
 import type { ChefRow } from "@/lib/types";
