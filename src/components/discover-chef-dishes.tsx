@@ -135,17 +135,38 @@ export function DiscoverChefDishes({ chefId }: { chefId: string }) {
           <Label>Description</Label>
           <Textarea rows={2} value={draft.description} onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))} />
         </div>
-        <label className="flex items-center gap-3 rounded-xl border border-dashed px-3 py-2 cursor-pointer hover:border-primary w-fit">
-          {draft.photo_url ? (
-            <img src={draft.photo_url} alt="" className="w-12 h-12 rounded-lg object-cover" />
-          ) : (
-            <div className="w-12 h-12 rounded-lg bg-muted grid place-items-center">
-              {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4 text-muted-foreground" />}
+        <div>
+          <Label>Dish image</Label>
+          <div className="mt-1 flex items-center gap-3 rounded-xl border px-3 py-2">
+            {draft.photo_url ? (
+              <img src={draft.photo_url} alt="" className="w-12 h-12 rounded-lg object-cover" />
+            ) : (
+              <div className="w-12 h-12 rounded-lg bg-muted grid place-items-center">
+                {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4 text-muted-foreground" />}
+              </div>
+            )}
+            <div className="flex-1 space-y-1">
+              <Input
+                value={draft.photo_url ?? ""}
+                placeholder="Paste image URL or press Ctrl+V here"
+                onChange={(e) => setDraft((d) => ({ ...d, photo_url: e.target.value.trim() || null }))}
+                onPaste={(e) => {
+                  const file = Array.from(e.clipboardData.files)[0];
+                  if (file && file.type.startsWith("image/")) {
+                    e.preventDefault();
+                    upload(file);
+                  }
+                }}
+                data-testid="dd-photo-url"
+              />
+              <label className="text-xs text-primary font-semibold cursor-pointer inline-block">
+                or choose a file
+                <input type="file" accept="image/*" className="hidden" onChange={(e) => upload(e.target.files?.[0] ?? null)} />
+              </label>
             </div>
-          )}
-          <span className="text-xs text-muted-foreground">{draft.photo_url ? "Replace image" : "Upload dish image"}</span>
-          <input type="file" accept="image/*" className="hidden" onChange={(e) => upload(e.target.files?.[0] ?? null)} />
-        </label>
+          </div>
+        </div>
+
         <Button onClick={addDish} disabled={saving} data-testid="dd-add">
           {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plus className="w-4 h-4 mr-2" />} Add dish
         </Button>
@@ -222,6 +243,19 @@ function DishEditor({
           </div>
         </div>
       </div>
+      <Input
+        value={dish.photo_url ?? ""}
+        placeholder="Paste image URL or press Ctrl+V here"
+        className="h-9"
+        onChange={(e) => onPatch(dish.id, { photo_url: e.target.value.trim() || null })}
+        onPaste={(e) => {
+          const file = Array.from(e.clipboardData.files)[0];
+          if (file && file.type.startsWith("image/")) {
+            e.preventDefault();
+            replacePhoto(file);
+          }
+        }}
+      />
       <div className="flex items-center justify-between">
         <button
           onClick={() => onPatch(dish.id, { is_available: !dish.is_available })}
@@ -230,6 +264,8 @@ function DishEditor({
           <Badge variant={dish.is_available ? "default" : "secondary"}>
             {dish.is_available ? "Available" : "Unavailable"}
           </Badge>
+
+
         </button>
         <Button size="sm" variant="ghost" className="text-destructive" onClick={() => onRemove(dish.id)}>
           <Trash2 className="w-3.5 h-3.5" />
