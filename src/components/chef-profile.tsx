@@ -22,6 +22,7 @@ export function ChefProfileSheet({
   onToggleFav,
   onAdd,
   onSelectDish,
+  onRequestOrder,
 }: {
   chef: ChefRow | null;
   open: boolean;
