@@ -135,7 +135,7 @@ export function DiscoverChefForm({
       contact_facebook: f.contact_facebook.trim() || null,
       open_time: f.open_time || null,
       close_time: f.close_time || null,
-      categories: f.categories,
+      
       photo_url: f.photo_url,
       banner_url: f.banner_url,
       delivery_mode: f.delivery_mode,
