@@ -312,16 +312,18 @@ function ImageField({
   url,
   busy,
   onFile,
+  onUrl,
 }: {
   label: string;
   url: string | null;
   busy: boolean;
   onFile: (f: File | null) => void;
+  onUrl: (u: string | null) => void;
 }) {
   return (
     <div>
       <Label>{label}</Label>
-      <label className="mt-1 flex items-center gap-3 rounded-xl border border-dashed px-3 py-2 cursor-pointer hover:border-primary">
+      <div className="mt-1 flex items-center gap-3 rounded-xl border px-3 py-2">
         {url ? (
           <img src={url} alt={label} className="w-12 h-12 rounded-lg object-cover" loading="lazy" />
         ) : (
@@ -329,9 +331,26 @@ function ImageField({
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4 text-muted-foreground" />}
           </div>
         )}
-        <span className="text-xs text-muted-foreground">{url ? "Tap to replace" : `Upload ${label.toLowerCase()}`}</span>
-        <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
-      </label>
+        <div className="flex-1 space-y-1">
+          <Input
+            value={url ?? ""}
+            placeholder="Paste image URL or press Ctrl+V here"
+            onChange={(e) => onUrl(e.target.value.trim() || null)}
+            onPaste={(e) => {
+              const file = Array.from(e.clipboardData.files)[0];
+              if (file && file.type.startsWith("image/")) {
+                e.preventDefault();
+                onFile(file);
+              }
+            }}
+            data-testid={`img-url-${label.toLowerCase()}`}
+          />
+          <label className="text-xs text-primary font-semibold cursor-pointer inline-block">
+            or choose a file
+            <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
+          </label>
+        </div>
+      </div>
     </div>
   );
 }
