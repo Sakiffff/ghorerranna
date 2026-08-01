@@ -192,6 +192,25 @@ function DiscoverList({ onAdd, onOpen }: { onAdd: () => void; onOpen: (chefId: s
                     <div>Created {c.created_at ? new Date(c.created_at).toLocaleDateString() : "—"}</div>
                     <div>Updated {c.updated_at ? new Date(c.updated_at).toLocaleDateString() : "—"}</div>
                   </div>
+                  {(c.contact_phone || c.contact_facebook) && (
+                    <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                      {c.contact_phone && (
+                        <a href={`tel:${c.contact_phone}`} className="font-medium underline">
+                          📞 {c.contact_phone}
+                        </a>
+                      )}
+                      {c.contact_facebook && (
+                        <a
+                          href={c.contact_facebook}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-medium underline"
+                        >
+                          💬 Messenger
+                        </a>
+                      )}
+                    </div>
+                  )}
                   <div className="flex flex-wrap gap-2">
                     <Button size="sm" onClick={() => onOpen(c.id)}>Manage</Button>
                     <Button size="sm" variant="outline" onClick={() => toggleDisabled(c)}>

@@ -19,6 +19,7 @@ export type DiscoverChefRow = ChefRow & {
   address?: string | null;
   categories?: string[] | null;
   contact_phone?: string | null;
+  contact_facebook?: string | null;
   disabled?: boolean | null;
   created_at?: string;
   updated_at?: string;
@@ -28,6 +29,7 @@ type FormState = {
   name: string;
   bio: string;
   contact_phone: string;
+  contact_facebook: string;
   area: string;
   address: string;
   lat: number | null;
@@ -45,6 +47,7 @@ const EMPTY: FormState = {
   name: "",
   bio: "",
   contact_phone: "",
+  contact_facebook: "",
   area: "",
   address: "",
   lat: null,
@@ -85,6 +88,7 @@ export function DiscoverChefForm({
       name: chef.name ?? "",
       bio: chef.bio ?? "",
       contact_phone: chef.contact_phone ?? "",
+      contact_facebook: chef.contact_facebook ?? "",
       area: chef.area ?? "",
       address: chef.address ?? "",
       lat: chef.lat ?? null,
@@ -134,6 +138,7 @@ export function DiscoverChefForm({
       lat: f.lat,
       lng: f.lng,
       contact_phone: f.contact_phone.trim() || null,
+      contact_facebook: f.contact_facebook.trim() || null,
       open_time: f.open_time || null,
       close_time: f.close_time || null,
       categories: f.categories,
@@ -172,14 +177,38 @@ export function DiscoverChefForm({
 
   return (
     <Card className="p-4 space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div>
+        <Label htmlFor="dc-name">Kitchen name</Label>
+        <Input id="dc-name" value={f.name} onChange={(e) => set("name", e.target.value)} data-testid="dc-name" />
+      </div>
+
+      <div className="rounded-xl border bg-muted/30 p-3 space-y-3">
         <div>
-          <Label htmlFor="dc-name">Kitchen name</Label>
-          <Input id="dc-name" value={f.name} onChange={(e) => set("name", e.target.value)} data-testid="dc-name" />
+          <Label className="text-sm">Contacts</Label>
+          <p className="text-xs text-muted-foreground">Admin-only — never shown to customers. Used to reach the kitchen when an order comes in.</p>
         </div>
-        <div>
-          <Label htmlFor="dc-phone">Phone number</Label>
-          <Input id="dc-phone" value={f.contact_phone} onChange={(e) => set("contact_phone", e.target.value)} inputMode="tel" />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="dc-phone">Phone number</Label>
+            <Input
+              id="dc-phone"
+              value={f.contact_phone}
+              onChange={(e) => set("contact_phone", e.target.value)}
+              inputMode="tel"
+              placeholder="01XXXXXXXXX"
+            />
+          </div>
+          <div>
+            <Label htmlFor="dc-fb">Facebook / Messenger link</Label>
+            <Input
+              id="dc-fb"
+              value={f.contact_facebook}
+              onChange={(e) => set("contact_facebook", e.target.value)}
+              inputMode="url"
+              placeholder="https://facebook.com/…  or  m.me/…"
+              data-testid="dc-facebook"
+            />
+          </div>
         </div>
       </div>
 

@@ -465,6 +465,7 @@ export type Database = {
           categories: string[]
           chef_type: string
           close_time: string | null
+          contact_facebook: string | null
           contact_phone: string | null
           created_at: string
           created_by: string | null
@@ -506,6 +507,7 @@ export type Database = {
           categories?: string[]
           chef_type?: string
           close_time?: string | null
+          contact_facebook?: string | null
           contact_phone?: string | null
           created_at?: string
           created_by?: string | null
@@ -547,6 +549,7 @@ export type Database = {
           categories?: string[]
           chef_type?: string
           close_time?: string | null
+          contact_facebook?: string | null
           contact_phone?: string | null
           created_at?: string
           created_by?: string | null
