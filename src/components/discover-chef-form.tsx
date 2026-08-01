@@ -19,6 +19,7 @@ export type DiscoverChefRow = ChefRow & {
   address?: string | null;
   categories?: string[] | null;
   contact_phone?: string | null;
+  contact_facebook?: string | null;
   disabled?: boolean | null;
   created_at?: string;
   updated_at?: string;
@@ -28,6 +29,7 @@ type FormState = {
   name: string;
   bio: string;
   contact_phone: string;
+  contact_facebook: string;
   area: string;
   address: string;
   lat: number | null;
@@ -45,6 +47,7 @@ const EMPTY: FormState = {
   name: "",
   bio: "",
   contact_phone: "",
+  contact_facebook: "",
   area: "",
   address: "",
   lat: null,
@@ -85,6 +88,7 @@ export function DiscoverChefForm({
       name: chef.name ?? "",
       bio: chef.bio ?? "",
       contact_phone: chef.contact_phone ?? "",
+      contact_facebook: chef.contact_facebook ?? "",
       area: chef.area ?? "",
       address: chef.address ?? "",
       lat: chef.lat ?? null,
@@ -134,6 +138,7 @@ export function DiscoverChefForm({
       lat: f.lat,
       lng: f.lng,
       contact_phone: f.contact_phone.trim() || null,
+      contact_facebook: f.contact_facebook.trim() || null,
       open_time: f.open_time || null,
       close_time: f.close_time || null,
       categories: f.categories,
