@@ -34,7 +34,7 @@ export function ClaimKitchenDialog({
     if (!file) return;
     setUploading(true);
     try {
-      const url = await uploadImage("chef-photos", file);
+      const url = await uploadImage("chef-photos", user?.id ?? "claims", file);
       setProofUrl(url);
       toast.success("Proof uploaded");
     } catch {
