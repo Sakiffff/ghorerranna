@@ -2215,6 +2215,8 @@ function ChefsGrid({
   };
   const PAGE = 18;
   const [visibleCount, setVisibleCount] = useState(PAGE);
+  const [dietaryOpen, setDietaryOpen] = useState(false);
+
   // Reset window when the filtered list identity changes (e.g. new search/filter).
   useEffect(() => { setVisibleCount(PAGE); }, [items]);
   const displayItems = useMemo(() => items.slice(0, visibleCount), [items, visibleCount]);
