@@ -48,6 +48,8 @@ import {
   Sun,
   Moon,
   Cookie,
+  SlidersHorizontal,
+
   Share2,
   Bike,
   ShoppingCart,
