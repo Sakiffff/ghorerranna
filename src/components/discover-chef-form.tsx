@@ -172,14 +172,38 @@ export function DiscoverChefForm({
 
   return (
     <Card className="p-4 space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div>
+        <Label htmlFor="dc-name">Kitchen name</Label>
+        <Input id="dc-name" value={f.name} onChange={(e) => set("name", e.target.value)} data-testid="dc-name" />
+      </div>
+
+      <div className="rounded-xl border bg-muted/30 p-3 space-y-3">
         <div>
-          <Label htmlFor="dc-name">Kitchen name</Label>
-          <Input id="dc-name" value={f.name} onChange={(e) => set("name", e.target.value)} data-testid="dc-name" />
+          <Label className="text-sm">Contacts</Label>
+          <p className="text-xs text-muted-foreground">Admin-only — never shown to customers. Used to reach the kitchen when an order comes in.</p>
         </div>
-        <div>
-          <Label htmlFor="dc-phone">Phone number</Label>
-          <Input id="dc-phone" value={f.contact_phone} onChange={(e) => set("contact_phone", e.target.value)} inputMode="tel" />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="dc-phone">Phone number</Label>
+            <Input
+              id="dc-phone"
+              value={f.contact_phone}
+              onChange={(e) => set("contact_phone", e.target.value)}
+              inputMode="tel"
+              placeholder="01XXXXXXXXX"
+            />
+          </div>
+          <div>
+            <Label htmlFor="dc-fb">Facebook / Messenger link</Label>
+            <Input
+              id="dc-fb"
+              value={f.contact_facebook}
+              onChange={(e) => set("contact_facebook", e.target.value)}
+              inputMode="url"
+              placeholder="https://facebook.com/…  or  m.me/…"
+              data-testid="dc-facebook"
+            />
+          </div>
         </div>
       </div>
 
