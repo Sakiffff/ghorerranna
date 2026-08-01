@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Customers and chefs view rider on active delivery" ON public.riders;
