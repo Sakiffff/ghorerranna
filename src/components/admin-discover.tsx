@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { AdminBulkOnboard } from "@/components/admin-bulk-onboard";
 import { getAvailability, availabilityLabel } from "@/lib/availability";
 import { DISCOVER_STATUSES, type DiscoverOrderRow, type DiscoverStatus } from "@/lib/discover";
 import { notifyCustomerDiscoverUpdate } from "@/lib/discover.functions";
@@ -122,9 +123,14 @@ function DiscoverList({ onAdd, onOpen }: { onAdd: () => void; onOpen: (chefId: s
       <TabsList>
         <TabsTrigger value="kitchens">Kitchens</TabsTrigger>
         <TabsTrigger value="requests">Requests</TabsTrigger>
+        <TabsTrigger value="bulk">Bulk add</TabsTrigger>
         <TabsTrigger value="claims">Claims</TabsTrigger>
         <TabsTrigger value="analytics">Analytics</TabsTrigger>
       </TabsList>
+
+      <TabsContent value="bulk" className="mt-3">
+        <AdminBulkOnboard onDone={load} />
+      </TabsContent>
 
       <TabsContent value="kitchens" className="mt-3 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
