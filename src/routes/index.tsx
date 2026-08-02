@@ -418,18 +418,11 @@ function Index() {
       }
       return true;
     });
-    // Newest dishes first (latest added at the top); distance/rating only act
-    // as tie-breakers so the grid is still sensibly ordered within the same day.
+    // Newest dishes first, always — latest added at the top for every user.
     return [...list].sort((a, b) => {
       const ta = new Date(a.created_at ?? 0).getTime() || 0;
       const tb = new Date(b.created_at ?? 0).getTime() || 0;
-      if (ta !== tb) return tb - ta;
-      const da = distanceToChef(userPos, a.chef);
-      const db = distanceToChef(userPos, b.chef);
-      if (da != null && db != null && da !== db) return da - db;
-      if (da != null && db == null) return -1;
-      if (db != null && da == null) return 1;
-      return Number(b.chef.rating) - Number(a.chef.rating);
+      return tb - ta;
     });
   }, [dishes, search, cuisine, filter, dietary, showFavsOnly, favorites, chefTab, userPos]);
 
