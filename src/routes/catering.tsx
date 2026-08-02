@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ChefHat, ChevronRight, ClipboardList, Loader2, Phone, RefreshCw, ShoppingCart, Star, Utensils } from "lucide-react";
+import { Calendar, ChefHat, ChevronRight, ClipboardList, Loader2, Phone, RefreshCw, ShoppingCart, Star, Utensils } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
