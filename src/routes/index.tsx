@@ -1921,7 +1921,7 @@ function FeaturedKitchensRow({
                   ) : chefDishPhotos.length > 0 ? (
                     <RotatingDishImages photos={chefDishPhotos} alt={chef.name} />
                   ) : (
-                    <div className="w-full h-full grid place-items-center"><Utensils className="w-12 h-12 text-turmeric/70" strokeWidth={1.8} /></div>
+                    <img src={CHEF_FALLBACK_LOGO_URL} alt={chef.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   )}
                   <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent" />
                   <div className="absolute top-2 left-2">
@@ -2726,11 +2726,7 @@ export function DishDialog({
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-12 h-12 rounded-full overflow-hidden bg-cream border border-border grid place-items-center shrink-0">
-                        {(activeDish.chef.photo_url || activeDish.photo_url) ? (
-                          <img src={getOptimizedImageUrl((activeDish.chef.photo_url || activeDish.photo_url) as string, { width: 96, height: 96 })} alt={activeDish.chef.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                        ) : (
-                          <UserIcon className="w-5 h-5 text-cocoa/60" strokeWidth={2.5} />
-                        )}
+                        <img src={getChefAvatarUrl(activeDish.chef.photo_url || activeDish.photo_url)} alt={activeDish.chef.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                       </div>
                       <div className="min-w-0 text-left">
                         <div className="font-bold text-cocoa text-sm truncate flex items-center gap-1">

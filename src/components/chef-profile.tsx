@@ -7,7 +7,7 @@ import type { ChefRow, DishWithChef } from "@/lib/types";
 import { getAvailability, availabilityLabel, formatTime12 } from "@/lib/availability";
 import { FoundingChefBadge } from "@/components/founding-badge";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "@/lib/image";
-import { getChefDisplayPhoto } from "@/lib/chef-photo";
+import { CHEF_FALLBACK_LOGO_URL, getChefDisplayPhoto } from "@/lib/chef-photo";
 import defaultAvatar from "@/assets/default-avatar.png.asset.json";
 import { ChefTypeBadge } from "@/components/chef-type-badge";
 import { ClaimKitchenDialog } from "@/components/claim-kitchen-dialog";
@@ -54,7 +54,7 @@ export function ChefProfileSheet({
 
   if (!chef) return null;
   const chefDishes = dishes.filter((d) => d.chef_id === chef.id);
-  const displayPhoto = getChefDisplayPhoto(chef, dishes);
+  const displayPhoto = getChefDisplayPhoto(chef, dishes) ?? CHEF_FALLBACK_LOGO_URL;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
