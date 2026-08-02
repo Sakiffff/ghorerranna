@@ -32,6 +32,7 @@ import { useChefOrders, useIsAdmin, advanceGroupStatus, broadcastJobToRiders, up
 import { chefCancelOrderGroupFn } from "@/lib/cancel.functions";
 import { notifyCustomerStatusChange } from "@/lib/notify.functions";
 import type { ChefRow } from "@/lib/types";
+import { getChefAvatarUrl } from "@/lib/chef-photo";
 import { supabase } from "@/integrations/supabase/client";
 import { ChefTabBar, type ChefTab } from "@/components/chef-tab-bar";
 import { ChefWallet } from "@/components/chef-wallet";
@@ -284,11 +285,7 @@ function HomeTab({
               <div className="text-[11px] mt-1 text-cream/80">Today: ৳{todayEarnings.toLocaleString()}</div>
             </div>
             <div className="w-28 h-28 rounded-3xl bg-cream/15 backdrop-blur grid place-items-center shrink-0">
-              {chef.photo_url ? (
-                <img src={chef.photo_url} alt="" className="w-full h-full object-cover rounded-3xl" />
-              ) : (
-                <ChefHat className="w-12 h-12 text-cream" strokeWidth={1.75} />
-              )}
+              <img src={getChefAvatarUrl(chef.photo_url)} alt="" className="w-full h-full object-cover rounded-3xl" />
             </div>
           </div>
         </div>
@@ -1105,11 +1102,7 @@ function ProfileTab({ chef, onChange, onSignOut }: { chef: ChefRow; onChange: ()
     <main className="px-4 pt-6 pb-4">
       <div className="flex items-center gap-3 mb-5">
         <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-leaf to-cocoa text-cream grid place-items-center overflow-hidden shrink-0">
-          {chef.photo_url ? (
-            <img src={chef.photo_url} alt={chef.name} className="w-full h-full object-cover" />
-          ) : (
-            <ChefHat className="w-7 h-7" />
-          )}
+          <img src={getChefAvatarUrl(chef.photo_url)} alt={chef.name} className="w-full h-full object-cover" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="font-display font-black text-xl text-cocoa truncate flex items-center gap-1.5">

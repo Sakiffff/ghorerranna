@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { getChefAvatarUrl } from "@/lib/chef-photo";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminBulkOnboard } from "@/components/admin-bulk-onboard";
 import { getAvailability, availabilityLabel } from "@/lib/availability";
@@ -174,8 +175,8 @@ function DiscoverList({ onAdd, onOpen }: { onAdd: () => void; onOpen: (chefId: s
               return (
                 <Card key={c.id} className="p-4 space-y-3" data-testid={`discover-chef-card-${c.id}`}>
                   <div className="flex items-start gap-3">
-                    {c.photo_url ? (
-                      <img src={c.photo_url} alt={c.name} className="w-12 h-12 rounded-xl object-cover" loading="lazy" />
+                    {true ? (
+                      <img src={getChefAvatarUrl(c.photo_url)} alt={c.name} className="w-12 h-12 rounded-xl object-cover" loading="lazy" />
                     ) : (
                       <div className="w-12 h-12 rounded-xl bg-muted grid place-items-center">
                         <Compass className="w-5 h-5 text-muted-foreground" />
