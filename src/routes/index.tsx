@@ -72,6 +72,7 @@ import { DishImage } from "@/components/dish-image";
 import { DishHeroImage, prefetchDishHero } from "@/components/dish-hero-image";
 
 import { useAuth } from "@/lib/auth";
+import { CHEF_FALLBACK_LOGO_URL, getChefAvatarUrl } from "@/lib/chef-photo";
 import {
   useCatalog,
   useMyOrders,
