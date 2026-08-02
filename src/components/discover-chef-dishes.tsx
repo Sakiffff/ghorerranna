@@ -10,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadImage } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
-import { CUISINES } from "@/lib/types";
 import type { DishRow } from "@/lib/types";
 
 /** Dish CRUD for a Discover kitchen — same shape a chef manages themselves. */
@@ -105,7 +104,7 @@ export function DiscoverChefDishes({ chefId }: { chefId: string }) {
     <div className="space-y-4">
       <Card className="p-4 space-y-3">
         <div className="font-semibold text-sm">Add a dish</div>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <Label htmlFor="dd-name">Name</Label>
             <Input id="dd-name" value={draft.name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} data-testid="dd-name" />
@@ -113,22 +112,6 @@ export function DiscoverChefDishes({ chefId }: { chefId: string }) {
           <div>
             <Label htmlFor="dd-price">Price (৳)</Label>
             <Input id="dd-price" type="number" value={draft.price} onChange={(e) => setDraft((d) => ({ ...d, price: e.target.value }))} data-testid="dd-price" />
-          </div>
-          <div>
-            <Label htmlFor="dd-cuisine">Category</Label>
-            <select
-              id="dd-cuisine"
-              className="w-full h-10 rounded-xl border border-input bg-background px-3 text-sm"
-              value={draft.cuisine}
-              onChange={(e) => setDraft((d) => ({ ...d, cuisine: e.target.value }))}
-            >
-              <option value="">—</option>
-              {CUISINES.map((c) => (
-                <option key={c.name} value={c.name}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
           </div>
         </div>
         <div>
