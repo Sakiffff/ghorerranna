@@ -5,6 +5,7 @@ import { useCart } from "@/lib/cart";
 import { useFavorites } from "@/lib/data";
 import { DishDialog } from "@/routes/index";
 import { ChefProfileSheet } from "@/components/chef-profile";
+import { buildShowcaseOffers } from "@/lib/fake-offers";
 import type { ChefRow, DishRow, DishWithChef } from "@/lib/types";
 
 type OfferRow = {
@@ -55,7 +56,18 @@ export function OffersPanel({ openDishId = null }: { openDishId?: string | null 
       .order("expires_at", { ascending: true });
     const offerRows = (rows ?? []) as OfferRow[];
     if (offerRows.length === 0) {
-      setOffers([]);
+      // No real campaigns running — show the daily rotating showcase picks.
+      const [{ data: dishes }, { data: chefs }] = await Promise.all([
+        supabase.from("dishes").select("*").eq("is_available", true).limit(400),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (supabase.from("chefs_public" as any) as any).select("*"),
+      ]);
+      setOffers(
+        buildShowcaseOffers(
+          (dishes ?? []) as DishRow[],
+          ((chefs ?? []) as ChefRow[]).filter((c) => !c.disabled),
+        ) as OfferDisplay[],
+      );
       setLoading(false);
       return;
     }
