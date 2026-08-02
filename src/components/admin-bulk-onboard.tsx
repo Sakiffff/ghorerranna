@@ -343,7 +343,7 @@ function ChefTableStep({
                   <Input className="h-9" value={r.name} onChange={(e) => setRow(r.key, { name: e.target.value })} data-testid="bulk-name" />
                 </td>
                 <td className="py-1 pr-2">
-                  <Input className="h-9" value={r.area} onChange={(e) => setRow(r.key, { area: e.target.value })} />
+                  <AreaAutocompleteCell value={r.area} onChange={(patch) => setRow(r.key, patch)} />
                 </td>
                 <td className="py-1 pr-2">
                   <Input className="h-9" inputMode="tel" value={r.phone} onChange={(e) => setRow(r.key, { phone: e.target.value })} />
