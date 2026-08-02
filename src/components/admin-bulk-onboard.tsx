@@ -24,6 +24,7 @@ import { uploadImage } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { CUISINES } from "@/lib/types";
 import type { DiscoverChefRow } from "@/components/discover-chef-form";
+import { AreaAutocompleteCell, geocodeArea } from "@/components/area-autocomplete-cell";
 
 type Step = "chefs" | "logos" | "dishes" | "review";
 
@@ -38,6 +39,8 @@ type ChefDraft = {
   key: string;
   name: string;
   area: string;
+  lat: number | null;
+  lng: number | null;
   phone: string;
   facebook: string;
   bio: string;
@@ -47,10 +50,13 @@ const newRow = (): ChefDraft => ({
   key: Math.random().toString(36).slice(2),
   name: "",
   area: "",
+  lat: null,
+  lng: null,
   phone: "",
   facebook: "",
   bio: "",
 });
+
 
 type DishDraft = {
   key: string;
@@ -133,12 +139,22 @@ export function AdminBulkOnboard({ onDone }: { onDone?: () => void }) {
       return;
     }
     setCreating(true);
+    // Resolve coordinates for any row where the area wasn't picked from suggestions.
+    const withCoords = await Promise.all(
+      valid.map(async (r) => {
+        if (r.lat != null && r.lng != null) return r;
+        const c = await geocodeArea(r.area);
+        return c ? { ...r, lat: c[0], lng: c[1] } : r;
+      }),
+    );
     const { data, error } = await supabase
       .from("chefs")
       .insert(
-        valid.map((r) => ({
+        withCoords.map((r) => ({
           name: r.name.trim(),
           area: r.area.trim(),
+          lat: r.lat,
+          lng: r.lng,
           bio: r.bio.trim() || null,
           contact_phone: r.phone.trim() || null,
           contact_facebook: r.facebook.trim() || null,
@@ -149,6 +165,7 @@ export function AdminBulkOnboard({ onDone }: { onDone?: () => void }) {
         })),
       )
       .select("*");
+
     setCreating(false);
     if (error) {
       toast.error(error.message);
@@ -327,7 +344,7 @@ function ChefTableStep({
                   <Input className="h-9" value={r.name} onChange={(e) => setRow(r.key, { name: e.target.value })} data-testid="bulk-name" />
                 </td>
                 <td className="py-1 pr-2">
-                  <Input className="h-9" value={r.area} onChange={(e) => setRow(r.key, { area: e.target.value })} />
+                  <AreaAutocompleteCell value={r.area} onChange={(patch) => setRow(r.key, patch)} />
                 </td>
                 <td className="py-1 pr-2">
                   <Input className="h-9" inputMode="tel" value={r.phone} onChange={(e) => setRow(r.key, { phone: e.target.value })} />
