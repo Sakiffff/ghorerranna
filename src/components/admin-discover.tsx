@@ -175,13 +175,8 @@ function DiscoverList({ onAdd, onOpen }: { onAdd: () => void; onOpen: (chefId: s
               return (
                 <Card key={c.id} className="p-4 space-y-3" data-testid={`discover-chef-card-${c.id}`}>
                   <div className="flex items-start gap-3">
-                    {true ? (
-                      <img src={getChefAvatarUrl(c.photo_url)} alt={c.name} className="w-12 h-12 rounded-xl object-cover" loading="lazy" />
-                    ) : (
-                      <div className="w-12 h-12 rounded-xl bg-muted grid place-items-center">
-                        <Compass className="w-5 h-5 text-muted-foreground" />
-                      </div>
-                    )}
+                    <img src={getChefAvatarUrl(c.photo_url)} alt={c.name} className="w-12 h-12 rounded-xl object-cover" loading="lazy" />
+
                     <div className="min-w-0 flex-1">
                       <div className="font-semibold truncate">{c.name}</div>
                       <div className="text-xs text-muted-foreground truncate">{c.area}</div>
