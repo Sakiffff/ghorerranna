@@ -38,6 +38,8 @@ type ChefDraft = {
   key: string;
   name: string;
   area: string;
+  lat: number | null;
+  lng: number | null;
   phone: string;
   facebook: string;
   bio: string;
@@ -47,10 +49,13 @@ const newRow = (): ChefDraft => ({
   key: Math.random().toString(36).slice(2),
   name: "",
   area: "",
+  lat: null,
+  lng: null,
   phone: "",
   facebook: "",
   bio: "",
 });
+
 
 type DishDraft = {
   key: string;
