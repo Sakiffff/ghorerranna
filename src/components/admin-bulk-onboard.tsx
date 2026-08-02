@@ -24,6 +24,7 @@ import { uploadImage } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
 import { CUISINES } from "@/lib/types";
 import type { DiscoverChefRow } from "@/components/discover-chef-form";
+import { AreaAutocompleteCell, geocodeArea } from "@/components/area-autocomplete-cell";
 
 type Step = "chefs" | "logos" | "dishes" | "review";
 
