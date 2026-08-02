@@ -180,46 +180,82 @@ function PlansTab() {
       <section id="plans-list">
         <h3 className="text-sm font-bold uppercase tracking-widest text-cocoa/70 mb-3">Available plans</h3>
         {loading ? (
-          <div className="grid gap-3">{[0,1,2].map(i => <div key={i} className="h-32 rounded-xl bg-cocoa/5 animate-pulse" />)}</div>
+          <div className="grid gap-4">{[0,1,2].map(i => <div key={i} className="h-72 rounded-2xl bg-cocoa/5 animate-pulse" />)}</div>
         ) : plans.length === 0 ? (
           <p className="text-sm text-cocoa/60">No 30 day plans available yet. Check back soon.</p>
         ) : (
-          <div className="grid gap-3">
-            {plans.map(p => (
-              <article key={p.id} className="bg-card border border-cocoa/10 rounded-2xl overflow-hidden">
-                {p.photo_url && (
-                  <button onClick={() => setActive(p)} className="block w-full aspect-[16/9] overflow-hidden bg-cocoa/5">
-                    <img src={p.photo_url} alt={p.title} loading="lazy" className="w-full h-full object-cover" />
-                  </button>
-                )}
-                <div className="p-4">
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-full bg-cocoa/10 overflow-hidden flex-shrink-0">
-                      {p.chefs?.photo_url && <img src={p.chefs.photo_url} alt="" className="w-full h-full object-cover" />}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-black text-cocoa leading-tight">{p.title}</h4>
-                      <p className="text-xs text-cocoa/60">
-                        {p.chefs?.name ?? "Chef"}
-                        {p.cuisine ? <> · <span className="text-cocoa/80">{p.cuisine}</span></> : null}
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <div className="text-lg font-black text-cocoa">৳{p.price_total.toLocaleString()}</div>
-                      <div className="text-[10px] uppercase font-bold tracking-wider text-cocoa/50">30 days</div>
-                    </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {plans.map(p => {
+              const photo = p.photo_url;
+              const chef = p.chefs;
+              const itemCount = getVisiblePlanItems(p).length;
+              return (
+                <button
+                  key={p.id}
+                  onClick={() => setActive(p)}
+                  className="group relative flex flex-col text-left bg-card border border-cocoa/10 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-turmeric transition"
+                >
+                  <div className="relative aspect-[4/3] w-full bg-cocoa/5 overflow-hidden">
+                    {photo ? (
+                      <img src={photo} alt={p.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />
+                    ) : (
+                      <div className="w-full h-full grid place-items-center bg-turmeric/20">
+                        <Utensils className="w-10 h-10 text-cream" />
+                      </div>
+                    )}
+                    <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-cocoa/90 text-cream text-[10px] font-black uppercase tracking-wider px-2.5 py-1 shadow">
+                      <Calendar className="w-3 h-3" /> {p.duration_days} day plan
+                    </span>
+                    {chef && (
+                      <div className="absolute bottom-2 left-2 right-2 flex items-center gap-2 rounded-full bg-cream/95 backdrop-blur px-2 py-1 shadow">
+                        <div className="w-7 h-7 rounded-full bg-cocoa/10 overflow-hidden flex-shrink-0">
+                          {chef.photo_url && <img src={chef.photo_url} alt="" className="w-full h-full object-cover" />}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-[11px] font-bold text-cocoa truncate leading-tight">{chef.name}</div>
+                          <div className="text-[10px] text-cocoa/60 flex items-center gap-1 leading-tight">
+                            <span className="truncate">{chef.area ?? "—"}</span>
+                            {chef.rating != null && chef.rating > 0 && (
+                              <span className="flex items-center gap-0.5"><Star className="w-2.5 h-2.5 fill-turmeric text-turmeric" />{chef.rating.toFixed(1)}</span>
+                            )}
+                          </div>
+                        </div>
+                        {chef.bkash_number && (
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            onClick={(e) => { e.stopPropagation(); window.location.href = `tel:${chef.bkash_number}`; }}
+                            onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); window.location.href = `tel:${chef.bkash_number}`; } }}
+                            className="shrink-0 inline-flex items-center gap-1 rounded-full bg-leaf/15 text-leaf px-2 py-1 text-[10px] font-bold hover:bg-leaf/25"
+                            aria-label={`Call ${chef.name}`}
+                          >
+                            <Phone className="w-3 h-3" />
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  {getVisiblePlanItems(p).length > 0 && (
-                    <p className="mt-2 text-[11px] text-cocoa/60">{getVisiblePlanItems(p).length} item{getVisiblePlanItems(p).length === 1 ? "" : "s"} included</p>
-                  )}
-                  <Button onClick={() => setActive(p)} className="mt-3 w-full bg-turmeric text-cocoa hover:bg-turmeric/90 font-bold">
-                    View plan
-                  </Button>
-                </div>
-              </article>
-            ))}
+                  <div className="p-4 flex-1 flex flex-col">
+                    <h4 className="font-black text-cocoa text-lg leading-tight line-clamp-2">{p.title}</h4>
+                    <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-turmeric">Daily meals · {p.duration_days} day plan</p>
+                    <div className="mt-3 flex items-baseline gap-1">
+                      <span className="text-xl font-black text-cocoa">৳{p.price_total.toLocaleString()}</span>
+                      <span className="text-xs text-cocoa/60">/{p.duration_days} days</span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-cocoa/60">
+                      {itemCount > 0 ? `${itemCount} item${itemCount === 1 ? "" : "s"} included` : "Home-cooked daily delivery"}
+                      {p.cuisine ? ` · ${p.cuisine}` : ""}
+                    </p>
+                    {p.description && (
+                      <p className="mt-1 text-[11px] text-cocoa/50 line-clamp-1">{p.description}</p>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         )}
+
       </section>
 
 
