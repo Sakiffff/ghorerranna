@@ -150,6 +150,7 @@ export type DishRow = {
   is_available: boolean;
   prep_time_minutes?: number | null;
   meal_type?: string | null;
+  created_at?: string;
 };
 
 export type DishOffer = {
