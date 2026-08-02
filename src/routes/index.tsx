@@ -421,8 +421,8 @@ function Index() {
     // Newest dishes first (latest added at the top); distance/rating only act
     // as tie-breakers so the grid is still sensibly ordered within the same day.
     return [...list].sort((a, b) => {
-      const ta = new Date(a.created_at).getTime() || 0;
-      const tb = new Date(b.created_at).getTime() || 0;
+      const ta = new Date(a.created_at ?? 0).getTime() || 0;
+      const tb = new Date(b.created_at ?? 0).getTime() || 0;
       if (ta !== tb) return tb - ta;
       const da = distanceToChef(userPos, a.chef);
       const db = distanceToChef(userPos, b.chef);
