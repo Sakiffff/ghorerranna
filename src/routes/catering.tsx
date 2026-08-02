@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Calendar, ChefHat, ChevronRight, ClipboardList, Loader2, Phone, RefreshCw, ShoppingCart, Star, Utensils } from "lucide-react";
+import { getChefAvatarUrl } from "@/lib/chef-photo";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
@@ -209,7 +210,7 @@ function PlansTab() {
                     {chef && (
                       <div className="absolute bottom-2 left-2 right-2 flex items-center gap-2 rounded-full bg-cream/95 backdrop-blur px-2 py-1 shadow">
                         <div className="w-7 h-7 rounded-full bg-cocoa/10 overflow-hidden flex-shrink-0">
-                          {chef.photo_url && <img src={chef.photo_url} alt="" className="w-full h-full object-cover" />}
+                          <img src={getChefAvatarUrl(chef.photo_url)} alt="" className="w-full h-full object-cover" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="text-[11px] font-bold text-cocoa truncate leading-tight">{chef.name}</div>
@@ -555,7 +556,7 @@ function CateringTab() {
                   {chef && (
                     <div className="absolute bottom-2 left-2 right-2 flex items-center gap-2 rounded-full bg-cream/95 backdrop-blur px-2 py-1 shadow">
                       <div className="w-7 h-7 rounded-full bg-cocoa/10 overflow-hidden flex-shrink-0">
-                        {chef.photo_url && <img src={chef.photo_url} alt="" className="w-full h-full object-cover" />}
+                        <img src={getChefAvatarUrl(chef.photo_url)} alt="" className="w-full h-full object-cover" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="text-[11px] font-bold text-cocoa truncate leading-tight">{chef.name}</div>
