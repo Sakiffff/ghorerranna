@@ -138,12 +138,22 @@ export function AdminBulkOnboard({ onDone }: { onDone?: () => void }) {
       return;
     }
     setCreating(true);
+    // Resolve coordinates for any row where the area wasn't picked from suggestions.
+    const withCoords = await Promise.all(
+      valid.map(async (r) => {
+        if (r.lat != null && r.lng != null) return r;
+        const c = await geocodeArea(r.area);
+        return c ? { ...r, lat: c[0], lng: c[1] } : r;
+      }),
+    );
     const { data, error } = await supabase
       .from("chefs")
       .insert(
-        valid.map((r) => ({
+        withCoords.map((r) => ({
           name: r.name.trim(),
           area: r.area.trim(),
+          lat: r.lat,
+          lng: r.lng,
           bio: r.bio.trim() || null,
           contact_phone: r.phone.trim() || null,
           contact_facebook: r.facebook.trim() || null,
@@ -154,6 +164,7 @@ export function AdminBulkOnboard({ onDone }: { onDone?: () => void }) {
         })),
       )
       .select("*");
+
     setCreating(false);
     if (error) {
       toast.error(error.message);
