@@ -102,7 +102,17 @@ function SignInForm({ onSwitchToSignup }: { onSwitchToSignup: () => void }) {
     if (msg.includes("email not confirmed") || msg.includes("not confirmed")) {
       setBusy(false);
       toast.error("Please confirm your email first", {
-        description: "We sent a confirmation link when you signed up. Click it, then come back to log in.",
+        description: "We sent a confirmation link when you signed up. Didn't get it? Tap Resend.",
+        action: { label: "Resend email", onClick: () => void resendConfirmation(cleanEmail) },
+        duration: 12000,
+      });
+      return;
+    }
+
+    if (isRateLimited(error.message)) {
+      setBusy(false);
+      toast.error("Too many attempts right now", {
+        description: "Please wait about a minute and try again.",
         duration: 8000,
       });
       return;
@@ -110,11 +120,17 @@ function SignInForm({ onSwitchToSignup }: { onSwitchToSignup: () => void }) {
 
     if (msg.includes("invalid login") || msg.includes("invalid credentials")) {
       // Disambiguate: does an account with this email exist?
-      //   - If yes → password is wrong → suggest Forgot password.
+      //   - If yes → password is wrong (or unconfirmed) → offer the right fix.
       //   - If no  → no account → suggest Create account.
-      const exists = await accountExists(cleanEmail);
+      const { exists, confirmed } = await accountStatus(cleanEmail);
       setBusy(false);
-      if (exists) {
+      if (exists && !confirmed) {
+        toast.error("This account isn't confirmed yet", {
+          description: "Click the confirmation link we emailed you, or resend it below.",
+          action: { label: "Resend email", onClick: () => void resendConfirmation(cleanEmail) },
+          duration: 12000,
+        });
+      } else if (exists) {
         toast.error("That password doesn't match this email", {
           description: "An account with this email already exists, but the password is incorrect. Tap \"Forgot password?\" to reset it.",
           duration: 10000,
@@ -131,6 +147,7 @@ function SignInForm({ onSwitchToSignup }: { onSwitchToSignup: () => void }) {
 
     setBusy(false);
     toast.error(error.message);
+
   };
 
   return (
