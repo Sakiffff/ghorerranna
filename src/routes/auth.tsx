@@ -11,6 +11,8 @@ import { useAuth } from "@/lib/auth";
 import logo from "@/assets/logo.png";
 import { BackButton } from "@/components/back-button";
 import { sanitizeEmail, sanitizePassword } from "@/lib/auth-sanitize";
+import { emailAccountStatus } from "@/lib/auth-status.functions";
+
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
