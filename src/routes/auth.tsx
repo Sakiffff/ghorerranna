@@ -312,33 +312,46 @@ function SignUpForm({ onSuccess, onSwitchToSignin }: { onSuccess: () => void; on
   );
 }
 
-// Detects whether an account already exists for the given email. Uses a
-// no-op signUp call — Supabase returns either "already registered" or a
-// success with an empty `identities` array when the email is taken, and a
-// regular success when it is not. We pass a single-use random password so
-// nothing usable is ever stored. If signUp accidentally creates a brand-new
-// pending row (email did NOT exist), it sits unconfirmed and is harmless;
-// the user can re-sign-up properly afterwards.
-async function accountExists(email: string): Promise<boolean> {
-  if (!email) return false;
-  const probePwd =
-    (typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID()
-      : Math.random().toString(36).slice(2)) + "Aa1!";
+// Detects whether an account already exists for the given email.
+// This runs entirely server-side (service-role lookup) so it NEVER sends an
+// email. The old implementation probed with supabase.auth.signUp(), which
+// emailed a confirmation link to strangers and burned the hourly auth-email
+// rate limit — causing real signups/resets to fail with 429.
+async function accountStatus(email: string): Promise<{ exists: boolean; confirmed: boolean }> {
+  if (!email) return { exists: false, confirmed: false };
   try {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password: probePwd,
-      // Don't email the user during a probe.
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
-    });
-    if (error && /already (registered|exists)|user already/i.test(error.message)) return true;
-    if (!error && data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return true;
-    return false;
+    const res = await emailAccountStatus({ data: { email } });
+    return { exists: Boolean(res?.exists), confirmed: Boolean(res?.confirmed) };
   } catch {
-    return false;
+    return { exists: false, confirmed: false };
   }
 }
+
+function isRateLimited(message?: string | null) {
+  const m = (message ?? "").toLowerCase();
+  return m.includes("rate limit") || m.includes("too many requests") || m.includes("429");
+}
+
+async function resendConfirmation(email: string) {
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+  });
+  if (error) {
+    toast.error(
+      isRateLimited(error.message)
+        ? "Too many emails requested — please wait a minute and try again."
+        : error.message,
+    );
+    return;
+  }
+  toast.success("Confirmation email sent again", {
+    description: `Check the inbox for ${email} (also look in Spam/Promotions).`,
+    duration: 9000,
+  });
+}
+
 
 function ForgotPasswordDialog({
   open,
