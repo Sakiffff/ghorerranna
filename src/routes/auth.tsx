@@ -11,6 +11,8 @@ import { useAuth } from "@/lib/auth";
 import logo from "@/assets/logo.png";
 import { BackButton } from "@/components/back-button";
 import { sanitizeEmail, sanitizePassword } from "@/lib/auth-sanitize";
+import { emailAccountStatus } from "@/lib/auth-status.functions";
+
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -100,7 +102,17 @@ function SignInForm({ onSwitchToSignup }: { onSwitchToSignup: () => void }) {
     if (msg.includes("email not confirmed") || msg.includes("not confirmed")) {
       setBusy(false);
       toast.error("Please confirm your email first", {
-        description: "We sent a confirmation link when you signed up. Click it, then come back to log in.",
+        description: "We sent a confirmation link when you signed up. Didn't get it? Tap Resend.",
+        action: { label: "Resend email", onClick: () => void resendConfirmation(cleanEmail) },
+        duration: 12000,
+      });
+      return;
+    }
+
+    if (isRateLimited(error.message)) {
+      setBusy(false);
+      toast.error("Too many attempts right now", {
+        description: "Please wait about a minute and try again.",
         duration: 8000,
       });
       return;
@@ -108,11 +120,17 @@ function SignInForm({ onSwitchToSignup }: { onSwitchToSignup: () => void }) {
 
     if (msg.includes("invalid login") || msg.includes("invalid credentials")) {
       // Disambiguate: does an account with this email exist?
-      //   - If yes → password is wrong → suggest Forgot password.
+      //   - If yes → password is wrong (or unconfirmed) → offer the right fix.
       //   - If no  → no account → suggest Create account.
-      const exists = await accountExists(cleanEmail);
+      const { exists, confirmed } = await accountStatus(cleanEmail);
       setBusy(false);
-      if (exists) {
+      if (exists && !confirmed) {
+        toast.error("This account isn't confirmed yet", {
+          description: "Click the confirmation link we emailed you, or resend it below.",
+          action: { label: "Resend email", onClick: () => void resendConfirmation(cleanEmail) },
+          duration: 12000,
+        });
+      } else if (exists) {
         toast.error("That password doesn't match this email", {
           description: "An account with this email already exists, but the password is incorrect. Tap \"Forgot password?\" to reset it.",
           duration: 10000,
@@ -129,6 +147,7 @@ function SignInForm({ onSwitchToSignup }: { onSwitchToSignup: () => void }) {
 
     setBusy(false);
     toast.error(error.message);
+
   };
 
   return (
@@ -236,8 +255,9 @@ function SignUpForm({ onSuccess, onSwitchToSignin }: { onSuccess: () => void; on
       const sMsg = signinErr.message?.toLowerCase() ?? "";
       if (sMsg.includes("not confirmed")) {
         toast.error("An account with this email exists but isn't confirmed yet", {
-          description: "Check your inbox for the confirmation link we sent earlier.",
-          duration: 10000,
+          description: "Check your inbox for the confirmation link — or resend it.",
+          action: { label: "Resend email", onClick: () => void resendConfirmation(cleanEmail) },
+          duration: 12000,
         });
         onSwitchToSignin();
         return;
@@ -253,11 +273,28 @@ function SignUpForm({ onSuccess, onSwitchToSignin }: { onSuccess: () => void; on
 
     setBusy(false);
     if (error) {
+      if (isRateLimited(error.message)) {
+        toast.error("We're sending too many emails right now", {
+          description: "Please wait a minute and tap Create account again — your details are still here.",
+          duration: 10000,
+        });
+        return;
+      }
       toast.error(error.message);
       return;
     }
-    toast.success("Account created! Check your email to confirm, then log in.");
+    // If the project has email confirmation on, signUp returns no session.
+    if (data?.session) {
+      toast.success("Account created — you're in! 🍲");
+      return;
+    }
+    toast.success("Account created! Check your email to confirm.", {
+      description: `We emailed a confirmation link to ${cleanEmail}. Check Spam/Promotions too.`,
+      action: { label: "Resend email", onClick: () => void resendConfirmation(cleanEmail) },
+      duration: 14000,
+    });
     onSuccess();
+
   };
 
   return (
@@ -312,33 +349,46 @@ function SignUpForm({ onSuccess, onSwitchToSignin }: { onSuccess: () => void; on
   );
 }
 
-// Detects whether an account already exists for the given email. Uses a
-// no-op signUp call — Supabase returns either "already registered" or a
-// success with an empty `identities` array when the email is taken, and a
-// regular success when it is not. We pass a single-use random password so
-// nothing usable is ever stored. If signUp accidentally creates a brand-new
-// pending row (email did NOT exist), it sits unconfirmed and is harmless;
-// the user can re-sign-up properly afterwards.
-async function accountExists(email: string): Promise<boolean> {
-  if (!email) return false;
-  const probePwd =
-    (typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID()
-      : Math.random().toString(36).slice(2)) + "Aa1!";
+// Detects whether an account already exists for the given email.
+// This runs entirely server-side (service-role lookup) so it NEVER sends an
+// email. The old implementation probed with supabase.auth.signUp(), which
+// emailed a confirmation link to strangers and burned the hourly auth-email
+// rate limit — causing real signups/resets to fail with 429.
+async function accountStatus(email: string): Promise<{ exists: boolean; confirmed: boolean }> {
+  if (!email) return { exists: false, confirmed: false };
   try {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password: probePwd,
-      // Don't email the user during a probe.
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
-    });
-    if (error && /already (registered|exists)|user already/i.test(error.message)) return true;
-    if (!error && data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return true;
-    return false;
+    const res = await emailAccountStatus({ data: { email } });
+    return { exists: Boolean(res?.exists), confirmed: Boolean(res?.confirmed) };
   } catch {
-    return false;
+    return { exists: false, confirmed: false };
   }
 }
+
+function isRateLimited(message?: string | null) {
+  const m = (message ?? "").toLowerCase();
+  return m.includes("rate limit") || m.includes("too many requests") || m.includes("429");
+}
+
+async function resendConfirmation(email: string) {
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+  });
+  if (error) {
+    toast.error(
+      isRateLimited(error.message)
+        ? "Too many emails requested — please wait a minute and try again."
+        : error.message,
+    );
+    return;
+  }
+  toast.success("Confirmation email sent again", {
+    description: `Check the inbox for ${email} (also look in Spam/Promotions).`,
+    duration: 9000,
+  });
+}
+
 
 function ForgotPasswordDialog({
   open,
@@ -373,14 +423,19 @@ function ForgotPasswordDialog({
     });
     setBusy(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(
+        isRateLimited(error.message)
+          ? "Too many reset emails requested — please wait a minute and try again."
+          : error.message,
+      );
       return;
     }
     setSent(true);
     toast.success("Password reset email sent", {
-      description: "Check your inbox for the reset link. It expires in 1 hour.",
+      description: "Check your inbox (and Spam/Promotions) for the reset link. It expires in 1 hour.",
       duration: 8000,
     });
+
   };
 
   return (

@@ -2606,6 +2606,13 @@ export type Database = {
     }
     Functions: {
       admin_delete_user: { Args: { _user_id: string }; Returns: undefined }
+      auth_email_status: {
+        Args: { _email: string }
+        Returns: {
+          confirmed: boolean
+          user_exists: boolean
+        }[]
+      }
       claim_founding_rank: {
         Args: { _chef_id: string }
         Returns: {

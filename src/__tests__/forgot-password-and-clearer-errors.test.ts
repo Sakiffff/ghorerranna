@@ -80,9 +80,10 @@ describe("Signup gives exact, non-vague error messages", () => {
 });
 
 describe("Signin disambiguates 'no account' vs 'wrong password'", () => {
-  it("after Invalid Credentials, it probes whether the account exists", () => {
-    expect(authSrc).toMatch(/accountExists\(cleanEmail\)/);
+  it("after Invalid Credentials, it checks whether the account exists (server-side, no email sent)", () => {
+    expect(authSrc).toMatch(/accountStatus\(cleanEmail\)/);
   });
+
 
   it("says exactly 'No account found' when no account exists, and offers Create account", () => {
     expect(authSrc).toMatch(/No account found for this email/);
