@@ -255,8 +255,9 @@ function SignUpForm({ onSuccess, onSwitchToSignin }: { onSuccess: () => void; on
       const sMsg = signinErr.message?.toLowerCase() ?? "";
       if (sMsg.includes("not confirmed")) {
         toast.error("An account with this email exists but isn't confirmed yet", {
-          description: "Check your inbox for the confirmation link we sent earlier.",
-          duration: 10000,
+          description: "Check your inbox for the confirmation link — or resend it.",
+          action: { label: "Resend email", onClick: () => void resendConfirmation(cleanEmail) },
+          duration: 12000,
         });
         onSwitchToSignin();
         return;
@@ -272,11 +273,28 @@ function SignUpForm({ onSuccess, onSwitchToSignin }: { onSuccess: () => void; on
 
     setBusy(false);
     if (error) {
+      if (isRateLimited(error.message)) {
+        toast.error("We're sending too many emails right now", {
+          description: "Please wait a minute and tap Create account again — your details are still here.",
+          duration: 10000,
+        });
+        return;
+      }
       toast.error(error.message);
       return;
     }
-    toast.success("Account created! Check your email to confirm, then log in.");
+    // If the project has email confirmation on, signUp returns no session.
+    if (data?.session) {
+      toast.success("Account created — you're in! 🍲");
+      return;
+    }
+    toast.success("Account created! Check your email to confirm.", {
+      description: `We emailed a confirmation link to ${cleanEmail}. Check Spam/Promotions too.`,
+      action: { label: "Resend email", onClick: () => void resendConfirmation(cleanEmail) },
+      duration: 14000,
+    });
     onSuccess();
+
   };
 
   return (
