@@ -423,14 +423,19 @@ function ForgotPasswordDialog({
     });
     setBusy(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(
+        isRateLimited(error.message)
+          ? "Too many reset emails requested — please wait a minute and try again."
+          : error.message,
+      );
       return;
     }
     setSent(true);
     toast.success("Password reset email sent", {
-      description: "Check your inbox for the reset link. It expires in 1 hour.",
+      description: "Check your inbox (and Spam/Promotions) for the reset link. It expires in 1 hour.",
       duration: 8000,
     });
+
   };
 
   return (
