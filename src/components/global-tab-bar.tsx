@@ -106,7 +106,10 @@ export function GlobalTabBar() {
 
   const go = (to: string) => {
     if (loc.pathname === to) return;
-    navigate({ to });
+    // Jump to top instantly before the route swaps so scroll restoration
+    // can't animate/lurch the outgoing page while the new tab mounts.
+    window.scrollTo({ top: 0, behavior: "auto" });
+    navigate({ to, resetScroll: true });
   };
 
   return (
