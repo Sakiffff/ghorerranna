@@ -37,6 +37,8 @@ export type DiscoverOrderRow = {
   cancelled_at: string | null;
   created_at: string;
   updated_at: string;
+  photo_url?: string | null;
+  request_group_id?: string | null;
 };
 
 export type DiscoverEvent =

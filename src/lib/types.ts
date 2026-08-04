@@ -189,3 +189,22 @@ export type PlanCartItem = {
   notes?: string | null;
 };
 
+/**
+ * A Discover ("Request order") item sitting in the cart. These are never
+ * checked out through the normal payment flow — the customer fills the
+ * request form once and admin prices the whole basket afterwards.
+ */
+export type RequestCartItem = {
+  id: string;             // local id
+  dishId: string;
+  dishName: string;
+  price: number | null;   // indicative only
+  photoUrl: string | null;
+  chefId: string;
+  chefName: string;
+  chefArea: string;
+  qty: number;
+};
+
+
+

@@ -238,7 +238,7 @@ function Index() {
   const { orders: myOrders } = useMyOrders();
   const { myChefs, orders: chefOrders } = useChefOrders();
   const { favorites, toggle: toggleFavDB } = useFavorites();
-  const { cart, planItems, addToCart: ctxAddToCart, updateQty, removeItem, clear: clearCart } = useCart();
+  const { cart, planItems, requestItems, addToCart: ctxAddToCart, addRequest: ctxAddRequest, updateQty, removeItem, clear: clearCart } = useCart();
 
   const [location, setLocation] = useState("Detecting…");
   const [locating, setLocating] = useState(false);
@@ -433,6 +433,11 @@ function Index() {
     ctxAddToCart(effective, qty);
   }, [requireAuth, ctxAddToCart]);
 
+  const addRequest = useCallback((d: DishWithChef, qty = 1) => {
+    if (!requireAuth()) return;
+    ctxAddRequest(d, qty);
+  }, [requireAuth, ctxAddRequest]);
+
   const handleToggleFav = useCallback(async (dishId: string) => {
     if (!requireAuth()) return;
     const added = await toggleFavDB(dishId);
@@ -456,7 +461,8 @@ function Index() {
     }
   };
 
-  const cartCount = cart.reduce((s, c) => s + c.qty, 0) + planItems.length;
+  const cartCount =
+    cart.reduce((s, c) => s + c.qty, 0) + planItems.length + requestItems.reduce((s, r) => s + r.qty, 0);
   const cartTotal = cart.reduce((s, c) => s + c.qty * c.dish.price, 0);
 
   const isSuperAdmin = (user?.email ?? "").toLowerCase() === "officialshadmanmohammadsakif@gmail.com";
@@ -535,7 +541,7 @@ function Index() {
         onRequestOrder={(d) => {
           if (!requireAuth()) return;
           logDiscoverEvent("request_click", { chefId: d.chef.id, dishId: d.id, userId: user?.id ?? null });
-          setRequestTarget({ chef: d.chef, dish: d });
+          addRequest(d);
         }}
         items={filtered}
         allDishes={dishes}
@@ -643,6 +649,10 @@ function Index() {
           addToCart(d, q);
           setSelected(null);
         }}
+        onRequestOrder={(d, q) => {
+          addRequest(d, q);
+          setSelected(null);
+        }}
         isFav={selected ? favorites.has(selected.id) : false}
         toggleFav={handleToggleFav}
         onOpenChefProfile={(chef) => {
@@ -659,6 +669,7 @@ function Index() {
         favorites={favorites}
         onToggleFav={handleToggleFav}
         onAdd={addToCart}
+        onRequestOrder={addRequest}
         onSelectDish={(d) => {
           setProfileChef(null);
           setSelected(d);
@@ -672,6 +683,7 @@ function Index() {
         favorites={favorites}
         onToggleFav={handleToggleFav}
         onAdd={addToCart}
+        onRequestOrder={addRequest}
         onSelectDish={(d) => {
           setProfileChef(null);
           setSelected(d);
@@ -2127,7 +2139,7 @@ const DishCard = memo(function DishCard({
           data-testid={isDiscover ? "request-order" : "add-to-cart"}
           className="mt-4 w-full bg-primary text-primary-foreground font-bold py-3 rounded-full hover:bg-cocoa hover:text-cream transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isDiscover ? "Request Order" : closed ? "Not accepting orders now" : "Add to cart"}
+          {isDiscover ? "Add request to cart" : closed ? "Not accepting orders now" : "Add to cart"}
         </button>
       </div>
     </article>
@@ -2451,6 +2463,7 @@ export function DishDialog({
   dish,
   onClose,
   onAdd,
+  onRequestOrder,
   isFav,
   toggleFav,
   onOpenChefProfile,
@@ -2458,6 +2471,7 @@ export function DishDialog({
   dish: DishWithChef | null;
   onClose: () => void;
   onAdd: (d: DishWithChef, qty: number) => void;
+  onRequestOrder?: (d: DishWithChef, qty: number) => void;
   isFav: boolean;
   toggleFav: (id: string) => void;
   onOpenChefProfile: (chef: ChefRow) => void;
@@ -2895,8 +2909,12 @@ export function DishDialog({
                 {/* Sticky CTA bar */}
                 <div className="px-4 sm:px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-background border-t border-border/60">
                     <button
-                      onClick={() => onAdd(activeDish, qty)}
-                    disabled={closed}
+                      onClick={() =>
+                        chefTypeOf(activeDish.chef) === "discover"
+                          ? onRequestOrder?.(activeDish, qty)
+                          : onAdd(activeDish, qty)
+                      }
+                    disabled={closed && chefTypeOf(activeDish.chef) !== "discover"}
                     className="w-full h-16 rounded-full bg-primary text-primary-foreground font-bold text-base flex items-center justify-between pl-6 pr-2 disabled:opacity-50 shadow-[0_15px_40px_-15px_color-mix(in_oklab,var(--primary)_70%,transparent)] active:scale-[0.99] transition"
                   >
                     <span className="flex items-baseline gap-2">
@@ -2907,7 +2925,11 @@ export function DishDialog({
                     </span>
                     <span className="h-12 px-5 rounded-full bg-background text-cocoa flex items-center gap-2 font-bold">
                       <ShoppingCart className="w-4 h-4" strokeWidth={2.5} />
-                      {closed ? "Closed" : "Add to Cart"}
+                      {chefTypeOf(activeDish.chef) === "discover"
+                        ? "Add request"
+                        : closed
+                          ? "Closed"
+                          : "Add to Cart"}
                     </span>
                   </button>
                 </div>

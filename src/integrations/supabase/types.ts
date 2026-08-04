@@ -1021,8 +1021,10 @@ export type Database = {
           id: string
           notes: string | null
           phone: string
+          photo_url: string | null
           preferred_time: string | null
           qty: number
+          request_group_id: string | null
           status: string
           unit_price: number | null
           updated_at: string
@@ -1045,8 +1047,10 @@ export type Database = {
           id?: string
           notes?: string | null
           phone: string
+          photo_url?: string | null
           preferred_time?: string | null
           qty?: number
+          request_group_id?: string | null
           status?: string
           unit_price?: number | null
           updated_at?: string
@@ -1069,8 +1073,10 @@ export type Database = {
           id?: string
           notes?: string | null
           phone?: string
+          photo_url?: string | null
           preferred_time?: string | null
           qty?: number
+          request_group_id?: string | null
           status?: string
           unit_price?: number | null
           updated_at?: string

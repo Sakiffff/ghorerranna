@@ -218,7 +218,7 @@ export function ChefProfileSheet({
                           data-testid={isDiscover ? "profile-request-order" : "profile-add"}
                           className="bg-cocoa hover:bg-leaf text-cream rounded-full text-xs h-8"
                         >
-                          {isDiscover ? "Request Order" : "Add"}
+                          {isDiscover ? "Add request" : "Add"}
                         </Button>
                       </div>
                     </div>
