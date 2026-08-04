@@ -1874,7 +1874,7 @@ function FeaturedKitchensRow({
   const withAvail = realChefs.map((c) => ({ chef: c, av: getAvailability(c) }));
   // Show every real chef. Sort: open first, then those with unset hours (new signups), then closed.
   const rank = (s: string) => (s === "open" ? 0 : s === "unset" ? 1 : 2);
-  const list = [...withAvail].sort((a, b) => rank(a.av.state) - rank(b.av.state)).slice(0, 20);
+  const list = [...withAvail].sort((a, b) => rank(a.av.state) - rank(b.av.state));
 
   return (
     <div className="mb-8">
