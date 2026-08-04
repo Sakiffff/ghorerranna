@@ -1,9 +1,10 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Minus, Plus, Trash2, ArrowLeft, Smartphone, ShoppingBag, Sparkles, UtensilsCrossed } from "lucide-react";
+import { Minus, Plus, Trash2, ArrowLeft, Smartphone, ShoppingBag, Sparkles, UtensilsCrossed, Send, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { FALLBACK_DISH_IMG } from "@/components/chef-profile";
+import { RequestCartDialog } from "@/components/request-cart-dialog";
 
 function EmptyCartIllustration() {
   return (
@@ -17,10 +18,12 @@ function EmptyCartIllustration() {
 }
 
 export function CartPanel({ location: _location, onCheckout }: { location: string; onCheckout: () => void }) {
-  const { cart, planItems, cartTotal, planTotal, updateQty, removeItem, removePlan, clear } = useCart();
+  const { cart, planItems, requestItems, cartTotal, planTotal, updateQty, removeItem, removePlan, updateRequestQty, removeRequest, clear } = useCart();
   const navigate = useNavigate();
   const [promo, setPromo] = useState("");
-  const hasAnything = cart.length > 0 || planItems.length > 0;
+  const [requestOpen, setRequestOpen] = useState(false);
+  const requestOnly = requestItems.length > 0;
+  const hasAnything = cart.length > 0 || planItems.length > 0 || requestItems.length > 0;
   const planOnly = planItems.filter(p => p.kind !== "bulk");
   const bulkOnly = planItems.filter(p => p.kind === "bulk");
   const instantFee = cart.length > 0 ? 9 : 0;
@@ -74,6 +77,59 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
         ) : (
 
           <div className="space-y-3">
+            {requestOnly && (
+              <>
+                <div className="rounded-2xl bg-mango/10 border border-mango/40 px-3 py-2 text-[12px] text-cocoa flex items-start gap-2">
+                  <Compass className="w-4 h-4 shrink-0 mt-0.5 text-mango" />
+                  <span>
+                    These are <b>request items</b> from Discover kitchens. No payment now — we confirm price, delivery
+                    charge and timing, then call you back.
+                  </span>
+                </div>
+                {requestItems.map((r) => (
+                  <div
+                    key={r.id}
+                    data-testid={`request-cart-item-${r.dishId}`}
+                    className="flex items-center gap-3 bg-card rounded-2xl p-3 shadow-[0_4px_16px_-8px_rgba(0,0,0,0.12)] border border-mango/40"
+                  >
+                    <img
+                      src={r.photoUrl ?? FALLBACK_DISH_IMG}
+                      alt={r.dishName}
+                      className="w-20 h-20 rounded-xl object-cover shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="font-display font-bold text-cocoa truncate">{r.dishName}</div>
+                      <div className="text-xs text-muted-foreground truncate">{r.chefName}</div>
+                      <div className="text-[11px] text-cocoa/60 mt-1">Price confirmed by us</div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        onClick={() => (r.qty === 1 ? removeRequest(r.id) : updateRequestQty(r.id, -1))}
+                        className="w-7 h-7 grid place-items-center rounded-full bg-mango text-cocoa shadow-sm hover:brightness-95 active:scale-95 transition"
+                        aria-label="Decrease"
+                      >
+                        <Minus className="w-3.5 h-3.5" strokeWidth={3} />
+                      </button>
+                      <span className="font-bold text-sm w-5 text-center text-cocoa">{r.qty}</span>
+                      <button
+                        onClick={() => updateRequestQty(r.id, 1)}
+                        className="w-7 h-7 grid place-items-center rounded-full bg-mango text-cocoa shadow-sm hover:brightness-95 active:scale-95 transition"
+                        aria-label="Increase"
+                      >
+                        <Plus className="w-3.5 h-3.5" strokeWidth={3} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                <Button
+                  onClick={() => setRequestOpen(true)}
+                  data-testid="send-request"
+                  className="w-full bg-cocoa hover:bg-cocoa/90 text-cream font-bold py-6 rounded-full text-base mt-3 shadow-lg flex items-center gap-2 justify-center"
+                >
+                  <Send className="w-5 h-5" /> Continue to request
+                </Button>
+              </>
+            )}
             {cart.map((c) => (
               <div
                 key={c.dish.id}
@@ -160,6 +216,8 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
               </div>
             )}
 
+            {!requestOnly && (
+            <>
             {/* Promo code */}
             <div className="flex items-center gap-2 bg-card rounded-2xl p-2 pl-4 border border-border/60 shadow-sm mt-4">
               <input
@@ -224,15 +282,30 @@ export function CartPanel({ location: _location, onCheckout }: { location: strin
             </div>
 
 
+            </>
+            )}
+
+            {!requestOnly && (
             <Button
               onClick={onCheckout}
               className="w-full bg-cocoa hover:bg-cocoa/90 text-cream font-bold py-6 rounded-full text-base mt-5 shadow-lg flex items-center gap-2 justify-center"
             >
               <Smartphone className="w-5 h-5" /> Continue to checkout
             </Button>
+            )}
           </div>
         )}
       </div>
+
+      <RequestCartDialog
+        open={requestOpen}
+        items={requestItems}
+        onClose={() => setRequestOpen(false)}
+        onPlaced={() => {
+          clear();
+          navigate({ to: "/orders" });
+        }}
+      />
     </div>
   );
 }
