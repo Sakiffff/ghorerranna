@@ -238,7 +238,7 @@ function Index() {
   const { orders: myOrders } = useMyOrders();
   const { myChefs, orders: chefOrders } = useChefOrders();
   const { favorites, toggle: toggleFavDB } = useFavorites();
-  const { cart, planItems, addToCart: ctxAddToCart, updateQty, removeItem, clear: clearCart } = useCart();
+  const { cart, planItems, requestItems, addToCart: ctxAddToCart, addRequest: ctxAddRequest, updateQty, removeItem, clear: clearCart } = useCart();
 
   const [location, setLocation] = useState("Detecting…");
   const [locating, setLocating] = useState(false);
@@ -433,6 +433,11 @@ function Index() {
     ctxAddToCart(effective, qty);
   }, [requireAuth, ctxAddToCart]);
 
+  const addRequest = useCallback((d: DishWithChef, qty = 1) => {
+    if (!requireAuth()) return;
+    ctxAddRequest(d, qty);
+  }, [requireAuth, ctxAddRequest]);
+
   const handleToggleFav = useCallback(async (dishId: string) => {
     if (!requireAuth()) return;
     const added = await toggleFavDB(dishId);
@@ -456,7 +461,8 @@ function Index() {
     }
   };
 
-  const cartCount = cart.reduce((s, c) => s + c.qty, 0) + planItems.length;
+  const cartCount =
+    cart.reduce((s, c) => s + c.qty, 0) + planItems.length + requestItems.reduce((s, r) => s + r.qty, 0);
   const cartTotal = cart.reduce((s, c) => s + c.qty * c.dish.price, 0);
 
   const isSuperAdmin = (user?.email ?? "").toLowerCase() === "officialshadmanmohammadsakif@gmail.com";
@@ -535,7 +541,7 @@ function Index() {
         onRequestOrder={(d) => {
           if (!requireAuth()) return;
           logDiscoverEvent("request_click", { chefId: d.chef.id, dishId: d.id, userId: user?.id ?? null });
-          setRequestTarget({ chef: d.chef, dish: d });
+          addRequest(d);
         }}
         items={filtered}
         allDishes={dishes}
@@ -2127,7 +2133,7 @@ const DishCard = memo(function DishCard({
           data-testid={isDiscover ? "request-order" : "add-to-cart"}
           className="mt-4 w-full bg-primary text-primary-foreground font-bold py-3 rounded-full hover:bg-cocoa hover:text-cream transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isDiscover ? "Request Order" : closed ? "Not accepting orders now" : "Add to cart"}
+          {isDiscover ? "Add request to cart" : closed ? "Not accepting orders now" : "Add to cart"}
         </button>
       </div>
     </article>
