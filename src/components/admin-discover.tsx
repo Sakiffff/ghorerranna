@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getChefAvatarUrl } from "@/lib/chef-photo";
+import { FALLBACK_DISH_IMG } from "@/components/chef-profile";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminBulkOnboard } from "@/components/admin-bulk-onboard";
 import { getAvailability, availabilityLabel } from "@/lib/availability";
@@ -247,6 +248,7 @@ export function DiscoverRequestsTable({ chefId }: { chefId?: string }) {
   const [names, setNames] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [confirming, setConfirming] = useState<DiscoverOrderRow | null>(null);
+  const [preview, setPreview] = useState<DiscoverOrderRow | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -309,9 +311,48 @@ export function DiscoverRequestsTable({ chefId }: { chefId?: string }) {
     return <Card className="p-8 text-center text-sm text-muted-foreground">No Discover requests yet.</Card>;
   }
 
+  // Group requests submitted together from the cart so admin sees the full basket.
+  const groups: Array<{ key: string; items: DiscoverOrderRow[] }> = [];
+  for (const r of rows) {
+    const key = r.request_group_id ?? `single-${r.id}`;
+    const g = groups.find((x) => x.key === key);
+    if (g) g.items.push(r);
+    else groups.push({ key, items: [r] });
+  }
+
   return (
     <div className="space-y-3">
-      {rows.map((r) => (
+      {groups.map((g) => (
+        <div key={g.key} className="space-y-2" data-testid={`admin-discover-group-${g.key}`}>
+          {g.items.length > 1 && (
+            <Card className="p-3 border-primary/40">
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
+                Cart request · {g.items.length} items · {g.items[0].customer_name} ·{" "}
+                <a className="underline" href={`tel:${g.items[0].phone}`}>{g.items[0].phone}</a>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {g.items.map((it) => (
+                  <button
+                    key={it.id}
+                    type="button"
+                    onClick={() => setPreview(it)}
+                    data-testid={`request-item-thumb-${it.id}`}
+                    className="w-24 text-left"
+                  >
+                    <img
+                      src={it.photo_url || FALLBACK_DISH_IMG}
+                      alt={it.dish_name}
+                      className="w-24 h-24 rounded-xl object-cover border border-border"
+                      loading="lazy"
+                    />
+                    <div className="text-[11px] font-semibold truncate mt-1">{it.dish_name}</div>
+                    <div className="text-[10px] text-muted-foreground">× {it.qty}</div>
+                  </button>
+                ))}
+              </div>
+            </Card>
+          )}
+          {g.items.map((r) => (
         <Card key={r.id} className="p-4" data-testid={`admin-discover-request-${r.id}`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
@@ -361,7 +402,34 @@ export function DiscoverRequestsTable({ chefId }: { chefId?: string }) {
           </div>
         </Card>
       ))}
+          ))}
+        </div>
+      ))}
       <ConfirmDiscoverDialog row={confirming} onClose={() => setConfirming(null)} onSaved={load} />
+      <Dialog open={!!preview} onOpenChange={(o) => !o && setPreview(null)}>
+        <DialogContent className="max-w-sm rounded-3xl">
+          <DialogHeader>
+            <DialogTitle>{preview?.dish_name}</DialogTitle>
+          </DialogHeader>
+          {preview && (
+            <div className="space-y-2">
+              <img
+                src={preview.photo_url || FALLBACK_DISH_IMG}
+                alt={preview.dish_name}
+                className="w-full aspect-[4/3] object-cover rounded-2xl"
+              />
+              <div className="text-sm font-semibold">Qty × {preview.qty}</div>
+              <div className="text-xs text-muted-foreground">
+                Kitchen: {names[preview.chef_id] ?? preview.chef_id.slice(0, 8)}
+              </div>
+              {preview.unit_price != null && (
+                <div className="text-xs text-muted-foreground">Listed price: ৳{preview.unit_price}</div>
+              )}
+              {preview.notes && <div className="text-xs text-muted-foreground">Notes: {preview.notes}</div>}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
