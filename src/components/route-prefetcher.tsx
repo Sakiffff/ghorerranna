@@ -9,6 +9,7 @@ import { useRouter } from "@tanstack/react-router";
 const ROUTES_TO_PREFETCH = [
   "/",
   "/offers",
+  "/catering",
   "/orders",
   "/account",
   "/cart",
@@ -43,6 +44,12 @@ export function RoutePrefetcher() {
         }
       }
     };
+
+    // Warm the two most-used tabs immediately (not idle-gated) so the very
+    // first Home -> Catering tap has its chunk + data ready.
+    for (const to of ["/catering", "/offers"] as const) {
+      try { void router.preloadRoute({ to }); } catch { /* ignore */ }
+    }
 
     const id = ric(prefetch, { timeout: 2500 });
     return () => {
