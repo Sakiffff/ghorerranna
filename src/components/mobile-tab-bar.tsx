@@ -2,6 +2,16 @@ import { Home, Tag, ChefHat, ClipboardList, User as UserIcon } from "lucide-reac
 
 type Tab = "home" | "offers" | "catering" | "orders" | "account" | "cart" | null;
 
+function haptic() {
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(12);
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
 export function MobileTabBar({
   active = "home",
   ordersBadge,
@@ -25,33 +35,32 @@ export function MobileTabBar({
 }) {
   return (
     <>
-      <div className="h-[88px]" aria-hidden />
+      <div className="h-[104px]" aria-hidden />
       <nav
-        className="fixed inset-x-0 z-40 bg-card border-t border-border shadow-[0_-4px_20px_-8px_rgba(0,0,0,0.12)]"
-        style={{
-          bottom: "calc(env(safe-area-inset-bottom, 0px) * -1)",
-          paddingBottom: "env(safe-area-inset-bottom, 0px)",
-        }}
+        className="fixed inset-x-0 z-40 px-3 pointer-events-none"
+        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)" }}
         aria-label="Primary"
       >
-        <div className="relative max-w-md mx-auto h-16 px-1 grid grid-cols-5 items-center">
-          <TabBtn label="Home" icon={<Home className="w-5 h-5" />} active={active === "home"} onClick={onHome} />
-          <TabBtn label="Offers" icon={<Tag className="w-5 h-5" />} active={active === "offers"} onClick={onOffers} />
-          <TabBtn label="Catering" icon={<ChefHat className="w-5 h-5" />} active={active === "catering"} onClick={onCatering} beta />
-          <TabBtn
-            label="Orders"
-            icon={<ClipboardList className="w-5 h-5" />}
-            active={active === "orders"}
-            onClick={onOrders}
-            badge={ordersBadge}
-          />
-          <TabBtn
-            label="Account"
-            icon={<UserIcon className="w-5 h-5" />}
-            active={active === "account"}
-            onClick={onAccount}
-            badge={unreadCount}
-          />
+        <div className="pointer-events-auto max-w-md mx-auto rounded-[34px] bg-card/95 backdrop-blur-xl border border-border/60 shadow-[0_12px_36px_-10px_color-mix(in_oklab,var(--cocoa)_45%,transparent)]">
+          <div className="grid grid-cols-5 items-center px-2 py-2">
+            <TabBtn label="Home" icon={<Home className="w-[22px] h-[22px]" />} active={active === "home"} onClick={onHome} />
+            <TabBtn label="Offers" icon={<Tag className="w-[22px] h-[22px]" />} active={active === "offers"} onClick={onOffers} />
+            <TabBtn label="Catering" icon={<ChefHat className="w-[22px] h-[22px]" />} active={active === "catering"} onClick={onCatering} beta />
+            <TabBtn
+              label="Orders"
+              icon={<ClipboardList className="w-[22px] h-[22px]" />}
+              active={active === "orders"}
+              onClick={onOrders}
+              badge={ordersBadge}
+            />
+            <TabBtn
+              label="Account"
+              icon={<UserIcon className="w-[22px] h-[22px]" />}
+              active={active === "account"}
+              onClick={onAccount}
+              badge={unreadCount}
+            />
+          </div>
         </div>
       </nav>
     </>
@@ -73,14 +82,17 @@ function TabBtn({
   badge?: number;
   beta?: boolean;
 }) {
-
   return (
     <button
-      onClick={onClick}
-      className={`relative h-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
-        active ? "text-primary" : "text-cocoa/80 hover:text-cocoa"
+      onClick={() => {
+        haptic();
+        onClick();
+      }}
+      className={`relative flex flex-col items-center justify-center gap-1 rounded-[24px] py-2 transition-all duration-200 active:scale-95 ${
+        active ? "text-primary bg-primary/12" : "text-cocoa/70 hover:text-cocoa"
       }`}
       aria-label={label}
+      aria-current={active ? "page" : undefined}
     >
       <span className="relative">
         {icon}
@@ -96,7 +108,7 @@ function TabBtn({
         ) : null}
       </span>
 
-      <span className={`text-[10px] font-semibold tracking-tight leading-none ${active ? "text-primary" : "text-cocoa"}`}>
+      <span className={`text-[10.5px] font-bold tracking-tight leading-none ${active ? "text-primary" : "text-cocoa/80"}`}>
         {label}
       </span>
     </button>
