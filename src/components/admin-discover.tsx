@@ -401,8 +401,8 @@ export function DiscoverRequestsTable({ chefId }: { chefId?: string }) {
             </div>
           </div>
         </Card>
-      ))}
           ))}
+
         </div>
       ))}
       <ConfirmDiscoverDialog row={confirming} onClose={() => setConfirming(null)} onSaved={load} />
