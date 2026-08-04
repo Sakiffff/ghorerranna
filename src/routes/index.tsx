@@ -649,6 +649,10 @@ function Index() {
           addToCart(d, q);
           setSelected(null);
         }}
+        onRequestOrder={(d, q) => {
+          addRequest(d, q);
+          setSelected(null);
+        }}
         isFav={selected ? favorites.has(selected.id) : false}
         toggleFav={handleToggleFav}
         onOpenChefProfile={(chef) => {
@@ -665,6 +669,7 @@ function Index() {
         favorites={favorites}
         onToggleFav={handleToggleFav}
         onAdd={addToCart}
+        onRequestOrder={addRequest}
         onSelectDish={(d) => {
           setProfileChef(null);
           setSelected(d);
@@ -678,6 +683,7 @@ function Index() {
         favorites={favorites}
         onToggleFav={handleToggleFav}
         onAdd={addToCart}
+        onRequestOrder={addRequest}
         onSelectDish={(d) => {
           setProfileChef(null);
           setSelected(d);
@@ -2457,6 +2463,7 @@ export function DishDialog({
   dish,
   onClose,
   onAdd,
+  onRequestOrder,
   isFav,
   toggleFav,
   onOpenChefProfile,
@@ -2464,6 +2471,7 @@ export function DishDialog({
   dish: DishWithChef | null;
   onClose: () => void;
   onAdd: (d: DishWithChef, qty: number) => void;
+  onRequestOrder?: (d: DishWithChef, qty: number) => void;
   isFav: boolean;
   toggleFav: (id: string) => void;
   onOpenChefProfile: (chef: ChefRow) => void;
@@ -2901,8 +2909,12 @@ export function DishDialog({
                 {/* Sticky CTA bar */}
                 <div className="px-4 sm:px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-background border-t border-border/60">
                     <button
-                      onClick={() => onAdd(activeDish, qty)}
-                    disabled={closed}
+                      onClick={() =>
+                        chefTypeOf(activeDish.chef) === "discover"
+                          ? onRequestOrder?.(activeDish, qty)
+                          : onAdd(activeDish, qty)
+                      }
+                    disabled={closed && chefTypeOf(activeDish.chef) !== "discover"}
                     className="w-full h-16 rounded-full bg-primary text-primary-foreground font-bold text-base flex items-center justify-between pl-6 pr-2 disabled:opacity-50 shadow-[0_15px_40px_-15px_color-mix(in_oklab,var(--primary)_70%,transparent)] active:scale-[0.99] transition"
                   >
                     <span className="flex items-baseline gap-2">
@@ -2913,7 +2925,11 @@ export function DishDialog({
                     </span>
                     <span className="h-12 px-5 rounded-full bg-background text-cocoa flex items-center gap-2 font-bold">
                       <ShoppingCart className="w-4 h-4" strokeWidth={2.5} />
-                      {closed ? "Closed" : "Add to Cart"}
+                      {chefTypeOf(activeDish.chef) === "discover"
+                        ? "Add request"
+                        : closed
+                          ? "Closed"
+                          : "Add to Cart"}
                     </span>
                   </button>
                 </div>
