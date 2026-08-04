@@ -107,9 +107,9 @@ export function RequestCartDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
-        className="p-0 gap-0 border-0 bg-transparent shadow-none sm:max-w-lg w-full max-w-full top-auto bottom-0 left-1/2 -translate-x-1/2 translate-y-0 data-[state=open]:slide-in-from-bottom-4"
+        className="p-0 gap-0 border-0 bg-transparent shadow-none sm:max-w-lg w-full max-w-full top-auto bottom-0 left-1/2 -translate-x-1/2 translate-y-0 block max-h-[100dvh] overflow-hidden overflow-y-hidden data-[state=open]:slide-in-from-bottom-4"
       >
-        <div className="flex flex-col max-h-[94vh] rounded-t-[28px] bg-background border border-border border-b-0 shadow-2xl overflow-hidden">
+        <div className="flex flex-col max-h-[92dvh] rounded-t-[28px] bg-background border border-border border-b-0 shadow-2xl overflow-hidden">
           {/* Header */}
           <DialogHeader className="shrink-0 space-y-1 px-5 pt-4 pb-3 text-left border-b border-border/60">
             <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-border" />
