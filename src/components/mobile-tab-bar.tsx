@@ -35,10 +35,16 @@ export function MobileTabBar({
 }) {
   return (
     <>
-      <div className="h-[104px]" aria-hidden />
+      <div className="h-[92px]" aria-hidden style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }} />
+      {/* Soft fade so content scrolls out from under the floating bar */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-30 pointer-events-none bg-gradient-to-t from-background via-background/80 to-transparent"
+        style={{ height: "calc(env(safe-area-inset-bottom, 0px) + 76px)" }}
+        aria-hidden
+      />
       <nav
         className="fixed inset-x-0 z-40 px-3 pointer-events-none"
-        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)" }}
+        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 4px)" }}
         aria-label="Primary"
       >
         <div className="pointer-events-auto max-w-md mx-auto rounded-[34px] bg-card/95 backdrop-blur-xl border border-border/60 shadow-[0_12px_36px_-10px_color-mix(in_oklab,var(--cocoa)_45%,transparent)]">
