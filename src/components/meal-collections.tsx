@@ -130,10 +130,11 @@ function CollectionRow({
 }) {
   if (dishes.length === 0) return null;
   const meta = COLLECTION_META[collection];
+  const tint = BANNER_TINT[collection];
   return (
     <section className="mb-12" data-testid={`collection-${collection}`}>
-      {/* Soft separator between categories */}
-      <div aria-hidden className="mb-7 h-px bg-gradient-to-r from-transparent via-cocoa/12 to-transparent" />
+      {/* Coloured separator between categories */}
+      <div aria-hidden className={`mb-7 h-px bg-gradient-to-r from-transparent ${tint.rule} to-transparent`} />
       {/* Full-bleed banner artwork */}
       <button
         onClick={() => onSeeAll(collection)}
@@ -150,9 +151,9 @@ function CollectionRow({
           height={768}
           className="absolute inset-0 w-full h-full object-cover group-hover/banner:scale-[1.03] transition duration-700"
         />
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-cocoa/90 via-cocoa/55 to-cocoa/10" />
-        <span aria-hidden className="absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-cream/80 to-transparent" />
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-cream/60 to-transparent" />
+        <span aria-hidden className={`absolute inset-0 ${tint.overlay}`} />
+        <span aria-hidden className={`absolute inset-x-0 top-0 h-6 bg-gradient-to-b ${tint.edge} to-transparent`} />
+        <span aria-hidden className={`absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t ${tint.edge} to-transparent`} />
         <span className="relative z-10 flex h-full items-center justify-between gap-3 px-5">
           <span className="min-w-0">
             <span className="block font-display font-black text-xl sm:text-2xl text-cream leading-tight tracking-tight">
