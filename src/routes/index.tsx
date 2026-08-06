@@ -4238,103 +4238,56 @@ function FoundingHeroBanner() {
   const { data: status } = useFoundingStatus(!!user);
   const [openShare, setOpenShare] = useState(false);
 
-  // Logged-in chef who already unlocked their founding badge — celebrate it
+  // Logged-in chef who already unlocked their founding badge — quiet inline confirmation
   if (user && status?.hasChef && status.unlocked && status.rank) {
     return (
-      <div className="mb-6 relative overflow-hidden rounded-3xl bg-gradient-to-br from-mango via-turmeric to-amber-500 p-5 sm:p-6 shadow-lg shadow-mango/30">
-        <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-cream/25 blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-12 -left-8 w-36 h-36 rounded-full bg-cocoa/10 blur-2xl pointer-events-none" />
-        <div className="relative flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
-          <div className="w-14 h-14 rounded-full bg-cocoa text-mango flex items-center justify-center shrink-0 shadow-xl shadow-cocoa/30">
-            <Trophy className="w-7 h-7" strokeWidth={2.5} />
-          </div>
-          <div className="flex-1 min-w-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-cocoa text-cream px-2.5 py-1 text-[10px] font-black uppercase tracking-widest mb-2">
-              UNLOCKED
-            </span>
-            <h3 className="font-display font-black text-cocoa text-2xl sm:text-3xl leading-[1.05] tracking-tight">
-              Founding Chef #{status.rank}
-            </h3>
-            <p className="font-sans text-sm text-cocoa/75 mt-1.5 leading-relaxed max-w-md">
-              Permanent badge, top search placement, 0% commission.
-            </p>
-          </div>
-        </div>
+      <div className="mb-5 flex items-center gap-2.5 rounded-full border border-mango/50 bg-mango/10 pl-2 pr-4 py-2">
+        <span className="w-8 h-8 rounded-full bg-cocoa text-mango flex items-center justify-center shrink-0">
+          <Trophy className="w-4 h-4" strokeWidth={2.5} />
+        </span>
+        <span className="text-sm font-bold text-cocoa">Founding Chef #{status.rank}</span>
+        <span className="hidden sm:inline text-xs text-cocoa/60">0% commission · top placement · permanent badge</span>
       </div>
     );
   }
 
-  // Logged-in chef whose founding badge is still pending — show share CTA
+  // Logged-in chef whose founding badge is still pending — slim share CTA
   if (user && status?.hasChef && !status.unlocked && !status.capReached) {
     return (
       <>
         <button
           onClick={() => setOpenShare(true)}
-          className="w-full text-left mb-6 relative overflow-hidden rounded-3xl bg-gradient-to-br from-mango via-turmeric to-mango/90 p-5 sm:p-6 shadow-lg shadow-mango/20 active:scale-[0.99] transition"
+          className="mb-5 w-full flex items-center gap-3 rounded-full border border-mango/50 bg-mango/10 pl-2 pr-3 py-2 text-left active:scale-[0.99] transition"
         >
-          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-cream/20 blur-2xl pointer-events-none" />
-          <div className="absolute -bottom-12 -left-8 w-36 h-36 rounded-full bg-leaf/20 blur-2xl pointer-events-none" />
-          <div className="relative flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
-            <div className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-cocoa text-cream px-2.5 py-1 text-[10px] font-black uppercase tracking-widest">
-                <span className="w-1.5 h-1.5 rounded-full bg-mango animate-pulse" />
-                Almost there
-              </span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="font-display font-black text-cocoa text-xl sm:text-2xl leading-[1.1] tracking-tight">
-                Share once on{" "}
-                <span className="italic inline-block px-2 py-0.5 rounded-md bg-cocoa text-mango shadow-md">Facebook</span>{" "}
-                to unlock your{" "}
-                <span className="italic inline-block px-2 py-0.5 rounded-md bg-gradient-to-r from-yellow-200 via-yellow-400 to-amber-500 text-cocoa shadow-md shadow-amber-500/40">Founding Chef</span>{" "}badge
-              </h3>
-              <p className="font-sans text-sm text-cocoa/75 mt-2 leading-relaxed max-w-md">
-                One post about GhorerRanna and your badge is yours — forever.
-              </p>
-            </div>
-
-            <span className="inline-flex items-center justify-center gap-2 bg-cocoa text-cream font-bold px-6 py-3.5 rounded-full shrink-0 text-sm shadow-xl shadow-cocoa/20">
-              Open share kit →
-            </span>
-          </div>
+          <span className="w-8 h-8 rounded-full bg-cocoa text-mango flex items-center justify-center shrink-0">
+            <Trophy className="w-4 h-4" strokeWidth={2.5} />
+          </span>
+          <span className="flex-1 min-w-0 text-sm font-bold text-cocoa truncate">
+            Share once to unlock your Founding Chef badge
+          </span>
+          <span className="text-xs font-black text-cocoa/70 shrink-0">Open →</span>
         </button>
         <FoundingUnlockModal open={openShare} onOpenChange={setOpenShare} />
       </>
     );
   }
 
-  // Default — the original public banner for everyone else
+  // Everyone else — slim recruitment strip
   return (
-    <div className="mb-6 relative overflow-hidden rounded-3xl bg-gradient-to-br from-mango via-turmeric to-mango/90 p-5 sm:p-6 shadow-lg shadow-mango/20">
-      <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-cream/20 blur-2xl pointer-events-none" />
-      <div className="absolute -bottom-12 -left-8 w-36 h-36 rounded-full bg-leaf/20 blur-2xl pointer-events-none" />
-      <div className="relative flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
-        <div className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-cocoa text-cream px-2.5 py-1 text-[10px] font-black uppercase tracking-widest">
-            <span className="w-1.5 h-1.5 rounded-full bg-mango animate-pulse" />
-            Limited
-          </span>
-          <span className="text-xs font-bold text-cocoa/70 sm:hidden">20 spots only</span>
-        </div>
-        <div className="flex-1 min-w-0">
-          <h3 className="font-display font-black text-cocoa text-xl sm:text-2xl leading-[1.1] tracking-tight">
-            First 20 chefs earn the{" "}
-            <span className="italic inline-block px-2 py-0.5 rounded-md bg-gradient-to-r from-yellow-200 via-yellow-400 to-amber-500 text-cocoa shadow-md shadow-amber-500/40 ring-1 ring-amber-300/60 [background-size:200%_100%] animate-[shimmer_3s_linear_infinite]">Founding Chef</span>{" "}badge — for life.
-          </h3>
-          <p className="font-sans text-sm text-cocoa/75 mt-2 leading-relaxed max-w-md">
-            Permanent #1–#20 ranking, top search placement, 0% commission. Cook from home, get paid weekly.
-          </p>
-        </div>
-        <ChefSignupDialog>
-          <button className="group inline-flex items-center justify-center gap-2 bg-cocoa text-cream font-bold px-6 py-3.5 rounded-full hover:bg-cocoa/90 active:scale-95 transition-all shrink-0 text-sm shadow-xl shadow-cocoa/20">
-            Claim my spot
-            <span className="transition-transform group-hover:translate-x-0.5">→</span>
-          </button>
-        </ChefSignupDialog>
+    <div className="mb-5 flex items-center gap-3 rounded-full border border-mango/50 bg-mango/10 pl-4 pr-2 py-2">
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-bold text-cocoa leading-tight truncate">Cook from home, keep 100%</div>
+        <div className="text-[11px] text-cocoa/60 leading-tight truncate">First 20 chefs get the Founding Chef badge</div>
       </div>
+      <ChefSignupDialog>
+        <button className="shrink-0 bg-cocoa text-cream font-bold px-4 py-2 rounded-full text-xs active:scale-95 transition">
+          Join
+        </button>
+      </ChefSignupDialog>
     </div>
   );
 }
+
 
 function AdminAddCateringFlow({ dish, onClose }: { dish: DishWithChef | null; onClose: () => void }) {
   const [mode, setMode] = useState<"choose" | "item" | "plan">("choose");
