@@ -890,12 +890,13 @@ function Nav({
 
   return (
     <header
+      ref={headerRef}
       data-testid="home-header"
-      className={
-        scrolled
+      className={`transition-colors duration-300 ease-out ${
+        pastOrange
           ? "backdrop-blur-md bg-background/90 border-b border-border/60 shadow-sm"
           : "bg-[#f09602]"
-      }
+      }`}
     >
       <div className={`max-w-7xl mx-auto px-3 sm:px-5 ${scrolled ? "py-2" : "py-2.5 sm:py-3"}`}>
         {/* Top row: logo + location (or logo + inline search when scrolled) */}
