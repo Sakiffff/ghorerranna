@@ -818,36 +818,54 @@ function Nav({
   useEffect(() => {
     const COLLAPSE_AT = 90;
     const EXPAND_AT = 30;
-    const SETTLE_MS = 160;
+    const SETTLE_MS = 90;
     let settleTimer: ReturnType<typeof setTimeout> | undefined;
-    let desired = false;
+    let committed = window.scrollY > COLLAPSE_AT;
+    let raf = 0;
 
-    const onScroll = () => {
+    const commit = (v: boolean) => {
+      committed = v;
+      setScrolled(v);
+      setPastOrange(v);
+    };
+
+    const read = () => {
+      raf = 0;
       const y = window.scrollY;
-      if (!desired && y > COLLAPSE_AT) desired = true;
-      else if (desired && y < EXPAND_AT) desired = false;
-
-      // Only commit the state flip once scrolling has rested briefly, so fast
-      // up/down flicks keep the header steady instead of thrashing.
-      if (settleTimer) clearTimeout(settleTimer);
+      const desired = committed ? y >= EXPAND_AT : y > COLLAPSE_AT;
+      if (desired === committed) {
+        // Bounced back before the flip landed — cancel the pending change.
+        if (settleTimer) {
+          clearTimeout(settleTimer);
+          settleTimer = undefined;
+        }
+        return;
+      }
+      // Short delay so quick up/down flicks don't thrash the header, but a real
+      // scroll commits almost immediately instead of waiting for scroll to stop.
+      if (settleTimer) return;
       settleTimer = setTimeout(() => {
-        setScrolled(desired);
-        setPastOrange(desired);
+        settleTimer = undefined;
+        const yy = window.scrollY;
+        commit(committed ? yy >= EXPAND_AT : yy > COLLAPSE_AT);
       }, SETTLE_MS);
     };
 
-    // Initial state — no settle delay on mount
-    const y0 = window.scrollY;
-    desired = y0 > COLLAPSE_AT;
-    setScrolled(desired);
-    setPastOrange(desired);
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(read);
+    };
+
+    commit(committed);
 
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
       if (settleTimer) clearTimeout(settleTimer);
+      if (raf) cancelAnimationFrame(raf);
     };
   }, []);
+
 
 
 
