@@ -2116,11 +2116,20 @@ const DishCard = memo(function DishCard({
         </div>
         <button
           onClick={(e) => { e.stopPropagation(); onSelectChef(c.chef); }}
-          className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-cocoa transition group/by"
+          className="mt-2 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-cocoa transition group/by max-w-full"
         >
-          <span>by</span>
-          <span className="font-sans font-semibold text-leaf group-hover/by:underline">{c.chef.name}</span>
-          {c.chef.verified && <BadgeCheck className="w-3.5 h-3.5 text-leaf" />}
+          <img
+            src={getOptimizedImageUrl(getChefAvatarUrl(c.chef.photo_url), { width: 56, height: 56 })}
+            alt=""
+            aria-hidden
+            loading="lazy"
+            decoding="async"
+            width={24}
+            height={24}
+            className="w-6 h-6 rounded-full object-cover ring-1 ring-border shrink-0"
+          />
+          <span className="font-sans font-semibold text-leaf group-hover/by:underline truncate">{c.chef.name}</span>
+          {c.chef.verified && <BadgeCheck className="w-3.5 h-3.5 text-leaf shrink-0" />}
           <FoundingChefBadge chef={c.chef} />
         </button>
         <div className="mt-4 flex items-center gap-2 text-xs flex-wrap">
