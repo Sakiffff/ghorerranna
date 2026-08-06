@@ -1061,7 +1061,7 @@ function SearchField({
               document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" });
             }
           }}
-          placeholder="Search biriyani, bhorta, chefs…"
+          placeholder="Search GhorerRanna"
           aria-label="Search dishes and chefs"
           className="w-full bg-transparent rounded-2xl pl-10 pr-10 py-2.5 text-sm outline-none placeholder:text-muted-foreground"
         />
