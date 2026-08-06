@@ -1559,20 +1559,21 @@ function Hero({ onOrder }: { onOrder: () => void }) {
         data-testid="hero-image-scroll"
         className="block w-full text-left focus:outline-none bg-[#f09602]"
       >
-        <span className="pointer-events-none flex items-center gap-1 h-[124px] xs:h-[140px] sm:h-[176px] px-3 sm:px-5">
+        <span className="pointer-events-none flex items-start gap-1 h-[124px] xs:h-[140px] sm:h-[176px] px-3 sm:px-5 pt-3 sm:pt-4">
           <img
             src={heroChefMascot.url}
             alt=""
             aria-hidden
             width={1536}
             height={1024}
-            className="h-[100%] w-[46%] max-w-[230px] object-contain object-center -ml-2 drop-shadow-[0_10px_18px_rgba(90,45,0,0.18)]"
+            className="h-[calc(100%-0.75rem)] sm:h-[calc(100%-1rem)] w-[46%] max-w-[230px] object-contain object-center -ml-2 drop-shadow-[0_10px_18px_rgba(90,45,0,0.18)]"
           />
           <span
-            className="min-w-0 flex-1 block font-rounded font-bold text-cream text-[22px] xs:text-[25px] sm:text-[31px] leading-[1.12] tracking-tight -mt-2 sm:-mt-3"
+            className="min-w-0 flex-1 block font-rounded font-bold text-cream text-[18px] xs:text-[20px] sm:text-[26px] leading-[1.15] tracking-tight"
           >
             Discover &amp; order from local home chefs
           </span>
+
         </span>
 
       </button>
@@ -2345,25 +2346,32 @@ function ChefsGrid({
   };
 
   return (
-    <section id="chefs" className="pt-4 pb-10 md:pt-6 md:pb-14">
+    <section id="chefs" className="pt-0 pb-10 md:pt-2 md:pb-14">
       <div className="max-w-7xl mx-auto px-5">
         <div className="mb-4">
+          {/* Clever section break: hairline rule with a mascot medallion sitting
+              on top of it, so the dessert rail above is clearly closed off
+              without a big empty gap. */}
+          <div className="relative -mx-5 -mt-10 px-5">
 
-          <div className="flex items-center gap-2">
-            <p className="min-w-0 flex-1 font-rounded font-bold text-cocoa text-[19px] xs:text-[21px] sm:text-[26px] leading-[1.15] tracking-tight">
-              Even great food has a finish line.
-            </p>
-            <img
-              src={sittingChefMascot.url}
-              alt=""
-              aria-hidden
-              width={440}
-              height={550}
-              loading="lazy"
-              decoding="async"
-              className="h-[148px] xs:h-[168px] sm:h-[200px] w-auto object-contain shrink-0 drop-shadow-[0_10px_18px_rgba(90,45,0,0.14)]"
-            />
+            <div className="pointer-events-none absolute inset-x-5 top-1/2 h-px bg-gradient-to-r from-transparent via-cocoa/15 to-transparent" />
+            <div className="relative flex flex-col items-center text-center">
+              <img
+                src={sittingChefMascot.url}
+                alt=""
+                aria-hidden
+                width={440}
+                height={550}
+                loading="lazy"
+                decoding="async"
+                className="h-[124px] xs:h-[140px] sm:h-[170px] w-auto object-contain drop-shadow-[0_12px_20px_rgba(90,45,0,0.14)]"
+              />
+              <p className="-mt-1 font-rounded font-bold text-cocoa whitespace-nowrap text-[clamp(15px,4.4vw,26px)] leading-[1.15] tracking-tight">
+                Even great food has a finish line.
+              </p>
+            </div>
           </div>
+
           {search && (
             <div className="mt-2 text-sm text-muted-foreground animate-fade-in">
               Showing results for <span className="font-semibold text-cocoa">"{search}"</span>
