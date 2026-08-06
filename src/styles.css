@@ -64,6 +64,10 @@
   --color-leaf: var(--leaf);
   --color-cocoa: var(--cocoa);
   --color-cream: var(--cream);
+  --color-tint-breakfast: var(--tint-breakfast);
+  --color-tint-lunch: var(--tint-lunch);
+  --color-tint-snacks: var(--tint-snacks);
+  --color-tint-desserts: var(--tint-desserts);
   --font-display: "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
 }
