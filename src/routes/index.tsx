@@ -108,7 +108,6 @@ import { categorizePendingDishes } from "@/lib/categorize.functions";
 import { useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminBkash } from "@/lib/config.functions";
-import heroThali from "@/assets/hero-thali.jpg";
 import icon3dOffers from "@/assets/icon3d-offers.png";
 import icon3dBreakfast from "@/assets/icon3d-breakfast.png";
 import icon3dLunchDinner from "@/assets/icon3d-lunch-dinner.png";
@@ -878,11 +877,18 @@ function Nav({
 
 
   return (
-    <header className={`backdrop-blur-md bg-background/85 border-b border-border/60 ${scrolled ? "shadow-sm" : ""}`}>
+    <header
+      data-testid="home-header"
+      className={
+        scrolled
+          ? "backdrop-blur-md bg-background/90 border-b border-border/60 shadow-sm"
+          : "bg-gradient-to-b from-primary via-primary to-mango"
+      }
+    >
       <div className={`max-w-7xl mx-auto px-3 sm:px-5 ${scrolled ? "py-2" : "py-2.5 sm:py-3"}`}>
-        {/* Top row: logo + actions (or logo + inline search when scrolled on mobile) */}
+        {/* Top row: logo + location (or logo + inline search when scrolled) */}
         <div className="flex items-center justify-between gap-2 sm:gap-3">
-          <Link to="/" className="flex items-center gap-2 shrink-0" translate="no">
+          <Link to="/" className="flex items-center shrink-0" translate="no" aria-label="GhorerRanna home">
             <img
               src={logoUrl}
               alt="GhorerRanna logo"
@@ -890,16 +896,20 @@ function Nav({
               height={44}
               className={`rounded-2xl shadow-md object-contain ${scrolled ? "w-9 h-9" : "w-9 h-9 sm:w-11 sm:h-11"}`}
             />
-            <div
-              className={`leading-tight flex flex-col wordmark-stack ${
-                scrolled ? "hidden" : "flex"
-              }`}
-              translate="no"
-            >
-              <div className="wordmark-en font-display font-black text-sm sm:text-xl text-cocoa whitespace-nowrap">GhorerRanna</div>
-              <div className="wordmark-bn text-[9px] sm:text-[10px] tracking-widest text-muted-foreground uppercase">ঘরের রান্না</div>
-            </div>
           </Link>
+
+          {/* Location beside the logo when at the top */}
+          {!scrolled && (
+            <div data-testid="header-location" className="min-w-0 flex-1">
+              <LocationPill
+                location={location}
+                shortLocation={shortLocation}
+                locating={locating}
+                onRefresh={onRefreshLocation}
+                compact
+              />
+            </div>
+          )}
 
           {/* Inline search beside logo when scrolled — mount only when scrolled to avoid layout thrash */}
           {scrolled && (
@@ -932,7 +942,9 @@ function Nav({
             </div>
             <Link
               to="/cart"
-              className="relative w-10 h-10 grid place-items-center rounded-full bg-gradient-to-br from-primary via-mango to-turmeric text-cocoa shadow-sm hover:shadow-md transition active:scale-95"
+              className={`relative w-10 h-10 grid place-items-center rounded-full text-cocoa shadow-sm hover:shadow-md transition active:scale-95 ${
+                scrolled ? "bg-gradient-to-br from-primary via-mango to-turmeric" : "bg-cream"
+              }`}
               aria-label="Cart"
               title="Cart"
             >
@@ -944,14 +956,19 @@ function Nav({
               )}
             </Link>
             {!user && !authLoading && (
-              <Link to="/auth" className="text-xs sm:text-sm font-semibold text-cocoa hover:text-leaf transition px-2 sm:px-3 py-2">
+              <Link
+                to="/auth"
+                className={`text-xs sm:text-sm font-semibold transition px-2 sm:px-3 py-2 ${
+                  scrolled ? "text-cocoa hover:text-leaf" : "text-cream hover:text-cream/80"
+                }`}
+              >
                 Log in
               </Link>
             )}
           </div>
         </div>
 
-        {/* Mobile search row — hidden on scroll (unmounted to avoid animating layout) */}
+        {/* Search row — full width, hidden on scroll (unmounted to avoid animating layout) */}
         {!scrolled && (
           <div
             data-testid="mobile-search-row"
@@ -967,13 +984,6 @@ function Nav({
               suggestions={suggestions}
               pickSuggestion={pickSuggestion}
               onAddToCart={onAddToCart}
-            />
-            <LocationPill
-              location={location}
-              shortLocation={shortLocation}
-              locating={locating}
-              onRefresh={onRefreshLocation}
-              compact
             />
           </div>
         )}
@@ -1523,12 +1533,11 @@ function Hero({ onOrder }: { onOrder: () => void }) {
         onClick={onOrder}
         aria-label="Browse today's home kitchens"
         data-testid="hero-image-scroll"
-        className="block w-full text-left focus:outline-none"
+        className="block w-full text-left focus:outline-none bg-gradient-to-b from-mango via-mango to-primary/85"
       >
-        <img
-          src={heroThali}
-          alt="Bangladeshi home-cooked thali"
-          className="w-full h-[132px] xs:h-[150px] sm:h-[190px] object-cover"
+        <span
+          aria-hidden
+          className="pointer-events-none block w-full h-[132px] xs:h-[150px] sm:h-[190px]"
         />
       </button>
 
