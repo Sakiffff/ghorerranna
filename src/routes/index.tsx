@@ -818,28 +818,37 @@ function Nav({
   useEffect(() => {
     const COLLAPSE_AT = 90;
     const EXPAND_AT = 30;
+    const SETTLE_MS = 160;
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
+    let desired = false;
 
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled((prev) => {
-        if (!prev && y > COLLAPSE_AT) return true;
-        if (prev && y < EXPAND_AT) return false;
-        return prev;
-      });
-      const headerH = headerRef.current?.offsetHeight ?? 64;
-      const band = document.querySelector('[data-testid="hero-shortcuts"]') as HTMLElement | null;
-      if (band) {
-        const top = band.getBoundingClientRect().top;
-        setPastOrange(top <= headerH + 2);
-      } else {
-        setPastOrange(y > COLLAPSE_AT);
-      }
+      if (!desired && y > COLLAPSE_AT) desired = true;
+      else if (desired && y < EXPAND_AT) desired = false;
+
+      // Only commit the state flip once scrolling has rested briefly, so fast
+      // up/down flicks keep the header steady instead of thrashing.
+      if (settleTimer) clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        setScrolled(desired);
+        setPastOrange(desired);
+      }, SETTLE_MS);
     };
 
+    // Initial state — no settle delay on mount
+    const y0 = window.scrollY;
+    desired = y0 > COLLAPSE_AT;
+    setScrolled(desired);
+    setPastOrange(desired);
+
     window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (settleTimer) clearTimeout(settleTimer);
+    };
   }, []);
+
 
 
   // Build autocomplete suggestions: dishes, chefs, areas
