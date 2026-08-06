@@ -18,10 +18,12 @@ export const categorizePendingDishes = createServerFn({ method: "POST" })
     const { categorizeDishes } = await import("./categorize.server");
 
     const limit = data.limit ?? 12;
+    // The DB trigger guarantees every dish already has a category (source
+    // "keyword-db"). We refine those — and any legacy nulls — with AI.
     const { data: rows, error } = await supabaseAdmin
       .from("dishes")
       .select("id, name, description, cuisine, meal_type, photo_url, chef_id")
-      .is("meal_collection", null)
+      .or("meal_collection.is.null,meal_collection_source.eq.keyword-db,meal_collection_source.eq.keyword")
       .order("created_at", { ascending: false })
       .limit(limit);
 

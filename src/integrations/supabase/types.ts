@@ -2687,6 +2687,15 @@ export type Database = {
           rider_id: string
         }[]
       }
+      guess_meal_collection: {
+        Args: {
+          _cuisine?: string
+          _description?: string
+          _meal_type?: string
+          _name: string
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

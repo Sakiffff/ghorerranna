@@ -818,36 +818,54 @@ function Nav({
   useEffect(() => {
     const COLLAPSE_AT = 90;
     const EXPAND_AT = 30;
-    const SETTLE_MS = 160;
+    const SETTLE_MS = 90;
     let settleTimer: ReturnType<typeof setTimeout> | undefined;
-    let desired = false;
+    let committed = window.scrollY > COLLAPSE_AT;
+    let raf = 0;
 
-    const onScroll = () => {
+    const commit = (v: boolean) => {
+      committed = v;
+      setScrolled(v);
+      setPastOrange(v);
+    };
+
+    const read = () => {
+      raf = 0;
       const y = window.scrollY;
-      if (!desired && y > COLLAPSE_AT) desired = true;
-      else if (desired && y < EXPAND_AT) desired = false;
-
-      // Only commit the state flip once scrolling has rested briefly, so fast
-      // up/down flicks keep the header steady instead of thrashing.
-      if (settleTimer) clearTimeout(settleTimer);
+      const desired = committed ? y >= EXPAND_AT : y > COLLAPSE_AT;
+      if (desired === committed) {
+        // Bounced back before the flip landed — cancel the pending change.
+        if (settleTimer) {
+          clearTimeout(settleTimer);
+          settleTimer = undefined;
+        }
+        return;
+      }
+      // Short delay so quick up/down flicks don't thrash the header, but a real
+      // scroll commits almost immediately instead of waiting for scroll to stop.
+      if (settleTimer) return;
       settleTimer = setTimeout(() => {
-        setScrolled(desired);
-        setPastOrange(desired);
+        settleTimer = undefined;
+        const yy = window.scrollY;
+        commit(committed ? yy >= EXPAND_AT : yy > COLLAPSE_AT);
       }, SETTLE_MS);
     };
 
-    // Initial state — no settle delay on mount
-    const y0 = window.scrollY;
-    desired = y0 > COLLAPSE_AT;
-    setScrolled(desired);
-    setPastOrange(desired);
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(read);
+    };
+
+    commit(committed);
 
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
       if (settleTimer) clearTimeout(settleTimer);
+      if (raf) cancelAnimationFrame(raf);
     };
   }, []);
+
 
 
 
@@ -910,7 +928,7 @@ function Nav({
           : "bg-[#f09602]"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 sm:py-3 transition-all duration-300 ease-out">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 sm:py-3">
         {/* Top row: logo + location (crossfades into inline search when scrolled) */}
         <div className="flex items-center justify-between gap-2 sm:gap-3">
           <Link to="/" className="flex items-center shrink-0" translate="no" aria-label="GhorerRanna home">
@@ -927,7 +945,7 @@ function Nav({
           <div className="relative min-w-0 flex-1 h-10">
             <div
               data-testid="header-location"
-              className={`absolute inset-0 flex items-center transition-all duration-300 ease-out ${
+              className={`absolute inset-0 flex items-center transition-[opacity,transform] duration-[220ms] ease-out will-change-[opacity,transform] ${
                 scrolled ? "opacity-0 -translate-y-1 pointer-events-none" : "opacity-100 translate-y-0"
               }`}
               aria-hidden={scrolled}
@@ -945,7 +963,7 @@ function Nav({
 
             <div
               data-testid="inline-search-mobile"
-              className={`absolute inset-0 flex items-center ml-1 transition-all duration-300 ease-out ${
+              className={`absolute inset-0 flex items-center ml-1 transition-[opacity,transform] duration-[220ms] ease-out will-change-[opacity,transform] ${
                 scrolled ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1 pointer-events-none"
               }`}
               aria-hidden={!scrolled}
@@ -1006,15 +1024,16 @@ function Nav({
           </div>
         </div>
 
-        {/* Search row — collapses smoothly on scroll */}
+        {/* Search row — collapses smoothly on scroll (max-height + opacity keeps it GPU-cheap) */}
         <div
           data-testid="mobile-search-row"
-          className={`grid transition-all duration-300 ease-out ${
-            scrolled ? "grid-rows-[0fr] opacity-0 mt-0" : "grid-rows-[1fr] opacity-100 mt-2.5"
+          className={`overflow-hidden transition-[max-height,opacity,margin-top] duration-[220ms] ease-out will-change-[max-height,opacity] ${
+            scrolled ? "max-h-0 opacity-0 mt-0" : "max-h-20 opacity-100 mt-2.5"
           }`}
           aria-hidden={scrolled}
         >
-          <div className={`overflow-hidden min-h-0 ${scrolled ? "pointer-events-none" : ""}`}>
+          <div className={scrolled ? "pointer-events-none" : ""}>
+
             <div className="flex items-center gap-2">
               <SearchField
                 search={search}
