@@ -153,6 +153,7 @@ function AdminPage() {
 
 
   const tabs: { value: string; label: string; badge?: number }[] = [
+    { value: "analytics", label: "Analytics" },
     { value: "finance", label: "Finance" },
     { value: "payouts", label: "Payouts" },
     { value: "chefs", label: "Chefs" },
