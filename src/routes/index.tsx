@@ -71,6 +71,7 @@ import { OrdersSheet, ChefDashboardSheet } from "@/components/order-tracking";
 import { ChefProfileSheet, FALLBACK_DISH_IMG } from "@/components/chef-profile";
 import { DishImage } from "@/components/dish-image";
 import { DishHeroImage, prefetchDishHero } from "@/components/dish-hero-image";
+import heroChefMascot from "@/assets/hero-chef-mascot.png.asset.json";
 
 import { useAuth } from "@/lib/auth";
 import { CHEF_FALLBACK_LOGO_URL, getChefAvatarUrl } from "@/lib/chef-photo";
@@ -1556,10 +1557,21 @@ function Hero({ onOrder }: { onOrder: () => void }) {
         data-testid="hero-image-scroll"
         className="block w-full text-left focus:outline-none bg-[#f09602]"
       >
-        <span
-          aria-hidden
-          className="pointer-events-none block w-full h-[132px] xs:h-[150px] sm:h-[190px]"
-        />
+        <span className="pointer-events-none flex items-center gap-1 h-[132px] xs:h-[150px] sm:h-[190px] px-3 sm:px-5">
+          <img
+            src={heroChefMascot.url}
+            alt=""
+            aria-hidden
+            width={1536}
+            height={1024}
+            className="h-[100%] w-[46%] max-w-[230px] object-contain object-center -ml-2 -translate-y-1.5 drop-shadow-[0_10px_18px_rgba(90,45,0,0.18)]"
+          />
+          <span
+            className="min-w-0 flex-1 block font-rounded font-bold text-cream text-[19px] xs:text-[21px] sm:text-[27px] leading-[1.15] tracking-tight"
+          >
+            Discover &amp; order from local home chefs
+          </span>
+        </span>
       </button>
 
       <HeroShortcuts />
