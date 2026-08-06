@@ -181,6 +181,7 @@ function RootComponent() {
           <NotificationPrompt />
           <MealPrefsOnboarding />
           <RoutePrefetcher />
+          <AssetPreloader />
           <AutoUpdate />
           <PendingChefProcessor />
           <OfflineBanner />
