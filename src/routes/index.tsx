@@ -2346,13 +2346,14 @@ function ChefsGrid({
   };
 
   return (
-    <section id="chefs" className="pt-4 pb-10 md:pt-6 md:pb-14">
+    <section id="chefs" className="pt-0 pb-10 md:pt-2 md:pb-14">
       <div className="max-w-7xl mx-auto px-5">
         <div className="mb-4">
           {/* Clever section break: hairline rule with a mascot medallion sitting
               on top of it, so the dessert rail above is clearly closed off
               without a big empty gap. */}
-          <div className="relative -mx-5 px-5">
+          <div className="relative -mx-5 -mt-10 px-5">
+
             <div className="pointer-events-none absolute inset-x-5 top-1/2 h-px bg-gradient-to-r from-transparent via-cocoa/15 to-transparent" />
             <div className="relative flex flex-col items-center text-center">
               <img
