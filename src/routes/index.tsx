@@ -72,6 +72,8 @@ import { ChefProfileSheet, FALLBACK_DISH_IMG } from "@/components/chef-profile";
 import { DishImage } from "@/components/dish-image";
 import { DishHeroImage, prefetchDishHero } from "@/components/dish-hero-image";
 import heroChefMascot from "@/assets/hero-chef-mascot.png.asset.json";
+import sittingChefMascot from "@/assets/sitting-chef-mascot.png.asset.json";
+
 
 import { useAuth } from "@/lib/auth";
 import { CHEF_FALLBACK_LOGO_URL, getChefAvatarUrl } from "@/lib/chef-photo";
