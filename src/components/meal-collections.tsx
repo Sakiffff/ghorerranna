@@ -127,7 +127,6 @@ function CollectionRow({
         <span className="relative z-10 flex h-full items-center justify-between gap-3 px-5">
           <span className="min-w-0">
             <span className="block font-display font-black text-xl sm:text-2xl text-cream leading-tight tracking-tight">
-              <span aria-hidden className="mr-1.5">{meta.emoji}</span>
               {collection}
             </span>
             <span className="block text-[11.5px] sm:text-xs text-cream/80 mt-0.5 truncate">{meta.tagline}</span>
