@@ -172,7 +172,7 @@ function CollectionRow({
         </span>
       </button>
 
-      <div className="filter-rail mt-4">
+      <div className="filter-rail mt-4 !mx-0">
         <div className="filter-rail__scroll !gap-3 snap-x">
           {dishes.map((d) => (
             <CollectionCard key={d.id} dish={d} onSelect={onSelect} onSelectChef={onSelectChef} />
