@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState, memo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, memo, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from "@/components/ui/sheet";
 import {
@@ -48,6 +48,7 @@ import {
   Sun,
   Moon,
   Cookie,
+  IceCream,
   SlidersHorizontal,
 
   Share2,
@@ -1422,7 +1423,7 @@ function MenuRow({
   onClick,
   highlight,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
   sub?: string;
   onClick?: () => void;
@@ -1451,81 +1452,111 @@ function MenuRow({
   );
 }
 
+const HERO_SHORTCUTS: { label: string; short: string; icon: ReactNode; target: string; to?: string }[] = [
+  { label: "Offers", short: "Offers", icon: <Tag className="w-6 h-6" strokeWidth={2.4} />, target: "", to: "/offers" },
+  { label: "Breakfast", short: "Breakfast", icon: <Sunrise className="w-6 h-6" strokeWidth={2.4} />, target: "collection-breakfast" },
+  { label: "Lunch / Dinner", short: "Lunch/Dinner", icon: <Utensils className="w-6 h-6" strokeWidth={2.4} />, target: "collection-lunch-dinner" },
+  { label: "Snacks", short: "Snacks", icon: <Cookie className="w-6 h-6" strokeWidth={2.4} />, target: "collection-snacks" },
+  { label: "Desserts", short: "Desserts", icon: <IceCream className="w-6 h-6" strokeWidth={2.4} />, target: "collection-desserts" },
+];
+
+function HeroShortcuts() {
+  const scrollTo = (id: string) =>
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  return (
+    <div className="relative -mt-6 rounded-t-[1.75rem] bg-background pt-4 pb-2" data-testid="hero-shortcuts">
+      <div className="filter-rail">
+        <div className="filter-rail__scroll !gap-1">
+          {HERO_SHORTCUTS.map((s) =>
+            s.to ? (
+              <Link
+                key={s.label}
+                to={s.to}
+                className="shrink-0 w-[72px] flex flex-col items-center gap-1.5 group"
+                aria-label={s.label}
+              >
+                <span className="w-14 h-14 rounded-2xl grid place-items-center bg-primary/10 text-primary group-active:scale-95 transition">
+                  {s.icon}
+                </span>
+                <span className="text-[10.5px] font-semibold text-cocoa text-center leading-tight">{s.short}</span>
+              </Link>
+            ) : (
+              <button
+                key={s.label}
+                type="button"
+                onClick={() => scrollTo(s.target)}
+                className="shrink-0 w-[72px] flex flex-col items-center gap-1.5 group"
+                aria-label={s.label}
+              >
+                <span className="w-14 h-14 rounded-2xl grid place-items-center bg-mango/25 text-cocoa group-active:scale-95 transition">
+                  {s.icon}
+                </span>
+                <span className="text-[10.5px] font-semibold text-cocoa text-center leading-tight">{s.short}</span>
+              </button>
+            ),
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Hero({ onOrder }: { onOrder: () => void }) {
   return (
-    <section className="relative overflow-hidden">
-      <div className="absolute inset-0 -z-10 bg-gradient-to-br from-mango/40 via-cream to-background" />
-      <div className="absolute -top-20 -right-20 w-96 h-96 rounded-full bg-primary/30 blur-3xl -z-10" />
-      <div className="absolute bottom-0 -left-20 w-96 h-96 rounded-full bg-leaf/20 blur-3xl -z-10" />
-      <div className="max-w-7xl mx-auto px-5 pt-5 pb-14 md:pt-10 md:pb-20 grid md:grid-cols-[1.08fr_0.92fr] gap-8 md:gap-10 items-center">
-        {/* Photo + status pill first on mobile, second on desktop */}
-        <div className="relative order-1 md:order-2">
-          <div className="flex justify-center md:justify-start mb-3 md:mb-4">
-            <div className="inline-flex items-center gap-2 bg-cocoa text-cream rounded-full px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-semibold">
-              <span className="w-2 h-2 rounded-full bg-turmeric animate-pulse" />
-              Now serving Dhaka — home kitchens online
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onOrder}
-            aria-label="Browse today's home kitchens"
-            data-testid="hero-image-scroll"
-            className="block w-full relative aspect-square rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl shadow-cocoa/30 rotate-2 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-cocoa/30 active:scale-[0.99] transition-transform"
-          >
-            <img src={heroThali} alt="Bangladeshi home-cooked thali" className="w-full h-full object-cover pointer-events-none" />
-          </button>
-          {/* Floating review badges */}
-          <div className="review-float review-float--tl absolute top-12 -left-3 sm:top-14 sm:-left-5 bg-card/95 backdrop-blur rounded-2xl px-3 py-2 shadow-xl border border-border flex items-center gap-2 max-w-[180px]">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-mango to-turmeric grid place-items-center text-cocoa font-display font-black text-sm shrink-0">
-              M
-            </div>
-            <div className="min-w-0">
-              <div className="text-[12px] font-bold text-cocoa truncate leading-tight">Munni's Kitchen</div>
-              <div className="flex items-center gap-1 mt-0.5">
-                <Star className="w-3 h-3 fill-turmeric text-turmeric" />
-                <span className="text-[11px] font-semibold text-cocoa">4.9</span>
-                <span className="text-[10px] text-muted-foreground">· 142 orders</span>
-              </div>
-            </div>
-          </div>
-          <div className="review-float review-float--br absolute -bottom-3 -right-3 sm:-bottom-4 sm:-right-5 bg-card/95 backdrop-blur rounded-2xl px-3 py-2 shadow-xl border border-border flex items-center gap-2 max-w-[190px]">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-leaf to-cocoa grid place-items-center text-cream font-display font-black text-sm shrink-0">
-              S
-            </div>
-            <div className="min-w-0">
-              <div className="text-[12px] font-bold text-cocoa truncate leading-tight">Selina's Kitchen</div>
-              <div className="flex items-center gap-1 mt-0.5">
-                <Star className="w-3 h-3 fill-turmeric text-turmeric" />
-                <span className="text-[11px] font-semibold text-cocoa">4.8</span>
-                <span className="text-[10px] text-muted-foreground">· 98 orders</span>
-              </div>
-            </div>
-          </div>
-        </div>
+    <section className="relative">
+      <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-mango pb-10">
+        <div aria-hidden className="absolute -top-24 -right-16 w-72 h-72 rounded-full bg-turmeric/40 blur-3xl" />
+        <div aria-hidden className="absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-cocoa/20 blur-3xl" />
 
-        <div className="order-2 md:order-1 text-center md:text-left">
-          <h1 className="font-display font-black text-[2.35rem] xs:text-5xl sm:text-6xl md:text-[4.35rem] lg:text-7xl leading-[0.95] text-cocoa" translate="no">
-            Maa-er hate'r <em className="text-leaf">ranna</em>, ekhon <span className="inline-block bg-mango text-cocoa rounded-xl px-3 py-0.5 not-italic">door-step e.</span>
-          </h1>
-          <p className="mt-5 sm:mt-6 text-base sm:text-lg text-muted-foreground max-w-md mx-auto md:mx-0">
-            Real home-cooked food from talented local chefs across Dhaka. No restaurants. Just GhorerRanna.
-          </p>
-          <div className="mt-6 sm:mt-8 flex flex-wrap justify-center md:justify-start gap-3">
-            <button onClick={onOrder} className="bg-cocoa text-cream font-bold px-6 sm:px-7 py-3.5 sm:py-4 rounded-full text-sm sm:text-base shadow-lg shadow-cocoa/20 hover:scale-105 transition">
+        <div className="relative max-w-7xl mx-auto px-5 pt-5">
+          <div className="inline-flex items-center gap-2 bg-cream/20 text-cream rounded-full px-3 py-1 text-[11px] font-semibold backdrop-blur-sm">
+            <span className="w-2 h-2 rounded-full bg-turmeric animate-pulse" />
+            Now serving Dhaka — home kitchens online
+          </div>
+
+          <div className="mt-3 flex items-start gap-3">
+            <div className="min-w-0 flex-1">
+              <h1 className="font-display font-black text-[1.9rem] xs:text-4xl sm:text-5xl md:text-6xl leading-[0.98] text-cream" translate="no">
+                Maa-er hate'r <em className="not-italic text-cocoa">ranna</em>, ekhon{" "}
+                <span className="inline-block bg-cream text-cocoa rounded-xl px-2 py-0.5">door-step e.</span>
+              </h1>
+              <p className="mt-3 text-[13px] sm:text-base text-cream/90 max-w-md leading-relaxed">
+                Real home-cooked food from talented local chefs across Dhaka. No restaurants. Just GhorerRanna.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOrder}
+              aria-label="Browse today's home kitchens"
+              data-testid="hero-image-scroll"
+              className="shrink-0 w-[38%] max-w-[190px] relative aspect-square rounded-[1.5rem] overflow-hidden shadow-xl shadow-cocoa/30 ring-4 ring-cream/25 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-cream/60 active:scale-[0.98] transition-transform"
+            >
+              <img src={heroThali} alt="Bangladeshi home-cooked thali" className="w-full h-full object-cover pointer-events-none" />
+            </button>
+          </div>
+
+          <div className="mt-5 flex flex-wrap gap-2.5">
+            <button
+              onClick={onOrder}
+              className="bg-cocoa text-cream font-bold px-5 py-3 rounded-full text-sm shadow-lg shadow-cocoa/25 active:scale-95 transition"
+            >
               Order now →
             </button>
             <ChefSignupDialog>
-              <button className="bg-cream border-2 border-cocoa text-cocoa font-bold px-6 sm:px-7 py-3.5 sm:py-4 rounded-full text-sm sm:text-base hover:bg-mango transition">
+              <button className="bg-cream/95 text-cocoa font-bold px-5 py-3 rounded-full text-sm active:scale-95 transition">
                 I cook at home&nbsp;
               </button>
             </ChefSignupDialog>
           </div>
         </div>
       </div>
+
+      <HeroShortcuts />
     </section>
   );
 }
+
 
 // Keyword map: detect category from dish name/description so adding e.g. a
 // "Fuchka" dish surfaces the "Street Food" chip automatically.
@@ -2366,7 +2397,7 @@ function ChefsGrid({
         </div>
 
         {/* Dietary tags tucked behind a single toggle so the page stays calm */}
-        <div id="dishes" className="mb-10 scroll-mt-24">
+        <div id="dishes" data-rail="filter-rail" className="mb-10 scroll-mt-24">
           {collection !== "All" && (
             <div className="mb-3 flex items-center gap-2 animate-fade-in">
               <span className="inline-flex items-center gap-2 text-[13px] font-bold px-3.5 py-1.5 rounded-full bg-primary/12 border border-primary/40 text-cocoa">
@@ -4246,7 +4277,13 @@ function FoundingHeroBanner() {
           <Trophy className="w-4 h-4" strokeWidth={2.5} />
         </span>
         <span className="text-sm font-bold text-cocoa">Founding Chef #{status.rank}</span>
-        <span className="hidden sm:inline text-xs text-cocoa/60">0% commission · top placement · permanent badge</span>
+        <span className="text-[10px] font-black tracking-[0.14em] text-mango bg-cocoa rounded-full px-2 py-0.5">
+          UNLOCKED
+        </span>
+        <span className="hidden sm:inline text-xs text-cocoa/60">
+          Permanent badge, top search placement, 0% commission.
+        </span>
+
       </div>
     );
   }

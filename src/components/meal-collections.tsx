@@ -132,7 +132,11 @@ function CollectionRow({
   const meta = COLLECTION_META[collection];
   const tint = BANNER_TINT[collection];
   return (
-    <section className="mb-12" data-testid={`collection-${collection}`}>
+    <section
+      className="mb-12 scroll-mt-4"
+      id={`collection-${collection.toLowerCase().replace(/\s*&\s*/g, "-").replace(/\s+/g, "-")}`}
+      data-testid={`collection-${collection}`}
+    >
       {/* Coloured separator between categories */}
       <div aria-hidden className={`mb-7 h-px bg-gradient-to-r from-transparent ${tint.rule} to-transparent`} />
       {/* Full-bleed banner artwork */}
