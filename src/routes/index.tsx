@@ -2001,13 +2001,11 @@ function FeaturedKitchensRow({
     <div className="mb-8">
       <div className="flex items-end justify-between mb-3 gap-3">
         <div>
-          <div className="text-leaf font-semibold text-xs uppercase tracking-widest">
-            Featured kitchens
-          </div>
           <h3 className="font-display font-black text-2xl text-cocoa leading-tight">
             Meet the home chefs
           </h3>
         </div>
+
         <span className="text-xs text-muted-foreground hidden sm:block">
           {(() => {
             const n = withAvail.filter((x) => x.av.state === "open").length;
