@@ -64,6 +64,10 @@
   --color-leaf: var(--leaf);
   --color-cocoa: var(--cocoa);
   --color-cream: var(--cream);
+  --color-tint-breakfast: var(--tint-breakfast);
+  --color-tint-lunch: var(--tint-lunch);
+  --color-tint-snacks: var(--tint-snacks);
+  --color-tint-desserts: var(--tint-desserts);
   --font-display: "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
 }
@@ -77,6 +81,10 @@
   --leaf: oklch(0.62 0.13 145);
   --cocoa: oklch(0.32 0.05 50);
   --cream: oklch(0.97 0.02 85);
+  --tint-breakfast: oklch(0.42 0.09 60);
+  --tint-lunch: oklch(0.34 0.11 30);
+  --tint-snacks: oklch(0.36 0.09 150);
+  --tint-desserts: oklch(0.36 0.10 340);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.22 0.04 50);
   --popover: oklch(1 0 0);
