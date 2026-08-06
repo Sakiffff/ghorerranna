@@ -2360,7 +2360,7 @@ function ChefsGrid({
               height={550}
               loading="lazy"
               decoding="async"
-              className="h-[110px] xs:h-[128px] sm:h-[150px] w-auto object-contain shrink-0 drop-shadow-[0_10px_18px_rgba(90,45,0,0.14)]"
+              className="h-[148px] xs:h-[168px] sm:h-[200px] w-auto object-contain shrink-0 drop-shadow-[0_10px_18px_rgba(90,45,0,0.14)]"
             />
           </div>
           {search && (
