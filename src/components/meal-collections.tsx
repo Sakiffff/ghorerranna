@@ -18,6 +18,30 @@ const BANNERS: Record<MealCollection, string> = {
   Desserts: collectionDesserts,
 };
 
+/** Each collection gets its own colour identity instead of the same brown wash. */
+const BANNER_TINT: Record<MealCollection, { overlay: string; edge: string; rule: string }> = {
+  Breakfast: {
+    overlay: "bg-gradient-to-r from-tint-breakfast/92 via-tint-breakfast/55 to-tint-breakfast/5",
+    edge: "from-tint-breakfast/70",
+    rule: "via-tint-breakfast/25",
+  },
+  "Lunch & Dinner": {
+    overlay: "bg-gradient-to-r from-tint-lunch/92 via-tint-lunch/55 to-tint-lunch/5",
+    edge: "from-tint-lunch/70",
+    rule: "via-tint-lunch/25",
+  },
+  Snacks: {
+    overlay: "bg-gradient-to-r from-tint-snacks/92 via-tint-snacks/55 to-tint-snacks/5",
+    edge: "from-tint-snacks/70",
+    rule: "via-tint-snacks/25",
+  },
+  Desserts: {
+    overlay: "bg-gradient-to-r from-tint-desserts/92 via-tint-desserts/55 to-tint-desserts/5",
+    edge: "from-tint-desserts/70",
+    rule: "via-tint-desserts/25",
+  },
+};
+
 const CollectionCard = memo(function CollectionCard({
   dish,
   onSelect,
