@@ -202,17 +202,17 @@ export function MealCollections({
   if (total === 0) return null;
 
   return (
-    <section className="relative pt-4 pb-2">
+    <section className="relative pt-0 pb-2">
       {/* smooth fade from the section above — no hard divider */}
-      <div aria-hidden className="h-16 bg-gradient-to-b from-background via-cream/60 to-cream" />
+      <div aria-hidden className="h-5 bg-gradient-to-b from-background via-cream/60 to-cream" />
       <div className="bg-gradient-to-b from-cream to-background pb-4">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-6 px-5">
-          <div className="inline-flex items-center gap-2 mb-2">
+        <div className="mb-3 px-5">
+          <div className="inline-flex items-center gap-2 mb-1">
             <span className="h-px w-8 bg-cocoa/40" />
             <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-cocoa/70">Browse by meal</span>
           </div>
-          <h2 className="font-display font-black text-3xl md:text-4xl text-cocoa leading-[1.05] tracking-tight">
+          <h2 className="font-display font-black text-2xl sm:text-3xl md:text-4xl text-cocoa leading-[1.05] tracking-tight">
             What are you{" "}
             <span className="relative inline-block">
               <span className="relative z-10">craving</span>
@@ -220,10 +220,8 @@ export function MealCollections({
             </span>
             ?
           </h2>
-          <p className="text-sm text-cocoa/65 mt-2 leading-relaxed">
-            Curated collections from the home kitchens cooking right now.
-          </p>
         </div>
+
 
         {MEAL_COLLECTIONS.map((c) => (
           <CollectionRow

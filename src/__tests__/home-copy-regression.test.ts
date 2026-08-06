@@ -10,11 +10,12 @@ describe("homepage requested visual copy", () => {
   const mealPrefsOnboarding = readSource("src/components/meal-prefs-onboarding.tsx");
 
   it("uses the updated homepage and footer wording", () => {
-    expect(homepage).toContain("Real home-cooked food from talented local chefs across Dhaka. No restaurants. Just GhorerRanna.");
+    // Hero marketing copy was intentionally removed in favour of a full-bleed image hero.
+    expect(homepage).not.toContain("Now serving Dhaka — home kitchens online");
+    expect(homepage).not.toContain("Real home-cooked food from talented local chefs across Dhaka.");
     expect(homepage).toContain("GhorerRanna thakte bahirer khabar keno?");
     expect(homepage).toContain("UNLOCKED");
     expect(homepage).toContain("Permanent badge, top search placement, 0% commission.");
-    expect(homepage).toContain("I cook at home&nbsp;");
   });
 
   it("does not contain the replaced old requested labels", () => {
