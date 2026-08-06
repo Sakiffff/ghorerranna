@@ -882,7 +882,7 @@ function Nav({
       className={
         scrolled
           ? "backdrop-blur-md bg-background/90 border-b border-border/60 shadow-sm"
-          : "bg-gradient-to-b from-primary via-primary to-mango"
+          : "bg-[#f09602]"
       }
     >
       <div className={`max-w-7xl mx-auto px-3 sm:px-5 ${scrolled ? "py-2" : "py-2.5 sm:py-3"}`}>
