@@ -250,8 +250,9 @@ export function NotificationPrompt() {
             <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-mango ring-2 ring-primary animate-pulse" />
           </span>
           <span className="text-xs font-bold tracking-tight">
-            {busy ? "Just a sec…" : "Allow\u00a0 Me!"}
+            {busy ? "Just a sec…" : <>Allow&nbsp; Me!</>}
           </span>
+
         </button>
       )}
 
