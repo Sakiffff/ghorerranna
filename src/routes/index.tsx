@@ -108,7 +108,6 @@ import { categorizePendingDishes } from "@/lib/categorize.functions";
 import { useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminBkash } from "@/lib/config.functions";
-import heroThali from "@/assets/hero-thali.jpg";
 import icon3dOffers from "@/assets/icon3d-offers.png";
 import icon3dBreakfast from "@/assets/icon3d-breakfast.png";
 import icon3dLunchDinner from "@/assets/icon3d-lunch-dinner.png";
