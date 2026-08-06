@@ -818,28 +818,37 @@ function Nav({
   useEffect(() => {
     const COLLAPSE_AT = 90;
     const EXPAND_AT = 30;
+    const SETTLE_MS = 160;
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
+    let desired = false;
 
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled((prev) => {
-        if (!prev && y > COLLAPSE_AT) return true;
-        if (prev && y < EXPAND_AT) return false;
-        return prev;
-      });
-      const headerH = headerRef.current?.offsetHeight ?? 64;
-      const band = document.querySelector('[data-testid="hero-shortcuts"]') as HTMLElement | null;
-      if (band) {
-        const top = band.getBoundingClientRect().top;
-        setPastOrange(top <= headerH + 2);
-      } else {
-        setPastOrange(y > COLLAPSE_AT);
-      }
+      if (!desired && y > COLLAPSE_AT) desired = true;
+      else if (desired && y < EXPAND_AT) desired = false;
+
+      // Only commit the state flip once scrolling has rested briefly, so fast
+      // up/down flicks keep the header steady instead of thrashing.
+      if (settleTimer) clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        setScrolled(desired);
+        setPastOrange(desired);
+      }, SETTLE_MS);
     };
 
+    // Initial state — no settle delay on mount
+    const y0 = window.scrollY;
+    desired = y0 > COLLAPSE_AT;
+    setScrolled(desired);
+    setPastOrange(desired);
+
     window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (settleTimer) clearTimeout(settleTimer);
+    };
   }, []);
+
 
 
   // Build autocomplete suggestions: dishes, chefs, areas
@@ -901,8 +910,8 @@ function Nav({
           : "bg-[#f09602]"
       }`}
     >
-      <div className={`max-w-7xl mx-auto px-3 sm:px-5 ${scrolled ? "py-2" : "py-2.5 sm:py-3"}`}>
-        {/* Top row: logo + location (or logo + inline search when scrolled) */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 sm:py-3 transition-all duration-300 ease-out">
+        {/* Top row: logo + location (crossfades into inline search when scrolled) */}
         <div className="flex items-center justify-between gap-2 sm:gap-3">
           <Link to="/" className="flex items-center shrink-0" translate="no" aria-label="GhorerRanna home">
             <img
@@ -910,50 +919,63 @@ function Nav({
               alt="GhorerRanna logo"
               width={44}
               height={44}
-              className={`rounded-2xl shadow-md object-contain ${scrolled ? "w-9 h-9" : "w-9 h-9 sm:w-11 sm:h-11"}`}
+              className={`rounded-2xl shadow-md object-contain transition-all duration-300 ease-out ${scrolled ? "w-9 h-9" : "w-9 h-9 sm:w-11 sm:h-11"}`}
             />
           </Link>
 
-          {/* Location beside the logo when at the top */}
-          {!scrolled && (
-            <div data-testid="header-location" className="min-w-0 flex-1">
-              <LocationPill
-                location={location}
-                shortLocation={shortLocation}
-                locating={locating}
-                onRefresh={onRefreshLocation}
-                compact
-              />
+          {/* Crossfade slot: location pill <-> inline search */}
+          <div className="relative min-w-0 flex-1 h-10">
+            <div
+              data-testid="header-location"
+              className={`absolute inset-0 flex items-center transition-all duration-300 ease-out ${
+                scrolled ? "opacity-0 -translate-y-1 pointer-events-none" : "opacity-100 translate-y-0"
+              }`}
+              aria-hidden={scrolled}
+            >
+              <div className="min-w-0 w-full">
+                <LocationPill
+                  location={location}
+                  shortLocation={shortLocation}
+                  locating={locating}
+                  onRefresh={onRefreshLocation}
+                  compact
+                />
+              </div>
             </div>
-          )}
 
-          {/* Inline search beside logo when scrolled — mount only when scrolled to avoid layout thrash */}
-          {scrolled && (
             <div
               data-testid="inline-search-mobile"
-              className="flex-1 ml-1 motion-safe:animate-fade-in"
+              className={`absolute inset-0 flex items-center ml-1 transition-all duration-300 ease-out ${
+                scrolled ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1 pointer-events-none"
+              }`}
+              aria-hidden={!scrolled}
             >
-              <SearchField
-                search={search}
-                setSearch={setSearch}
-                searchFocused={searchFocused}
-                setSearchFocused={setSearchFocused}
-                showSuggest={showSuggest && scrolled}
-                setShowSuggest={setShowSuggest}
-                suggestions={suggestions}
-                pickSuggestion={pickSuggestion}
-                onAddToCart={onAddToCart}
-              />
+              <div className="w-full">
+                <SearchField
+                  search={search}
+                  setSearch={setSearch}
+                  searchFocused={searchFocused}
+                  setSearchFocused={setSearchFocused}
+                  showSuggest={showSuggest && scrolled}
+                  setShowSuggest={setShowSuggest}
+                  suggestions={suggestions}
+                  pickSuggestion={pickSuggestion}
+                  onAddToCart={onAddToCart}
+                />
+              </div>
             </div>
-          )}
-
+          </div>
 
           {/* Right-side actions — cart always visible, others hide on mobile when scrolled */}
           <div
             data-testid="header-actions"
             className="flex items-center gap-1 sm:gap-2 shrink-0 min-w-0"
           >
-            <div className={scrolled ? "hidden" : "flex items-center gap-1 sm:gap-2"}>
+            <div
+              className={`flex items-center gap-1 sm:gap-2 overflow-hidden transition-all duration-300 ease-out ${
+                scrolled ? "max-w-0 opacity-0" : "max-w-[120px] opacity-100"
+              }`}
+            >
               <InstallAppButton alwaysShow />
             </div>
             <Link
@@ -984,25 +1006,31 @@ function Nav({
           </div>
         </div>
 
-        {/* Search row — full width, hidden on scroll (unmounted to avoid animating layout) */}
-        {!scrolled && (
-          <div
-            data-testid="mobile-search-row"
-            className="flex items-center gap-2 mt-2.5"
-          >
-            <SearchField
-              search={search}
-              setSearch={setSearch}
-              searchFocused={searchFocused}
-              setSearchFocused={setSearchFocused}
-              showSuggest={showSuggest && !scrolled}
-              setShowSuggest={setShowSuggest}
-              suggestions={suggestions}
-              pickSuggestion={pickSuggestion}
-              onAddToCart={onAddToCart}
-            />
+        {/* Search row — collapses smoothly on scroll */}
+        <div
+          data-testid="mobile-search-row"
+          className={`grid transition-all duration-300 ease-out ${
+            scrolled ? "grid-rows-[0fr] opacity-0 mt-0" : "grid-rows-[1fr] opacity-100 mt-2.5"
+          }`}
+          aria-hidden={scrolled}
+        >
+          <div className={`overflow-hidden min-h-0 ${scrolled ? "pointer-events-none" : ""}`}>
+            <div className="flex items-center gap-2">
+              <SearchField
+                search={search}
+                setSearch={setSearch}
+                searchFocused={searchFocused}
+                setSearchFocused={setSearchFocused}
+                showSuggest={showSuggest && !scrolled}
+                setShowSuggest={setShowSuggest}
+                suggestions={suggestions}
+                pickSuggestion={pickSuggestion}
+                onAddToCart={onAddToCart}
+              />
+            </div>
           </div>
-        )}
+        </div>
+
       </div>
     </header>
   );
@@ -1973,13 +2001,11 @@ function FeaturedKitchensRow({
     <div className="mb-8">
       <div className="flex items-end justify-between mb-3 gap-3">
         <div>
-          <div className="text-leaf font-semibold text-xs uppercase tracking-widest">
-            Featured kitchens
-          </div>
           <h3 className="font-display font-black text-2xl text-cocoa leading-tight">
             Meet the home chefs
           </h3>
         </div>
+
         <span className="text-xs text-muted-foreground hidden sm:block">
           {(() => {
             const n = withAvail.filter((x) => x.av.state === "open").length;
