@@ -882,7 +882,7 @@ function Nav({
       className={
         scrolled
           ? "backdrop-blur-md bg-background/90 border-b border-border/60 shadow-sm"
-          : "bg-gradient-to-b from-primary via-primary to-mango"
+          : "bg-[#f09602]"
       }
     >
       <div className={`max-w-7xl mx-auto px-3 sm:px-5 ${scrolled ? "py-2" : "py-2.5 sm:py-3"}`}>
@@ -1179,6 +1179,8 @@ function LocationPill({
   onRefresh?: () => void;
   compact?: boolean;
 }) {
+  const parts = location.split(",").map((p) => p.trim()).filter(Boolean);
+  const sub = parts.slice(1).join(", ") || "Dhaka";
   return (
     <button
       onClick={() => {
@@ -1187,12 +1189,18 @@ function LocationPill({
           toast.message("Detecting your location…");
         }
       }}
-      className="flex items-center gap-1.5 bg-background hover:bg-cream rounded-full px-3 py-2 border border-border hover:border-leaf/60 transition-all text-left shrink-0 group"
+      className="block text-left min-w-0 w-full group"
       title={`Delivering to ${location}`}
     >
-      <MapPin className={`w-3.5 h-3.5 text-leaf shrink-0 ${locating ? "animate-pulse" : ""}`} />
-      <span className={`text-xs font-semibold text-cocoa truncate ${compact ? "max-w-[80px]" : "max-w-[120px]"}`}>
+      <span
+        className={`block font-display font-black text-cream leading-tight truncate ${
+          compact ? "text-[17px]" : "text-lg"
+        } ${locating ? "animate-pulse" : ""}`}
+      >
         {locating ? "Detecting…" : shortLocation}
+      </span>
+      <span className="block text-[12px] font-medium text-cream/80 leading-tight truncate">
+        {locating ? "Finding your area" : sub}
       </span>
     </button>
   );
@@ -1533,7 +1541,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
         onClick={onOrder}
         aria-label="Browse today's home kitchens"
         data-testid="hero-image-scroll"
-        className="block w-full text-left focus:outline-none bg-gradient-to-b from-mango via-mango to-primary/85"
+        className="block w-full text-left focus:outline-none bg-[#f09602]"
       >
         <span
           aria-hidden
