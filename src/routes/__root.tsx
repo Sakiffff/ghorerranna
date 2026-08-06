@@ -10,6 +10,7 @@ import { MealPrefsOnboarding } from "@/components/meal-prefs-onboarding";
 import { GlobalTabBar } from "@/components/global-tab-bar";
 import { TabSwipeLayout } from "@/components/tab-swipe-layout";
 import { RoutePrefetcher } from "@/components/route-prefetcher";
+import { AssetPreloader } from "@/components/asset-preloader";
 import { AutoUpdate } from "@/components/auto-update";
 import { PendingChefProcessor } from "@/components/pending-chef-processor";
 import { OfflineBanner } from "@/components/offline-banner";
