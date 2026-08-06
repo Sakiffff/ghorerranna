@@ -1024,15 +1024,16 @@ function Nav({
           </div>
         </div>
 
-        {/* Search row — collapses smoothly on scroll */}
+        {/* Search row — collapses smoothly on scroll (max-height + opacity keeps it GPU-cheap) */}
         <div
           data-testid="mobile-search-row"
-          className={`grid transition-all duration-300 ease-out ${
-            scrolled ? "grid-rows-[0fr] opacity-0 mt-0" : "grid-rows-[1fr] opacity-100 mt-2.5"
+          className={`overflow-hidden transition-[max-height,opacity,margin-top] duration-[220ms] ease-out will-change-[max-height,opacity] ${
+            scrolled ? "max-h-0 opacity-0 mt-0" : "max-h-20 opacity-100 mt-2.5"
           }`}
           aria-hidden={scrolled}
         >
-          <div className={`overflow-hidden min-h-0 ${scrolled ? "pointer-events-none" : ""}`}>
+          <div className={scrolled ? "pointer-events-none" : ""}>
+
             <div className="flex items-center gap-2">
               <SearchField
                 search={search}
