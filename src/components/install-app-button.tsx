@@ -170,7 +170,7 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
 
   const buttonClass =
     variant === "header"
-      ? "group relative inline-flex items-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-full bg-gradient-to-br from-primary via-mango to-turmeric text-cream font-bold text-xs sm:text-sm shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 hover:scale-105 active:scale-95 transition-all border border-primary/20 overflow-hidden"
+      ? "inline-flex items-center justify-center w-10 h-10 rounded-full text-cream hover:text-cream/85 active:scale-95 transition"
       : "group relative inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full bg-gradient-to-br from-primary via-mango to-turmeric text-cream font-bold text-sm shadow-xl shadow-primary/30 hover:shadow-2xl hover:scale-[1.02] active:scale-95 transition-all";
 
   const showIOSHelp = isIOS();
