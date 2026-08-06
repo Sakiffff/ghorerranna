@@ -1207,6 +1207,9 @@ export type Database = {
           dietary_tags: string[]
           id: string
           is_available: boolean
+          meal_collection: string | null
+          meal_collection_confidence: number | null
+          meal_collection_source: string | null
           meal_type: string | null
           name: string
           photo_url: string | null
@@ -1224,6 +1227,9 @@ export type Database = {
           dietary_tags?: string[]
           id?: string
           is_available?: boolean
+          meal_collection?: string | null
+          meal_collection_confidence?: number | null
+          meal_collection_source?: string | null
           meal_type?: string | null
           name: string
           photo_url?: string | null
@@ -1241,6 +1247,9 @@ export type Database = {
           dietary_tags?: string[]
           id?: string
           is_available?: boolean
+          meal_collection?: string | null
+          meal_collection_confidence?: number | null
+          meal_collection_source?: string | null
           meal_type?: string | null
           name?: string
           photo_url?: string | null

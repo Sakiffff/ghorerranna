@@ -101,6 +101,9 @@ import { chefTypeOf, distanceToChef, formatDistanceKm, logDiscoverEvent, useUser
 import { DishChatButton } from "@/components/dish-chat";
 import { CateringItemDialog, MealPlanDialog, type ChefDish } from "@/components/chef-catering-plans";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "@/lib/image";
+import { MealCollections } from "@/components/meal-collections";
+import { collectionOf, type MealCollection } from "@/lib/meal-collection";
+import { categorizePendingDishes } from "@/lib/categorize.functions";
 import { useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import { getAdminBkash } from "@/lib/config.functions";
@@ -298,6 +301,7 @@ function Index() {
   const [requestTarget, setRequestTarget] = useState<RequestTarget | null>(null);
   const { pos: userPos } = useUserPosition();
   const [cuisine, setCuisine] = useState<Cuisine | "All">("All");
+  const [collection, setCollection] = useState<MealCollection | "All">("All");
   const [filter, setFilter] = useState<Filter>("All");
   const [dietary, setDietary] = useState<Set<string>>(new Set());
   const [showFavsOnly, setShowFavsOnly] = useState(false);
@@ -408,6 +412,7 @@ function Index() {
         if (!hay.includes(q)) return false;
       }
       if (cuisine !== "All" && !dishMatchesCategory(d, cuisine)) return false;
+      if (collection !== "All" && collectionOf(d) !== collection) return false;
       if (filter === "Under ৳200" && d.price >= 200) return false;
       if (filter === "Top rated" && Number(d.chef.rating) < 4.5) return false;
       if ((filter === "Breakfast" || filter === "Lunch" || filter === "Dinner" || filter === "Snack")) {
@@ -425,7 +430,21 @@ function Index() {
       const tb = new Date(b.created_at ?? 0).getTime() || 0;
       return tb - ta;
     });
-  }, [dishes, search, cuisine, filter, dietary, showFavsOnly, favorites, chefTab, userPos]);
+  }, [dishes, search, cuisine, collection, filter, dietary, showFavsOnly, favorites, chefTab, userPos]);
+
+  // Background AI categorization: tags any new food item with its meal
+  // collection (name + description + photo + chef region). Chefs do nothing.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (dishes.length === 0) return;
+    const pending = dishes.some((d) => !(d as DishWithChef & { meal_collection?: string | null }).meal_collection);
+    if (!pending) return;
+    try {
+      if (sessionStorage.getItem("gr:categorize-run") === "1") return;
+      sessionStorage.setItem("gr:categorize-run", "1");
+    } catch { /* ignore */ }
+    categorizePendingDishes({ data: { limit: 12 } }).catch(() => { /* silent */ });
+  }, [dishes]);
 
   const addToCart = useCallback((d: DishWithChef, qty = 1) => {
     if (!requireAuth()) return;
@@ -524,15 +543,16 @@ function Index() {
         />
       </div>
       <Hero onOrder={() => (document.getElementById("dishes") ?? document.getElementById("chefs"))?.scrollIntoView({ behavior: "smooth", block: "start" })} />
-      <CuisineStrip
-        selected={cuisine}
-        onSelect={(c) => {
-          setCuisine(c);
+      <MealCollections
+        dishes={dishes}
+        onSelect={setSelected}
+        onSelectChef={setProfileChef}
+        onSeeAll={(c) => {
+          setCollection(c);
           requestAnimationFrame(() =>
             document.getElementById("dishes")?.scrollIntoView({ behavior: "smooth", block: "start" }),
           );
         }}
-        dishes={dishes}
       />
       <ChefsGrid
         chefTab={chefTab}
@@ -561,11 +581,14 @@ function Index() {
         onSelectChef={setProfileChef}
         onAdd={addToCart}
         cuisine={cuisine}
+        collection={collection}
+        setCollection={setCollection}
         isSuperAdmin={isSuperAdmin}
         onAdminAddCatering={(d) => setAdminCateringDish(d)}
         onClearFilters={() => {
           setSearch("");
           setCuisine("All");
+          setCollection("All");
           setFilter("All");
           setDietary(new Set());
           setShowFavsOnly(false);
@@ -1918,65 +1941,62 @@ function FeaturedKitchensRow({
               <button
                 key={chef.id}
                 onClick={() => onSelectChef(chef)}
-                className="group relative shrink-0 w-44 sm:w-48 rounded-2xl overflow-hidden border border-border bg-card hover:border-turmeric hover:shadow-lg hover:shadow-turmeric/20 hover:-translate-y-0.5 transition text-left"
+                className="group shrink-0 w-[104px] sm:w-[116px] text-center"
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-mango/30 to-turmeric/20">
-                  {chef.photo_url ? (
-                    <img
-                      src={getOptimizedImageUrl(chef.photo_url, { width: 384, height: 288 })}
-                      srcSet={getOptimizedImageSrcSet(chef.photo_url, [240, 384], { aspectRatio: 4 / 3 })}
-                      sizes="12rem"
-                      alt={chef.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  ) : chefDishPhotos.length > 0 ? (
-                    <RotatingDishImages photos={chefDishPhotos} alt={chef.name} />
-                  ) : (
-                    <img src={CHEF_FALLBACK_LOGO_URL} alt={chef.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                  )}
-                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent" />
-                  <div className="absolute top-2 left-2">
-                    <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                        isOpen
-                          ? "bg-leaf text-cream border-leaf"
-                          : "bg-background/90 text-cocoa border-border"
-                      }`}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full ${isOpen ? "bg-cream animate-pulse" : "bg-cocoa/50"}`}
+                <span className="relative block mx-auto w-[88px] h-[88px] sm:w-[96px] sm:h-[96px]">
+                  <span
+                    className={`absolute -inset-[3px] rounded-full transition ${
+                      isOpen
+                        ? "bg-gradient-to-br from-turmeric via-mango to-primary"
+                        : "bg-border"
+                    }`}
+                    aria-hidden
+                  />
+                  <span className="absolute inset-0 rounded-full overflow-hidden ring-[3px] ring-background bg-gradient-to-br from-mango/30 to-turmeric/20">
+                    {chef.photo_url ? (
+                      <img
+                        src={getOptimizedImageUrl(chef.photo_url, { width: 192, height: 192 })}
+                        srcSet={getOptimizedImageSrcSet(chef.photo_url, [120, 192], { aspectRatio: 1 })}
+                        sizes="6rem"
+                        alt={chef.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      {isOpen ? "Open" : "Closed"}
-                    </span>
-                  </div>
-                  {chef.founding_rank && (
-                    <div className="absolute top-2 right-2">
-                      <FoundingChefBadge chef={chef} size="sm" />
-                    </div>
-                  )}
-                </div>
-                <div className="p-3">
-                  <div className="flex items-center gap-1 min-w-0">
-                    <h4 className="font-display font-black text-sm text-cocoa truncate">
-                      {chef.name}
-                    </h4>
-                    {chef.verified && (
-                      <BadgeCheck className="w-3.5 h-3.5 text-leaf shrink-0" />
+                    ) : chefDishPhotos.length > 0 ? (
+                      <RotatingDishImages photos={chefDishPhotos} alt={chef.name} />
+                    ) : (
+                      <img src={CHEF_FALLBACK_LOGO_URL} alt={chef.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                     )}
-                  </div>
-                  <div className="flex items-center justify-between mt-1 text-[11px] text-muted-foreground">
-                    <span className="flex items-center gap-1 min-w-0 truncate">
-                      <MapPin className="w-3 h-3 text-turmeric shrink-0" />
-                      <span className="truncate">{chef.area}</span>
+                  </span>
+                  {chef.founding_rank ? (
+                    <span className="absolute -top-1 -right-1 z-10">
+                      <FoundingChefBadge chef={chef} size="sm" />
                     </span>
-                    <span className="flex items-center gap-0.5 shrink-0">
-                      <Star className="w-3 h-3 fill-turmeric text-turmeric" />
+                  ) : null}
+                  {isOpen && (
+                    <span className="absolute bottom-0 right-0 z-10 w-4 h-4 rounded-full bg-leaf ring-2 ring-background" aria-hidden />
+                  )}
+                </span>
+
+                <span className="mt-2 flex items-center justify-center gap-1 min-w-0">
+                  <span className="font-sans font-bold text-[12.5px] text-cocoa truncate">{chef.name}</span>
+                  {chef.verified && <BadgeCheck className="w-3 h-3 text-leaf shrink-0" />}
+                </span>
+                <span className="mt-0.5 flex items-center justify-center gap-1 text-[10.5px] text-muted-foreground min-w-0">
+                  <MapPin className="w-2.5 h-2.5 text-turmeric shrink-0" />
+                  <span className="truncate">{chef.area}</span>
+                </span>
+                <span className="mt-0.5 flex items-center justify-center gap-0.5 text-[10.5px]">
+                  {Number(chef.rating) > 0 ? (
+                    <>
+                      <Star className="w-2.5 h-2.5 fill-turmeric text-turmeric" />
                       <b className="text-cocoa">{Number(chef.rating).toFixed(1)}</b>
-                    </span>
-                  </div>
-                </div>
+                    </>
+                  ) : (
+                    <span className="text-muted-foreground">{isOpen ? "Cooking now" : "Closed"}</span>
+                  )}
+                </span>
               </button>
             );
           })}
@@ -2096,11 +2116,20 @@ const DishCard = memo(function DishCard({
         </div>
         <button
           onClick={(e) => { e.stopPropagation(); onSelectChef(c.chef); }}
-          className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-cocoa transition group/by"
+          className="mt-2 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-cocoa transition group/by max-w-full"
         >
-          <span>by</span>
-          <span className="font-sans font-semibold text-leaf group-hover/by:underline">{c.chef.name}</span>
-          {c.chef.verified && <BadgeCheck className="w-3.5 h-3.5 text-leaf" />}
+          <img
+            src={getOptimizedImageUrl(getChefAvatarUrl(c.chef.photo_url), { width: 56, height: 56 })}
+            alt=""
+            aria-hidden
+            loading="lazy"
+            decoding="async"
+            width={24}
+            height={24}
+            className="w-6 h-6 rounded-full object-cover ring-1 ring-border shrink-0"
+          />
+          <span className="font-sans font-semibold text-leaf group-hover/by:underline truncate">{c.chef.name}</span>
+          {c.chef.verified && <BadgeCheck className="w-3.5 h-3.5 text-leaf shrink-0" />}
           <FoundingChefBadge chef={c.chef} />
         </button>
         <div className="mt-4 flex items-center gap-2 text-xs flex-wrap">
@@ -2186,6 +2215,8 @@ function ChefsGrid({
   onAdd,
   onClearFilters,
   cuisine,
+  collection,
+  setCollection,
   isSuperAdmin,
   onAdminAddCatering,
 }: {
@@ -2212,6 +2243,8 @@ function ChefsGrid({
   onAdd: (d: DishWithChef) => void;
   onClearFilters: () => void;
   cuisine: Cuisine | "All";
+  collection: MealCollection | "All";
+  setCollection: (c: MealCollection | "All") => void;
   isSuperAdmin?: boolean;
   onAdminAddCatering?: (d: DishWithChef) => void;
 }) {
@@ -2334,6 +2367,19 @@ function ChefsGrid({
 
         {/* Dietary tags tucked behind a single toggle so the page stays calm */}
         <div id="dishes" className="mb-10 scroll-mt-24">
+          {collection !== "All" && (
+            <div className="mb-3 flex items-center gap-2 animate-fade-in">
+              <span className="inline-flex items-center gap-2 text-[13px] font-bold px-3.5 py-1.5 rounded-full bg-primary/12 border border-primary/40 text-cocoa">
+                {collection}
+              </span>
+              <button
+                onClick={() => setCollection("All")}
+                className="text-xs font-semibold text-muted-foreground underline"
+              >
+                show all meals
+              </button>
+            </div>
+          )}
           <button
             onClick={() => setDietaryOpen((o) => !o)}
             aria-expanded={dietaryOpen}
