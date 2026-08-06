@@ -35,6 +35,7 @@ import { AdminFinanceDashboard } from "@/components/admin-finance";
 import { AdminReferrals } from "@/components/admin-referrals";
 import { AdminAvatars } from "@/components/admin-avatars";
 import { AdminDiscover } from "@/components/admin-discover";
+import { AdminAnalytics } from "@/components/admin-analytics";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -153,6 +154,7 @@ function AdminPage() {
 
 
   const tabs: { value: string; label: string; badge?: number }[] = [
+    { value: "analytics", label: "Analytics" },
     { value: "finance", label: "Finance" },
     { value: "payouts", label: "Payouts" },
     { value: "chefs", label: "Chefs" },
@@ -192,7 +194,7 @@ function AdminPage() {
       </header>
 
       <main className="max-w-7xl mx-auto p-4">
-        <Tabs defaultValue="finance">
+        <Tabs defaultValue="analytics">
           <div className="sticky top-[57px] z-20 -mx-4 px-4 py-2 bg-muted/40 backdrop-blur border-b mb-4">
             <div className="-mx-1 overflow-x-auto fancy-scroll pb-1">
               <TabsList className="inline-flex w-max sm:grid sm:grid-cols-12 sm:w-full sm:max-w-5xl h-10">
@@ -208,6 +210,10 @@ function AdminPage() {
             </div>
           </div>
 
+          <TabsContent value="analytics" className="mt-2">
+            <SectionHeader title="Analytics" subtitle="Growth, money and service quality at a glance" />
+            <AdminAnalytics />
+          </TabsContent>
           <TabsContent value="finance" className="mt-2">
             <SectionHeader title="Finance" subtitle="Verify payments and review earnings" />
             <AdminFinanceDashboard />
