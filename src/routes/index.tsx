@@ -955,15 +955,15 @@ function Nav({
             </div>
             <Link
               to="/cart"
-              className={`relative w-10 h-10 grid place-items-center rounded-full text-cocoa shadow-sm hover:shadow-md transition active:scale-95 ${
-                scrolled ? "bg-gradient-to-br from-primary via-mango to-turmeric" : "bg-cream"
+              className={`relative w-10 h-10 grid place-items-center rounded-full transition active:scale-95 ${
+                pastOrange ? "text-cocoa hover:text-leaf" : "text-cream hover:text-cream/85"
               }`}
               aria-label="Cart"
               title="Cart"
             >
-              <ShoppingBag className="w-4 h-4" strokeWidth={2.5} />
+              <ShoppingBag className="w-[22px] h-[22px]" strokeWidth={2} />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-cocoa text-cream text-[10px] font-black ring-2 ring-cream">
+                <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 grid place-items-center rounded-full bg-cocoa text-cream text-[10px] font-black">
                   {cartCount}
                 </span>
               )}
@@ -972,7 +972,7 @@ function Nav({
               <Link
                 to="/auth"
                 className={`text-xs sm:text-sm font-semibold transition px-2 sm:px-3 py-2 ${
-                  scrolled ? "text-cocoa hover:text-leaf" : "text-cream hover:text-cream/80"
+                  pastOrange ? "text-cocoa hover:text-leaf" : "text-cream hover:text-cream/80"
                 }`}
               >
                 Log in
