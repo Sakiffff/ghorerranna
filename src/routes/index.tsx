@@ -1533,7 +1533,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
         onClick={onOrder}
         aria-label="Browse today's home kitchens"
         data-testid="hero-image-scroll"
-        className="block w-full text-left focus:outline-none bg-gradient-to-b from-mango via-mango to-primary/85"
+        className="block w-full text-left focus:outline-none bg-[#f09602]"
       >
         <span
           aria-hidden
