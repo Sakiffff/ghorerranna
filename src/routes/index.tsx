@@ -809,6 +809,9 @@ function Nav({
   // Extract just the area (first segment) for the compact pill
   const shortLocation = location.split(",")[0]?.trim() || location;
   const [scrolled, setScrolled] = useState(false);
+  // Header only turns white once the orange hero band has fully scrolled past it
+  const [pastOrange, setPastOrange] = useState(false);
+  const headerRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const COLLAPSE_AT = 90;
     const EXPAND_AT = 30;
@@ -820,12 +823,21 @@ function Nav({
         if (prev && y < EXPAND_AT) return false;
         return prev;
       });
+      const headerH = headerRef.current?.offsetHeight ?? 64;
+      const band = document.querySelector('[data-testid="hero-shortcuts"]') as HTMLElement | null;
+      if (band) {
+        const top = band.getBoundingClientRect().top;
+        setPastOrange(top <= headerH + 2);
+      } else {
+        setPastOrange(y > COLLAPSE_AT);
+      }
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
 
   // Build autocomplete suggestions: dishes, chefs, areas
   type Suggestion = { kind: "dish" | "chef" | "area"; label: string; sub?: string; dish?: DishWithChef };
