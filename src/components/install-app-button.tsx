@@ -170,7 +170,7 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
 
   const buttonClass =
     variant === "header"
-      ? "group relative inline-flex items-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-full bg-gradient-to-br from-primary via-mango to-turmeric text-cream font-bold text-xs sm:text-sm shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 hover:scale-105 active:scale-95 transition-all border border-primary/20 overflow-hidden"
+      ? "inline-flex items-center justify-center w-10 h-10 rounded-full text-cream hover:text-cream/85 active:scale-95 transition"
       : "group relative inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full bg-gradient-to-br from-primary via-mango to-turmeric text-cream font-bold text-sm shadow-xl shadow-primary/30 hover:shadow-2xl hover:scale-[1.02] active:scale-95 transition-all";
 
   const showIOSHelp = isIOS();
@@ -182,9 +182,15 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
   return (
     <>
       <button onClick={handleClick} className={buttonClass} aria-label="Install Ghorer Ranna app">
-        <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
-        <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 relative" />
-        <span className="relative hidden xs:inline sm:inline">Install app</span>
+        {variant === "header" ? (
+          <Download className="w-[22px] h-[22px]" strokeWidth={2} />
+        ) : (
+          <>
+            <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+            <Download className="w-4 h-4 relative" />
+            <span className="relative">Install app</span>
+          </>
+        )}
       </button>
 
       <Dialog open={helpOpen} onOpenChange={setHelpOpen}>

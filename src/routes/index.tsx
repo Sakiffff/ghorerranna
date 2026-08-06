@@ -809,6 +809,9 @@ function Nav({
   // Extract just the area (first segment) for the compact pill
   const shortLocation = location.split(",")[0]?.trim() || location;
   const [scrolled, setScrolled] = useState(false);
+  // Header only turns white once the orange hero band has fully scrolled past it
+  const [pastOrange, setPastOrange] = useState(false);
+  const headerRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const COLLAPSE_AT = 90;
     const EXPAND_AT = 30;
@@ -820,12 +823,21 @@ function Nav({
         if (prev && y < EXPAND_AT) return false;
         return prev;
       });
+      const headerH = headerRef.current?.offsetHeight ?? 64;
+      const band = document.querySelector('[data-testid="hero-shortcuts"]') as HTMLElement | null;
+      if (band) {
+        const top = band.getBoundingClientRect().top;
+        setPastOrange(top <= headerH + 2);
+      } else {
+        setPastOrange(y > COLLAPSE_AT);
+      }
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
 
   // Build autocomplete suggestions: dishes, chefs, areas
   type Suggestion = { kind: "dish" | "chef" | "area"; label: string; sub?: string; dish?: DishWithChef };
@@ -878,12 +890,13 @@ function Nav({
 
   return (
     <header
+      ref={headerRef}
       data-testid="home-header"
-      className={
-        scrolled
+      className={`transition-colors duration-300 ease-out ${
+        pastOrange
           ? "backdrop-blur-md bg-background/90 border-b border-border/60 shadow-sm"
           : "bg-[#f09602]"
-      }
+      }`}
     >
       <div className={`max-w-7xl mx-auto px-3 sm:px-5 ${scrolled ? "py-2" : "py-2.5 sm:py-3"}`}>
         {/* Top row: logo + location (or logo + inline search when scrolled) */}
@@ -942,15 +955,15 @@ function Nav({
             </div>
             <Link
               to="/cart"
-              className={`relative w-10 h-10 grid place-items-center rounded-full text-cocoa shadow-sm hover:shadow-md transition active:scale-95 ${
-                scrolled ? "bg-gradient-to-br from-primary via-mango to-turmeric" : "bg-cream"
+              className={`relative w-10 h-10 grid place-items-center rounded-full transition active:scale-95 ${
+                pastOrange ? "text-cocoa hover:text-leaf" : "text-cream hover:text-cream/85"
               }`}
               aria-label="Cart"
               title="Cart"
             >
-              <ShoppingBag className="w-4 h-4" strokeWidth={2.5} />
+              <ShoppingBag className="w-[22px] h-[22px]" strokeWidth={2} />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-cocoa text-cream text-[10px] font-black ring-2 ring-cream">
+                <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 grid place-items-center rounded-full bg-cocoa text-cream text-[10px] font-black">
                   {cartCount}
                 </span>
               )}
@@ -959,7 +972,7 @@ function Nav({
               <Link
                 to="/auth"
                 className={`text-xs sm:text-sm font-semibold transition px-2 sm:px-3 py-2 ${
-                  scrolled ? "text-cocoa hover:text-leaf" : "text-cream hover:text-cream/80"
+                  pastOrange ? "text-cocoa hover:text-leaf" : "text-cream hover:text-cream/80"
                 }`}
               >
                 Log in
@@ -1048,7 +1061,7 @@ function SearchField({
               document.getElementById("chefs")?.scrollIntoView({ behavior: "smooth" });
             }
           }}
-          placeholder="Search biriyani, bhorta, chefs…"
+          placeholder="Search GhorerRanna"
           aria-label="Search dishes and chefs"
           className="w-full bg-transparent rounded-2xl pl-10 pr-10 py-2.5 text-sm outline-none placeholder:text-muted-foreground"
         />
