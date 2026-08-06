@@ -1,6 +1,6 @@
 // Service worker for Ghorer Ranna: push notifications + asset cache.
 // Bump CACHE_VERSION to invalidate old caches on deploy.
-const CACHE_VERSION = "v8";
+const CACHE_VERSION = "v9";
 self.addEventListener("message", (e) => { if (e && e.data && e.data.type === "SKIP_WAITING") self.skipWaiting(); });
 const ASSET_CACHE = `gr-assets-${CACHE_VERSION}`;
 const SHELL_CACHE = `gr-shell-${CACHE_VERSION}`;
@@ -35,7 +35,28 @@ self.addEventListener("fetch", (event) => {
   let url;
   try { url = new URL(req.url); } catch { return; }
 
-  if (url.origin !== self.location.origin) return;
+  // Cross-origin dish/chef photos (Supabase storage + image render endpoint):
+  // cache-first so images already seen anywhere in the app paint instantly.
+  if (url.origin !== self.location.origin) {
+    const isRemoteImage =
+      /\/storage\/v1\/(?:object|render\/image)\/public\//.test(url.pathname) ||
+      (req.destination === "image" && ASSET_RE.test(url.pathname));
+    if (!isRemoteImage) return;
+    event.respondWith((async () => {
+      const cache = await caches.open(ASSET_CACHE);
+      const cached = await cache.match(req);
+      if (cached) return cached;
+      try {
+        const res = await fetch(req);
+        if (res && (res.ok || res.type === "opaque")) cache.put(req, res.clone()).catch(() => {});
+        return res;
+      } catch (_) {
+        return cached || Response.error();
+      }
+    })());
+    return;
+  }
+
   if (req.mode === "navigate") {
     event.respondWith((async () => {
       const cache = await caches.open(SHELL_CACHE);
