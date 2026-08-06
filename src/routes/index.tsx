@@ -1534,12 +1534,11 @@ function Hero({ onOrder }: { onOrder: () => void }) {
         onClick={onOrder}
         aria-label="Browse today's home kitchens"
         data-testid="hero-image-scroll"
-        className="block w-full text-left focus:outline-none"
+        className="block w-full text-left focus:outline-none bg-gradient-to-b from-mango via-mango to-primary/85"
       >
-        <img
-          src={heroThali}
-          alt="Bangladeshi home-cooked thali"
-          className="w-full h-[132px] xs:h-[150px] sm:h-[190px] object-cover"
+        <span
+          aria-hidden
+          className="pointer-events-none block w-full h-[132px] xs:h-[150px] sm:h-[190px]"
         />
       </button>
 
