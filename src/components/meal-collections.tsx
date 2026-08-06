@@ -207,11 +207,7 @@ export function MealCollections({
       <div aria-hidden className="h-5 bg-gradient-to-b from-background via-cream/60 to-cream" />
       <div className="bg-gradient-to-b from-cream to-background pb-4">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-3 px-5">
-          <div className="inline-flex items-center gap-2 mb-1">
-            <span className="h-px w-8 bg-cocoa/40" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-cocoa/70">Browse by meal</span>
-          </div>
+        <div className="mb-3 px-5 text-center">
           <h2 className="font-display font-black text-2xl sm:text-3xl md:text-4xl text-cocoa leading-[1.05] tracking-tight">
             What are you{" "}
             <span className="relative inline-block">
