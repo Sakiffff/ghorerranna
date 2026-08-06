@@ -108,11 +108,14 @@ function CollectionRow({
   const meta = COLLECTION_META[collection];
   return (
     <section className="mb-12" data-testid={`collection-${collection}`}>
+      {/* Soft separator between categories */}
+      <div aria-hidden className="mb-7 h-px bg-gradient-to-r from-transparent via-cocoa/12 to-transparent" />
       {/* Full-bleed banner artwork */}
       <button
         onClick={() => onSeeAll(collection)}
         className="relative block w-full h-32 sm:h-40 overflow-hidden text-left group/banner"
       >
+
         <img
           src={BANNERS[collection]}
           alt=""
