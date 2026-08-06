@@ -182,9 +182,15 @@ export function InstallAppButton({ variant = "header", alwaysShow = false }: { v
   return (
     <>
       <button onClick={handleClick} className={buttonClass} aria-label="Install Ghorer Ranna app">
-        <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
-        <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 relative" />
-        <span className="relative hidden xs:inline sm:inline">Install app</span>
+        {variant === "header" ? (
+          <Download className="w-[22px] h-[22px]" strokeWidth={2} />
+        ) : (
+          <>
+            <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+            <Download className="w-4 h-4 relative" />
+            <span className="relative">Install app</span>
+          </>
+        )}
       </button>
 
       <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
