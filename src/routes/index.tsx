@@ -2345,9 +2345,10 @@ function ChefsGrid({
   };
 
   return (
-    <section id="chefs" className="py-16 md:py-24">
+    <section id="chefs" className="pt-4 pb-10 md:pt-6 md:pb-14">
       <div className="max-w-7xl mx-auto px-5">
-        <div className="mb-6">
+        <div className="mb-4">
+
           <div className="flex items-center gap-2">
             <p className="min-w-0 flex-1 font-rounded font-bold text-cocoa text-[19px] xs:text-[21px] sm:text-[26px] leading-[1.15] tracking-tight">
               Even great food has a finish line.
