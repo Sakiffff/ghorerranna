@@ -107,11 +107,11 @@ function CollectionRow({
   if (dishes.length === 0) return null;
   const meta = COLLECTION_META[collection];
   return (
-    <section className="mb-10" data-testid={`collection-${collection}`}>
-      {/* Premium banner artwork */}
+    <section className="mb-12" data-testid={`collection-${collection}`}>
+      {/* Full-bleed banner artwork */}
       <button
         onClick={() => onSeeAll(collection)}
-        className="relative block w-full h-28 sm:h-32 rounded-3xl overflow-hidden border border-border shadow-sm hover:shadow-lg hover:shadow-cocoa/10 transition text-left"
+        className="relative block w-full h-32 sm:h-40 overflow-hidden text-left group/banner"
       >
         <img
           src={BANNERS[collection]}
@@ -121,9 +121,11 @@ function CollectionRow({
           decoding="async"
           width={1536}
           height={768}
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover group-hover/banner:scale-[1.03] transition duration-700"
         />
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-cocoa/85 via-cocoa/45 to-transparent" />
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-cocoa/90 via-cocoa/55 to-cocoa/10" />
+        <span aria-hidden className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-background to-transparent" />
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-background to-transparent" />
         <span className="relative z-10 flex h-full items-center justify-between gap-3 px-5">
           <span className="min-w-0">
             <span className="block font-display font-black text-xl sm:text-2xl text-cream leading-tight tracking-tight">
@@ -138,7 +140,7 @@ function CollectionRow({
         </span>
       </button>
 
-      <div className="filter-rail mt-3">
+      <div className="filter-rail mt-4 px-5">
         <div className="filter-rail__scroll !gap-3 snap-x">
           {dishes.map((d) => (
             <CollectionCard key={d.id} dish={d} onSelect={onSelect} onSelectChef={onSelectChef} />
@@ -168,9 +170,12 @@ export function MealCollections({
   if (total === 0) return null;
 
   return (
-    <section className="pt-10 pb-2 border-t border-mango/30 bg-gradient-to-b from-cream to-background">
-      <div className="max-w-7xl mx-auto px-5">
-        <div className="mb-5">
+    <section className="relative pt-4 pb-2">
+      {/* smooth fade from the section above — no hard divider */}
+      <div aria-hidden className="h-16 bg-gradient-to-b from-background via-cream/60 to-cream" />
+      <div className="bg-gradient-to-b from-cream to-background pb-4">
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-6 px-5">
           <div className="inline-flex items-center gap-2 mb-2">
             <span className="h-px w-8 bg-cocoa/40" />
             <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-cocoa/70">Browse by meal</span>
@@ -198,6 +203,7 @@ export function MealCollections({
             onSeeAll={onSeeAll}
           />
         ))}
+      </div>
       </div>
     </section>
   );
