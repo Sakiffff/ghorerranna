@@ -1569,7 +1569,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
             className="h-[100%] w-[46%] max-w-[230px] object-contain object-center -ml-2 drop-shadow-[0_10px_18px_rgba(90,45,0,0.18)]"
           />
           <span
-            className="min-w-0 flex-1 block font-rounded font-bold text-cream text-[22px] xs:text-[25px] sm:text-[31px] leading-[1.12] tracking-tight"
+            className="min-w-0 flex-1 block font-rounded font-bold text-cream text-[22px] xs:text-[25px] sm:text-[31px] leading-[1.12] tracking-tight -mt-2 sm:-mt-3"
           >
             Discover &amp; order from local home chefs
           </span>
