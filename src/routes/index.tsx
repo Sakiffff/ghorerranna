@@ -72,6 +72,8 @@ import { ChefProfileSheet, FALLBACK_DISH_IMG } from "@/components/chef-profile";
 import { DishImage } from "@/components/dish-image";
 import { DishHeroImage, prefetchDishHero } from "@/components/dish-hero-image";
 import heroChefMascot from "@/assets/hero-chef-mascot.png.asset.json";
+import sittingChefMascot from "@/assets/sitting-chef-mascot.png.asset.json";
+
 
 import { useAuth } from "@/lib/auth";
 import { CHEF_FALLBACK_LOGO_URL, getChefAvatarUrl } from "@/lib/chef-photo";
@@ -2344,23 +2346,30 @@ function ChefsGrid({
   return (
     <section id="chefs" className="py-16 md:py-24">
       <div className="max-w-7xl mx-auto px-5">
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-6">
-          <div className="min-w-0">
-            <div className="text-leaf font-semibold text-sm uppercase tracking-widest mb-2">Cooking near you</div>
-            <h2 className="font-display font-black text-4xl md:text-5xl text-cocoa leading-tight">
-              {isEmpty ? "No kitchens yet" : "Today's home kitchens"}
-            </h2>
+        <div className="mb-6">
+          <div className="flex items-center gap-2">
+            <p className="min-w-0 flex-1 font-rounded font-bold text-cocoa text-[19px] xs:text-[21px] sm:text-[26px] leading-[1.15] tracking-tight">
+              Even great food has a finish line.
+            </p>
+            <img
+              src={sittingChefMascot.url}
+              alt=""
+              aria-hidden
+              width={440}
+              height={550}
+              loading="lazy"
+              decoding="async"
+              className="h-[110px] xs:h-[128px] sm:h-[150px] w-auto object-contain shrink-0 drop-shadow-[0_10px_18px_rgba(90,45,0,0.14)]"
+            />
           </div>
           {search && (
-            <div className="text-sm text-muted-foreground animate-fade-in">
+            <div className="mt-2 text-sm text-muted-foreground animate-fade-in">
               Showing results for <span className="font-semibold text-cocoa">"{search}"</span>
               <button onClick={() => setSearch("")} className="ml-2 underline hover:text-leaf">clear</button>
             </div>
           )}
         </div>
 
-        {/* Founding chef perks banner */}
-        <FoundingHeroBanner />
 
 
         <FeaturedKitchensRow chefs={allChefs} dishes={allDishes} onSelectChef={onSelectChef} />
