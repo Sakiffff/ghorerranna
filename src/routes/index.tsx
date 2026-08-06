@@ -1564,7 +1564,7 @@ function Hero({ onOrder }: { onOrder: () => void }) {
             aria-hidden
             width={1536}
             height={1024}
-            className="h-[112%] w-[46%] max-w-[230px] object-contain object-center -ml-2 drop-shadow-[0_10px_18px_rgba(90,45,0,0.18)]"
+            className="h-[100%] w-[46%] max-w-[230px] object-contain object-center -ml-2 -translate-y-1.5 drop-shadow-[0_10px_18px_rgba(90,45,0,0.18)]"
           />
           <span
             className="min-w-0 flex-1 block font-rounded font-bold text-cream text-[19px] xs:text-[21px] sm:text-[27px] leading-[1.15] tracking-tight"
