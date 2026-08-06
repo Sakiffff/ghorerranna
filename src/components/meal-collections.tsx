@@ -124,8 +124,8 @@ function CollectionRow({
           className="absolute inset-0 w-full h-full object-cover group-hover/banner:scale-[1.03] transition duration-700"
         />
         <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-cocoa/90 via-cocoa/55 to-cocoa/10" />
-        <span aria-hidden className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-background to-transparent" />
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-background to-transparent" />
+        <span aria-hidden className="absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-cream/80 to-transparent" />
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-cream/60 to-transparent" />
         <span className="relative z-10 flex h-full items-center justify-between gap-3 px-5">
           <span className="min-w-0">
             <span className="block font-display font-black text-xl sm:text-2xl text-cream leading-tight tracking-tight">
